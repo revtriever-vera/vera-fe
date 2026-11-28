@@ -4,6 +4,7 @@ import { POINT_KIND, type ClassContribution, type EvolutionPoint, type Evolution
 export interface RankingGroups {
     readonly top: readonly EvolutionRankingRow[];
     readonly bottom: readonly EvolutionRankingRow[];
+    readonly topGrew: boolean;
 }
 
 function isActive(row: EvolutionRankingRow): boolean {
@@ -13,7 +14,8 @@ function isActive(row: EvolutionRankingRow): boolean {
 export function rankingGroups(ranking: readonly EvolutionRankingRow[]): RankingGroups {
     const active: readonly EvolutionRankingRow[] = ranking.filter(isActive);
     const half: number = Math.ceil(active.length / 2);
-    return { top: active.slice(0, half), bottom: active.slice(half).reverse() };
+    const top: readonly EvolutionRankingRow[] = active.slice(0, half);
+    return { top, bottom: active.slice(half).reverse(), topGrew: top.every((row: EvolutionRankingRow): boolean => row.variationMinor > 0) };
 }
 
 export interface HistoryQuality {

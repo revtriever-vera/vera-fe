@@ -34,11 +34,11 @@ function Gridlines({ ticks }: { readonly ticks: readonly AxisTick[] }): ReactEle
 
 function TickLabels({ ticks }: { readonly ticks: readonly AxisTick[] }): ReactElement {
     return (
-        <div aria-hidden="true" className="relative h-44 w-14 shrink-0 sm:h-56">
+        <div aria-hidden="true" className="relative h-44 w-16 shrink-0 sm:h-56">
             {ticks.map((tick: AxisTick): ReactElement => (
                 <span
                     key={tick.ratio}
-                    className="numeric absolute end-1 -translate-y-1/2 text-2xs whitespace-nowrap text-content-subtle"
+                    className="numeric absolute end-1 -translate-y-1/2 text-2xs whitespace-nowrap text-content-muted"
                     style={{ top: `${String((1 - tick.ratio) * 100)}%` }}
                 >
                     {tick.label}
@@ -80,7 +80,7 @@ export function ChartFrame({ title, ticks, startLabel, endLabel, crosshair, chil
                     {scrubber}
                 </div>
             </div>
-            <div aria-hidden="true" className="numeric flex justify-between ps-16 text-2xs text-content-subtle">
+            <div aria-hidden="true" className="numeric flex justify-between ps-18 text-2xs text-content-muted">
                 <span>{startLabel}</span>
                 <span>{endLabel}</span>
             </div>

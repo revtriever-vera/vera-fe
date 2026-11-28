@@ -20,6 +20,12 @@ describe('rankingGroups', () => {
         const groups: ReturnType<typeof rankingGroups> = rankingGroups([...readyEvolution().ranking, EMPTY_ROW]);
         expect(groups.top.map((row: EvolutionRankingRow): string | null => row.classId)).toEqual(['class-acoes-br']);
         expect(groups.bottom.map((row: EvolutionRankingRow): string | null => row.classId)).toEqual(['class-rf-pos']);
+        expect(groups.topGrew).toBe(true);
+    });
+
+    it('quando nenhuma classe cresceu, avisa para trocar os títulos', () => {
+        const rows: EvolutionRankingRow[] = [{ ...EMPTY_ROW, classId: 'a', startMinor: 10, variationMinor: -1 }];
+        expect(rankingGroups(rows).topGrew).toBe(false);
     });
 
     it('as que menos cresceram vêm da pior para a melhor', () => {

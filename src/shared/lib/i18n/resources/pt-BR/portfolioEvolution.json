@@ -29,7 +29,8 @@
     "title": "Patrimônio mês a mês",
     "chartTitle": "Patrimônio de {{start}} em {{from}} para {{end}} em {{to}}",
     "scrubber": "Mês do patrimônio",
-    "legendEstimated": "Trecho com preço estimado"
+    "legendEstimated": "Trecho com preço estimado",
+    "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
     "title": "Por classe",
@@ -37,7 +38,8 @@
     "scrubber": "Mês da evolução por classe",
     "modeLabel": "Mostrar em",
     "value": "Valor",
-    "share": "%"
+    "share": "%",
+    "valueText": "{{date}}: {{value}}"
   },
   "flows": {
     "title": "Aportes e valorização",
@@ -46,14 +48,18 @@
     "contribution": "Aporte",
     "appreciation": "Valorização",
     "whereTitle": "Para onde foi o seu aporte",
-    "whereEmpty": "Nenhum aporte no período."
+    "whereEmpty": "Nenhum aporte no período.",
+    "valueText": "{{date}}: aporte de {{contribution}} e valorização de {{appreciation}}"
   },
   "ranking": {
     "title": "Classes que mais e menos cresceram",
     "top": "Mais cresceram",
     "bottom": "Menos cresceram",
     "share": "{{start}} → {{end}}",
-    "empty": "Ainda não há classes com valor no período."
+    "empty": "Ainda não há classes com valor no período.",
+    "shareSpoken": "de {{start}} para {{end}} do patrimônio",
+    "topVariation": "Maior variação",
+    "bottomVariation": "Menor variação"
   },
   "quality": {
     "estimated_one": "{{count}} mês com preço estimado. Nesses meses, o valor usa uma estimativa, como o último preço que você pagou ou recebeu.",

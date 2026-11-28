@@ -73,6 +73,8 @@ describe('Evolução: o patrimônio no tempo', () => {
         expect(within(table).getByRole('rowheader', { name: 'Hoje' })).toBeInTheDocument();
         expect(screen.getByRole('table', { name: 'Valor de cada classe em cada data' })).toBeInTheDocument();
         expect(screen.getByRole('table', { name: 'Aporte e valorização em cada data' })).toBeInTheDocument();
+        const flows: HTMLElement = screen.getByRole('slider', { name: 'Mês do aporte e da valorização' });
+        expect(flows.getAttribute('aria-valuetext')).toMatch(/^Hoje: aporte de R\$\s1\.000,00 e valorização de R\$\s5\.000,00$/);
     });
 
     it('o ranking mostra a variação e a participação de antes e de agora', async () => {
@@ -80,6 +82,7 @@ describe('Evolução: o patrimônio no tempo', () => {
         expect(screen.getByRole('heading', { name: 'Mais cresceram' })).toBeInTheDocument();
         expect(screen.getByText('+R$ 20.000,00')).toBeInTheDocument();
         expect(screen.getByText('60% → 69%')).toBeInTheDocument();
+        expect(screen.getByText('de 60% para 69% do patrimônio')).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Menos cresceram' })).toBeInTheDocument();
         expect(screen.getByText('−R$ 4.000,00')).toBeInTheDocument();
         expect(screen.getByText('40% → 31%')).toBeInTheDocument();

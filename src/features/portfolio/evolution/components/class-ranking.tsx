@@ -30,6 +30,17 @@ function signedMoney(format: EvolutionFormat, amountMinor: number): string {
     return amountMinor < 0 ? `−${text}` : text;
 }
 
+function ShareChange({ row, format }: { readonly row: EvolutionRankingRow; readonly format: EvolutionFormat }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
+    const values: { start: string; end: string } = { start: format.share(row.startShareBps), end: format.share(row.endShareBps) };
+    return (
+        <span className="numeric text-xs text-content-muted">
+            <span aria-hidden="true">{t('ranking.share', values)}</span>
+            <span className="sr-only">{t('ranking.shareSpoken', values)}</span>
+        </span>
+    );
+}
+
 function Group({ title, rows, series, format }: GroupProps): ReactElement | null {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const names: ReadonlyMap<string, string> = useSeriesNames(series);
@@ -55,9 +66,7 @@ function Group({ title, rows, series, format }: GroupProps): ReactElement | null
                             <span className="min-w-0 flex-1">{names.get(key) ?? t('unclassified')}</span>
                             <span className="flex flex-col items-end">
                                 <span className="numeric font-semibold">{signedMoney(format, row.variationMinor)}</span>
-                                <span className="numeric text-xs text-content-muted">
-                                    {t('ranking.share', { start: format.share(row.startShareBps), end: format.share(row.endShareBps) })}
-                                </span>
+                                <ShareChange row={row} format={format} />
                             </span>
                         </li>
                     );
@@ -76,8 +85,18 @@ export function ClassRanking({ ranking, series, estimated, format }: ClassRankin
                 <p className="text-sm text-content-muted">{t('ranking.empty')}</p>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Group title={t('ranking.top')} rows={groups.top} series={series} format={format} />
-                    <Group title={t('ranking.bottom')} rows={groups.bottom} series={series} format={format} />
+                    <Group
+                        title={groups.topGrew ? t('ranking.top') : t('ranking.topVariation')}
+                        rows={groups.top}
+                        series={series}
+                        format={format}
+                    />
+                    <Group
+                        title={groups.topGrew ? t('ranking.bottom') : t('ranking.bottomVariation')}
+                        rows={groups.bottom}
+                        series={series}
+                        format={format}
+                    />
                 </div>
             )}
         </EvolutionCard>

@@ -29,7 +29,7 @@ function Layers({ layers, series }: { readonly layers: readonly AreaLayer[]; rea
                 const color: string = seriesColor(series[index] ?? { colorKey: null });
                 return (
                     <g key={layer.key}>
-                        <path d={layer.d} fill={color} fillOpacity={0.85} />
+                        <path d={layer.d} fill={color} />
                         <path d={layer.top} fill="none" stroke="var(--color-surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
                     </g>
                 );
@@ -97,7 +97,7 @@ export function ClassAreaChart({ points, series, selected, onSelect, format }: C
                         label={t('byClass.scrubber')}
                         count={points.length}
                         index={selected}
-                        valueText={format.pointLabel(point)}
+                        valueText={t('byClass.valueText', { date: format.pointLabel(point), value: format.money(point.totalMinor) })}
                         toIndex={(ratio: number): number => nearestIndex(ratio, points.length)}
                         onChange={onSelect}
                     />

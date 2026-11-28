@@ -29,7 +29,8 @@
     "title": "Net worth month by month",
     "chartTitle": "Net worth from {{start}} on {{from}} to {{end}} on {{to}}",
     "scrubber": "Month of the net worth",
-    "legendEstimated": "Stretch with estimated price"
+    "legendEstimated": "Stretch with estimated price",
+    "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
     "title": "By class",
@@ -37,7 +38,8 @@
     "scrubber": "Month of the evolution by class",
     "modeLabel": "Show as",
     "value": "Value",
-    "share": "%"
+    "share": "%",
+    "valueText": "{{date}}: {{value}}"
   },
   "flows": {
     "title": "Contributions and appreciation",
@@ -46,14 +48,18 @@
     "contribution": "Contribution",
     "appreciation": "Appreciation",
     "whereTitle": "Where your contribution went",
-    "whereEmpty": "No contribution in the period."
+    "whereEmpty": "No contribution in the period.",
+    "valueText": "{{date}}: contribution of {{contribution}} and appreciation of {{appreciation}}"
   },
   "ranking": {
     "title": "Classes that grew the most and the least",
     "top": "Grew the most",
     "bottom": "Grew the least",
     "share": "{{start}} → {{end}}",
-    "empty": "No class has value in the period yet."
+    "empty": "No class has value in the period yet.",
+    "shareSpoken": "from {{start}} to {{end}} of the net worth",
+    "topVariation": "Largest variation",
+    "bottomVariation": "Smallest variation"
   },
   "quality": {
     "estimated_one": "{{count}} month with estimated price. In these months, the value uses an estimate, such as the last price you paid or received.",

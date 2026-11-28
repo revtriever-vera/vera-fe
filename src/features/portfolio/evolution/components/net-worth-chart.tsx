@@ -61,7 +61,7 @@ function EstimatedKey(): ReactElement {
     return (
         <p className="flex items-center gap-2 text-xs text-content-muted">
             <svg aria-hidden="true" width="20" height="4" className="shrink-0">
-                <line x1="0" y1="2" x2="20" y2="2" stroke="var(--color-chart-line)" strokeWidth={2} strokeDasharray="4 3" />
+                <line x1="0" y1="2" x2="20" y2="2" stroke="var(--color-chart-line)" strokeWidth={2} strokeDasharray={DASH} />
             </svg>
             {t('netWorth.legendEstimated')}
         </p>
@@ -99,7 +99,7 @@ export function NetWorthChart({ points, selected, onSelect, format }: NetWorthCh
                         label={t('netWorth.scrubber')}
                         count={points.length}
                         index={selected}
-                        valueText={`${format.pointLabel(point)}: ${format.money(point.totalMinor)}`}
+                        valueText={t('netWorth.valueText', { date: format.pointLabel(point), value: format.money(point.totalMinor) })}
                         toIndex={(ratio: number): number => nearestIndex(ratio, points.length)}
                         onChange={onSelect}
                     />

@@ -24,9 +24,5 @@ export function RangeSelect({ value }: RangeSelectProps): ReactElement {
             replace: true
         });
     };
-    return (
-        <div className="max-w-full overflow-x-auto">
-            <SegmentedControl label={t('range.label')} options={options} value={value} onChange={change} />
-        </div>
-    );
+    return <SegmentedControl label={t('range.label')} options={options} value={value} onChange={change} className="flex-wrap" />;
 }

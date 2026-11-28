@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { nearestSlot, PLOT_HEIGHT, PLOT_WIDTH, slotCenter } from '../lib/chart-scale';
 import { flowBars, flowScale, zeroLine, type FlowBar, type FlowScale } from '../lib/evolution-paths';
@@ -70,6 +71,14 @@ function FlowsLegend(): ReactElement {
     );
 }
 
+function flowValueText(t: TFunction<'portfolioEvolution'>, point: EvolutionPoint, format: EvolutionFormat): string {
+    return t('flows.valueText', {
+        date: format.pointLabel(point),
+        contribution: format.money(point.contributionMinor),
+        appreciation: format.money(point.appreciationMinor)
+    });
+}
+
 export function FlowsChart({ points, period, series, selected, onSelect, format }: FlowsChartProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const months: readonly EvolutionPoint[] = points.slice(1);
@@ -91,7 +100,7 @@ export function FlowsChart({ points, period, series, selected, onSelect, format 
                         label={t('flows.scrubber')}
                         count={months.length}
                         index={slot}
-                        valueText={format.pointLabel(point)}
+                        valueText={flowValueText(t, point, format)}
                         toIndex={(ratio: number): number => nearestSlot(ratio, months.length)}
                         onChange={(next: number): void => {
                             onSelect(next + 1);
