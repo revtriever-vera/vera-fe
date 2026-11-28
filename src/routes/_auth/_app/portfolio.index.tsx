@@ -4,13 +4,14 @@ import { z } from 'zod';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 import { OverviewPage } from '@/features/portfolio/overview/pages/overview-page';
 import { SummaryCard } from '@/features/summaries/components/summary-card';
+import { SustainCard } from '@/features/sustain/components/sustain-card';
 
 const overviewSearchSchema = z.object({
     holder: holderSearchSchema
 });
 
 function PortfolioIndexRoute(): ReactElement {
-    return <OverviewPage summarySlot={<SummaryCard kind="portfolio" />} />;
+    return <OverviewPage topSlot={<SustainCard screen="portfolio" />} summarySlot={<SummaryCard kind="portfolio" />} />;
 }
 
 export const Route = createFileRoute('/_auth/_app/portfolio/')({

@@ -66,6 +66,8 @@ import ptBRAdmin from './resources/pt-BR/admin.json';
 import ptBRAssistant from './resources/pt-BR/assistant.json';
 import enAdmin from './resources/en/admin.json';
 import enAssistant from './resources/en/assistant.json';
+import ptBRSustain from './resources/pt-BR/sustain.json';
+import enSustain from './resources/en/sustain.json';
 import { DEFAULT_LOCALE, resolveLocale, type SupportedLocale } from './resolve-locale';
 
 type CommonResource = typeof ptBRCommon;
@@ -105,6 +107,7 @@ type LocaleResources = {
     readonly summaries: typeof ptBRSummaries;
     readonly admin: typeof ptBRAdmin;
     readonly assistant: typeof ptBRAssistant;
+    readonly sustain: typeof ptBRSustain;
 };
 
 const resources: Record<SupportedLocale, LocaleResources> = {
@@ -141,7 +144,8 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         billing: ptBRBilling,
         summaries: ptBRSummaries,
         admin: ptBRAdmin,
-        assistant: ptBRAssistant
+        assistant: ptBRAssistant,
+        sustain: ptBRSustain
     },
     en: {
         common: enCommon,
@@ -176,7 +180,8 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         billing: enBilling,
         summaries: enSummaries,
         admin: enAdmin,
-        assistant: enAssistant
+        assistant: enAssistant,
+        sustain: enSustain
     }
 };
 
@@ -222,7 +227,8 @@ void i18next.use(initReactI18next).init({
         'billing',
         'summaries',
         'admin',
-        'assistant'
+        'assistant',
+        'sustain'
     ],
     defaultNS: 'common',
     interpolation: { escapeValue: false },

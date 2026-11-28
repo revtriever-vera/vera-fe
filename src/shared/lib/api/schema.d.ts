@@ -2364,6 +2364,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sustain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How much of the expenses the investments already sustain
+         * @description Any role. Pure calculation, no language model and no AI usage. Withdrawal rule at rateBps (400 = 4% a year): sustainable.monthlyMinor = net worth × rate ÷ 12 (rounded down); coverage.totalBps = sustainable ÷ average expense × 10000 and coverage.fixedBps = sustainable ÷ average fixed expense × 10000 (both rounded down, above 10000 past 100%); target.totalMinor = average expense × 12 ÷ rate (rounded up, 300 times the monthly expense at 4%); target.remainingMinor = target − net worth, never negative. The net worth is the whole portfolio of every holder, emergency reserve and goal money included (same total as GET /portfolio/overview); holdings without a quote count as zero. The average expense is the one the emergency reserve uses in Goals: last 3 closed months with transactions, in the account time zone; the fixed average uses the same months and the expense categories marked as fixed. A module that is off is left out of the calculation even when it still has data. When the account has no base for the number, state says why and coverage is null; the blocks of the side that exists stay filled. Not cached: it changes with every statement.
+         */
+        get: operations["SustainController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portfolio/contributions/suggest": {
         parameters: {
             query?: never;
@@ -23654,6 +23674,139 @@ export interface operations {
                             /** @description Number of assets in the row beyond the ones listed in assets */
                             moreCount: number;
                         }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SustainController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sustain state and figures of the account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description First condition that holds, in this order: unsupported_currency (portfolio base currency is not BRL; every block is null), needs_spending_module (spending module off), needs_portfolio_module (investments module off), needs_portfolio_data (no holding), needs_spending_data (no transaction, only months older than the 3-month window, or no expense in the closed months), needs_closed_month (only the current month has transactions), ready. coverage is filled only when ready
+                         * @enum {string}
+                         */
+                        state: "unsupported_currency" | "needs_spending_module" | "needs_portfolio_module" | "needs_portfolio_data" | "needs_spending_data" | "needs_closed_month" | "ready";
+                        /** @description Annual withdrawal rate used, in basis points (400 = 4% a year) */
+                        rateBps: number;
+                        /**
+                         * @description Currency of every amount
+                         * @enum {string}
+                         */
+                        currency: "BRL";
+                        /** @description Portfolio side; null when the investments module is off or the currency is unsupported */
+                        portfolio: {
+                            /** @description Net worth used, in BRL minor units: every holder, every holding, emergency reserve and goal money included; the same total as GET /portfolio/overview. Holdings without a quote count as zero. 0 when the portfolio is empty */
+                            totalMinor: number;
+                            /** @description Reference date of the portfolio value, YYYY-MM-DD */
+                            asOf: string;
+                            /** @description Holdings without a quote, left out of the total (counted as zero) */
+                            missingQuotes: number;
+                            /** @description True when the portfolio has example (onboarding sample) holdings */
+                            hasSample: boolean;
+                        } | null;
+                        /** @description Income the portfolio sustains per month; null when the investments module is off or the portfolio is empty */
+                        sustainable: {
+                            /** @description Sustainable income per month = portfolio.totalMinor × rateBps ÷ 10000 ÷ 12, rounded down, in BRL minor units */
+                            monthlyMinor: number;
+                        } | null;
+                        /** @description Spending side; null when the spending module is off or the currency is unsupported */
+                        spending: {
+                            /** @description Monthly average expense (same as the emergency reserve in Goals), in BRL minor units; null without a closed month */
+                            averageMinor: number | null;
+                            /** @description Monthly average of the expense categories marked as fixed, same window, in BRL minor units; null without a closed month */
+                            fixedAverageMinor: number | null;
+                            /** @description Closed months used in both averages (up to the last 3 with transactions), oldest first */
+                            months: string[];
+                            /** @description True when the spending side has example (onboarding sample) accounts */
+                            hasSample: boolean;
+                            /** @description When only the current month has transactions: the first day of the next month (YYYY-MM-DD, account time zone), when the first month closes and the average appears; null otherwise */
+                            availableOn: string | null;
+                        } | null;
+                        /** @description Share of the expenses the portfolio sustains; filled only when state is ready */
+                        coverage: {
+                            /** @description sustainable.monthlyMinor × 10000 ÷ spending.averageMinor, rounded down; above 10000 when it covers more than 100% */
+                            totalBps: number;
+                            /** @description sustainable.monthlyMinor × 10000 ÷ spending.fixedAverageMinor, rounded down; null when there is no fixed expense */
+                            fixedBps: number | null;
+                        } | null;
+                        /** @description Net worth that covers 100% of the average expense; null without a usable spending average */
+                        target: {
+                            /** @description Net worth whose sustainable income pays the average expense = spending.averageMinor × 12 × 10000 ÷ rateBps, rounded up */
+                            totalMinor: number;
+                            /** @description target.totalMinor − portfolio.totalMinor, never negative; null when the investments module is off */
+                            remainingMinor: number | null;
+                        } | null;
+                        /** @description Income actually received in the last closed months; null when the investments module is off or the currency is unsupported */
+                        income: {
+                            /**
+                             * @description ready (6 to 12 closed months of history), short_history (1 to 5: only totalMinor, no average nor share), no_history (no closed month since the first imported operation or recorded income)
+                             * @enum {string}
+                             */
+                            state: "ready" | "short_history" | "no_history";
+                            /** @description Closed months counted, up to 12, from the first month with any imported operation or recorded income (account time zone) */
+                            months: number;
+                            /** @description Month, YYYY-MM */
+                            fromMonth: string | null;
+                            /** @description Month, YYYY-MM */
+                            toMonth: string | null;
+                            /** @description Income received in the window, in BRL minor units. Per month, the imported income operations net of withheld tax; in a month without any, the income estimated from the position on the ex-date (gross). Same rule as the monthly review. Null in no_history */
+                            totalMinor: number | null;
+                            /** @description totalMinor ÷ months, rounded down; null unless state is ready */
+                            monthlyAverageMinor: number | null;
+                            /** @description monthlyAverageMinor × 10000 ÷ spending.fixedAverageMinor, rounded down; null unless state is ready, without a fixed expense average or with the spending module off */
+                            fixedCoverageBps: number | null;
+                            /** @description Monthly average of the Groceries system category (same average as the month summary, same 3-month window as spending.months), in BRL minor units; null when it is zero, there is no closed month or the spending module is off */
+                            groceriesAverageMinor: number | null;
+                            /** @description totalMinor ÷ groceriesAverageMinor, rounded down; null unless state is ready or without groceriesAverageMinor */
+                            groceriesMonths: number | null;
+                            /** @description Income entries in another currency without a BRL amount, left out of totalMinor */
+                            excludedCount: number;
+                            /** @description Months with income, by source; a month without any income counts in neither */
+                            sources: {
+                                /** @description Months whose income came from imported operations */
+                                operations: number;
+                                /** @description Months whose income was estimated from the position on the ex-date */
+                                ledger: number;
+                            };
+                        } | null;
                     };
                 };
             };

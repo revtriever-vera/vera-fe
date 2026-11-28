@@ -83,6 +83,8 @@ import ptBRAdmin from './pt-BR/admin.json';
 import enAdmin from './en/admin.json';
 import ptBRAssistant from './pt-BR/assistant.json';
 import enAssistant from './en/assistant.json';
+import ptBRSustain from './pt-BR/sustain.json';
+import enSustain from './en/sustain.json';
 
 const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'common', ptBR: ptBRCommon, en: enCommon },
@@ -115,7 +117,8 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'billing', ptBR: ptBRBilling, en: enBilling },
     { name: 'summaries', ptBR: ptBRSummaries, en: enSummaries },
     { name: 'admin', ptBR: ptBRAdmin, en: enAdmin },
-    { name: 'assistant', ptBR: ptBRAssistant, en: enAssistant }
+    { name: 'assistant', ptBR: ptBRAssistant, en: enAssistant },
+    { name: 'sustain', ptBR: ptBRSustain, en: enSustain }
 ];
 
 describe('paridade de chaves entre os namespaces de tradução', () => {
