@@ -4,8 +4,11 @@ const STEP_PATHS: Readonly<Record<string, string>> = {
     modules: PENDING_PATHS.modules,
     explain: PENDING_PATHS.modules,
     target: PENDING_PATHS.targets,
-    goal: PENDING_PATHS.cuts
+    goal: PENDING_PATHS.cuts,
+    'portfolio.target': PENDING_PATHS.targets
 };
+
+const PORTFOLIO_PENDING_PREFIX: string = 'portfolio.';
 
 const MORE_PORTFOLIO_STEPS: ReadonlySet<string> = new Set<string>(['b3Movement', 'extBroker', 'cryptoExchange', 'cryptoPrint']);
 
@@ -22,6 +25,7 @@ export function pendingPathOf(key: string): string {
     if (SPENDING_STEPS.includes(step)) {
         return PENDING_PATHS.connections;
     }
-    const portfolio: boolean = PORTFOLIO_STEPS.includes(step) || MORE_PORTFOLIO_STEPS.has(step);
+    const portfolio: boolean =
+        PORTFOLIO_STEPS.includes(step) || MORE_PORTFOLIO_STEPS.has(step) || step.startsWith(PORTFOLIO_PENDING_PREFIX);
     return portfolio ? PENDING_PATHS.portfolio : PENDING_PATHS.modules;
 }

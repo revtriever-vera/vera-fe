@@ -1468,6 +1468,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding/conversation/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a file to the onboarding conversation
+         * @description The script decides what to do with the file at the current step. A B3 Excel (Negociação or Movimentação) or an exchange CSV is read directly, without a language model. A PDF or image is never sent to the model on the first try: the answer asks for the permission of that file, and the front sends the same file again with modelConsent=true after "Permitir este envio". What was read comes back as a `review` card ("foi isso que eu vi"), kept as an investment import preview for 30 minutes; nothing goes to the portfolio before CONFIRM_IMPORT. An investment file with the module off is answered with "Ligar Investimentos e ler", which sends the same file again with enableModule. The file is discarded as soon as it is read and never stored. A read by the model counts in the monthly AI limit of the account and in the 30 reads per hour, like POST /investment-imports/preview.
+         */
+        post: operations["OnboardingConversationController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/assets": {
         parameters: {
             query?: never;
@@ -14507,7 +14527,50 @@ export interface operations {
                                         text: string;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                        type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "ENABLE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        fromFile?: boolean;
+                                        typed?: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIGURE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_SOURCES";
+                                        sources: ("b3" | "ext" | "crypto" | "bank")[];
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BROKER";
+                                        /** @enum {string} */
+                                        broker: "avenue" | "inter" | "nomad" | "xp" | "btg" | "c6" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_EXCHANGE";
+                                        /** @enum {string} */
+                                        exchange: "binance" | "coinbase" | "mb" | "selfcustody" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_IMPORT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "BANK_FIXED";
+                                        issuer: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TARGET";
+                                        /** @enum {string} */
+                                        choice: "now" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -14596,6 +14659,36 @@ export interface operations {
                     spending?: boolean;
                     /** @description TEXT only: what the person typed, up to 1000 characters */
                     text?: string;
+                    /** @description CONSENT only: `false` declines sending the file to the model. `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true */
+                    allow?: boolean;
+                    /**
+                     * @description ENABLE_MODULE and CONFIGURE_MODULE only: the module
+                     * @enum {string}
+                     */
+                    module?: "portfolio" | "spending";
+                    /** @description ENABLE_MODULE only: `true` is never sent here: "Ligar e ler" sends the same file again to POST /onboarding/conversation/files with enableModule */
+                    fromFile?: boolean;
+                    /** @description CONFIGURE_MODULE only: `true` configures the module now; `false` leaves it for later (or declines the file offer) */
+                    now?: boolean;
+                    /** @description PICK_SOURCES only: where the investments are (`b3`, `ext`, `crypto`, `bank`); empty for "none of these" */
+                    sources?: ("b3" | "ext" | "crypto" | "bank")[];
+                    /**
+                     * @description PICK_BROKER only: the broker abroad, or `other`
+                     * @enum {string}
+                     */
+                    broker?: "avenue" | "inter" | "nomad" | "xp" | "btg" | "c6" | "other";
+                    /**
+                     * @description PICK_EXCHANGE only: the exchange, `selfcustody` for an own wallet, or `other`
+                     * @enum {string}
+                     */
+                    exchange?: "binance" | "coinbase" | "mb" | "selfcustody" | "other";
+                    /** @description BANK_FIXED only: issuer of the title just registered with POST /fixed-income/titles, as typed in the form */
+                    issuer?: string;
+                    /**
+                     * @description TARGET only: define the target allocation `now` or `later`
+                     * @enum {string}
+                     */
+                    choice?: "now" | "later";
                 };
             };
         };
@@ -14677,7 +14770,50 @@ export interface operations {
                                         text: string;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                        type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "ENABLE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        fromFile?: boolean;
+                                        typed?: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIGURE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_SOURCES";
+                                        sources: ("b3" | "ext" | "crypto" | "bank")[];
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BROKER";
+                                        /** @enum {string} */
+                                        broker: "avenue" | "inter" | "nomad" | "xp" | "btg" | "c6" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_EXCHANGE";
+                                        /** @enum {string} */
+                                        exchange: "binance" | "coinbase" | "mb" | "selfcustody" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_IMPORT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "BANK_FIXED";
+                                        issuer: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TARGET";
+                                        /** @enum {string} */
+                                        choice: "now" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -14769,6 +14905,343 @@ export interface operations {
             };
             /** @description The action does not fit the current step (onboarding.action_out_of_step) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description CONFIRM_IMPORT only: the review expired in the instant between the check and the commit (preview.expired); a review already expired is answered in the conversation instead */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingConversationController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description The file the person sent: B3 Excel, exchange CSV, PDF or image (PNG, JPEG, HEIC, WEBP), up to 10 MB
+                     */
+                    file: string;
+                    /**
+                     * @description Send `true` when the person pressed "Permitir este envio" for this same file. Without it, a PDF or image is never sent to the model: the answer asks for the permission. Valid only for the file the conversation asked about
+                     * @enum {string}
+                     */
+                    modelConsent?: "true" | "false";
+                    /**
+                     * @description Send the module when the person pressed "Ligar Investimentos e ler" for this same file: the module is turned on and the file is read
+                     * @enum {string}
+                     */
+                    enableModule?: "portfolio" | "spending";
+                };
+            };
+        };
+        responses: {
+            /** @description The conversation after the file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The onboarding conversation, one per account
+                         */
+                        conversationId: string;
+                        /**
+                         * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                         * @enum {string}
+                         */
+                        status: "active" | "paused" | "done";
+                        /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                        step: string;
+                        /** @description Steps still ahead, for the "Continuar configuração" card */
+                        remainingSteps: number;
+                        /** @description Modules of the account, as in GET /auth/me */
+                        modules: {
+                            /** @description Investments module on */
+                            portfolio: boolean;
+                            /** @description Spending module on */
+                            spending: boolean;
+                        };
+                        /** @description What was left for later, one item per step that was not done */
+                        pending: {
+                            /** @description Stable id of the pending item, such as `setup.sources` */
+                            key: string;
+                            /** @description Name of the pending item, as shown on the dashboard card */
+                            label: string;
+                        }[];
+                        /** @description The whole conversation, oldest first */
+                        messages: {
+                            /**
+                             * Format: uuid
+                             * @description Message id
+                             */
+                            id: string;
+                            /**
+                             * @description Who wrote it: Vera, the person, or a system note about something that happened outside the chat
+                             * @enum {string}
+                             */
+                            role: "vera" | "person" | "system";
+                            /** @description Text of the message; paragraphs are separated by a blank line */
+                            text: string;
+                            /**
+                             * Format: date-time
+                             * @description When it was written (ISO 8601)
+                             */
+                            createdAt: string;
+                            /** @description Present on the messages of the script; absent on free questions */
+                            payload?: {
+                                /** @description Answer buttons under the message */
+                                chips?: {
+                                    /** @description Stable id of the button, such as `modules.portfolio` */
+                                    id: string;
+                                    /** @description Text of the button */
+                                    label: string;
+                                    /** @description True for the secondary option, drawn with less weight */
+                                    quiet?: boolean;
+                                    /** @description Body to send to POST /onboarding/conversation/actions when the button is pressed */
+                                    action: {
+                                        /** @enum {string} */
+                                        type: "CHOOSE_MODULES";
+                                        portfolio: boolean;
+                                        spending: boolean;
+                                        typed?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TEXT";
+                                        text: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "ENABLE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        fromFile?: boolean;
+                                        typed?: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIGURE_MODULE";
+                                        /** @enum {string} */
+                                        module: "portfolio" | "spending";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_SOURCES";
+                                        sources: ("b3" | "ext" | "crypto" | "bank")[];
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BROKER";
+                                        /** @enum {string} */
+                                        broker: "avenue" | "inter" | "nomad" | "xp" | "btg" | "c6" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_EXCHANGE";
+                                        /** @enum {string} */
+                                        exchange: "binance" | "coinbase" | "mb" | "selfcustody" | "other";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_IMPORT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "BANK_FIXED";
+                                        issuer: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TARGET";
+                                        /** @enum {string} */
+                                        choice: "now" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
+                                    };
+                                }[];
+                                /** @description Card drawn under the message; the fields besides `type` depend on the card */
+                                card?: {
+                                    /**
+                                     * @description Which card the front draws under the message
+                                     * @enum {string}
+                                     */
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                };
+                                /** @description True only on the last message, while its buttons or card can still be used */
+                                open: boolean;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description The multipart field `file` is missing (file.required) or a field is invalid (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot run the onboarding (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The file is larger than 10 MB (file.too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 60 files in an hour for the account, more than 30 files read by the model in an hour, or the monthly AI limit of the account was reached (usage.cap_reached): a read by the model counts in the limit, the B3 Excel and the exchange CSV do not */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No language model is configured (model.unavailable); the B3 Excel and the exchange CSV work without it */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

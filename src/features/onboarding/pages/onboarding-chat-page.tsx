@@ -57,7 +57,14 @@ export function OnboardingChatPage(): ReactElement {
     }
     return (
         <Frame>
-            <OnboardingChat conversation={data} busy={chat.busy} error={chat.error} onAction={chat.act} />
+            <OnboardingChat
+                conversation={data}
+                busy={chat.busy}
+                error={chat.error}
+                picker={chat.picker}
+                onFile={chat.sendFile}
+                onAction={chat.act}
+            />
         </Frame>
     );
 }

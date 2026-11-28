@@ -5,6 +5,7 @@ import { i18n } from '@/shared/lib/i18n';
 import ptBROnboarding from '@/shared/lib/i18n/resources/pt-BR/onboarding.json';
 import enOnboarding from '@/shared/lib/i18n/resources/en/onboarding.json';
 import { problem } from '../../../../test/fixtures/auth';
+import { FileTooLargeError } from './file-too-large-error';
 import { isAlreadyClosed, onboardingErrorMessage } from './onboarding-error-message';
 
 const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status: number }>> = {
@@ -12,7 +13,12 @@ const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status:
     'onboarding.action_out_of_step': { key: 'errorOutOfStep', status: 409 },
     'onboarding.sample_unavailable': { key: 'errorSampleUnavailable', status: 409 },
     'onboarding.sample_failed': { key: 'errorSampleFailed', status: 500 },
-    'core.too_many_attempts': { key: 'errorTooManyAttempts', status: 429 }
+    'core.too_many_attempts': { key: 'errorTooManyAttempts', status: 429 },
+    'file.too_large': { key: 'errorFileTooLarge', status: 413 },
+    'file.required': { key: 'errorFileMissing', status: 400 },
+    'model.unavailable': { key: 'errorModelUnavailable', status: 503 },
+    'preview.expired': { key: 'errorReviewExpired', status: 410 },
+    'usage.cap_reached': { key: 'errorAiCapReached', status: 402 }
 };
 
 describe('onboardingErrorMessage', () => {
@@ -28,6 +34,12 @@ describe('onboardingErrorMessage', () => {
 
         expect(onboardingErrorMessage(t, new ApiError(problem('x.y', 500)))).toBe(ptBROnboarding.errorGeneric);
         expect(onboardingErrorMessage(t, new Error('rede'))).toBe(ptBROnboarding.errorGeneric);
+    });
+
+    it('avisa o limite de tamanho quando a tela barra o arquivo antes de enviar', () => {
+        expect(onboardingErrorMessage(i18n.getFixedT('pt-BR', 'onboarding'), new FileTooLargeError('grande.pdf'))).toBe(
+            ptBROnboarding.errorFileTooLarge
+        );
     });
 
     it('nunca expõe o detalhe técnico', () => {
