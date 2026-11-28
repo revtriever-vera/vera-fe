@@ -1273,7 +1273,7 @@ export interface paths {
         };
         /**
          * Current onboarding state
-         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume.
+         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume. `script` tells where the onboarding conversation stands (status, steps ahead and pending items) without opening the conversation.
          */
         get: operations["OnboardingController_current"];
         put?: never;
@@ -13195,6 +13195,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -13378,6 +13397,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -13503,6 +13541,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -13652,6 +13709,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -13799,6 +13875,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -13922,6 +14017,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -14045,6 +14159,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -14216,6 +14349,25 @@ export interface operations {
                             /** @description True when a sample data provider is registered */
                             available: boolean;
                         };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What was left for later, one item per step that was not done */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item, as shown on the dashboard card */
+                                label: string;
+                            }[];
+                        } | null;
                     };
                 };
             };

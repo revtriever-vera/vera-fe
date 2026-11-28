@@ -5,6 +5,7 @@ import { AppShell } from '@/app/layouts/app-shell';
 import { APP_NAV_ITEMS, navItemsFor } from '@/app/layouts/app-nav';
 import { useModules } from '@/app/providers/use-modules';
 import { SampleDataBanner } from '@/shared/ui/sample-data-banner';
+import { PendingSetupCard } from '@/features/onboarding/components/pending-setup-card';
 import { ResumeCard } from '@/features/onboarding/components/resume-card';
 
 function AppLayout(): ReactElement {
@@ -14,6 +15,7 @@ function AppLayout(): ReactElement {
             <AppBillingBanner />
             <SampleDataBanner />
             <ResumeCard />
+            <PendingSetupCard />
             <Outlet />
         </AppShell>
     );

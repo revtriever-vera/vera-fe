@@ -59,9 +59,10 @@
   },
   "delete": {
     "title": "Delete the conversation?",
-    "body": "The questions and answers are gone for good.",
+    "body": "The questions and answers are gone for good. Your account setup is not deleted.",
     "confirm": "Delete conversation",
-    "failed": "I couldn't delete the conversation."
+    "failed": "I couldn't delete the conversation.",
+    "bodyWithSetup": "The questions and answers are gone for good. The setup history stays here, and your account setup is not deleted."
   },
   "errors": {
     "generic": "I couldn't send the question. Try again.",

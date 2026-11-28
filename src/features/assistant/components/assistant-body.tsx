@@ -6,6 +6,7 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { capResetsAt, assistantErrorMessage } from '../lib/assistant-error-message';
+import { hasFreeMessages } from '../lib/script-messages';
 import type { AssistantChat } from '../lib/use-assistant-chat';
 import { AssistantMessages } from './assistant-messages';
 import { AssistantSuggestions } from './assistant-suggestions';
@@ -60,11 +61,8 @@ export function AssistantBody({ chat, path }: AssistantBodyProps): ReactElement 
     }
     return (
         <div className="flex flex-col gap-4">
-            {chat.messages.length === 0 ? (
-                <AssistantSuggestions path={path} disabled={chat.busy} onPick={chat.send} />
-            ) : (
-                <AssistantMessages messages={chat.messages} onRetry={chat.send} />
-            )}
+            {chat.messages.length === 0 ? null : <AssistantMessages messages={chat.messages} onRetry={chat.send} />}
+            {hasFreeMessages(chat.messages) ? null : <AssistantSuggestions path={path} disabled={chat.busy} onPick={chat.send} />}
             {chat.sendError === null ? null : <SendFailure error={chat.sendError} />}
         </div>
     );
