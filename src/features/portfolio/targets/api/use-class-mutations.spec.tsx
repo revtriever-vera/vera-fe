@@ -23,7 +23,8 @@ const EXPECTED_KEYS: unknown[] = [
     portfolioKeys.overview(),
     portfolioKeys.concentration(),
     portfolioKeys.classes(),
-    portfolioKeys.classDetails()
+    portfolioKeys.classDetails(),
+    portfolioKeys.evolution()
 ];
 
 function invalidatedKeys(spy: MockInstance): unknown[] {
