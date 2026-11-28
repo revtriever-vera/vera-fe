@@ -1479,7 +1479,7 @@ export interface paths {
         put?: never;
         /**
          * Send a file to the onboarding conversation
-         * @description The script decides what to do with the file at the current step. A B3 Excel (Negociação or Movimentação) or an exchange CSV is read directly, without a language model. A PDF or image is never sent to the model on the first try: the answer asks for the permission of that file, and the front sends the same file again with modelConsent=true after "Permitir este envio". What was read comes back as a `review` card ("foi isso que eu vi"), kept as an investment import preview for 30 minutes; nothing goes to the portfolio before CONFIRM_IMPORT. An investment file with the module off is answered with "Ligar Investimentos e ler", which sends the same file again with enableModule. The file is discarded as soon as it is read and never stored. A read by the model counts like POST /investment-imports/preview: 30 per hour per account.
+         * @description The script decides what to do with the file at the current step. A B3 Excel (Negociação or Movimentação) or an exchange CSV is read directly, without a language model. A PDF or image is never sent to the model on the first try: the answer asks for the permission of that file, and the front sends the same file again with modelConsent=true after "Permitir este envio". What was read comes back as a `review` card ("foi isso que eu vi"), kept as an investment import preview for 30 minutes; nothing goes to the portfolio before CONFIRM_IMPORT. An investment file with the module off is answered with "Ligar Investimentos e ler", which sends the same file again with enableModule. The file is discarded as soon as it is read and never stored. A read by the model counts in the monthly AI limit of the account and in the 30 reads per hour, like POST /investment-imports/preview.
          */
         post: operations["OnboardingConversationController_receive"];
         delete?: never;
@@ -15064,7 +15064,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description More than 60 files in an hour for the account, more than 30 files read by the model in an hour, or the AI limit of the month was reached */
+            /** @description More than 60 files in an hour for the account, more than 30 files read by the model in an hour, or the monthly AI limit of the account was reached (usage.cap_reached): a read by the model counts in the limit, the B3 Excel and the exchange CSV do not */
             429: {
                 headers: {
                     [name: string]: unknown;

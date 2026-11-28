@@ -18,7 +18,8 @@ const ERROR_KEYS: Readonly<Record<string, OnboardingKey>> = {
     'file.too_large': 'errorFileTooLarge',
     'file.required': 'errorFileMissing',
     'model.unavailable': 'errorModelUnavailable',
-    'preview.expired': 'errorReviewExpired'
+    'preview.expired': 'errorReviewExpired',
+    'usage.cap_reached': 'errorAiCapReached'
 };
 
 export function isAlreadyClosed(error: Error): boolean {
