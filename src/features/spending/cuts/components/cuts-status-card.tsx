@@ -8,6 +8,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { IncomeModeDialog } from '../../components/income-mode-dialog';
 import type { CutsResponse } from '../../types';
+import { formatRateBps } from '../../lib/format-bps';
 import { contributionAmount } from '../lib/contribution-link';
 import { cutsStatusView, type CutsStatusView } from '../lib/cuts-status-text';
 import { formatWhole } from '../lib/format-reais';
@@ -67,6 +68,9 @@ function StatusBody({ view, cuts }: { readonly view: CutsStatusView; readonly cu
     return (
         <div className="flex flex-col gap-1">
             {view.labelKey === null ? null : <span className="text-sm font-medium text-content-muted">{t(view.labelKey)}</span>}
+            {view.goalBps === null ? null : (
+                <p className="text-lg font-bold text-content">{t('status.goalLine', { rate: formatRateBps(view.goalBps, locale) })}</p>
+            )}
             {view.amountMinor === null || view.tone === null ? null : (
                 <span className={cn('numeric text-3xl font-extrabold', VALUES[view.tone])}>{formatWhole(view.amountMinor, locale)}</span>
             )}

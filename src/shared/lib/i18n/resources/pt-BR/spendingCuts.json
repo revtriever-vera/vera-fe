@@ -22,6 +22,8 @@
     "exceedsFlexible": "Mais do que todos os gastos flexíveis somados. Para essa meta, seria preciso rever algum gasto fixo ou a renda.",
     "goalMet": "Você guardou mais do que a meta. Esse valor pode ir direto para Onde aportar.",
     "noIncome": "Sem renda registrada neste mês, não dá para calcular a meta.",
+    "noIncomeWithGoal": "Sem renda registrada neste mês, ainda não dá para calcular quanto guardar. Informe a renda para ver o valor.",
+    "goalLine": "Sua meta: guardar {{rate}} da renda",
     "defineIncome": "Definir a renda",
     "contribution": "Ir para Onde aportar"
   },
