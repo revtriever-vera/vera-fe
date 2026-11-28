@@ -12,7 +12,7 @@
     "total": "In the last {{months}} months you received {{amount}} in income.",
     "short_one": "Last month you received {{amount}} in income. It is too early for an average.",
     "short_other": "In the last {{count}} months you received {{amount}} in income. It is too early for an average.",
-    "none": "Send the B3 Movimentação report to see your income"
+    "none": "Send the B3 Movements report to see your income"
   },
   "pending": {
     "portfolio": "I need your portfolio to tell how much of your expenses it already pays.",
@@ -27,24 +27,25 @@
     "description": "Where each number comes from, with today's values.",
     "close": "Close",
     "sustainable": {
-      "heading": "Income your investments support",
+      "heading": "What your investments can pay",
       "formula": "Net worth × {{rate}} a year ÷ 12 months",
       "netWorth": "Net worth on {{date}}",
-      "monthly": "Income per month",
+      "monthly": "Per month",
       "reserve": "The emergency reserve and the money in goals count in the net worth, as in the Overview total.",
       "missingQuotes_one": "{{count}} holding without a quote was left out of the total.",
       "missingQuotes_other": "{{count}} holdings without a quote were left out of the total."
     },
     "spending": {
       "heading": "Your expenses",
-      "formula": "Income per month ÷ monthly average expense",
+      "formula": "Amount per month ÷ monthly average expense",
       "window_one": "Average of {{from}}, the last closed month.",
       "window_other": "Average of the last {{count}} closed months, {{from}} to {{to}}.",
       "average": "Average expense",
       "fixedAverage": "Average fixed expense",
       "coverage": "Share of expenses",
       "fixedCoverage": "Share of fixed expenses",
-      "fixedNote": "Fixed expenses are the categories marked as fixed in the Month summary. The percentage rounds down."
+      "fixedNote": "Fixed expenses are the categories marked as fixed in the Month summary.",
+      "rounding": "The percentage rounds down."
     },
     "income": {
       "heading": "Income",

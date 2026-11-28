@@ -19,15 +19,13 @@ export function SustainReady({ sustain, coverage }: SustainReadyProps): ReactEle
     return (
         <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-                <p className="numeric text-xl font-extrabold tracking-tight text-balance">
+                <p className="text-xl font-extrabold tracking-tight text-balance">
                     {t('ready.headline', { percent: formatFloorPercent(coverage.totalBps, locale) })}
                 </p>
-                <p className="numeric text-sm text-content-muted">{t('ready.detail', { income, expense })}</p>
+                <p className="text-sm text-content-muted">{t('ready.detail', { income, expense })}</p>
             </div>
             {coverage.fixedBps === null ? null : (
-                <p className="numeric text-sm text-content">
-                    {t('ready.fixed', { percent: formatFloorPercent(coverage.fixedBps, locale) })}
-                </p>
+                <p className="text-sm text-content">{t('ready.fixed', { percent: formatFloorPercent(coverage.fixedBps, locale) })}</p>
             )}
             <SustainIncomeLine income={sustain.income} currency={sustain.currency} />
         </div>

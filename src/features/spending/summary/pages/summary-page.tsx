@@ -61,8 +61,8 @@ function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary,
     }
     return (
         <div className="flex flex-col gap-4">
-            <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
             {topSlot}
+            <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
             <SummaryKpis summary={summary} onChangeIncome={onChangeIncome} />
             {renderSummary?.(summary.month)}
             <RecurringSummaryCard />

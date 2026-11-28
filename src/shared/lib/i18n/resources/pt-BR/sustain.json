@@ -44,7 +44,8 @@
       "fixedAverage": "Média dos gastos fixos",
       "coverage": "Parte dos gastos",
       "fixedCoverage": "Parte dos fixos",
-      "fixedNote": "Fixos são as categorias marcadas como fixas no Resumo do mês. A porcentagem arredonda para baixo."
+      "fixedNote": "Fixos são as categorias marcadas como fixas no Resumo do mês.",
+      "rounding": "A porcentagem arredonda para baixo."
     },
     "income": {
       "heading": "Proventos",

@@ -42,5 +42,5 @@ export function SustainIncomeLine({ income, currency }: SustainIncomeLineProps):
         ) : null;
     }
     const amount: string = formatWholeMoney(income.totalMinor ?? 0, currency, locale);
-    return <p className="numeric text-sm text-content">{incomeSentence(t, income, amount)}</p>;
+    return <p className="text-sm text-content">{incomeSentence(t, income, amount)}</p>;
 }

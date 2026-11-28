@@ -17,7 +17,7 @@ function PendingMessage({ text, action }: { readonly text: string; readonly acti
     const { canEdit } = useRole();
     return (
         <div className="flex flex-col items-start gap-3">
-            <p className="numeric text-base font-semibold text-balance">{text}</p>
+            <p className="text-base font-semibold text-pretty">{text}</p>
             {canEdit ? action : null}
         </div>
     );

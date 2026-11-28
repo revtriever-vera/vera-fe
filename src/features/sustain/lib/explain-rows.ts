@@ -88,7 +88,11 @@ export function spendingBlock(context: ExplainContext, spending: SustainSpending
             { label: t('explain.spending.coverage'), value: formatFloorPercent(coverage.totalBps, context.locale) },
             ...optionalRow(t('explain.spending.fixedCoverage'), percentOrNull(context, coverage.fixedBps))
         ],
-        notes: [t('explain.spending.window', { count: spending.months.length, ...window }), t('explain.spending.fixedNote')]
+        notes: [
+            t('explain.spending.window', { count: spending.months.length, ...window }),
+            ...(coverage.fixedBps === null ? [] : [t('explain.spending.fixedNote')]),
+            t('explain.spending.rounding')
+        ]
     };
 }
 

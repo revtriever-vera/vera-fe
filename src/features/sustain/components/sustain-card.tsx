@@ -42,9 +42,8 @@ function ExplanationTrigger({ sustain, sustainable }: { readonly sustain: Sustai
     return (
         <div>
             <Button
-                variant="ghost"
+                variant="secondary"
                 size="sm"
-                className="-ms-3"
                 onClick={(): void => {
                     setOpen(true);
                 }}
