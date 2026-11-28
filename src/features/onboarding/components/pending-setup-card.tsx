@@ -2,17 +2,19 @@ import type { ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ListChecks, X } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { pendingPathOf } from '../lib/pending-path';
+import { pendingLinkOf } from '../lib/pending-path';
 import { usePendingSetup, type PendingSetup } from '../lib/use-pending-setup';
-import type { ConversationPending } from '../types';
+import type { ConversationPending, PendingLink } from '../types';
 
 function PendingRow({ item }: { readonly item: ConversationPending }): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
+    const link: PendingLink = pendingLinkOf(item.key);
     return (
         <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-accent/20 py-2 first:border-t-0">
             <span className="text-sm text-content">{item.label}</span>
             <Link
-                to={pendingPathOf(item.key)}
+                to={link.to}
+                search={link.search}
                 aria-label={t('pendingCardResolveLabel', { item: item.label })}
                 className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-accent-strong underline-offset-2 hover:underline"
             >

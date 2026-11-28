@@ -110,8 +110,8 @@
   "empty": {
     "noTransactionsTitle": "No transactions imported",
     "noTransactionsDescription": "With 3 months of statements, Vera finds what repeats.",
-    "viewerDescription": "Ask someone who edits the account to connect the banks or import a statement.",
-    "connect": "Connect banks",
+    "viewerDescription": "Ask someone who edits the account to turn on automatic sync or import a statement.",
+    "connect": "Turn on automatic sync",
     "import": "Import statement",
     "noSeriesTitle": "Nothing repeated in the last 13 months",
     "noSeriesDescription": "When a charge repeats, it shows up here for you to confirm.",

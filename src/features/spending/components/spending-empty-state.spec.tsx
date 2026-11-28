@@ -12,7 +12,7 @@ describe('SpendingEmptyState', () => {
         renderInRouter(<SpendingEmptyState />, { sample: sampleControls() });
 
         expect(await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Conectar bancos' })).toHaveAttribute('href', '/settings/banks');
+        expect(screen.getByRole('link', { name: 'Ligar a sincronização automática' })).toHaveAttribute('href', '/settings/banks');
         expect(screen.getByRole('link', { name: 'Importar extrato' })).toHaveAttribute('href', '/settings/banks?import=true');
         expect(screen.getByRole('button', { name: 'Explorar com dados de exemplo' })).toBeInTheDocument();
     });
@@ -23,6 +23,6 @@ describe('SpendingEmptyState', () => {
         await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' });
 
         expect(screen.queryByRole('button', { name: 'Explorar com dados de exemplo' })).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Conectar bancos' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ligar a sincronização automática' })).toBeInTheDocument();
     });
 });

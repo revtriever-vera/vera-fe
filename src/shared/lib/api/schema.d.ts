@@ -1459,7 +1459,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -1479,7 +1479,7 @@ export interface paths {
         put?: never;
         /**
          * Send a file to the onboarding conversation
-         * @description The script decides what to do with the file at the current step. A B3 Excel (Negociação or Movimentação) or an exchange CSV is read directly, without a language model. A PDF or image is never sent to the model on the first try: the answer asks for the permission of that file, and the front sends the same file again with modelConsent=true after "Permitir este envio". What was read comes back as a `review` card ("foi isso que eu vi"), kept as an investment import preview for 30 minutes; nothing goes to the portfolio before CONFIRM_IMPORT. An investment file with the module off is answered with "Ligar Investimentos e ler", which sends the same file again with enableModule. The file is discarded as soon as it is read and never stored. A read by the model counts in the monthly AI limit of the account and in the 30 reads per hour, like POST /investment-imports/preview.
+         * @description The script decides what to do with the file at the current step. A B3 Excel (Negociação or Movimentação) or an exchange CSV is read directly, without a language model. A bank OFX or CSV at the statement step is read directly and saved at once through the statement import (its preview and its commit), in the account the preview suggests or in a new account named after the bank chosen; the answer says how many transactions were saved and how many are uncategorized. A PDF or image is never sent to the model on the first try: the answer asks for the permission of that file, and the front sends the same file again with modelConsent=true after "Permitir este envio". What the model read comes back as a `review` card ("foi isso que eu vi"), kept as a preview for 30 minutes; nothing goes to the portfolio before CONFIRM_IMPORT, and nothing goes to the spending before CONFIRM_STATEMENT. A file of a module that is off is answered with "Ligar Investimentos e ler" or "Ligar Gastos e ler", which sends the same file again with enableModule. The file is discarded as soon as it is read and never stored. A read by the model counts in the monthly AI limit of the account and in the 30 reads per hour, like POST /investment-imports/preview and POST /spending/imports/preview.
          */
         post: operations["OnboardingConversationController_receive"];
         delete?: never;
@@ -14570,7 +14570,34 @@ export interface operations {
                                         choice: "now" | "later";
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
+                                        type: "SPEND_PATH";
+                                        /** @enum {string} */
+                                        path: "pluggy" | "statement" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BANK";
+                                        /** @enum {string} */
+                                        bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CREDENTIALS_SAVED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_STATEMENT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "REVIEW_UNCATEGORIZED";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "GOAL";
+                                        goalBps: (number) | null;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -14668,7 +14695,7 @@ export interface operations {
                     module?: "portfolio" | "spending";
                     /** @description ENABLE_MODULE only: `true` is never sent here: "Ligar e ler" sends the same file again to POST /onboarding/conversation/files with enableModule */
                     fromFile?: boolean;
-                    /** @description CONFIGURE_MODULE only: `true` configures the module now; `false` leaves it for later (or declines the file offer) */
+                    /** @description CONFIGURE_MODULE: `true` configures the module now; `false` leaves it for later (or declines the file offer). REVIEW_UNCATEGORIZED: `true` opens the review of the uncategorized transactions after the script; `false` leaves it as a pending item */
                     now?: boolean;
                     /** @description PICK_SOURCES only: where the investments are (`b3`, `ext`, `crypto`, `bank`); empty for "none of these" */
                     sources?: ("b3" | "ext" | "crypto" | "bank")[];
@@ -14689,6 +14716,18 @@ export interface operations {
                      * @enum {string}
                      */
                     choice?: "now" | "later";
+                    /**
+                     * @description SPEND_PATH only: `pluggy` (Sincronização automática), `statement` (Mandar o extrato) or `later`
+                     * @enum {string}
+                     */
+                    path?: "pluggy" | "statement" | "later";
+                    /**
+                     * @description PICK_BANK only: the bank of the statement, or `otherbank`
+                     * @enum {string}
+                     */
+                    bank?: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
+                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves nothing */
+                    goalBps?: (number) | null;
                 };
             };
         };
@@ -14813,7 +14852,34 @@ export interface operations {
                                         choice: "now" | "later";
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
+                                        type: "SPEND_PATH";
+                                        /** @enum {string} */
+                                        path: "pluggy" | "statement" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BANK";
+                                        /** @enum {string} */
+                                        bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CREDENTIALS_SAVED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_STATEMENT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "REVIEW_UNCATEGORIZED";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "GOAL";
+                                        goalBps: (number) | null;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -14927,7 +14993,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description CONFIRM_IMPORT only: the review expired in the instant between the check and the commit (preview.expired); a review already expired is answered in the conversation instead */
+            /** @description CONFIRM_IMPORT or CONFIRM_STATEMENT only: the review expired in the instant between the check and the commit (preview.expired, imports.preview_expired); a review already expired is answered in the conversation instead */
             410: {
                 headers: {
                     [name: string]: unknown;
@@ -14965,7 +15031,7 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description The file the person sent: B3 Excel, exchange CSV, PDF or image (PNG, JPEG, HEIC, WEBP), up to 10 MB
+                     * @description The file the person sent: B3 Excel, exchange CSV, bank OFX or CSV, PDF or image (PNG, JPEG, HEIC, WEBP), up to 10 MB
                      */
                     file: string;
                     /**
@@ -14974,7 +15040,7 @@ export interface operations {
                      */
                     modelConsent?: "true" | "false";
                     /**
-                     * @description Send the module when the person pressed "Ligar Investimentos e ler" for this same file: the module is turned on and the file is read
+                     * @description Send the module when the person pressed "Ligar Investimentos e ler" or "Ligar Gastos e ler" for this same file: the module is turned on and the file is read
                      * @enum {string}
                      */
                     enableModule?: "portfolio" | "spending";
@@ -15102,7 +15168,34 @@ export interface operations {
                                         choice: "now" | "later";
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_BANK" | "NO_FILE" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL";
+                                        type: "SPEND_PATH";
+                                        /** @enum {string} */
+                                        path: "pluggy" | "statement" | "later";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PICK_BANK";
+                                        /** @enum {string} */
+                                        bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CREDENTIALS_SAVED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_STATEMENT";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "REVIEW_UNCATEGORIZED";
+                                        now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "GOAL";
+                                        goalBps: (number) | null;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -15216,7 +15309,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description More than 60 files in an hour for the account, more than 30 files read by the model in an hour, or the monthly AI limit of the account was reached (usage.cap_reached): a read by the model counts in the limit, the B3 Excel and the exchange CSV do not */
+            /** @description More than 60 files in an hour for the account, more than 30 files read by the model in an hour, or the monthly AI limit of the account was reached (usage.cap_reached): a read by the model counts in the limit, the B3 Excel, the exchange CSV and the bank OFX or CSV do not */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -15240,7 +15333,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No language model is configured (model.unavailable); the B3 Excel and the exchange CSV work without it */
+            /** @description No language model is configured (model.unavailable, imports.model_unavailable); the B3 Excel, the exchange CSV and the bank OFX or CSV work without it */
             503: {
                 headers: {
                     [name: string]: unknown;

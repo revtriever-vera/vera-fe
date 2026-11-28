@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pendingPathOf } from './pending-path';
+import { pendingLinkOf, pendingPathOf } from './pending-path';
 
 describe('pendingPathOf', () => {
     it.each([
@@ -12,6 +12,13 @@ describe('pendingPathOf', () => {
         ['setup.spendPath', '/spending/connections'],
         ['setup.statement', '/spending/connections'],
         ['setup.pluggySecret', '/spending/connections'],
+        ['setup.pluggyWidget', '/spending/connections'],
+        ['setup.statementBank', '/spending/connections'],
+        ['spending.transactions', '/spending/connections'],
+        ['spending.statement', '/spending/connections'],
+        ['spending.statementFormat', '/spending/connections'],
+        ['spending.uncategorized', '/spending/transactions'],
+        ['spending.somethingNew', '/spending/connections'],
         ['setup.goal', '/spending/cuts'],
         ['setup.unknownStep', '/settings/modules'],
         ['portfolio.target', '/portfolio/targets'],
@@ -28,5 +35,15 @@ describe('pendingPathOf', () => {
         ['portfolio.noteManual', '/portfolio/assets']
     ])('%s leva a %s', (key: string, path: string) => {
         expect(pendingPathOf(key)).toBe(path);
+    });
+});
+
+describe('pendingLinkOf', () => {
+    it('as transações sem categoria abrem a lista filtrada', () => {
+        expect(pendingLinkOf('spending.uncategorized')).toEqual({ to: '/spending/transactions', search: { uncategorized: true } });
+    });
+
+    it('as outras pendências levam só ao caminho', () => {
+        expect(pendingLinkOf('spending.statement')).toEqual({ to: '/spending/connections' });
     });
 });

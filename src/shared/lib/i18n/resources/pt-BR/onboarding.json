@@ -85,7 +85,20 @@
   "pendingCardDismiss": "Dispensar",
   "errorFileTooLarge": "Esse arquivo passa de 10 MB. Mande um menor ou divida por período.",
   "errorFileMissing": "O arquivo não chegou. Envie de novo.",
-  "errorModelUnavailable": "A leitura desse formato está fora do ar agora. O Excel da B3 e o CSV da exchange continuam funcionando.",
+  "errorModelUnavailable": "A leitura desse formato está fora do ar agora. O Excel da B3, o CSV da exchange e o OFX ou CSV do banco continuam funcionando.",
   "errorReviewExpired": "Essa leitura venceu. Mande o arquivo de novo que eu leio na hora.",
-  "errorAiCapReached": "Você chegou ao limite de IA do mês, então não consigo ler esse formato agora. O Excel da B3 e o CSV da exchange continuam funcionando."
+  "errorAiCapReached": "Você chegou ao limite de IA do mês, então não consigo ler esse formato agora. O Excel da B3 e o CSV da exchange continuam funcionando.",
+  "statementTransactions": "Transações",
+  "statementOutflow": "Saídas",
+  "statementInflow": "Entradas",
+  "statementPeriod": "De {{start}} a {{end}}",
+  "statementPeriodDay": "Em {{day}}",
+  "statementSampleLabel": "Algumas transações que eu li",
+  "statementDate": "Data",
+  "statementDescription": "Descrição",
+  "statementAmount": "Valor",
+  "statementMore_one": "E mais {{count}} transação no arquivo.",
+  "statementMore_other": "E mais {{count}} transações no arquivo.",
+  "statementPagesNotRead_one": "{{count}} página ficou sem leitura.",
+  "statementPagesNotRead_other": "{{count}} páginas ficaram sem leitura."
 }

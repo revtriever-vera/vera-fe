@@ -288,7 +288,7 @@ describe('ConnectionsPage: idioma e ambiente', () => {
         renderRouterAt('/settings/banks');
 
         expect(await screen.findByRole('region', { name: 'Your credentials' })).toBeInTheDocument();
-        expect(screen.getByRole('region', { name: 'Meu Pluggy step by step' })).toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Automatic sync step by step' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Test and connect' })).toBeInTheDocument();
     });
 });

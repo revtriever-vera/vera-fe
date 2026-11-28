@@ -100,7 +100,7 @@
       "use": "Usar {{suggested}}",
       "spendLabel": "Quanto você gasta por mês?",
       "spendHint": "Ainda não há gastos importados. A Vera multiplica este valor pelos meses escolhidos.",
-      "connect": "Conectar bancos",
+      "connect": "Ligar a sincronização automática",
       "loadError": "Não foi possível calcular a sugestão. Informe o valor do objetivo.",
       "changed": "Sua média de gastos mudou para {{average}}. Reserva sugerida: {{suggested}}.",
       "update": "Atualizar o valor"

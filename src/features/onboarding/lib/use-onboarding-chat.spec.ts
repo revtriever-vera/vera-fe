@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { conversation } from '../../../../test/fixtures/onboarding';
-import { leavesChat, resendIntentOf } from './use-onboarding-chat';
+import { conversation, message } from '../../../../test/fixtures/onboarding';
+import { uncategorizedChips } from '../../../../test/fixtures/onboarding-spending';
+import { leavesChat, opensUncategorizedReview, resendIntentOf } from './use-onboarding-chat';
 
 describe('leavesChat', () => {
     it('sai para o painel ao pausar ou ao pedir o painel', () => {
@@ -26,5 +27,24 @@ describe('resendIntentOf', () => {
         expect(resendIntentOf({ type: 'CONSENT', allow: false })).toBeNull();
         expect(resendIntentOf({ type: 'ENABLE_MODULE', module: 'spending' })).toBeNull();
         expect(resendIntentOf({ type: 'CONFIRM_IMPORT' })).toBeNull();
+    });
+});
+
+describe('opensUncategorizedReview', () => {
+    const chosen = (status: 'done' | 'active', spending: boolean): ReturnType<typeof conversation> =>
+        conversation({
+            status,
+            modules: { portfolio: false, spending },
+            messages: [message('vera', 'Li.', { chips: [...uncategorizedChips(2)] }), message('person', 'Revisar as 2 agora')]
+        });
+
+    it('abre a revisão ao ir para o painel com o roteiro concluído', () => {
+        expect(opensUncategorizedReview(chosen('done', true), { type: 'GO_DASHBOARD' })).toBe(true);
+    });
+
+    it('não abre no meio do roteiro, sem Gastos ou em outra ação', () => {
+        expect(opensUncategorizedReview(chosen('active', true), { type: 'GO_DASHBOARD' })).toBe(false);
+        expect(opensUncategorizedReview(chosen('done', false), { type: 'GO_DASHBOARD' })).toBe(false);
+        expect(opensUncategorizedReview(chosen('done', true), { type: 'SKIP' })).toBe(false);
     });
 });

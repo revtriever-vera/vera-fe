@@ -17,7 +17,9 @@ const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status:
     'file.too_large': { key: 'errorFileTooLarge', status: 413 },
     'file.required': { key: 'errorFileMissing', status: 400 },
     'model.unavailable': { key: 'errorModelUnavailable', status: 503 },
+    'imports.model_unavailable': { key: 'errorModelUnavailable', status: 503 },
     'preview.expired': { key: 'errorReviewExpired', status: 410 },
+    'imports.preview_expired': { key: 'errorReviewExpired', status: 410 },
     'usage.cap_reached': { key: 'errorAiCapReached', status: 402 }
 };
 

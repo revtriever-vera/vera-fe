@@ -4,9 +4,10 @@ import { cn } from '@/shared/lib/cn';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Table, type TableColumn } from '@/shared/ui/table';
-import { readReviewCard, type ReviewCardFields, type ReviewPosition } from '../../lib/card-fields';
+import { isStatementReview, readReviewCard, type ReviewCardFields, type ReviewPosition } from '../../lib/card-fields';
 import { formatReviewQuantity } from '../../lib/review-quantity';
 import type { MessageCardProps } from './card-props';
+import { StatementReviewCard } from './statement-review-card';
 
 const TABLE_WIDTH: string = 'min-w-0';
 
@@ -48,7 +49,7 @@ function Footnotes({ fields }: { readonly fields: ReviewCardFields }): ReactElem
     );
 }
 
-export function ReviewCard({ card, open }: MessageCardProps): ReactElement {
+function PositionsReviewCard({ card, open }: MessageCardProps): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
     const fields: ReviewCardFields = readReviewCard(card);
     const columns: readonly TableColumn<ReviewPosition>[] = useColumns();
@@ -64,4 +65,8 @@ export function ReviewCard({ card, open }: MessageCardProps): ReactElement {
             <Footnotes fields={fields} />
         </div>
     );
+}
+
+export function ReviewCard(props: MessageCardProps): ReactElement {
+    return isStatementReview(props.card) ? <StatementReviewCard {...props} /> : <PositionsReviewCard {...props} />;
 }

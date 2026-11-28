@@ -2,8 +2,9 @@ import { useNavigate, type UseNavigateResult } from '@tanstack/react-router';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
 import { useConversationAction } from '../api/use-conversation-action.mutation';
 import { useOnboardingConversation } from '../api/use-onboarding-conversation.query';
-import { CONVERSATION_STATUS, type ConversationAction, type OnboardingConversation } from '../types';
+import { CONVERSATION_STATUS, PENDING_PATHS, type ConversationAction, type OnboardingConversation } from '../types';
 import { exitPathFor } from './exit-path';
+import { choseReviewNow } from './review-choice';
 import { useConversationFiles, type ConversationFiles, type FileIntent } from './use-conversation-files';
 import { useFilePicker, type FilePicker } from './use-file-picker';
 
@@ -40,9 +41,24 @@ export function resendIntentOf(action: ConversationAction): FileIntent | null {
     return null;
 }
 
+export function opensUncategorizedReview(after: OnboardingConversation, action: ConversationAction): boolean {
+    return action.type === 'GO_DASHBOARD' && after.status === CONVERSATION_STATUS.done && after.modules.spending && choseReviewNow(after);
+}
+
+function useExit(): (after: OnboardingConversation, action: ConversationAction) => void {
+    const navigate: UseNavigateResult<string> = useNavigate();
+    return (after: OnboardingConversation, action: ConversationAction): void => {
+        if (opensUncategorizedReview(after, action)) {
+            void navigate({ to: PENDING_PATHS.transactions, search: { uncategorized: true } });
+            return;
+        }
+        void navigate({ to: exitPathFor(after.modules) });
+    };
+}
+
 function useActionSender(query: UseQueryResult<OnboardingConversation>, files: ConversationFiles): ActionSender {
     const mutation: UseMutationResult<OnboardingConversation, Error, ConversationAction> = useConversationAction();
-    const navigate: UseNavigateResult<string> = useNavigate();
+    const exit: (after: OnboardingConversation, action: ConversationAction) => void = useExit();
     const send = (action: ConversationAction): void => {
         const before: OnboardingConversation | undefined = query.data;
         files.discard();
@@ -50,7 +66,7 @@ function useActionSender(query: UseQueryResult<OnboardingConversation>, files: C
         mutation.mutate(action, {
             onSuccess: (after: OnboardingConversation): void => {
                 if (leavesChat(before, after, action)) {
-                    void navigate({ to: exitPathFor(after.modules) });
+                    exit(after, action);
                 }
             }
         });

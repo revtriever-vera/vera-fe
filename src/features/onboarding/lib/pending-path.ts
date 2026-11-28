@@ -1,11 +1,23 @@
-import { PENDING_KEY_PREFIX, PENDING_PATHS, PORTFOLIO_STEPS, SPENDING_STEPS } from '../types';
+import {
+    PENDING_KEY_PREFIX,
+    PENDING_PATHS,
+    PORTFOLIO_STEPS,
+    SPENDING_PENDING_PREFIX,
+    SPENDING_STEPS,
+    UNCATEGORIZED_PENDING_KEY,
+    type PendingLink
+} from '../types';
 
 const STEP_PATHS: Readonly<Record<string, string>> = {
     modules: PENDING_PATHS.modules,
     explain: PENDING_PATHS.modules,
     target: PENDING_PATHS.targets,
     goal: PENDING_PATHS.cuts,
-    'portfolio.target': PENDING_PATHS.targets
+    'portfolio.target': PENDING_PATHS.targets,
+    'spending.transactions': PENDING_PATHS.connections,
+    'spending.statement': PENDING_PATHS.connections,
+    'spending.statementFormat': PENDING_PATHS.connections,
+    [UNCATEGORIZED_PENDING_KEY]: PENDING_PATHS.transactions
 };
 
 const PORTFOLIO_PENDING_PREFIX: string = 'portfolio.';
@@ -22,10 +34,15 @@ export function pendingPathOf(key: string): string {
     if (known !== undefined) {
         return known;
     }
-    if (SPENDING_STEPS.includes(step)) {
+    if (SPENDING_STEPS.includes(step) || step.startsWith(SPENDING_PENDING_PREFIX)) {
         return PENDING_PATHS.connections;
     }
     const portfolio: boolean =
         PORTFOLIO_STEPS.includes(step) || MORE_PORTFOLIO_STEPS.has(step) || step.startsWith(PORTFOLIO_PENDING_PREFIX);
     return portfolio ? PENDING_PATHS.portfolio : PENDING_PATHS.modules;
+}
+
+export function pendingLinkOf(key: string): PendingLink {
+    const to: string = pendingPathOf(key);
+    return key === UNCATEGORIZED_PENDING_KEY ? { to, search: { uncategorized: true } } : { to };
 }

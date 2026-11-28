@@ -70,7 +70,7 @@
     "other": "Other account"
   },
   "sources": {
-    "pluggy": "Open Finance (Meu Pluggy)",
+    "pluggy": "Automatic sync (Meu Pluggy)",
     "file": "Bank file",
     "ofx": "OFX statement",
     "csv": "CSV statement",
@@ -96,10 +96,10 @@
   },
   "emptyState": {
     "title": "No spending here yet",
-    "description": "Connect your banks through Meu Pluggy or import a bank statement. From then on, spending arrives already categorized.",
-    "connect": "Connect banks",
+    "description": "Turn on automatic sync through Meu Pluggy or import a bank statement. From then on, spending arrives already categorized.",
+    "connect": "Turn on automatic sync",
     "import": "Import statement",
-    "viewerDescription": "Ask whoever edits the account to connect the banks or import a statement."
+    "viewerDescription": "Ask whoever edits the account to turn on automatic sync or import a statement."
   },
   "flexibility": {
     "toggleLabel": "Nature of {{name}}: {{state}}",

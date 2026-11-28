@@ -150,7 +150,10 @@ describe('objetivos: criar a reserva', () => {
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
         await user.type(await within(dialog).findByLabelText('Quanto você gasta por mês?'), '5200');
         expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('31.200,00');
-        expect(within(dialog).getByRole('link', { name: 'Conectar bancos' })).toHaveAttribute('href', '/spending/connections');
+        expect(within(dialog).getByRole('link', { name: 'Ligar a sincronização automática' })).toHaveAttribute(
+            'href',
+            '/spending/connections'
+        );
         await user.click(within(dialog).getByRole('radio', { name: '3 meses' }));
         expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('15.600,00');
     });

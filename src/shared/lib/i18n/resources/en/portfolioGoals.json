@@ -100,7 +100,7 @@
       "use": "Use {{suggested}}",
       "spendLabel": "How much do you spend per month?",
       "spendHint": "No spending imported yet. Vera multiplies this amount by the months you chose.",
-      "connect": "Connect banks",
+      "connect": "Turn on automatic sync",
       "loadError": "Could not calculate the suggestion. Enter the goal amount.",
       "changed": "Your average spending changed to {{average}}. Suggested reserve: {{suggested}}.",
       "update": "Update the amount"

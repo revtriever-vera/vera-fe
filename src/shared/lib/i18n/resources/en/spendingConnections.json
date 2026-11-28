@@ -1,12 +1,12 @@
 {
   "page": {
-    "intro": "Your statements arrive through Open Finance using your own free Meu Pluggy account, or from a file exported by your bank.",
+    "intro": "Your spending arrives through automatic sync, with your own free Meu Pluggy account, or from a file exported from your bank.",
     "loading": "Loading connections",
     "loadError": "Could not load the connections.",
     "retry": "Try again"
   },
   "tutorial": {
-    "title": "Meu Pluggy step by step",
+    "title": "Automatic sync step by step",
     "intro": "About 10 to 15 minutes, just once. Check each step as you go.",
     "show": "Show the steps",
     "hide": "Hide the steps",
@@ -125,8 +125,8 @@
     }
   },
   "banks": {
-    "title": "Connected banks",
-    "intro": "Banks connected through Meu Pluggy.",
+    "title": "Banks in automatic sync",
+    "intro": "Banks that automatic sync brings through Meu Pluggy.",
     "empty": "No bank connected yet.",
     "emptyHint": "Paste the Item IDs in the credentials form to connect your banks.",
     "unknownBank": "Bank",
@@ -179,5 +179,17 @@
   "trust": {
     "openSource": "The code is open: you can check what is done with the credentials, or run everything on your own server.",
     "privacy": "Your bank password never goes through Vera. Access is read-only."
+  },
+  "script": {
+    "lockLine": "Sent encrypted straight to Vera's vault. It never shows in the conversation, in the history or to support, and you can delete it in Settings › Banks.",
+    "submit": "Save securely",
+    "widgetHint": "The Pluggy window opens right here. Sign in with your Meu Pluggy account.",
+    "widgetAction": "Open Meu Pluggy",
+    "widgetOpening": "Opening…",
+    "widgetOpen": "Sign in with your Meu Pluggy account in the Pluggy window.",
+    "widgetSaving": "Registering your banks…",
+    "widgetReopen": "Open again",
+    "widgetClosedTitle": "The window closed before you signed in",
+    "widgetClosedDetail": "Open it again whenever you like, or send the statement."
   }
 }
