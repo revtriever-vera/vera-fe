@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 import { env } from '@/shared/config/env';
+import { cn } from '@/shared/lib/cn';
 
 function LegalLink({ href, children }: { readonly href: string; readonly children?: ReactNode }): ReactElement {
     if (href === '') {
@@ -13,9 +14,9 @@ function LegalLink({ href, children }: { readonly href: string; readonly childre
     );
 }
 
-export function LegalNote(): ReactElement {
+export function LegalNote({ className }: { readonly className?: string }): ReactElement {
     return (
-        <p className="mt-5 text-xs leading-normal text-content-muted">
+        <p className={cn('mt-5 text-xs leading-normal text-content-muted', className)}>
             <Trans
                 i18nKey="legalNote"
                 ns="auth"
