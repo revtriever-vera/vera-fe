@@ -71,6 +71,15 @@
     "contributions": "Desde {{month}}, você aportou {{total}}.",
     "hint": "A tela se atualiza quando terminar."
   },
+  "preview": {
+    "title": "Sua evolução desde {{month}}",
+    "operations_one": "{{formatted}} operação importada",
+    "operations_other": "{{formatted}} operações importadas",
+    "contributed": "Aportado",
+    "today": "Hoje",
+    "building": "Montando sua evolução mês a mês…",
+    "open": "Ver a evolução"
+  },
   "empty": {
     "title": "Sua evolução começa nas suas operações",
     "description": "Importe a Negociação e a Movimentação da B3 para ver o patrimônio mês a mês desde a primeira operação.",

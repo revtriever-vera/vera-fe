@@ -14623,6 +14623,33 @@ export interface operations {
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
                                     /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
@@ -14904,6 +14931,33 @@ export interface operations {
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
+                                    /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
                                     /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
@@ -15220,6 +15274,33 @@ export interface operations {
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
+                                    /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
                                     /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}

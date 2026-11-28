@@ -71,6 +71,15 @@
     "contributions": "Since {{month}}, you contributed {{total}}.",
     "hint": "The screen updates when it is done."
   },
+  "preview": {
+    "title": "Your evolution since {{month}}",
+    "operations_one": "{{formatted}} operation imported",
+    "operations_other": "{{formatted}} operations imported",
+    "contributed": "Contributed",
+    "today": "Today",
+    "building": "Building your evolution month by month…",
+    "open": "See the evolution"
+  },
   "empty": {
     "title": "Your evolution starts with your operations",
     "description": "Import the B3 trading and movement statements to see your net worth month by month since the first operation.",
