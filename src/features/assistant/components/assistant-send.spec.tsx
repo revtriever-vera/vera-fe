@@ -46,6 +46,24 @@ function installBackend(finalTurn: TurnView): Backend {
     return backend;
 }
 
+function failWithCap(plan: 'free' | 'premium'): void {
+    server.use(
+        http.post('*/assistant/turns', (): Response =>
+            HttpResponse.json(
+                {
+                    type: 'usage.cap_reached',
+                    title: 'CapReachedError',
+                    status: 429,
+                    detail: 'cap',
+                    requestId: 'r',
+                    meta: { feature: 'ai', resetsAt: assistantUsage().resetsAt, plan }
+                },
+                { status: 429 }
+            )
+        )
+    );
+}
+
 async function ask(user: UserEvent, text: string): Promise<void> {
     await user.click(await screen.findByRole('button', { name: 'Perguntar à Vera' }));
     await user.type(await screen.findByRole('textbox', { name: 'Sua pergunta' }), `${text}{Enter}`);
@@ -74,26 +92,32 @@ describe('enviar uma pergunta', () => {
         });
     });
 
-    it('mostra o aviso de cota quando o teto estoura', async () => {
-        server.use(
-            http.post('*/assistant/turns', (): Response =>
-                HttpResponse.json(
-                    {
-                        type: 'usage.cap_reached',
-                        title: 'cap',
-                        status: 402,
-                        detail: 'cap',
-                        requestId: 'r',
-                        meta: { resetsAt: assistantUsage().resetsAt }
-                    },
-                    { status: 402 }
-                )
-            )
-        );
+    it('no Premium, o 429 de limite mostra a pausa até o mês virar', async () => {
+        failWithCap('premium');
         const user: UserEvent = userEvent.setup();
         renderSummaries(<AssistantLauncher />);
         await ask(user, 'Oi');
         expect(await screen.findByText('Perguntas pausadas até 1º de dezembro.')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Ver o Premium' })).not.toBeInTheDocument();
+    });
+
+    it('no Free, o 429 de limite diz que o limite acabou e mostra Ver o Premium', async () => {
+        failWithCap('free');
+        const user: UserEvent = userEvent.setup();
+        renderSummaries(<AssistantLauncher />, { billing: { plan: 'free' } });
+        await ask(user, 'Oi');
+        expect(await screen.findByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        expect(screen.getByText('Ele volta em 1º de dezembro. O Premium tem um limite maior.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver o Premium' })).toHaveAttribute('href', '/settings/plan');
+    });
+
+    it('no Free, quem não é Dono vê o pedido para falar com o Dono', async () => {
+        failWithCap('free');
+        const user: UserEvent = userEvent.setup();
+        renderSummaries(<AssistantLauncher />, { billing: { plan: 'free', canManage: false } });
+        await ask(user, 'Oi');
+        expect(await screen.findByText('Peça ao Dono da conta')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Ver o Premium' })).not.toBeInTheDocument();
     });
 });
 

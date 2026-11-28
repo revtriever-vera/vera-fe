@@ -8,6 +8,7 @@ import type { FeatureAccess, PaidFeature } from '@/shared/lib/billing/billing-ty
 import { useBilling } from '@/shared/lib/billing/use-billing';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
+import { AiLimitReached } from './ai-limit-reached';
 import { LockLine } from './lock-line';
 import { Loading, Skeleton } from './skeleton';
 
@@ -32,6 +33,9 @@ function PausedLine(): ReactElement {
     const billing: BillingState = useBilling();
     const locale: SupportedLocale = useLocale();
     const resetsAt: string | undefined = billing.usage?.resetsAt;
+    if (billing.plan === 'free') {
+        return <AiLimitReached resetsAt={resetsAt ?? null} />;
+    }
     const text: string = resetsAt === undefined ? t('lock.pausedNoDate') : t('lock.paused', { date: formatDayMonth(resetsAt, locale) });
     return <LockLine action="none">{text}</LockLine>;
 }

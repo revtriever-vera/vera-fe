@@ -2,10 +2,12 @@ import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { BillingState } from '@/shared/lib/billing/billing-context';
+import { capReachedOf, type CapReached } from '@/shared/lib/billing/cap-reached';
 import { formatDayMonth } from '@/shared/lib/billing/billing-dates';
 import { useBilling } from '@/shared/lib/billing/use-billing';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
+import { AiLimitReached } from '@/shared/ui/ai-limit-reached';
 import { Alert } from '@/shared/ui/alert';
 import { Loading, Skeleton, SkeletonText } from '@/shared/ui/skeleton';
 import { useAiConsent } from '../api/use-ai-consent.query';
@@ -43,6 +45,18 @@ function CardLoading({ kind, month }: { readonly kind: SummaryKind; readonly mon
     );
 }
 
+function FailureNotice({ error }: { readonly error: Error }): ReactElement {
+    const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
+    const locale: SupportedLocale = useLocale();
+    const billing: BillingState = useBilling();
+    const cap: CapReached | null = capReachedOf(error);
+    const resetsAt: string | null = cap?.resetsAt ?? billing.usage?.resetsAt ?? null;
+    if (cap?.plan === 'free') {
+        return <AiLimitReached resetsAt={resetsAt} />;
+    }
+    return <Alert title={summaryErrorMessage(t, error, resetsAt === null ? null : formatDayMonth(resetsAt, locale))} />;
+}
+
 function CardFailure({
     kind,
     month,
@@ -54,11 +68,9 @@ function CardFailure({
 }): ReactElement {
     const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
     const locale: SupportedLocale = useLocale();
-    const billing: BillingState = useBilling();
-    const resetDate: string | null = billing.usage === null ? null : formatDayMonth(billing.usage.resetsAt, locale);
     return (
         <SummaryShell title={summaryTitle(t, kind, month, locale)} description={summaryDescription(t, kind)}>
-            <Alert title={summaryErrorMessage(t, error, resetDate)} />
+            <FailureNotice error={error} />
         </SummaryShell>
     );
 }
