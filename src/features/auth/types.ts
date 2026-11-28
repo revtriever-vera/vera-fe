@@ -9,6 +9,7 @@ export type TotpVerification = paths['/auth/totp/verify']['post']['responses']['
 export type LoginProvider = SessionIdentity['loginProvider'];
 export type SessionRole = SessionIdentity['role'];
 export type SessionLocale = SessionIdentity['locale'];
+export type AccountModules = SessionIdentity['modules'];
 export type InvitePreview = paths['/invites/{token}']['get']['responses']['200']['content']['application/json'];
 export type OfferPreview = paths['/signup-links/{token}']['get']['responses']['200']['content']['application/json'];
 export type RedeemedOffer = paths['/billing/offer/redeem']['post']['responses']['200']['content']['application/json'];

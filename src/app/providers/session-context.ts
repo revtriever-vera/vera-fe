@@ -1,4 +1,4 @@
-import type { LoginProvider, SessionLocale, SessionRole } from '@/features/auth/types';
+import type { AccountModules, LoginProvider, SessionLocale, SessionRole } from '@/features/auth/types';
 
 export interface SessionUser {
     readonly id: string;
@@ -10,6 +10,7 @@ export interface SessionUser {
     readonly preferredLocale: SessionLocale | null;
     readonly loginProvider: LoginProvider;
     readonly companyName: string;
+    readonly modules: AccountModules | null;
 }
 
 export interface SessionContext {

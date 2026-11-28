@@ -13,9 +13,10 @@ import { PreferencesTab } from '@/features/account/pages/preferences-tab';
 import { PrivacyTab } from '@/features/account/pages/privacy-tab';
 import { MembersPage } from '@/features/members/pages/members-page';
 import { resolveSettingsTab } from '@/features/settings/lib/settings-tabs';
-import { useSettingsMode, type SettingsModeState } from '@/features/settings/lib/use-settings-mode';
+import { useSettingsContext, type SettingsContextState } from '@/features/settings/lib/use-settings-context';
 import { useTrackSettingsViewed } from '@/features/settings/lib/use-track-settings-viewed';
 import type { SettingsTabId } from '@/features/settings/types';
+import { ModulesTab } from '@/features/settings/modules/components/modules-tab';
 import { WhatsAppTab } from '@/features/whatsapp/components/whatsapp-tab';
 import { ConnectionsPage } from '@/features/spending/connections/pages/connections-page';
 import { SummariesPrivacyCard } from '@/features/summaries/components/summaries-privacy-card';
@@ -28,6 +29,7 @@ const TAB_CONTENT: Readonly<Record<SettingsTabId, () => ReactElement>> = {
     whatsapp: (): ReactElement => <WhatsAppTab />,
     calendar: (): ReactElement => <CalendarRoute />,
     banks: (): ReactElement => <ConnectionsPage />,
+    modules: (): ReactElement => <ModulesTab />,
     preferences: (): ReactElement => <PreferencesTab noticesSlot={<NoticePreferencesCard />} />,
     privacy: (): ReactElement => <PrivacyTab summariesSlot={<SummariesPrivacyCard />} />
 };
@@ -53,8 +55,8 @@ function CalendarRoute(): ReactElement {
 
 function SettingsTabRoute(): ReactElement | null {
     const { tab }: { tab: string } = Route.useParams();
-    const { mode, ready }: SettingsModeState = useSettingsMode();
-    const resolved: SettingsTabId = resolveSettingsTab(tab, { mode });
+    const { context, ready }: SettingsContextState = useSettingsContext();
+    const resolved: SettingsTabId = resolveSettingsTab(tab, context);
     useTrackSettingsViewed(resolved, ready);
     if (!ready) {
         return null;

@@ -264,6 +264,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn the investments and spending modules of the account on or off
+         * @description Owner or editor. A field left out keeps its current value. Turning a module off only hides it from the menu and screens: no data is deleted and its endpoints keep answering. At least one module must stay on. GET /auth/me carries the same `modules` object.
+         */
+        patch: operations["AccountController_updateModules"];
+        trace?: never;
+    };
     "/account": {
         parameters: {
             query?: never;
@@ -4352,6 +4372,13 @@ export interface operations {
                         loginProvider: "google" | "facebook";
                         /** @description Name of the current tenant */
                         companyName: string;
+                        /** @description Modules the account chose to use; a disabled module is only hidden, its data stays */
+                        modules: {
+                            /** @description Investments module (portfolio, allocation, imports of B3 and exchanges) is shown to the account */
+                            portfolio: boolean;
+                            /** @description Spending module (transactions, categories, budgets, bank statements) is shown to the account */
+                            spending: boolean;
+                        };
                     };
                 };
             };
@@ -4443,6 +4470,13 @@ export interface operations {
                         loginProvider: "google" | "facebook";
                         /** @description Name of the current tenant */
                         companyName: string;
+                        /** @description Modules the account chose to use; a disabled module is only hidden, its data stays */
+                        modules: {
+                            /** @description Investments module (portfolio, allocation, imports of B3 and exchanges) is shown to the account */
+                            portfolio: boolean;
+                            /** @description Spending module (transactions, categories, budgets, bank statements) is shown to the account */
+                            spending: boolean;
+                        };
                     };
                 };
             };
@@ -4528,6 +4562,10 @@ export interface operations {
                                 name: string;
                                 locale: string;
                                 timezone: string;
+                                modules: {
+                                    portfolio: boolean;
+                                    spending: boolean;
+                                };
                                 /** Format: date-time */
                                 createdAt: string;
                             };
@@ -4733,6 +4771,136 @@ export interface operations {
                 };
                 content: {
                     "application/zip": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AccountController_updateModules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Turn the investments module on or off; omitted keeps the current choice */
+                    portfolio?: boolean;
+                    /** @description Turn the spending module on or off; omitted keeps the current choice */
+                    spending?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Modules of the account after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Investments module (portfolio, allocation, imports of B3 and exchanges) is shown to the account */
+                        portfolio: boolean;
+                        /** @description Spending module (transactions, categories, budgets, bank statements) is shown to the account */
+                        spending: boolean;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot change the modules (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The change would leave both modules off (account.modules_empty) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
                         type: string;
                         /** @description Error class name */
@@ -29340,7 +29508,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Notice type code the person no longer receives */
+                        /** @description Notice type code the person no longer receives; several codes joined by a comma when the link came from a grouped e-mail */
                         type: string;
                     };
                 };

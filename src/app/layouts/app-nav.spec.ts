@@ -1,6 +1,6 @@
 import { PieChart } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { activeNavId, APP_NAV_ITEMS, type NavItem } from './app-nav';
+import { activeNavId, APP_NAV_ITEMS, navItemsFor, type NavItem } from './app-nav';
 
 const ITEMS: readonly NavItem[] = [
     { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart },
@@ -75,5 +75,26 @@ describe('grupo Carteira', () => {
     it('o menu tem só os dois grupos e nove itens', () => {
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set(['portfolio', 'spending']));
         expect(APP_NAV_ITEMS).toHaveLength(9);
+    });
+});
+
+describe('navItemsFor', () => {
+    function groups(items: readonly NavItem[]): ReadonlySet<NavItem['group']> {
+        return new Set(items.map((item: NavItem) => item.group));
+    }
+
+    it('com os dois módulos ligados mostra o menu inteiro', () => {
+        expect(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: true })).toEqual(APP_NAV_ITEMS);
+    });
+
+    it('tira o grupo do módulo desligado', () => {
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }))).toEqual(new Set(['portfolio']));
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }))).toEqual(new Set(['spending']));
+    });
+
+    it('mantém os itens sem grupo', () => {
+        const loose: NavItem = { id: 'loose', to: '/loose', labelKey: 'navPortfolioOverview', icon: PieChart };
+
+        expect(navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false })).toEqual([loose]);
     });
 });

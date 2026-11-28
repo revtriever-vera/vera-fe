@@ -10,7 +10,36 @@
     "whatsapp": "WhatsApp",
     "calendar": "Google Calendar",
     "banks": "Banks",
+    "modules": "Modules",
     "preferences": "Preferences",
     "privacy": "Data and privacy"
+  },
+  "modules": {
+    "title": "Modules",
+    "description": "Choose what shows up in the menu. Turning a module off only hides it: nothing is deleted and you can turn it back on anytime.",
+    "portfolio": {
+      "name": "Investments",
+      "description": "Portfolio, target portfolio, where to invest, goals and assets.",
+      "on": "Investments turned on",
+      "off": "Investments turned off",
+      "noticeTitle": "Investments is off",
+      "noticeDescription": "Turn it on to follow your portfolio, target portfolio and where to invest. Any data you already had is still saved.",
+      "turnOn": "Turn on Investments"
+    },
+    "spending": {
+      "name": "Spending",
+      "description": "Month summary, transactions, subscriptions and bills, and where to cut.",
+      "on": "Spending turned on",
+      "off": "Spending turned off",
+      "noticeTitle": "Spending is off",
+      "noticeDescription": "Turn it on to follow your transactions, subscriptions and where to cut. Any data you already had is still saved.",
+      "turnOn": "Turn on Spending"
+    },
+    "askEditor": "Ask an Owner or Editor to change this.",
+    "askEditorToTurnOn": "Ask an Owner or Editor to turn it on.",
+    "lastOn": "One module must stay on. Turn the other one on before turning this one off.",
+    "errors": {
+      "generic": "Unable to save. Check your connection and try again."
+    }
   }
 }

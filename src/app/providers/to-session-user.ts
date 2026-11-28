@@ -10,6 +10,7 @@ export interface IdentityFields {
     readonly preferredLocale: SessionUser['preferredLocale'];
     readonly loginProvider: SessionUser['loginProvider'];
     readonly companyName: string;
+    readonly modules?: NonNullable<SessionUser['modules']>;
 }
 
 export function toSessionUser(identity: IdentityFields): SessionUser {
@@ -22,6 +23,7 @@ export function toSessionUser(identity: IdentityFields): SessionUser {
         locale: identity.locale,
         preferredLocale: identity.preferredLocale,
         loginProvider: identity.loginProvider,
-        companyName: identity.companyName
+        companyName: identity.companyName,
+        modules: identity.modules ?? null
     };
 }

@@ -21,7 +21,8 @@ export type CurrencyCode = 'BRL' | 'USD';
 export type SpendingImportFormatName = 'ofx' | 'csv_nubank_card' | 'csv_nubank_account' | 'csv_generic';
 export type SpendingFlexibilityName = 'fixed' | 'flexible';
 export type SpendingRuleMatchName = 'description' | 'contains';
-export type SettingsTabName = 'plan' | 'integrations' | 'people' | 'whatsapp' | 'calendar' | 'banks' | 'preferences' | 'privacy';
+export type SettingsTabName =
+    'plan' | 'integrations' | 'people' | 'whatsapp' | 'calendar' | 'banks' | 'modules' | 'preferences' | 'privacy';
 export type SummaryKindName = 'month' | 'cuts' | 'portfolio';
 export type SummaryCardStateName = 'locked' | 'consent' | 'text';
 export type SummaryConsentSourceName = 'summary_card' | 'privacy_settings';
