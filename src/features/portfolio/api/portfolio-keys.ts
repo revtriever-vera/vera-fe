@@ -44,6 +44,7 @@ export const portfolioKeys: {
     fgcOf: (holder: string | undefined) => readonly ['portfolio', 'fgc', string];
     maturities: () => readonly ['portfolio', 'maturities'];
     realRates: () => readonly ['portfolio', 'real-rates'];
+    manualPrices: () => readonly ['portfolio', 'manual-prices'];
 } = {
     all: ['portfolio'] as const,
     settings: (): readonly ['portfolio', 'settings'] => [...portfolioKeys.all, 'settings'] as const,
@@ -79,5 +80,6 @@ export const portfolioKeys: {
     fgc: (): readonly ['portfolio', 'fgc'] => [...portfolioKeys.all, 'fgc'] as const,
     fgcOf: (holder: string | undefined): readonly ['portfolio', 'fgc', string] => [...portfolioKeys.fgc(), holder ?? ANY_HOLDER] as const,
     maturities: (): readonly ['portfolio', 'maturities'] => [...portfolioKeys.all, 'maturities'] as const,
-    realRates: (): readonly ['portfolio', 'real-rates'] => [...portfolioKeys.all, 'real-rates'] as const
+    realRates: (): readonly ['portfolio', 'real-rates'] => [...portfolioKeys.all, 'real-rates'] as const,
+    manualPrices: (): readonly ['portfolio', 'manual-prices'] => [...portfolioKeys.all, 'manual-prices'] as const
 };

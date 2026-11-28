@@ -2060,6 +2060,50 @@ export interface paths {
         patch: operations["PositionsController_update"];
         trace?: never;
     };
+    "/manual-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the prices entered by the account
+         * @description Returns the price the account entered for each asset, with its date and whether it is stale. A provider quote that is fresh still wins over these prices in the portfolio, so a price listed here is not always the one in use.
+         */
+        get: operations["ManualPricesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/manual-prices/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Enter or replace the price of an asset
+         * @description Stores the unit price and its date for the account, replacing the previous one. From then on the portfolio values the asset by this price (valueSource manual) unless a fresh provider quote exists, or the provider quote is stale and older than this price. A price in BRL for an asset in USD is converted by the latest PTAX on or before priceDate and stored in USD; the response carries the conversion. The price belongs to the account only and never feeds the shared quotes.
+         */
+        put: operations["ManualPricesController_save"];
+        post?: never;
+        /**
+         * Remove the price entered for an asset
+         * @description Removes the price the account entered. Without a provider quote the asset goes back to "no quote". Removing a price that does not exist also answers 204.
+         */
+        delete: operations["ManualPricesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/investment-imports/preview": {
         parameters: {
             query?: never;
@@ -21074,6 +21118,339 @@ export interface operations {
             };
         };
     };
+    ManualPricesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Prices entered by the account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Prices entered by the account, most recently changed first */
+                        data: {
+                            /**
+                             * Format: uuid
+                             * @description Catalog asset id
+                             */
+                            assetId: string;
+                            /** @description Unit price stored, decimal string in the currency of the asset */
+                            price: string;
+                            /** @description Currency of the stored price: always the currency of the asset (BRL or USD) */
+                            currency: string;
+                            /** @description Date of the price (YYYY-MM-DD) */
+                            priceDate: string;
+                            /** @description The price is older than 30 days (US, B3) or 7 days (crypto) */
+                            stale: boolean;
+                            /** @description How a price entered in BRL was converted to the currency of the asset; null when entered in the asset currency */
+                            conversion: {
+                                /** @description Price as entered, decimal string in fromCurrency */
+                                fromPrice: string;
+                                /** @description Currency the price was entered in (BRL) */
+                                fromCurrency: string;
+                                /** @description PTAX rate used: reais per unit of the asset currency, decimal string */
+                                rate: string;
+                                /** @description Date of the PTAX rate used (YYYY-MM-DD): the latest on or before priceDate */
+                                rateDate: string;
+                            } | null;
+                            /**
+                             * Format: date-time
+                             * @description Last change instant, ISO 8601
+                             */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ManualPricesController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Catalog asset id */
+                assetId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Unit price, decimal string greater than zero, up to 16 integer and 10 fractional digits, no sign or exponent */
+                    price: string;
+                    /**
+                     * @description Currency of the price: the currency of the asset, or BRL for an asset in USD (converted by the PTAX of the date)
+                     * @enum {string}
+                     */
+                    currency: "BRL" | "USD";
+                    /** @description Date of the price (YYYY-MM-DD): today or up to 365 days back, Brazil time zone; a future date is refused */
+                    priceDate: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Price stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Catalog asset id
+                         */
+                        assetId: string;
+                        /** @description Unit price stored, decimal string in the currency of the asset */
+                        price: string;
+                        /** @description Currency of the stored price: always the currency of the asset (BRL or USD) */
+                        currency: string;
+                        /** @description Date of the price (YYYY-MM-DD) */
+                        priceDate: string;
+                        /** @description The price is older than 30 days (US, B3) or 7 days (crypto) */
+                        stale: boolean;
+                        /** @description How a price entered in BRL was converted to the currency of the asset; null when entered in the asset currency */
+                        conversion: {
+                            /** @description Price as entered, decimal string in fromCurrency */
+                            fromPrice: string;
+                            /** @description Currency the price was entered in (BRL) */
+                            fromCurrency: string;
+                            /** @description PTAX rate used: reais per unit of the asset currency, decimal string */
+                            rate: string;
+                            /** @description Date of the PTAX rate used (YYYY-MM-DD): the latest on or before priceDate */
+                            rateDate: string;
+                        } | null;
+                        /**
+                         * Format: date-time
+                         * @description Last change instant, ISO 8601
+                         */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid payload, a future priceDate or one older than 365 days (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person does not allow changing the portfolio (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The asset does not exist (catalog.asset_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The asset is valued by an official source (manual-price.market_not_supported, Tesouro and CVM funds), the currency is neither the asset currency nor BRL (manual-price.currency_not_supported) or there is no PTAX rate to convert (manual-price.exchange_rate_missing) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ManualPricesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Catalog asset id */
+                assetId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Price removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person does not allow changing the portfolio (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     InvestmentImportsController_preview: {
         parameters: {
             query?: never;
@@ -22311,7 +22688,7 @@ export interface operations {
                             quantity: string | null;
                             /** @description Decimal places accepted in the quantity; null for fixed income */
                             quantityDecimals: number | null;
-                            /** @description Latest quote price, decimal string in priceCurrency; null for fixed income or without quote */
+                            /** @description Price used: the latest quote or the price entered by the account, decimal string in priceCurrency; null for fixed income or without price */
                             unitPrice: string | null;
                             /** @description Currency of the quote; null when unitPrice is null */
                             priceCurrency: string | null;
@@ -22325,11 +22702,11 @@ export interface operations {
                             /** @description Value in minor units of the base currency; 0 when the quote or the exchange rate is missing */
                             valueMinor: number;
                             /**
-                             * @description Where the value comes from: the quote provider or the fixed income curve
+                             * @description Where the value comes from: the quote provider, the fixed income curve, or manual for a price entered by the account (used when there is no provider quote, or the provider quote is stale and older than the entered price)
                              * @enum {string}
                              */
-                            valueSource: "brapi" | "finnhub" | "twelvedata" | "alphavantage" | "coingecko" | "tesouro_direto" | "cvm" | "curve_cdi" | "curve_pre" | "curve_ipca";
-                            /** @description Date of the quote, or the valuation date of the title (YYYY-MM-DD) */
+                            valueSource: "brapi" | "finnhub" | "twelvedata" | "alphavantage" | "coingecko" | "tesouro_direto" | "cvm" | "curve_cdi" | "curve_pre" | "curve_ipca" | "manual";
+                            /** @description Date of the quote or of the price entered by the account, or the valuation date of the title (YYYY-MM-DD) */
                             priceDate: string | null;
                             /** @description True when the holding is quoted in USD or its asset has exposure to the dollar */
                             dollarExposure: boolean;
@@ -22339,9 +22716,9 @@ export interface operations {
                             issuerGroupId: string | null;
                             /** @description Slug of the issuer of a fixed income title; null for positions and titles without issuer */
                             issuerId: string | null;
-                            /** @description No quote yet for an asset with quantity: value is 0 and a fetch was requested */
+                            /** @description No quote and no price entered for an asset with quantity: value is 0 and a fetch was requested */
                             missingQuote: boolean;
-                            /** @description The quote is older than the freshness window of its market */
+                            /** @description The price used is old: a quote past the freshness window of its market, or a price entered more than 30 days ago (US, B3) or 7 days ago (crypto) */
                             stale: boolean;
                             /** @description Fixed income valuation uses projected index days */
                             estimated: boolean;
@@ -22501,6 +22878,10 @@ export interface operations {
                             indexDataMissing: number;
                             /** @description Holdings that could not be converted for lack of exchange rate */
                             missingRates: number;
+                            /** @description Holdings with quantity valued by a price entered by the account (valueSource manual) */
+                            manualPrices: number;
+                            /** @description Part of totalMinor that comes from prices entered by the account, in minor units of the base currency */
+                            manualValueMinor: number;
                         };
                     };
                 };

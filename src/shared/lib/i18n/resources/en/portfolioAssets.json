@@ -235,7 +235,10 @@
     "estimated": "estimated",
     "matured": "matured",
     "missing_rate": "no exchange rate",
-    "grossQuote": "gross value · quote of {{date}}"
+    "grossQuote": "gross value · quote of {{date}}",
+    "manual": "price entered on {{date}}",
+    "manualUndated": "price you entered",
+    "manual_stale": "outdated price"
   },
   "classCell": {
     "label": "Class of {{symbol}}",
@@ -339,5 +342,41 @@
     "list": "Assets",
     "fixed-income": "Fixed income",
     "concentration": "Issuers and sectors"
+  },
+  "manualPrice": {
+    "enter": "Enter price",
+    "refresh": "Update",
+    "enterLabel": "Enter price of {{symbol}}",
+    "refreshLabel": "Update price of {{symbol}}",
+    "changeLabel": "Change the price of {{symbol}}",
+    "title": "Price of {{symbol}}",
+    "description": "The price of one unit, as your broker shows it. It counts until a quote arrives.",
+    "price": "Price per unit",
+    "pricePlaceholder": "230.10",
+    "currency": "Price currency",
+    "currencies": {
+      "USD": "US$",
+      "BRL": "R$"
+    },
+    "brlHint": "Vera converts it to US$ by the PTAX rate of the day.",
+    "date": "Price date",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "remove": "Delete price",
+    "removing": "Deleting…",
+    "screenshot": "Or send a screenshot from your broker",
+    "includes": "includes {{amount}} from prices you entered",
+    "errors": {
+      "priceRequired": "Enter the price.",
+      "priceInvalid": "Use a number greater than zero, such as 230.10.",
+      "dateRequired": "Choose the price date."
+    },
+    "toasts": {
+      "saved": "Price of {{symbol}} saved",
+      "saveFailed": "Unable to save the price",
+      "removed": "Price of {{symbol}} deleted",
+      "removeFailed": "Unable to delete the price"
+    }
   }
 }

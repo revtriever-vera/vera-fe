@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDate, formatDayMonthNumeric, formatIsoDate, formatMonthName, formatMonthYear, isSameLocalDay } from './date';
+import {
+    formatClock,
+    formatDate,
+    formatDayMonthNumeric,
+    formatIsoDate,
+    formatIsoDayMonth,
+    formatMonthName,
+    formatMonthYear,
+    isSameLocalDay
+} from './date';
 
 const SAME_INSTANT: Date = new Date('2026-01-15T14:30:00Z');
 
@@ -15,6 +24,13 @@ describe('formatDate', () => {
         const inEnglish: string = formatDate(SAME_INSTANT, 'en', 'America/Sao_Paulo');
         expect(inPortuguese).toBe('15/01/2026, 11:30');
         expect(inEnglish).toBe('1/15/26, 11:30 AM');
+    });
+});
+
+describe('formatIsoDayMonth', () => {
+    it('mostra dia e mês da data civil, sem deslocar pelo fuso', () => {
+        expect(formatIsoDayMonth('2026-11-28', 'pt-BR')).toBe('28/11');
+        expect(formatIsoDayMonth('2026-11-28', 'en')).toBe('11/28');
     });
 });
 

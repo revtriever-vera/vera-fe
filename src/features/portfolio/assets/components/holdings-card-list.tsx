@@ -4,6 +4,7 @@ import type { AssetClassView, HoldingView } from '../../types';
 import { AssetCell, QuantityOrTitle } from './asset-cell';
 import { ClassSelectCell } from './class-select-cell';
 import { HolderCell } from './holder-cell';
+import { hasManualPrice } from '../lib/manual-price';
 import { HoldingRowActions } from './holding-row-actions';
 import type { HoldingsListProps } from './holdings-list.types';
 import { QuantityCell } from './quantity-cell';
@@ -15,12 +16,21 @@ interface CardProps extends Omit<HoldingsListProps, 'holdings' | 'classes'> {
     readonly classes: readonly AssetClassView[];
 }
 
-function HoldingCard({ holding, classes, baseCurrency, onEdit, onCompleteIssuer, onRemove }: CardProps): ReactElement {
+function HoldingCard({
+    holding,
+    classes,
+    baseCurrency,
+    onEdit,
+    onCompleteIssuer,
+    onRemove,
+    onPrice,
+    pricedAssets
+}: CardProps): ReactElement {
     return (
         <li className="surface-card flex flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-2">
                 <AssetCell holding={holding} assetClass={classes.find((item: AssetClassView): boolean => item.id === holding.classId)} />
-                <ValueCell holding={holding} baseCurrency={baseCurrency} />
+                <ValueCell holding={holding} baseCurrency={baseCurrency} onPrice={onPrice} />
             </div>
             <ClassSelectCell holding={holding} classes={classes} />
             <HolderCell holding={holding} />
@@ -32,25 +42,23 @@ function HoldingCard({ holding, classes, baseCurrency, onEdit, onCompleteIssuer,
                 />
                 <SourceCell holding={holding} />
             </div>
-            <HoldingRowActions holding={holding} onEdit={onEdit} onRemove={onRemove} />
+            <HoldingRowActions
+                holding={holding}
+                onEdit={onEdit}
+                onRemove={onRemove}
+                onPrice={onPrice}
+                priced={hasManualPrice(holding, pricedAssets)}
+            />
         </li>
     );
 }
 
-export function HoldingsCardList({ holdings, classes, baseCurrency, onEdit, onCompleteIssuer, onRemove }: HoldingsListProps): ReactElement {
+export function HoldingsCardList({ holdings, ...rest }: HoldingsListProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     return (
         <ul aria-label={t('page.listLabel')} className="flex flex-col gap-3">
             {holdings.map((holding: HoldingView): ReactElement => (
-                <HoldingCard
-                    key={`${holding.kind}-${holding.id}`}
-                    holding={holding}
-                    classes={classes}
-                    baseCurrency={baseCurrency}
-                    onEdit={onEdit}
-                    onCompleteIssuer={onCompleteIssuer}
-                    onRemove={onRemove}
-                />
+                <HoldingCard key={`${holding.kind}-${holding.id}`} holding={holding} {...rest} />
             ))}
         </ul>
     );

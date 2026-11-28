@@ -12,12 +12,16 @@ import type { AssetClassView, BaseCurrency, ClassColorKey, HoldingView } from '.
 import { formatQuantity } from '../lib/format-quantity';
 import { unitLabelKey, type UnitLabelKey } from '../lib/unit-label';
 import { hasValue } from '../lib/wallet-totals';
+import { formatIsoDayMonth } from '@/shared/lib/format/date';
+import { isManualPrice, type PriceAction } from '../lib/manual-price';
+import { PriceActionButton, priceActionFor, type PriceHandler } from './price-action-button';
 
 export interface WalletItemProps {
     readonly holding: HoldingView;
     readonly assetClass: AssetClassView | undefined;
     readonly baseCurrency: BaseCurrency;
     readonly onRemove: (holding: HoldingView) => void;
+    readonly onPrice?: PriceHandler;
 }
 
 const FALLBACK_COLOR: ClassColorKey = 'c1';
@@ -38,15 +42,38 @@ function useDetail(holding: HoldingView, assetClass: AssetClassView | undefined)
     return `${className} · ${amount}`;
 }
 
-function QualityBadge({ holding }: { readonly holding: HoldingView }): ReactElement | null {
+function ManualBadge({ holding }: { readonly holding: HoldingView }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const locale: SupportedLocale = useLocale();
+    if (holding.stale) {
+        return <Badge tone="caution">{t('flags.manual_stale')}</Badge>;
+    }
+    const date: string | null = holding.priceDate === null ? null : formatIsoDayMonth(holding.priceDate, locale);
+    return <Badge tone="neutral">{date === null ? t('flags.manualUndated') : t('flags.manual', { date })}</Badge>;
+}
+
+function QualityBadge({ holding, onPrice }: { readonly holding: HoldingView; readonly onPrice?: PriceHandler }): ReactElement | null {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const action: PriceAction | null = priceActionFor(holding, onPrice);
+    const badge: ReactElement | null = isManualPrice(holding) ? <ManualBadge holding={holding} /> : null;
+    if (action !== null && onPrice !== undefined) {
+        return (
+            <>
+                {badge}
+                <PriceActionButton holding={holding} action={action} onPrice={onPrice} />
+            </>
+        );
+    }
+    if (badge !== null) {
+        return badge;
+    }
     if (holding.missingQuote) {
         return <Badge tone="caution">{t('wallet.noQuote')}</Badge>;
     }
     return holding.missingRate ? <Badge tone="caution">{t('wallet.noRate')}</Badge> : null;
 }
 
-export function WalletItem({ holding, assetClass, baseCurrency, onRemove }: WalletItemProps): ReactElement {
+export function WalletItem({ holding, assetClass, baseCurrency, onRemove, onPrice }: WalletItemProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const detail: string = useDetail(holding, assetClass);
     return (
@@ -66,7 +93,7 @@ export function WalletItem({ holding, assetClass, baseCurrency, onRemove }: Wall
                 ) : (
                     <span>{t('position.valueEmpty')}</span>
                 )}
-                <QualityBadge holding={holding} />
+                <QualityBadge holding={holding} onPrice={onPrice} />
             </span>
             <button
                 type="button"

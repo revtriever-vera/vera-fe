@@ -54,11 +54,14 @@
     "twelvedata": "Twelve Data",
     "alphavantage": "Alpha Vantage",
     "coingecko": "CoinGecko",
+    "mercadobitcoin": "Mercado Bitcoin",
     "tesouro_direto": "Tesouro Transparente",
     "cvm": "CVM (cota diária, valor bruto)",
     "curve_cdi": "Estimado na curva do CDI",
     "curve_pre": "Estimado na curva pré-fixada",
-    "curve_ipca": "Estimado na curva do IPCA+"
+    "curve_ipca": "Estimado na curva do IPCA+",
+    "manual": "Informado por você",
+    "unknown": "Outra fonte"
   },
   "types": {
     "fixed_income": "Renda fixa",
@@ -101,8 +104,10 @@
     "us": "Ações e REITs dos EUA: cotações via Finnhub.",
     "crypto": "Criptomoedas: cotações via CoinGecko.",
     "coingeckoLink": "Dados fornecidos pela CoinGecko",
+    "mercadobitcoin": "Criptomoedas: cotações via Mercado Bitcoin.",
     "exchange": "Câmbio: PTAX do Banco Central.",
     "treasury": "Tesouro Direto: Tesouro Transparente.",
+    "manual": "Preço informado por você: vale até chegar uma cotação.",
     "series": "Renda fixa: séries do Banco Central (CDI, Selic e IPCA).",
     "estimate": "Valores de renda fixa são estimativas e podem diferir do extrato."
   },
@@ -128,7 +133,10 @@
     "targetsMustSum100": "As metas precisam somar exatamente 100%.",
     "targetsIncomplete": "Informe a meta de todos os ativos da classe.",
     "contributionTargetsNotSet": "Defina a carteira-alvo antes de simular um aporte.",
-    "exchangeRateUnavailable": "O câmbio do dia não está disponível agora."
+    "exchangeRateUnavailable": "O câmbio do dia não está disponível agora.",
+    "manualPriceMarket": "Este ativo já tem preço oficial e não aceita preço informado.",
+    "manualPriceCurrency": "Informe o preço deste ativo em reais.",
+    "manualPriceRate": "Ainda não há câmbio para essa data. Escolha outra data ou informe em US$."
   },
   "concentration": {
     "loading": "Carregando a concentração da carteira",

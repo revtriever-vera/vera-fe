@@ -4,7 +4,7 @@ import { exchangeRate, fgcSimulation, positionView, previewResult, titleView } f
 import { emptyFgc, emptyMaturities, realRates } from '../../fixtures/fixed-income';
 import { sampleSuggestion } from '../../fixtures/contribution';
 import { investmentImportList } from '../../fixtures/investment-imports';
-import { defaultClasses, emptyConcentration, emptyHoldings, emptyOverview, portfolioSettings } from '../../fixtures/portfolio';
+import { defaultClasses, emptyConcentration, emptyHoldings, emptyOverview, manualPrice, portfolioSettings } from '../../fixtures/portfolio';
 
 export function portfolioHandlers(): RequestHandler[] {
     return [
@@ -28,6 +28,9 @@ export function portfolioHandlers(): RequestHandler[] {
         http.post('*/positions', () => HttpResponse.json(positionView(), { status: 201 })),
         http.get('*/positions/:id', () => HttpResponse.json(positionView())),
         http.patch('*/positions/:id', () => HttpResponse.json(positionView())),
+        http.get('*/manual-prices', () => HttpResponse.json({ data: [] })),
+        http.put('*/manual-prices/:assetId', () => HttpResponse.json(manualPrice())),
+        http.delete('*/manual-prices/:assetId', () => new HttpResponse(null, { status: 204 })),
         http.put('*/allocation/settings', async ({ request }) => {
             const patch: UpdatePortfolioSettings = (await request.json()) as UpdatePortfolioSettings;
             return HttpResponse.json(portfolioSettings(patch));
