@@ -18,6 +18,7 @@ export function onboardingState(overrides: Partial<OnboardingState> = {}): Onboa
         completedAt: null,
         dismissedAt: null,
         sample: { active: false, available: false },
+        script: null,
         ...overrides
     };
 }

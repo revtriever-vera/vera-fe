@@ -51,5 +51,12 @@
   "errorAlreadyClosed": "A configuração inicial já foi encerrada.",
   "errorSampleUnavailable": "Os dados de exemplo não estão disponíveis no momento.",
   "errorSampleFailed": "Não foi possível carregar os dados de exemplo. Nada foi alterado.",
-  "errorTooManyAttempts": "Muitas tentativas. Aguarde alguns minutos e tente de novo."
+  "errorTooManyAttempts": "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+  "pendingCardTitle": "Pendências da configuração",
+  "pendingCardHeading_one": "{{count}} pendência da configuração",
+  "pendingCardHeading_other": "{{count}} pendências da configuração",
+  "pendingCardHint": "Você concluiu a configuração deixando isto para depois. Resolva quando quiser.",
+  "pendingCardResolve": "Resolver",
+  "pendingCardResolveLabel": "Resolver: {{item}}",
+  "pendingCardDismiss": "Dispensar"
 }

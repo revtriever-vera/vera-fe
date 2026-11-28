@@ -2,6 +2,7 @@ import type { paths } from '@/shared/lib/api/schema';
 
 export type OnboardingState = paths['/onboarding']['get']['responses']['200']['content']['application/json'];
 export type OnboardingStatus = OnboardingState['status'];
+export type OnboardingScript = NonNullable<OnboardingState['script']>;
 
 export type OnboardingConversation = paths['/onboarding/conversation']['get']['responses']['200']['content']['application/json'];
 export type ConversationMessage = OnboardingConversation['messages'][number];
@@ -44,6 +45,16 @@ export const PORTFOLIO_STEPS: readonly string[] = ['sources', 'b3File', 'extFile
 export const SPENDING_STEPS: readonly string[] = ['spendPath', 'pluggySecret', 'pluggyRange', 'statement', 'goal'];
 
 export const MODULES_PENDING_KEY: string = 'setup.modules';
+
+export const PENDING_KEY_PREFIX: string = 'setup.';
+
+export const PENDING_PATHS = {
+    modules: '/settings/modules',
+    portfolio: '/portfolio/assets',
+    targets: '/portfolio/targets',
+    connections: '/spending/connections',
+    cuts: '/spending/cuts'
+} as const;
 
 export const PROGRESS_SEGMENTS = ['modules', 'portfolio', 'spending', 'done'] as const;
 export type ProgressSegment = (typeof PROGRESS_SEGMENTS)[number];

@@ -92,7 +92,16 @@ function reply(current: OnboardingConversation, action: ConversationAction): [Re
 }
 
 function stateFor(current: OnboardingConversation): OnboardingState {
-    return current.status === 'done' ? closedState({ dismissedAt: null, completedAt: '2026-11-28T12:00:00.000Z' }) : onboardingState();
+    const script: OnboardingState['script'] = {
+        status: current.status,
+        step: current.step,
+        remainingSteps: current.remainingSteps,
+        pending: current.pending
+    };
+    if (current.status === 'done') {
+        return closedState({ dismissedAt: null, completedAt: '2026-11-28T12:00:00.000Z', script });
+    }
+    return onboardingState({ script });
 }
 
 export function mockConversationApi(initial: OnboardingConversation = conversation()): ConversationApi {

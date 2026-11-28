@@ -51,5 +51,12 @@
   "errorAlreadyClosed": "The initial setup has already been closed.",
   "errorSampleUnavailable": "Sample data is not available right now.",
   "errorSampleFailed": "Could not load the sample data. Nothing was changed.",
-  "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again."
+  "errorTooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+  "pendingCardTitle": "Setup to-dos",
+  "pendingCardHeading_one": "{{count}} setup item left",
+  "pendingCardHeading_other": "{{count}} setup items left",
+  "pendingCardHint": "You finished the setup and left these for later. Sort them out whenever you like.",
+  "pendingCardResolve": "Sort it out",
+  "pendingCardResolveLabel": "Sort it out: {{item}}",
+  "pendingCardDismiss": "Dismiss"
 }

@@ -3,7 +3,9 @@ import { useEffect, useId, useRef, useState, type ReactElement, type RefObject }
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
 import { cn } from '@/shared/lib/cn';
+import { hasFreeMessages, hasScriptMessages } from '../lib/script-messages';
 import { useAssistantChat, type AssistantChat } from '../lib/use-assistant-chat';
+import { useAssistantSlots } from '../lib/use-assistant-slots';
 import { AssistantBody } from './assistant-body';
 import { AssistantComposer } from './assistant-composer';
 import { AssistantModelConsent } from './assistant-model-consent';
@@ -108,6 +110,7 @@ interface PanelContentProps {
 
 function PanelContent({ chat, path, expanded, input }: PanelContentProps): ReactElement {
     const { canEdit }: { canEdit: boolean } = useRole();
+    const { ScriptResume } = useAssistantSlots();
     const column: string = cn('mx-auto w-full', expanded && 'max-w-4xl');
     return (
         <>
@@ -116,6 +119,7 @@ function PanelContent({ chat, path, expanded, input }: PanelContentProps): React
                     <AssistantBody chat={chat} path={path} />
                 </div>
             </div>
+            <ScriptResume />
             <AssistantQuota usage={chat.usage} />
             <div className="border-t border-border">
                 <div className={column}>
@@ -136,7 +140,13 @@ function PanelDialogs({ chat, deletingId, onStopDeleting }: DialogsProps): React
     return (
         <>
             {chat.askingConsent ? <AssistantModelConsent onSend={chat.sendToModel} onCancel={chat.declineModel} /> : null}
-            {deletingId === null ? null : <DeleteConversationDialog conversationId={deletingId} onClose={onStopDeleting} />}
+            {deletingId === null ? null : (
+                <DeleteConversationDialog
+                    conversationId={deletingId}
+                    keepsSetup={hasScriptMessages(chat.messages)}
+                    onClose={onStopDeleting}
+                />
+            )}
         </>
     );
 }
@@ -154,7 +164,7 @@ export function AssistantPanel({ path, onClose, variant = 'side' }: AssistantPan
             <section aria-labelledby={titleId} className={sectionClass(expanded ? 'full' : variant)}>
                 <PanelHeader
                     titleId={titleId}
-                    canDelete={conversationId !== null && chat.messages.length > 0}
+                    canDelete={conversationId !== null && hasFreeMessages(chat.messages)}
                     expanded={expanded}
                     onToggleExpanded={(): void => {
                         setExpanded((current: boolean): boolean => !current);
