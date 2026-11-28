@@ -23,7 +23,7 @@ export type SpendingRuleMatchName = 'description' | 'contains';
 export type SettingsTabName =
     'plan' | 'integrations' | 'people' | 'whatsapp' | 'calendar' | 'banks' | 'modules' | 'preferences' | 'privacy';
 export type SummaryKindName = 'month' | 'cuts' | 'portfolio';
-export type SummaryCardStateName = 'locked' | 'consent' | 'text';
+export type SummaryCardStateName = 'locked' | 'consent' | 'paused' | 'text';
 export type SummaryConsentSourceName = 'summary_card' | 'privacy_settings';
 export type SpendingCutsStatusName = 'no_data' | 'no_income' | 'goal_met' | 'cut_suggested' | 'exceeds_flexible';
 

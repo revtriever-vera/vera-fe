@@ -15,10 +15,12 @@ import { useSummary } from '../api/use-summary.query';
 import { summaryErrorMessage } from '../lib/summary-error-message';
 import { summaryDescription, summaryTitle } from '../lib/summary-titles';
 import { useSummaryParams } from '../lib/use-summary-params';
+import { useTrackSummaryViewed } from '../lib/use-track-summary-viewed';
 import type { ConsentState, SummaryKind, SummaryParams, SummaryView } from '../types';
 import { SummaryBody } from './summary-body';
 import { SummaryConsent } from './summary-consent';
 import { SummaryLocked } from './summary-locked';
+import { QuotaPausedNotice } from './summary-quota';
 import { SummaryShell } from './summary-shell';
 
 export interface SummaryCardProps {
@@ -31,6 +33,10 @@ interface GrantedProps {
     readonly kind: SummaryKind;
     readonly month: string | undefined;
     readonly params: SummaryParams;
+}
+
+interface GrantedGateProps extends GrantedProps {
+    readonly paused: boolean;
 }
 
 function CardLoading({ kind, month }: { readonly kind: SummaryKind; readonly month: string | undefined }): ReactElement {
@@ -75,6 +81,18 @@ function CardFailure({
     );
 }
 
+function SummaryPaused({ kind, month }: { readonly kind: SummaryKind; readonly month: string | undefined }): ReactElement {
+    const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
+    const locale: SupportedLocale = useLocale();
+    const billing: BillingState = useBilling();
+    useTrackSummaryViewed(kind, 'paused');
+    return (
+        <SummaryShell title={summaryTitle(t, kind, month, locale)} description={summaryDescription(t, kind)}>
+            <QuotaPausedNotice resetsAt={billing.usage?.resetsAt ?? null} />
+        </SummaryShell>
+    );
+}
+
 function SummaryLoaded({ kind, month, params }: GrantedProps): ReactElement | null {
     const query: UseQueryResult<SummaryView | null> = useSummary(kind, params, true);
     if (query.error !== null) {
@@ -86,7 +104,7 @@ function SummaryLoaded({ kind, month, params }: GrantedProps): ReactElement | nu
     return query.data === null ? null : <SummaryBody kind={kind} month={month} params={params} view={query.data} />;
 }
 
-function SummaryGranted({ kind, month, params }: GrantedProps): ReactElement | null {
+function SummaryGranted({ kind, month, params, paused }: GrantedGateProps): ReactElement | null {
     const consent: UseQueryResult<ConsentState> = useAiConsent();
     if (consent.error !== null) {
         return <CardFailure kind={kind} month={month} error={consent.error} />;
@@ -95,7 +113,7 @@ function SummaryGranted({ kind, month, params }: GrantedProps): ReactElement | n
         return <Skeleton className="h-28 w-full" />;
     }
     if (!consent.data.available) {
-        return null;
+        return paused ? <SummaryPaused kind={kind} month={month} /> : null;
     }
     if (consent.data.needsConsent) {
         return <SummaryConsent kind={kind} month={month} params={params} consent={consent.data} />;
@@ -113,5 +131,5 @@ export function SummaryCard({ kind, month, goalBps }: SummaryCardProps): ReactEl
     if (access === 'premium_required') {
         return <SummaryLocked kind={kind} month={month} />;
     }
-    return <SummaryGranted kind={kind} month={month} params={params} />;
+    return <SummaryGranted kind={kind} month={month} params={params} paused={access === 'paused'} />;
 }
