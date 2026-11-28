@@ -1233,7 +1233,7 @@ export interface paths {
         };
         /**
          * The current conversation of the person
-         * @description The last 20 messages of the most recent conversation, oldest first. The conversation is private to the person and is kept for 30 days.
+         * @description The last 20 messages of the most recent conversation of the person, oldest first. For the person who started the onboarding, the onboarding conversation counts as one of theirs: free questions continue in it, and its script messages carry their `payload`. Free questions and answers are private to the person and are kept for 30 days; the script part is permanent.
          */
         get: operations["AssistantChatController_current"];
         put?: never;
@@ -1256,7 +1256,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a conversation
-         * @description Removes the conversation and every message in it, for good.
+         * @description Removes the conversation and every message in it, for good. On the onboarding conversation, removes only the free questions and answers: the conversation and the script part stay.
          */
         delete: operations["AssistantChatController_remove"];
         options?: never;
@@ -1423,6 +1423,46 @@ export interface paths {
          * @description Removes only the rows marked as sample from every module. Safe to call with no sample data loaded.
          */
         delete: operations["OnboardingSampleController_clear"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The onboarding conversation of the account
+         * @description One conversation per account, shared by every editor. The first call opens it with the welcome message and its four buttons; later calls return the same conversation with the whole history. The script never calls a language model.
+         */
+        get: operations["OnboardingConversationController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/conversation/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer the onboarding conversation
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation.
+         */
+        post: operations["OnboardingConversationController_act"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2213,7 +2253,7 @@ export interface paths {
         };
         /**
          * What changed in the portfolio: official documents of the assets held, summarized
-         * @description Documents published in the last 7 or 30 days about the assets the account holds (relevant facts, notices, results, monthly reports). Each item carries the summary made once per document, its kind and relevance, the share of the asset in the portfolio (written by the code, no model per account), the link and the source. The most relevant for the portfolio come first, then the newest. A document without summary (over the daily budget, scanned, too large) shows only its title link and "Resumo indisponível". With `classId` only assets of that class; with `holder` only what is theirs. Premium: other plans get `plan.feature_locked` with the count of documents and no content.
+         * @description Documents published in the last 7 or 30 days about the assets the account holds (relevant facts, notices, results, monthly reports). Each item carries the summary made once per document, its kind and relevance, the share of the asset in the portfolio (written by the code, no model per account), the link and the source. The most relevant for the portfolio come first, then the newest. A document without summary (over the daily budget, scanned, too large) shows only its title link and "Resumo indisponível". With `classId` only assets of that class; with `holder` only what is theirs. Available on every plan.
          */
         get: operations["PortfolioWatchController_changesOf"];
         put?: never;
@@ -2253,7 +2293,7 @@ export interface paths {
         };
         /**
          * Monthly review of the portfolio
-         * @description The numbers of one month, all written by the code: return of the portfolio and of each class (only where the imported operations explain the change in quantities), CDI, IPCA and Ibovespa for the month, assets that rose and fell the most, income, concentration by issuer and sector and the exposure above the FGC limit. Built once at the start of the next month. The numbers are on every plan; `summary`, the paragraph written over them, comes only on Premium and only when it was written (it needs the permission to send the numbers).
+         * @description The numbers of one month, all written by the code: return of the portfolio and of each class (only where the imported operations explain the change in quantities), CDI, IPCA and Ibovespa for the month, assets that rose and fell the most, income, concentration by issuer and sector and the exposure above the FGC limit. Built once at the start of the next month. The numbers are on every plan; `summary`, the paragraph written over them, comes on every plan when it was written (it needs the permission to send the numbers and room in the monthly AI cap of the plan).
          */
         get: operations["PortfolioWatchController_monthlyReviewOf"];
         put?: never;
@@ -2639,7 +2679,7 @@ export interface paths {
         put?: never;
         /**
          * Preview a bank statement without saving anything
-         * @description Detects the format (OFX 1.x or 2.x, Nubank card or account CSV, or a generic CSV), reads the file and returns the period, a sample, the rows it could not read and the account of the company that matches the file. Nothing is stored: the file is read in memory and discarded, and the confirmed import sends the same file again. A generic CSV sent without `mapping` returns only `columns` and the number of data lines, so the client can ask for the mapping.
+         * @description Detects the format (OFX 1.x or 2.x, Nubank card or account CSV, or a generic CSV), reads the file and returns the period, a sample, the totals in and out, the rows it could not read and the account of the company that matches the file. Nothing is stored: the file is read in memory and discarded, and the confirmed import sends the same file again. A generic CSV sent without `mapping` returns only `columns` and the number of data lines, so the client can ask for the mapping. A PDF or an image (PNG, JPEG, WEBP, HEIC) is read by the language model only with `modelConsent=true`: the text of a PDF goes with the holder name, documents and account numbers masked, the transaction descriptions go as printed, and the cost counts in the AI limit of the account. The reading is kept for 30 minutes and returned in `model` with every transaction, to be checked and saved with POST /spending/imports/model; sending the same file again in that time returns the same reading without calling the model.
          */
         post: operations["ImportsController_preview"];
         delete?: never;
@@ -2666,6 +2706,26 @@ export interface paths {
          * @description Saves the transactions of the file in an existing account (`accountId`) or in a new one (`newAccountName` and `newAccountKind`). The same transaction already saved from this file, from another file or from the bank connection (same account, same amount, one day apart) counts in `duplicates` and is not created again, so importing the same file twice adds nothing. The import is one batch that `DELETE /spending/imports/{id}` undoes; if it fails midway, nothing is kept.
          */
         post: operations["ImportsController_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/imports/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a statement read by the language model
+         * @description Saves the transactions of a PDF or image preview (`previewId`) in an existing account (`accountId`) or in a new one (`newAccountName` and `newAccountKind`), the same way as an OFX file: duplicates are not created again and `DELETE /spending/imports/{id}` undoes the batch. The transactions get the source `model` and the import the format `model`. The model is not called again; the preview is used once.
+         */
+        post: operations["ImportsController_commitModel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2734,6 +2794,46 @@ export interface paths {
          * @description Authenticates with the saved credentials. On success the status becomes valid; when Pluggy answers 401 the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
          */
         post: operations["CredentialsController_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/connections/connect-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a Pluggy Connect token with the saved credentials
+         * @description Authenticates with the company's own Pluggy credentials and asks Pluggy for a connect token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
+         */
+        post: operations["PluggyConnectController_connectToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/connections/connect-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register the items returned by the Pluggy Connect widget
+         * @description Receives the Item IDs of the widget `onSuccess` and registers them the same way as a pasted Item ID: each one is checked against Pluggy with the saved credentials, a connection is created and the first synchronization is queued. Idempotent: an item already registered (by an earlier call or by the `item/created` webhook) answers `already_connected` and is not duplicated.
+         */
+        post: operations["PluggyConnectController_connectResult"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2818,6 +2918,26 @@ export interface paths {
          * @description Queues a synchronization for the connection. The answer only says it was queued: poll `GET /spending/connections` while `syncing` is true to follow it.
          */
         post: operations["SyncController_syncOne"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/pluggy/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive the Pluggy webhook of a company
+         * @description Public route that Pluggy calls at the `webhookUrl` carried by the connect token. The path token is signed by the API and identifies the company. Only `item/created` is acted on: the item is queued and registered later exactly like a pasted Item ID, after checking the `clientId` against the saved credentials and reading the item again at Pluggy. Every other event is acknowledged and ignored. A repeated delivery of the same item does not duplicate the connection.
+         */
+        post: operations["PluggyWebhookController_receive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11030,7 +11150,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The monthly cap of paid usage is reached (usage.cap_reached) */
+            /** @description The monthly cap of paid usage of the account plan is reached (usage.cap_reached, with meta.plan free or premium) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -11268,7 +11388,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The monthly cap of paid usage is reached (usage.cap_reached) or the hourly limit of rewrites passed (rate_limit.exceeded) */
+            /** @description The monthly cap of paid usage of the account plan is reached (usage.cap_reached, with meta.plan free or premium) or the hourly limit of rewrites passed (rate_limit.exceeded) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -11534,7 +11654,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The monthly cap of paid usage is reached (usage.cap_reached) or the hourly limit of rewrites passed (rate_limit.exceeded) */
+            /** @description The monthly cap of paid usage of the account plan is reached (usage.cap_reached, with meta.plan free or premium) or the hourly limit of rewrites passed (rate_limit.exceeded) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -11860,7 +11980,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The monthly usage band is used up (usage.cap_reached, with meta.resetsAt) or the hourly limit of 20 turns per person passed (core.too_many_attempts) */
+            /** @description The monthly usage band is used up (usage.cap_reached, with meta.resetsAt and meta.plan, free or premium, so the screen can offer Premium to a Free account) or the hourly limit of 20 turns per person passed (core.too_many_attempts) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -12806,7 +12926,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * Format: uuid
-                         * @description Current conversation, null when there is none
+                         * @description Current conversation, null when there is none. For the person who started the onboarding, it is the onboarding conversation while no chat conversation is more recent
                          */
                         conversationId: string | null;
                         /** @description The last 20 messages, oldest first */
@@ -12817,10 +12937,10 @@ export interface operations {
                              */
                             id: string;
                             /**
-                             * @description Who wrote it
+                             * @description Who wrote it; system lines come only from the onboarding script, in the onboarding conversation
                              * @enum {string}
                              */
-                            role: "person" | "vera";
+                            role: "person" | "vera" | "system";
                             /** @description The text */
                             text: string;
                             /**
@@ -12861,6 +12981,10 @@ export interface operations {
                                 resultText: string | null;
                                 /** @description Id of what the action created, once confirmed: the importId for an import */
                                 reference: string | null;
+                            } | null;
+                            /** @description Onboarding script messages only: the `payload` of GET /onboarding/conversation (`chips`, `card`, `open`); `open` is true only on the last script message, when it has buttons or a card. Null for free questions and answers */
+                            payload: {
+                                [key: string]: unknown;
                             } | null;
                             /** @description ISO 8601 */
                             createdAt: string;
@@ -14121,6 +14245,378 @@ export interface operations {
             };
             /** @description A module failed and nothing was removed (onboarding.sample_failed) */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingConversationController_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation and where the script is */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The onboarding conversation, one per account
+                         */
+                        conversationId: string;
+                        /**
+                         * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                         * @enum {string}
+                         */
+                        status: "active" | "paused" | "done";
+                        /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                        step: string;
+                        /** @description Steps still ahead, for the "Continuar configuração" card */
+                        remainingSteps: number;
+                        /** @description Modules of the account, as in GET /auth/me */
+                        modules: {
+                            /** @description Investments module on */
+                            portfolio: boolean;
+                            /** @description Spending module on */
+                            spending: boolean;
+                        };
+                        /** @description What was left for later, one item per step that was not done */
+                        pending: {
+                            /** @description Stable id of the pending item, such as `setup.sources` */
+                            key: string;
+                            /** @description Name of the pending item, as shown on the dashboard card */
+                            label: string;
+                        }[];
+                        /** @description The whole conversation, oldest first */
+                        messages: {
+                            /**
+                             * Format: uuid
+                             * @description Message id
+                             */
+                            id: string;
+                            /**
+                             * @description Who wrote it: Vera, the person, or a system note about something that happened outside the chat
+                             * @enum {string}
+                             */
+                            role: "vera" | "person" | "system";
+                            /** @description Text of the message; paragraphs are separated by a blank line */
+                            text: string;
+                            /**
+                             * Format: date-time
+                             * @description When it was written (ISO 8601)
+                             */
+                            createdAt: string;
+                            /** @description Present on the messages of the script; absent on free questions */
+                            payload?: {
+                                /** @description Answer buttons under the message */
+                                chips?: {
+                                    /** @description Stable id of the button, such as `modules.portfolio` */
+                                    id: string;
+                                    /** @description Text of the button */
+                                    label: string;
+                                    /** @description True for the secondary option, drawn with less weight */
+                                    quiet?: boolean;
+                                    /** @description Body to send to POST /onboarding/conversation/actions when the button is pressed */
+                                    action: {
+                                        /** @enum {string} */
+                                        type: "CHOOSE_MODULES";
+                                        portfolio: boolean;
+                                        spending: boolean;
+                                        typed?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TEXT";
+                                        text: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                    };
+                                }[];
+                                /** @description Card drawn under the message; the fields besides `type` depend on the card */
+                                card?: {
+                                    /**
+                                     * @description Which card the front draws under the message
+                                     * @enum {string}
+                                     */
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                };
+                                /** @description True only on the last message, while its buttons or card can still be used */
+                                open: boolean;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot run the onboarding (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingConversationController_act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
+                     * @enum {string}
+                     */
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    /** @description CHOOSE_MODULES only: turn the investments module on */
+                    portfolio?: boolean;
+                    /** @description CHOOSE_MODULES only: turn the spending module on */
+                    spending?: boolean;
+                    /** @description TEXT only: what the person typed, up to 1000 characters */
+                    text?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The conversation after the action */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The onboarding conversation, one per account
+                         */
+                        conversationId: string;
+                        /**
+                         * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                         * @enum {string}
+                         */
+                        status: "active" | "paused" | "done";
+                        /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                        step: string;
+                        /** @description Steps still ahead, for the "Continuar configuração" card */
+                        remainingSteps: number;
+                        /** @description Modules of the account, as in GET /auth/me */
+                        modules: {
+                            /** @description Investments module on */
+                            portfolio: boolean;
+                            /** @description Spending module on */
+                            spending: boolean;
+                        };
+                        /** @description What was left for later, one item per step that was not done */
+                        pending: {
+                            /** @description Stable id of the pending item, such as `setup.sources` */
+                            key: string;
+                            /** @description Name of the pending item, as shown on the dashboard card */
+                            label: string;
+                        }[];
+                        /** @description The whole conversation, oldest first */
+                        messages: {
+                            /**
+                             * Format: uuid
+                             * @description Message id
+                             */
+                            id: string;
+                            /**
+                             * @description Who wrote it: Vera, the person, or a system note about something that happened outside the chat
+                             * @enum {string}
+                             */
+                            role: "vera" | "person" | "system";
+                            /** @description Text of the message; paragraphs are separated by a blank line */
+                            text: string;
+                            /**
+                             * Format: date-time
+                             * @description When it was written (ISO 8601)
+                             */
+                            createdAt: string;
+                            /** @description Present on the messages of the script; absent on free questions */
+                            payload?: {
+                                /** @description Answer buttons under the message */
+                                chips?: {
+                                    /** @description Stable id of the button, such as `modules.portfolio` */
+                                    id: string;
+                                    /** @description Text of the button */
+                                    label: string;
+                                    /** @description True for the secondary option, drawn with less weight */
+                                    quiet?: boolean;
+                                    /** @description Body to send to POST /onboarding/conversation/actions when the button is pressed */
+                                    action: {
+                                        /** @enum {string} */
+                                        type: "CHOOSE_MODULES";
+                                        portfolio: boolean;
+                                        spending: boolean;
+                                        typed?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TEXT";
+                                        text: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                    };
+                                }[];
+                                /** @description Card drawn under the message; the fields besides `type` depend on the card */
+                                card?: {
+                                    /**
+                                     * @description Which card the front draws under the message
+                                     * @enum {string}
+                                     */
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                };
+                                /** @description True only on the last message, while its buttons or card can still be used */
+                                open: boolean;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot run the onboarding (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The action does not fit the current step (onboarding.action_out_of_step) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21869,30 +22365,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description The account is not on Premium; meta.documentCount is how many documents the window has */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
         };
     };
     PortfolioWatchController_monthlyReviewsOf: {
@@ -22105,7 +22577,7 @@ export interface operations {
                             /** @description When the review was built, ISO 8601 */
                             generatedAt: string;
                         };
-                        /** @description Paragraph written over the numbers (paragraphs separated by a blank line, the main figure wrapped in ** **); null on the free plan, without the permission to send the numbers, or when it was not written */
+                        /** @description Paragraph written over the numbers (paragraphs separated by a blank line, the main figure wrapped in ** **); null without the permission to send the numbers, with the monthly AI cap of the plan used up, or when it was not written */
                         summary: string | null;
                     };
                 };
@@ -23837,10 +24309,10 @@ export interface operations {
                              */
                             ruleId: string | null;
                             /**
-                             * @description Where the transaction came from
+                             * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "sample";
+                            source: "pluggy" | "ofx" | "csv" | "model" | "sample";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -24041,10 +24513,10 @@ export interface operations {
                              */
                             ruleId: string | null;
                             /**
-                             * @description Where the transaction came from
+                             * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "sample";
+                            source: "pluggy" | "ofx" | "csv" | "model" | "sample";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -25363,12 +25835,17 @@ export interface operations {
                      */
                     file: string;
                     /**
-                     * @description Forces the format instead of the detected one
+                     * @description Forces the format instead of the detected one; ignored for a PDF or an image
                      * @enum {string}
                      */
                     format?: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic";
                     /** @description Column mapping of a generic CSV, as JSON text: { hasHeader, dateColumn, descriptionColumn, amountColumn | debitColumn + creditColumn, dateFormat, decimalSeparator, invertSign, delimiter? } */
                     mapping?: string;
+                    /**
+                     * @description Send `true` after the person agrees that this PDF or image goes to a language model, transaction descriptions included (they may hold names of stores and people). Without it, such a file is refused with imports.model_confirmation_required and nothing is sent. Valid only for this request
+                     * @enum {string}
+                     */
+                    modelConsent: "true" | "false";
                 };
             };
         };
@@ -25381,15 +25858,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         /**
-                         * @description Format detected from the content
+                         * @description Format detected from the content; `model` for a PDF or an image
                          * @enum {string}
                          */
-                        detectedFormat: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic";
+                        detectedFormat: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
                         /**
                          * @description Format used to read the file; the forced one when the request sent `format`
                          * @enum {string}
                          */
-                        format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic";
+                        format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
                         /** @description Base name of the uploaded file, up to 120 characters */
                         fileName: string;
                         /** @description Valid rows; for a generic CSV sent without mapping, the data lines found */
@@ -25440,6 +25917,39 @@ export interface operations {
                          * @description When the exact same file was imported before; it only warns, it does not block
                          */
                         alreadyImportedAt: string | null;
+                        /** @description Money in and money out of the valid rows */
+                        totals: {
+                            /** @description Sum of the positive amounts of the valid rows, in minor units */
+                            inflowMinor: number;
+                            /** @description Sum of the negative amounts of the valid rows, as a positive number in minor units */
+                            outflowMinor: number;
+                        };
+                        /** @description PDF or image only: what the language model read; null for OFX and CSV */
+                        model: {
+                            /**
+                             * Format: uuid
+                             * @description Send it to POST /spending/imports/model to save these transactions
+                             */
+                            previewId: string;
+                            /**
+                             * Format: date-time
+                             * @description When the reading is discarded; after that the file must be sent again
+                             */
+                            expiresAt: string;
+                            /** @description Every transaction the model read, for the person to check before saving */
+                            transactions: {
+                                /** @description Transaction date, YYYY-MM-DD */
+                                date: string;
+                                /** @description Description of the transaction, up to 200 characters */
+                                description: string;
+                                /** @description Signed amount in minor units; negative is an outflow */
+                                amountMinor: number;
+                                /** @description Position of the transaction in the reading, counted from 1 */
+                                line: number;
+                            }[];
+                            /** @description Pages of a scanned PDF left unread because the reading cost limit of one file was reached (p3, p4...) */
+                            pagesNotRead: string[];
+                        } | null;
                     };
                 };
             };
@@ -25515,7 +26025,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Not a statement (imports.unsupported_format), no valid rows or broken structure (imports.invalid_file, meta.reason), more than 10,000 rows (imports.too_many_rows) */
+            /** @description Not a statement (imports.unsupported_format), no valid rows or broken structure (imports.invalid_file, meta.reason), more than 10,000 rows (imports.too_many_rows). For a PDF or an image: the model read no transaction or answered out of the schema (imports.model_unreadable, meta.reason no_transactions or invalid_response; ask for another file), a damaged or too heavy file (file.unreadable) or a scanned PDF with more than 10 pages (file.too_many_pages) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -25539,8 +26049,56 @@ export interface operations {
                     };
                 };
             };
-            /** @description More than 60 previews in an hour for the company */
+            /** @description A PDF or an image sent without `modelConsent=true` (imports.model_confirmation_required). Nothing was sent to the model; meta says that the transaction descriptions go with the file and may hold names of stores and people */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 60 previews in an hour for the company, more than 30 model readings in an hour (core.too_many_attempts) or the monthly AI limit of the account reached (usage.cap_reached) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No language model is configured: a PDF or an image cannot be read (imports.model_unavailable) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25601,10 +26159,10 @@ export interface operations {
                             /** @description Name of that account */
                             accountName: string;
                             /**
-                             * @description Format of the file
+                             * @description Format of the file; `model` when a PDF or an image was read by the language model
                              * @enum {string}
                              */
-                            format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic";
+                            format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
                             /** @description Base name of the uploaded file */
                             fileName: string;
                             /** @description Valid rows of the file */
@@ -25749,10 +26307,10 @@ export interface operations {
                         /** @description Name of that account */
                         accountName: string;
                         /**
-                         * @description Format of the file
+                         * @description Format of the file; `model` when a PDF or an image was read by the language model
                          * @enum {string}
                          */
-                        format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic";
+                        format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
                         /** @description Base name of the uploaded file */
                         fileName: string;
                         /** @description Valid rows of the file */
@@ -25887,6 +26445,246 @@ export interface operations {
                 };
             };
             /** @description Same errors as the preview, plus a generic CSV without mapping (imports.mapping_required), a file currency that differs from the account (imports.currency_mismatch) and the transaction limit (transactions.limit_reached) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 20 imports in an hour for the company */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ImportsController_commitModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description `model.previewId` returned by the preview of a PDF or image statement
+                     */
+                    previewId: string;
+                    /**
+                     * Format: uuid
+                     * @description Existing financial account of the company that receives the transactions
+                     */
+                    accountId?: string;
+                    /** @description Name of a new account to create; exclusive with accountId */
+                    newAccountName?: string;
+                    /**
+                     * @description Kind of the new account; required with newAccountName
+                     * @enum {string}
+                     */
+                    newAccountKind?: "checking" | "savings" | "credit_card" | "other";
+                    /** @description Institution of the new account; defaults to the one found in the file */
+                    newAccountInstitution?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The import with its counters and up to 20 examples of rejected rows */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Import id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Financial account that received the rows
+                         */
+                        accountId: string;
+                        /** @description Name of that account */
+                        accountName: string;
+                        /**
+                         * @description Format of the file; `model` when a PDF or an image was read by the language model
+                         * @enum {string}
+                         */
+                        format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
+                        /** @description Base name of the uploaded file */
+                        fileName: string;
+                        /** @description Valid rows of the file */
+                        rows: number;
+                        /** @description Rows that became new transactions */
+                        inserted: number;
+                        /** @description Rows that were already there, from this file, another file or the bank connection */
+                        duplicates: number;
+                        /** @description Rows that could not be read */
+                        rejected: number;
+                        /** @description Oldest transaction date, YYYY-MM-DD */
+                        periodStart: string | null;
+                        /** @description Newest transaction date, YYYY-MM-DD */
+                        periodEnd: string | null;
+                        /**
+                         * @description `undone` imports had their rows removed; `failed` ones were rolled back
+                         * @enum {string}
+                         */
+                        status: "processing" | "completed" | "undone" | "failed";
+                        /**
+                         * Format: date-time
+                         * @description Creation instant, ISO 8601 UTC
+                         */
+                        createdAt: string;
+                        /** @description Up to 20 examples of rejected rows */
+                        rejections: {
+                            /** @description Line of the file where the row starts, counted from 1 */
+                            line: number;
+                            /**
+                             * @description Why the row was rejected; the content of the line is never returned
+                             * @enum {string}
+                             */
+                            reason: "invalid_date" | "invalid_amount" | "zero_amount" | "empty_description";
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid fields, missing file or invalid mapping (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The account does not exist in this company (transactions.account_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The preview expired, was already saved or belongs to another company (imports.preview_expired): send the file again */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The currency read differs from the account (imports.currency_mismatch) or the transaction limit (transactions.limit_reached) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -26402,6 +27200,363 @@ export interface operations {
                 };
             };
             /** @description Pluggy is unavailable (connections.provider_unavailable) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PluggyConnectController_connectToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connect token for the widget */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Pluggy Connect token generated with the saved credentials, passed to the widget as `connectToken`. Valid for 30 minutes */
+                        accessToken: string;
+                        /**
+                         * Format: date-time
+                         * @description When the connect token expires
+                         */
+                        expiresAt: string;
+                        /** @description Whether Pluggy will also notify the API through the `item/created` webhook. When false, only `onSuccess` registers items */
+                        webhookEnabled: boolean;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 10 tokens in 10 minutes for the company */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Pluggy is unavailable (connections.provider_unavailable) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PluggyConnectController_connectResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Item IDs returned by the widget, 1 to 10. Repeated ids are collapsed after trimming and lowercasing */
+                    itemIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description One result per distinct Item ID */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description One entry per distinct Item ID, in the order sent */
+                        results: {
+                            /** @description First and last 4 characters of the Item ID */
+                            itemIdHint: string;
+                            /**
+                             * @description What happened to the Item ID
+                             * @enum {string}
+                             */
+                            outcome: "connected" | "already_connected" | "not_found" | "limit_reached" | "failed";
+                            /** @description The connection, when connected or already connected */
+                            connection: {
+                                /**
+                                 * Format: uuid
+                                 * @description Bank connection id
+                                 */
+                                id: string;
+                                /** @description First and last 4 characters of the Item ID */
+                                itemIdHint: string;
+                                /** @description Name of the bank connector */
+                                connectorName: string | null;
+                                /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
+                                institutionLogoUrl: string | null;
+                                /**
+                                 * @description Connection status
+                                 * @enum {string}
+                                 */
+                                status: "active" | "needs_attention" | "revoked" | "paused";
+                                /** @description Why the status is not active: login_error, outdated, waiting_user_input, item_not_found or credentials_invalid */
+                                statusReason: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the bank consent expires
+                                 */
+                                consentExpiresAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description Last synchronization attempt
+                                 */
+                                lastSyncAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description Last successful synchronization
+                                 */
+                                lastSuccessAt: string | null;
+                                /** @description Whether a synchronization is running */
+                                syncing: boolean;
+                                /** @description Financial accounts linked to the connection */
+                                accounts: {
+                                    /**
+                                     * Format: uuid
+                                     * @description Financial account id
+                                     */
+                                    accountId: string;
+                                    /** @description Account name */
+                                    name: string;
+                                    /** @description Account kind: checking, savings, credit_card or other */
+                                    kind: string;
+                                    /** @description Last 4 digits of the account number */
+                                    numberLast4: string | null;
+                                }[];
+                                /** @description Most recent synchronization run */
+                                lastRun: {
+                                    /** @description What started the run: initial, daily, manual or credentials_rotated */
+                                    trigger: string;
+                                    /** @description running, succeeded, partial or failed */
+                                    status: string;
+                                    /**
+                                     * Format: date-time
+                                     * @description Start of the run
+                                     */
+                                    startedAt: string;
+                                    /**
+                                     * Format: date-time
+                                     * @description End of the run, null while running
+                                     */
+                                    finishedAt: string | null;
+                                    /** @description Transactions inserted by the run */
+                                    inserted: number;
+                                    /** @description Neutral failure code when the run did not succeed */
+                                    failureCode: string | null;
+                                } | null;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (only the field path and the rule are reported) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 10 attempts in 10 minutes for the company */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Pluggy is unavailable for the authentication (connections.provider_unavailable) */
             502: {
                 headers: {
                     [name: string]: unknown;
@@ -27134,6 +28289,51 @@ export interface operations {
             };
             /** @description The synchronization could not be queued (connections.sync_unavailable) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PluggyWebhookController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Signed token of the company, generated by the API inside the webhook URL */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Acknowledged (queued or ignored) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The path token is not valid (connections.webhook_unauthorized). Pluggy does not retry it */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -9,6 +9,7 @@ import { isAlreadyClosed, onboardingErrorMessage } from './onboarding-error-mess
 
 const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status: number }>> = {
     'onboarding.already_closed': { key: 'errorAlreadyClosed', status: 409 },
+    'onboarding.action_out_of_step': { key: 'errorOutOfStep', status: 409 },
     'onboarding.sample_unavailable': { key: 'errorSampleUnavailable', status: 409 },
     'onboarding.sample_failed': { key: 'errorSampleFailed', status: 500 },
     'core.too_many_attempts': { key: 'errorTooManyAttempts', status: 429 }

@@ -1,15 +1,6 @@
-import type { ReactElement } from 'react';
-import { Outlet, createFileRoute } from '@tanstack/react-router';
-import { OnboardingFrame } from '@/features/onboarding/components/onboarding-frame';
-
-function OnboardingLayout(): ReactElement {
-    return (
-        <OnboardingFrame>
-            <Outlet />
-        </OnboardingFrame>
-    );
-}
+import { createFileRoute } from '@tanstack/react-router';
+import { OnboardingChatPage } from '@/features/onboarding/pages/onboarding-chat-page';
 
 export const Route = createFileRoute('/_auth/onboarding')({
-    component: OnboardingLayout
+    component: OnboardingChatPage
 });

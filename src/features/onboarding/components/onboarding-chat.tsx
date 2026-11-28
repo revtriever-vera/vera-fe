@@ -1,0 +1,39 @@
+import type { ReactElement } from 'react';
+import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Alert } from '@/shared/ui/alert';
+import { onboardingErrorMessage } from '../lib/onboarding-error-message';
+import type { ConversationAction, OnboardingConversation } from '../types';
+import { ChatBand } from './chat-band';
+import { ChatComposer } from './chat-composer';
+import { ChatHeader } from './chat-header';
+import { ChatMessages } from './chat-messages';
+
+export interface OnboardingChatProps {
+    readonly conversation: OnboardingConversation;
+    readonly busy: boolean;
+    readonly error: Error | null;
+    readonly onAction: (action: ConversationAction) => void;
+}
+
+function ActionError({ error }: { readonly error: Error }): ReactElement {
+    const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
+    return (
+        <div className="px-3 pt-3">
+            <Alert title={onboardingErrorMessage(t, error)} />
+        </div>
+    );
+}
+
+export function OnboardingChat({ conversation, busy, error, onAction }: OnboardingChatProps): ReactElement {
+    return (
+        <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden bg-surface sm:my-4 sm:rounded-card sm:border sm:border-border sm:shadow-card">
+            <ChatHeader conversation={conversation} />
+            <ChatBand conversation={conversation} busy={busy} onAction={onAction} />
+            <div className="scrollbar-faint min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+                <ChatMessages conversation={conversation} busy={busy} onAction={onAction} />
+            </div>
+            {error === null ? null : <ActionError error={error} />}
+            <ChatComposer busy={busy} onAction={onAction} />
+        </section>
+    );
+}

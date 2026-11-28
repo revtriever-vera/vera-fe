@@ -1,34 +1,59 @@
-import { useRole } from '@/app/providers/use-role';
 import { useRouterState } from '@tanstack/react-router';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useOnboardingCache, type OnboardingCache } from '../api/use-apply-onboarding-state';
+import { useRole } from '@/app/providers/use-role';
+import { useOnboardingConversation } from '../api/use-onboarding-conversation.query';
 import { useOnboardingState } from '../api/use-onboarding-state.query';
-import { HOME_PATH, ONBOARDING_PATHS, type OnboardingState } from '../types';
+import { CONVERSATION_STATUS, HOME_PATH, ONBOARDING_PATHS, type OnboardingConversation, type OnboardingState } from '../types';
 
 export type OnboardingGate = { readonly kind: 'loading' } | { readonly kind: 'redirect'; readonly to: string } | { readonly kind: 'open' };
 
-function insideOnboarding(pathname: string): boolean {
+export interface GateInput {
+    readonly pathname: string;
+    readonly canEdit: boolean;
+    readonly state: OnboardingState;
+    readonly conversation: OnboardingConversation['status'] | 'loading' | 'unknown';
+}
+
+const OPEN: OnboardingGate = { kind: 'open' };
+
+export function insideOnboarding(pathname: string): boolean {
     return pathname === ONBOARDING_PATHS.root || pathname.startsWith(`${ONBOARDING_PATHS.root}/`);
 }
 
-export function decideGate(state: OnboardingState, pathname: string, exitPath: string = HOME_PATH): OnboardingGate {
-    if (state.status === 'closed') {
-        return insideOnboarding(pathname) ? { kind: 'redirect', to: exitPath } : { kind: 'open' };
+export function decideGate({ pathname, canEdit, state, conversation }: GateInput): OnboardingGate {
+    if (!canEdit) {
+        return insideOnboarding(pathname) ? { kind: 'redirect', to: HOME_PATH } : OPEN;
     }
-    return pathname === HOME_PATH ? { kind: 'redirect', to: ONBOARDING_PATHS.root } : { kind: 'open' };
+    if (state.status === 'closed' || pathname !== HOME_PATH) {
+        return OPEN;
+    }
+    if (conversation === 'loading') {
+        return { kind: 'loading' };
+    }
+    return conversation === CONVERSATION_STATUS.active ? { kind: 'redirect', to: ONBOARDING_PATHS.root } : OPEN;
+}
+
+export function conversationStatusOf(query: UseQueryResult<OnboardingConversation>): GateInput['conversation'] {
+    if (query.data !== undefined) {
+        return query.data.status;
+    }
+    return query.isError ? 'unknown' : 'loading';
+}
+
+export function usesConversation(state: OnboardingState | undefined, canEdit: boolean): boolean {
+    return canEdit && state !== undefined && state.status !== 'closed';
 }
 
 export function useOnboardingGate(): OnboardingGate {
     const pathname: string = useRouterState({ select: (state): string => state.location.pathname });
     const query: UseQueryResult<OnboardingState> = useOnboardingState();
-    const cache: OnboardingCache = useOnboardingCache();
     const { canEdit } = useRole();
+    const conversation: UseQueryResult<OnboardingConversation> = useOnboardingConversation(usesConversation(query.data, canEdit));
     if (query.isError) {
-        return { kind: 'open' };
+        return OPEN;
     }
     if (query.data === undefined) {
         return { kind: 'loading' };
     }
-    const state: OnboardingState = canEdit ? query.data : { ...query.data, status: 'closed' };
-    return decideGate(state, pathname, cache.exitPath());
+    return decideGate({ pathname, canEdit, state: query.data, conversation: conversationStatusOf(conversation) });
 }

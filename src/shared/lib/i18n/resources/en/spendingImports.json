@@ -11,7 +11,8 @@
     "ofx": "OFX",
     "csv_nubank_card": "Nubank card CSV",
     "csv_nubank_account": "Nubank account CSV",
-    "csv_generic": "Generic CSV"
+    "csv_generic": "Generic CSV",
+    "model": "Read by the model"
   },
   "file": {
     "label": "Statement file",

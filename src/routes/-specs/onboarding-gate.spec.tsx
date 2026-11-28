@@ -1,61 +1,86 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
+import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse, delay } from 'msw';
 import { server } from '../../../test/msw/server';
-import { closedState, onboardingState } from '../../../test/fixtures/onboarding';
+import { closedState, conversation, onboardingState } from '../../../test/fixtures/onboarding';
 import { renderRouterAt } from '../../../test/router';
-import { problem } from '../../../test/fixtures/auth';
-import type { OnboardingState } from '@/features/onboarding/types';
+import { problem, sessionIdentity } from '../../../test/fixtures/auth';
+import type { OnboardingConversation, OnboardingState } from '@/features/onboarding/types';
 
-function serveState(state: OnboardingState): void {
-    server.use(http.get('*/onboarding', () => HttpResponse.json(state)));
+function serve(state: OnboardingState, current?: OnboardingConversation): { conversationCalls: number } {
+    const calls: { conversationCalls: number } = { conversationCalls: 0 };
+    server.use(
+        http.get('*/onboarding', () => HttpResponse.json(state)),
+        http.get('*/onboarding/conversation', () => {
+            calls.conversationCalls += 1;
+            return HttpResponse.json(current ?? conversation());
+        })
+    );
+    return calls;
 }
 
-describe('guarda do onboarding', () => {
-    it('leva à tela cheia quando o onboarding está aberto e a rota é a porta de entrada', async () => {
-        serveState(onboardingState());
-        const router = renderRouterAt('/', { signedIn: true });
+describe('portão do onboarding', () => {
+    it('leva ao chat em tela cheia quando a conversa está em andamento e a rota é a porta de entrada', async () => {
+        serve(onboardingState());
+        const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
-        expect(await screen.findByRole('heading', { level: 1, name: /Some seus investimentos/ })).toBeInTheDocument();
+        expect(await screen.findByRole('log', { name: 'Conversa com a Vera' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/onboarding');
         expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument();
         expect(screen.getByRole('main', { name: 'Configuração inicial' })).toBeInTheDocument();
     });
 
-    it.each(['/portfolio', '/portfolio/assets', '/portfolio/contribution'])(
-        'não desvia %s com o onboarding aberto',
-        async (path: string) => {
-            serveState(onboardingState({ status: 'assets' }));
-            const router = renderRouterAt(path, { signedIn: true });
+    it('deixa o painel em / quando a conversa está em pausa, com o cartão', async () => {
+        serve(onboardingState(), conversation({ status: 'paused', remainingSteps: 3 }));
+        const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
-            await screen.findByRole('navigation', { name: 'Navegação principal' });
-            expect(router.state.location.pathname).toBe(path);
-        }
-    );
-
-    it('mostra o atalho Continuar configuração no menu enquanto aberto', async () => {
-        serveState(onboardingState({ status: 'banks' }));
-        renderRouterAt('/portfolio', { signedIn: true });
-
-        const link: HTMLElement = (await screen.findAllByRole('link', { name: 'Continuar configuração' }))[0] as HTMLElement;
-        expect(link).toHaveAttribute('href', '/onboarding');
+        const card: HTMLElement = await screen.findByRole('region', { name: 'Continuar configuração' });
+        expect(within(card).getByRole('heading', { name: 'Continuar configuração · 3 etapas pela frente' })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/');
     });
 
-    it('esconde o atalho e deixa o app em / quando o onboarding está fechado', async () => {
-        const router = renderRouterAt('/', { signedIn: true });
+    it('não desvia outras rotas com a conversa em andamento e o cartão só abre o chat', async () => {
+        serve(onboardingState(), conversation({ pending: [{ key: 'setup.sources', label: 'Configuração: Investimentos' }] }));
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
+
+        const card: HTMLElement = await screen.findByRole('region', { name: 'Continuar configuração' });
+        expect(within(card).getByText('Ficou para depois: Configuração: Investimentos')).toBeInTheDocument();
+        await user.click(within(card).getByRole('button', { name: 'Continuar' }));
+
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/onboarding');
+        });
+    });
+
+    it('com o onboarding concluído, fica em /, sem cartão e sem abrir a conversa', async () => {
+        const calls: { conversationCalls: number } = serve(closedState());
+        const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
         await screen.findByRole('navigation', { name: 'Navegação principal' });
         expect(router.state.location.pathname).toBe('/');
-        expect(screen.queryByRole('link', { name: 'Continuar configuração' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Continuar configuração' })).not.toBeInTheDocument();
+        expect(calls.conversationCalls).toBe(0);
     });
 
-    it('manda para / quem abre uma rota do onboarding já fechado', async () => {
-        const router = renderRouterAt('/onboarding/assets', { signedIn: true });
+    it('quem já concluiu ainda abre /onboarding e vê o histórico', async () => {
+        serve(closedState(), conversation({ status: 'done', step: 'done' }));
+        const router: AnyRouter = renderRouterAt('/onboarding', { signedIn: true });
+
+        expect(await screen.findByText('Configuração concluída. A conversa fica salva aqui.')).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/onboarding');
+    });
+
+    it('manda para / quem só lê a conta', async () => {
+        serve(onboardingState());
+        const router: AnyRouter = renderRouterAt('/onboarding', { signedIn: true });
+        server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role: 'viewer' }))));
 
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/');
         });
-        expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
     });
 
     it('mostra só o fundo enquanto a primeira resposta não chega', async () => {
@@ -65,48 +90,24 @@ describe('guarda do onboarding', () => {
                 return HttpResponse.json(closedState());
             })
         );
-        const router = renderRouterAt('/', { signedIn: true });
+        const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
         await waitFor(() => {
             expect(router.state.status).toBe('idle');
         });
         await delay(50);
         expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-        expect(screen.queryByRole('heading')).not.toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/');
     });
 
-    it('deixa entrar no app quando a consulta do estado falha com 5xx', async () => {
-        server.use(http.get('*/onboarding', () => HttpResponse.json(problem('core.internal', 500), { status: 500 })));
-        const router = renderRouterAt('/', { signedIn: true });
+    it('deixa entrar no app quando o estado ou a conversa falham com 5xx', async () => {
+        server.use(
+            http.get('*/onboarding', () => HttpResponse.json(onboardingState())),
+            http.get('*/onboarding/conversation', () => HttpResponse.json(problem('core.internal', 500), { status: 500 }))
+        );
+        const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/');
-    });
-
-    it('/onboarding retoma pela etapa em aberto', async () => {
-        serveState(onboardingState({ status: 'banks' }));
-        const router = renderRouterAt('/onboarding', { signedIn: true });
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/onboarding/banks');
-        });
-    });
-
-    it('/onboarding vai ao resumo quando só falta o Pronto', async () => {
-        serveState(onboardingState({ status: 'summary' }));
-        const router = renderRouterAt('/onboarding', { signedIn: true });
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/onboarding/done');
-        });
-    });
-
-    it('mostra o aviso com nova tentativa quando o estado não carrega dentro do onboarding', async () => {
-        server.use(http.get('*/onboarding', () => HttpResponse.json(problem('core.internal', 500), { status: 500 })));
-        renderRouterAt('/onboarding', { signedIn: true });
-
-        expect(await screen.findByText('Não foi possível carregar a configuração inicial.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
     });
 });
