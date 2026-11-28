@@ -13,7 +13,19 @@ describe('pendingPathOf', () => {
         ['setup.statement', '/spending/connections'],
         ['setup.pluggySecret', '/spending/connections'],
         ['setup.goal', '/spending/cuts'],
-        ['setup.unknownStep', '/settings/modules']
+        ['setup.unknownStep', '/settings/modules'],
+        ['portfolio.target', '/portfolio/targets'],
+        ['portfolio.manual', '/portfolio/assets'],
+        ['portfolio.b3Negotiation', '/portfolio/assets'],
+        ['portfolio.b3Movement', '/portfolio/assets'],
+        ['portfolio.b3Reports', '/portfolio/assets'],
+        ['portfolio.foreignFile', '/portfolio/assets'],
+        ['portfolio.foreignManual', '/portfolio/assets'],
+        ['portfolio.c6', '/portfolio/assets'],
+        ['portfolio.cryptoFile', '/portfolio/assets'],
+        ['portfolio.cryptoPrint', '/portfolio/assets'],
+        ['portfolio.cryptoManual', '/portfolio/assets'],
+        ['portfolio.noteManual', '/portfolio/assets']
     ])('%s leva a %s', (key: string, path: string) => {
         expect(pendingPathOf(key)).toBe(path);
     });
