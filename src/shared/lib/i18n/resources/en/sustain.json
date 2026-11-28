@@ -1,0 +1,67 @@
+{
+  "title": "Does your money support you?",
+  "sample": "With sample data",
+  "ready": {
+    "headline": "Your investments already support {{percent}} of your expenses.",
+    "detail": "{{income}} a month out of {{expense}}",
+    "fixed": "They already cover {{percent}} of your fixed expenses."
+  },
+  "income": {
+    "groceries_one": "In the last {{months}} months you received {{amount}} in income, the same as {{count}} month of groceries.",
+    "groceries_other": "In the last {{months}} months you received {{amount}} in income, the same as {{count}} months of groceries.",
+    "total": "In the last {{months}} months you received {{amount}} in income.",
+    "short_one": "Last month you received {{amount}} in income. It is too early for an average.",
+    "short_other": "In the last {{count}} months you received {{amount}} in income. It is too early for an average.",
+    "none": "Send the B3 Movements report to see your income"
+  },
+  "pending": {
+    "portfolio": "I need your portfolio to tell how much of your expenses it already pays.",
+    "portfolioAction": "Add investments",
+    "spending": "Your investments support {{income}} a month. I need a statement to tell how much of your life that pays.",
+    "spendingAction": "Send statement",
+    "closedMonth": "Your investments support {{income}} a month. Your first month of expenses still has to close: on {{month}} 1 I will show how much of your life that pays, or sooner if you send a statement from an earlier month."
+  },
+  "explain": {
+    "open": "See the math",
+    "title": "How the numbers add up",
+    "description": "Where each number comes from, with today's values.",
+    "close": "Close",
+    "sustainable": {
+      "heading": "What your investments can pay",
+      "formula": "Net worth × {{rate}} a year ÷ 12 months",
+      "netWorth": "Net worth on {{date}}",
+      "monthly": "Per month",
+      "reserve": "The emergency reserve and the money in goals count in the net worth, as in the Overview total.",
+      "missingQuotes_one": "{{count}} holding without a quote was left out of the total.",
+      "missingQuotes_other": "{{count}} holdings without a quote were left out of the total."
+    },
+    "spending": {
+      "heading": "Your expenses",
+      "formula": "Amount per month ÷ monthly average expense",
+      "window_one": "Average of {{from}}, the last closed month.",
+      "window_other": "Average of the last {{count}} closed months, {{from}} to {{to}}.",
+      "average": "Average expense",
+      "fixedAverage": "Average fixed expense",
+      "coverage": "Share of expenses",
+      "fixedCoverage": "Share of fixed expenses",
+      "fixedNote": "Fixed expenses are the categories marked as fixed in the Month summary.",
+      "rounding": "The percentage rounds down."
+    },
+    "income": {
+      "heading": "Income",
+      "formula": "Sum of the income of each closed month",
+      "window_one": "In {{from}}.",
+      "window_other": "{{from}} to {{to}}, {{count}} months.",
+      "total": "Total received",
+      "average": "Average per month",
+      "fixedCoverage": "Share of fixed expenses by the average",
+      "groceries": "Monthly groceries average",
+      "groceriesMonths": "Months of groceries",
+      "short": "With less than 6 months of income there is no average: payments come in spaced installments.",
+      "estimated_one": "In {{count}} month the amount is estimated from the position on the ex-date, before tax.",
+      "estimated_other": "In {{count}} months the amount is estimated from the position on the ex-date, before tax.",
+      "excluded_one": "{{count}} income entry in another currency was left out of the total.",
+      "excluded_other": "{{count}} income entries in another currency were left out of the total."
+    }
+  }
+}

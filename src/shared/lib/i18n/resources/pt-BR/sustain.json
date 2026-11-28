@@ -1,0 +1,67 @@
+{
+  "title": "Seu dinheiro te sustenta?",
+  "sample": "Com dados de exemplo",
+  "ready": {
+    "headline": "Seus investimentos já sustentam {{percent}} dos seus gastos.",
+    "detail": "{{income}} por mês de {{expense}}",
+    "fixed": "Dos gastos fixos, já cobrem {{percent}}."
+  },
+  "income": {
+    "groceries_one": "Nos últimos {{months}} meses caíram {{amount}} em proventos, o equivalente a {{count}} mês de mercado.",
+    "groceries_other": "Nos últimos {{months}} meses caíram {{amount}} em proventos, o equivalente a {{count}} meses de mercado.",
+    "total": "Nos últimos {{months}} meses caíram {{amount}} em proventos.",
+    "short_one": "No último mês caíram {{amount}} em proventos. Ainda é cedo para uma média.",
+    "short_other": "Nos últimos {{count}} meses caíram {{amount}} em proventos. Ainda é cedo para uma média.",
+    "none": "Mande a Movimentação da B3 para ver seus proventos"
+  },
+  "pending": {
+    "portfolio": "Falta a sua carteira para eu dizer quanto dos seus gastos ela já paga.",
+    "portfolioAction": "Adicionar investimentos",
+    "spending": "Seus investimentos sustentam {{income}} por mês. Falta um extrato para eu dizer quanto disso paga da sua vida.",
+    "spendingAction": "Mandar extrato",
+    "closedMonth": "Seus investimentos sustentam {{income}} por mês. Falta fechar o primeiro mês de gastos: em 1º de {{month}} eu mostro quanto disso paga da sua vida, ou antes, se você mandar o extrato de um mês anterior."
+  },
+  "explain": {
+    "open": "Ver a conta",
+    "title": "A conta do sustento",
+    "description": "De onde vem cada número, com os valores de hoje.",
+    "close": "Fechar",
+    "sustainable": {
+      "heading": "Renda que seus investimentos sustentam",
+      "formula": "Patrimônio × {{rate}} ao ano ÷ 12 meses",
+      "netWorth": "Patrimônio em {{date}}",
+      "monthly": "Renda por mês",
+      "reserve": "A reserva de emergência e o dinheiro dos objetivos entram no patrimônio, como no total da Visão geral.",
+      "missingQuotes_one": "{{count}} ativo sem cotação ficou fora do total.",
+      "missingQuotes_other": "{{count}} ativos sem cotação ficaram fora do total."
+    },
+    "spending": {
+      "heading": "Seus gastos",
+      "formula": "Renda por mês ÷ média mensal dos gastos",
+      "window_one": "Média de {{from}}, o último mês fechado.",
+      "window_other": "Média dos {{count}} últimos meses fechados, de {{from}} a {{to}}.",
+      "average": "Média dos gastos",
+      "fixedAverage": "Média dos gastos fixos",
+      "coverage": "Parte dos gastos",
+      "fixedCoverage": "Parte dos fixos",
+      "fixedNote": "Fixos são as categorias marcadas como fixas no Resumo do mês.",
+      "rounding": "A porcentagem arredonda para baixo."
+    },
+    "income": {
+      "heading": "Proventos",
+      "formula": "Soma dos proventos de cada mês fechado",
+      "window_one": "Em {{from}}.",
+      "window_other": "De {{from}} a {{to}}, {{count}} meses.",
+      "total": "Total recebido",
+      "average": "Média por mês",
+      "fixedCoverage": "Parte dos fixos pela média",
+      "groceries": "Média mensal de Mercado",
+      "groceriesMonths": "Meses de mercado",
+      "short": "Com menos de 6 meses de proventos não há média: eles caem em parcelas espaçadas.",
+      "estimated_one": "Em {{count}} mês o valor é estimado pela posição na data com, antes do imposto.",
+      "estimated_other": "Em {{count}} meses o valor é estimado pela posição na data com, antes do imposto.",
+      "excluded_one": "{{count}} provento em outra moeda ficou fora do total.",
+      "excluded_other": "{{count}} proventos em outra moeda ficaram fora do total."
+    }
+  }
+}
