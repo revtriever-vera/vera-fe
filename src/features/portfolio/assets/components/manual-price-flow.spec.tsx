@@ -194,6 +194,9 @@ describe('preço informado na linha e no menu da posição', () => {
 
         expect(within(dialog).getByLabelText('Preço por unidade')).toHaveValue('230,10');
         await user.click(within(dialog).getByRole('button', { name: 'Apagar preço' }));
+        const confirm: HTMLElement = await screen.findByRole('dialog', { name: 'Apagar o preço de AAPL?' });
+        expect(deleted).toEqual([]);
+        await user.click(within(confirm).getByRole('button', { name: 'Apagar preço' }));
 
         await waitFor((): void => {
             expect(deleted).toEqual(['asset-aapl']);

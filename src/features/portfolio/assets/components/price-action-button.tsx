@@ -14,16 +14,17 @@ export interface PriceActionButtonProps {
     readonly holding: HoldingView;
     readonly action: PriceAction;
     readonly onPrice: PriceHandler;
+    readonly className?: string;
 }
 
-export function PriceActionButton({ holding, action, onPrice }: PriceActionButtonProps): ReactElement {
+export function PriceActionButton({ holding, action, onPrice, className }: PriceActionButtonProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const enter: boolean = action === 'enter';
     return (
         <Button
             variant={enter ? 'secondary' : 'ghost'}
             size="sm"
-            className="self-start"
+            className={className}
             aria-label={
                 enter ? t('manualPrice.enterLabel', { symbol: holding.symbol }) : t('manualPrice.refreshLabel', { symbol: holding.symbol })
             }

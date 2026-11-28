@@ -19,9 +19,6 @@ export function createManualPriceSchema(t: TFunction<'portfolioAssets'>): z.ZodT
                 message: t('manualPrice.errors.priceInvalid')
             }),
         currency: z.enum(['BRL', 'USD']),
-        priceDate: z
-            .string()
-            .nullable()
-            .refine((value: string | null): boolean => value !== null, { message: t('manualPrice.errors.dateRequired') })
+        priceDate: z.string().nullable()
     });
 }

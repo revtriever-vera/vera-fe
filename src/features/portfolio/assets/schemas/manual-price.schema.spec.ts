@@ -17,7 +17,7 @@ describe('createManualPriceSchema', () => {
     });
 
     it('explica o que falta', () => {
-        expect(messages({ price: '', currency: 'USD', priceDate: null })).toEqual(['Informe o preço.', 'Escolha a data do preço.']);
+        expect(messages({ price: '', currency: 'USD', priceDate: null })).toEqual(['Informe o preço.']);
         expect(messages({ price: 'abc', currency: 'BRL', priceDate: '2026-11-28' })).toEqual([
             'Use um número maior que zero, como 230,10.'
         ]);

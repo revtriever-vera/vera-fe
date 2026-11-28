@@ -95,7 +95,9 @@ export function ValueCell({ holding, baseCurrency, onPrice }: ValueCellProps): R
             ) : null}
             <GrossQuoteChip holding={holding} />
             <FlagChips holding={holding} hidden={action === 'enter' ? 'missing_quote' : null} />
-            {action === null || onPrice === undefined ? null : <PriceActionButton holding={holding} action={action} onPrice={onPrice} />}
+            {action === null || onPrice === undefined ? null : (
+                <PriceActionButton holding={holding} action={action} onPrice={onPrice} className="self-start" />
+            )}
         </span>
     );
 }

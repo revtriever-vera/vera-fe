@@ -350,7 +350,7 @@
     "refreshLabel": "Atualizar preço de {{symbol}}",
     "changeLabel": "Trocar o preço de {{symbol}}",
     "title": "Preço de {{symbol}}",
-    "description": "O preço de uma unidade, como a corretora mostra. Ele vale até chegar uma cotação.",
+    "description": "Vale até chegar uma cotação.",
     "price": "Preço por unidade",
     "pricePlaceholder": "230,10",
     "currency": "Moeda do preço",
@@ -369,14 +369,15 @@
     "includes": "inclui {{amount}} com preço informado por você",
     "errors": {
       "priceRequired": "Informe o preço.",
-      "priceInvalid": "Use um número maior que zero, como 230,10.",
-      "dateRequired": "Escolha a data do preço."
+      "priceInvalid": "Use um número maior que zero, como 230,10."
     },
     "toasts": {
       "saved": "Preço de {{symbol}} salvo",
       "saveFailed": "Não deu para salvar o preço",
       "removed": "Preço de {{symbol}} apagado",
       "removeFailed": "Não deu para apagar o preço"
-    }
+    },
+    "removeTitle": "Apagar o preço de {{symbol}}?",
+    "removeDescription": "A posição volta a ficar sem cotação e sai do total."
   }
 }

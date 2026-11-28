@@ -1,9 +1,10 @@
 import { ImageUp } from 'lucide-react';
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { requestAssistantAttachment } from '@/shared/lib/assistant-attachment-request';
 import { Button } from '@/shared/ui/button';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { DateField } from '@/shared/ui/date-field';
 import { Field } from '@/shared/ui/field';
 import { Modal } from '@/shared/ui/modal';
@@ -108,46 +109,81 @@ function ScreenshotShortcut({ onPick }: { readonly onPick: () => void }): ReactE
     );
 }
 
-function Footer({ target, state, onClose }: FieldsProps & { readonly onClose: () => void }): ReactElement {
+function RemoveButton({ state, onAsk }: { readonly state: ManualPriceForm; readonly onAsk: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
-    const canRemove: boolean = target.existing !== undefined || isManualPrice(target.holding);
-    const busy: boolean = state.saving || state.removing;
+    return (
+        <Button type="button" variant="ghost" size="sm" className="self-start text-critical" disabled={state.saving} onClick={onAsk}>
+            {t('manualPrice.remove')}
+        </Button>
+    );
+}
+
+function Footer({ state, onClose }: { readonly state: ManualPriceForm; readonly onClose: () => void }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     return (
         <>
-            {canRemove ? (
-                <Button
-                    variant="ghost"
-                    className="mr-auto text-critical"
-                    loading={state.removing}
-                    disabled={busy}
-                    onClick={(): void => {
-                        void state.remove();
-                    }}
-                >
-                    {state.removing ? t('manualPrice.removing') : t('manualPrice.remove')}
-                </Button>
-            ) : null}
-            <Button variant="ghost" disabled={busy} onClick={onClose}>
+            <Button variant="ghost" disabled={state.saving} onClick={onClose}>
                 {t('manualPrice.cancel')}
             </Button>
-            <Button type="submit" form={FORM_ID} loading={state.saving} disabled={state.removing}>
+            <Button type="submit" form={FORM_ID} loading={state.saving}>
                 {state.saving ? t('manualPrice.saving') : t('manualPrice.save')}
             </Button>
         </>
     );
 }
 
+function RemoveConfirm({ target, state, onBack }: FieldsProps & { readonly onBack: () => void }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    return (
+        <ConfirmDialog
+            title={t('manualPrice.removeTitle', { symbol: target.holding.symbol })}
+            description={t('manualPrice.removeDescription')}
+            confirmLabel={t('manualPrice.remove')}
+            destructive
+            pending={state.removing}
+            onConfirm={(): void => {
+                void state.remove();
+            }}
+            onCancel={onBack}
+        />
+    );
+}
+
+function canRemove(target: ManualPriceTarget): boolean {
+    return target.existing !== undefined || isManualPrice(target.holding);
+}
+
 export function ManualPriceModal({ target, onClose }: ManualPriceModalProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const state: ManualPriceForm = useManualPriceForm(target, onClose);
+    const [confirming, setConfirming] = useState<boolean>(false);
+    if (confirming) {
+        return (
+            <RemoveConfirm
+                target={target}
+                state={state}
+                onBack={(): void => {
+                    setConfirming(false);
+                }}
+            />
+        );
+    }
     return (
         <Modal
             title={t('manualPrice.title', { symbol: target.holding.symbol })}
             description={t('manualPrice.description')}
             onClose={onClose}
-            footer={<Footer target={target} state={state} onClose={onClose} />}
+            footer={<Footer state={state} onClose={onClose} />}
         >
             <PriceFields target={target} state={state} onClose={onClose} />
+            {canRemove(target) ? (
+                <RemoveButton
+                    state={state}
+                    onAsk={(): void => {
+                        setConfirming(true);
+                    }}
+                />
+            ) : null}
         </Modal>
     );
 }
