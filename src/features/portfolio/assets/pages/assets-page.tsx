@@ -12,6 +12,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { SkeletonTable } from '@/shared/ui/skeleton-table';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
 import { DataSourcesNote } from '../../components/data-sources-note';
+import { valuedSources } from '../../lib/value-source';
 import { HolderEmpty } from '../../components/holder-empty';
 import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
@@ -189,7 +190,7 @@ export function AssetsPage(): ReactElement {
                     concentration: <ConcentrationTab />
                 }}
             />
-            <DataSourcesNote />
+            <DataSourcesNote sources={valuedSources(holdings.data?.data ?? [])} />
             <RoleGate min="editor">
                 <AddAssetModal open={search.add === true} onOpenChange={setOpen} initialClassId={search.classId} />
             </RoleGate>

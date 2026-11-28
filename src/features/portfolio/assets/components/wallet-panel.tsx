@@ -9,6 +9,10 @@ import { useClasses } from '../../api/use-classes.query';
 import { useHoldings } from '../../api/use-holdings.query';
 import type { AssetClassView, HoldingView, HoldingsResponse } from '../../types';
 import { walletTotals } from '../lib/wallet-totals';
+import { manualTotalMinor } from '../lib/manual-price';
+import { usePriceEditor, type PriceEditor } from '../lib/use-price-editor';
+import { ManualPriceSlot } from './manual-price-slot';
+import { ManualTotalLine } from '../../components/manual-total-line';
 import { RemoveHoldingDialog } from './remove-holding-dialog';
 import { WalletItem } from './wallet-item';
 
@@ -40,9 +44,16 @@ function useClassMap(): ReadonlyMap<string, AssetClassView> {
 function WalletTotal({ holdings, baseCurrency }: WalletListProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     return (
-        <div className="mb-2 flex items-baseline justify-between gap-2 text-sm">
-            <span className="text-content-muted">{t('wallet.total')}</span>
-            <Money amountMinor={walletTotals(holdings).totalMinor} currency={baseCurrency} className="text-base font-bold text-content" />
+        <div className="mb-2 flex flex-col items-end gap-0.5">
+            <div className="flex w-full items-baseline justify-between gap-2 text-sm">
+                <span className="text-content-muted">{t('wallet.total')}</span>
+                <Money
+                    amountMinor={walletTotals(holdings).totalMinor}
+                    currency={baseCurrency}
+                    className="text-base font-bold text-content"
+                />
+            </div>
+            <ManualTotalLine amountMinor={manualTotalMinor(holdings)} currency={baseCurrency} />
         </div>
     );
 }
@@ -51,6 +62,7 @@ function WalletList({ holdings, baseCurrency }: WalletListProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const classes: ReadonlyMap<string, AssetClassView> = useClassMap();
     const [removing, setRemoving] = useState<HoldingView | null>(null);
+    const prices: PriceEditor = usePriceEditor(true);
     return (
         <>
             <WalletTotal holdings={holdings} baseCurrency={baseCurrency} />
@@ -62,9 +74,11 @@ function WalletList({ holdings, baseCurrency }: WalletListProps): ReactElement {
                         assetClass={holding.classId === null ? undefined : classes.get(holding.classId)}
                         baseCurrency={baseCurrency}
                         onRemove={setRemoving}
+                        onPrice={prices.open}
                     />
                 ))}
             </ul>
+            <ManualPriceSlot editor={prices} />
             {removing === null ? null : (
                 <RemoveHoldingDialog
                     holding={removing}

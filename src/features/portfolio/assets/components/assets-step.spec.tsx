@@ -126,7 +126,7 @@ describe('AssetsStep', () => {
         expect(await screen.findByText('Não foi possível remover')).toBeInTheDocument();
     });
 
-    it('ativo sem cotação mostra traço e o chip de atenção, fora do total', async () => {
+    it('ativo sem cotação mostra traço e o botão de informar o preço, fora do total', async () => {
         mockWalletApi([
             holding({ id: 'p1', symbol: 'ITUB4', valueMinor: 1000 }),
             holding({ id: 'p2', symbol: 'NOVO3', valueMinor: 0, missingQuote: true }),
@@ -134,7 +134,8 @@ describe('AssetsStep', () => {
         ]);
         renderStep();
 
-        expect(await screen.findByText('Sem cotação')).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Informar preço de NOVO3' })).toBeInTheDocument();
+        expect(screen.queryByText('Sem cotação')).not.toBeInTheDocument();
         expect(screen.getByText('Sem câmbio')).toBeInTheDocument();
         expect(screen.getAllByText('—')).toHaveLength(2);
         expect(screen.getAllByText('R$ 10,00')).toHaveLength(2);

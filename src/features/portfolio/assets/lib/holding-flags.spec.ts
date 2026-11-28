@@ -25,6 +25,11 @@ describe('holdingFlags', () => {
         ]);
     });
 
+    it('preço informado ganha o selo, e o preço velho vira preço desatualizado', () => {
+        expect(holdingFlags(holding({ valueSource: 'manual' }))).toEqual(['manual']);
+        expect(holdingFlags(holding({ valueSource: 'manual', stale: true }))).toEqual(['manual_stale']);
+    });
+
     it('posição sem cotação ou sem câmbio nunca tem valor confiável', () => {
         expect(hasUnreliableValue(holding({ missingQuote: true, valueMinor: 0 }))).toBe(true);
         expect(hasUnreliableValue(holding({ missingRate: true }))).toBe(true);

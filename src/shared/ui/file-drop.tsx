@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { useDropzone, type DropzoneState, type FileError, type FileRejection } from 'react-dropzone';
 import { cn } from '@/shared/lib/cn';
 import { type UiText, useUiText } from './ui-text';
@@ -13,6 +13,17 @@ export interface FileDropProps {
     readonly onPicked: (file: File) => void;
     readonly onClear: () => void;
     readonly rejectionMessage?: (errorCodes: readonly string[]) => string;
+    readonly openRequest?: number;
+}
+
+function useOpenOnRequest(openRequest: number, open: () => void): void {
+    const handled: RefObject<number> = useRef<number>(0);
+    useEffect((): void => {
+        if (openRequest > handled.current) {
+            handled.current = openRequest;
+            open();
+        }
+    }, [openRequest, open]);
 }
 
 function PickedFile({ fileName, onClear }: { readonly fileName: string; readonly onClear: () => void }): ReactElement {
@@ -79,7 +90,8 @@ export function FileDrop({
     fileName,
     onPicked,
     onClear,
-    rejectionMessage
+    rejectionMessage,
+    openRequest = 0
 }: FileDropProps): ReactElement {
     const t: UiText = useUiText();
     const dropzone: DropzoneState = useDropzone({
@@ -94,6 +106,7 @@ export function FileDrop({
         }
     });
 
+    useOpenOnRequest(openRequest, dropzone.open);
     const rejection: string | null = rejectionText(t.fileRejected, dropzone.fileRejections[0], rejectionMessage);
 
     if (fileName !== null) {
