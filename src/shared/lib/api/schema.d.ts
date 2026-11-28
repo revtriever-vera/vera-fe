@@ -1273,7 +1273,7 @@ export interface paths {
         };
         /**
          * Current onboarding state
-         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume. `script` tells where the onboarding conversation stands (status, steps ahead and pending items) without opening the conversation.
+         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume. `script` tells where the onboarding conversation stands (status, steps ahead and pending items) without opening the conversation. Each pending item is read against the account data on the call (target, assets, transactions, uncategorized count), so an item settled on any screen leaves the list with no extra action.
          */
         get: operations["OnboardingController_current"];
         put?: never;
@@ -1358,6 +1358,26 @@ export interface paths {
          * @description `step` is `assets` or `banks`. Clears a previous completion of the same step. Idempotent.
          */
         post: operations["OnboardingController_skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/pending/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settle a pending item by hand ("Já resolvi")
+         * @description Drops the item from `script.pending` for the whole account, so it stays gone in any browser. Meant for the items with `automatic: false`, which the API cannot check against the account data; an automatic item dropped this way does not come back either. A key that is not pending, or an account whose conversation was never opened, answers the state unchanged. Idempotent.
+         */
+        post: operations["OnboardingController_resolvePending"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13226,12 +13246,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13428,12 +13450,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13572,12 +13596,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13740,12 +13766,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13801,6 +13829,181 @@ export interface operations {
             };
             /** @description Onboarding already closed (onboarding.already_closed) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingController_resolvePending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Key of the pending item the person settled by hand, as listed in `script.pending`, such as `portfolio.c6` */
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated onboarding state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Derived: `closed` once finished or dismissed, otherwise the first screen still open
+                         * @enum {string}
+                         */
+                        status: "welcome" | "assets" | "banks" | "summary" | "closed";
+                        /**
+                         * Format: date-time
+                         * @description When the person left the welcome screen, or null
+                         */
+                        startedAt: string | null;
+                        steps: {
+                            /** @description Assets step, optional */
+                            assets: {
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was completed, or null
+                                 */
+                                doneAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was skipped, or null
+                                 */
+                                skippedAt: string | null;
+                            };
+                            /** @description Banks and spending step, optional */
+                            banks: {
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was completed, or null
+                                 */
+                                doneAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was skipped, or null
+                                 */
+                                skippedAt: string | null;
+                            };
+                        };
+                        /**
+                         * Format: date-time
+                         * @description When the person went to the dashboard from the summary, or null
+                         */
+                        completedAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the person skipped the whole setup, or null
+                         */
+                        dismissedAt: string | null;
+                        sample: {
+                            /** @description True while sample data is loaded */
+                            active: boolean;
+                            /** @description True when a sample data provider is registered */
+                            available: boolean;
+                        };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
+                                label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot settle pending items (members.forbidden_role) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13906,12 +14109,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14048,12 +14253,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14190,12 +14397,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14380,12 +14589,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };

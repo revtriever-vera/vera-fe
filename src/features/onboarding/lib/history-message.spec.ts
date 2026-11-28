@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ConversationMessage, ConversationModules, ConversationPending } from '../types';
+import type { ConversationMessage, ConversationModules, ScriptPending } from '../types';
 import { historyConversationOf, historyMessageOf } from './history-message';
 
 const BASE: { readonly id: string; readonly text: string; readonly createdAt: string } = {
@@ -39,7 +39,7 @@ describe('historyMessageOf', () => {
 describe('historyConversationOf', () => {
     it('usa o estado do roteiro e os módulos da conta', () => {
         const modules: ConversationModules = { portfolio: true, spending: false };
-        const pending: ConversationPending[] = [{ key: 'setup.sources', label: 'Configuração: Investimentos' }];
+        const pending: ScriptPending[] = [{ key: 'setup.sources', label: 'Configuração: Investimentos', automatic: false }];
 
         expect(historyConversationOf({ status: 'paused', step: 'sources', remainingSteps: 2, pending }, modules)).toMatchObject({
             status: 'paused',

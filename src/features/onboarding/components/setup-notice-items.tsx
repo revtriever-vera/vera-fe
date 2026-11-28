@@ -4,8 +4,8 @@ import { ArrowRight, ListChecks, Loader2, MessageCircle } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { pendingLinkOf } from '../lib/pending-path';
-import type { SetupNotices, SetupResumeNotice } from '../lib/use-setup-notices';
-import type { ConversationPending, PendingLink } from '../types';
+import { canResolveByHand, type SetupNotices, type SetupResumeNotice } from '../lib/use-setup-notices';
+import type { PendingLink, ScriptPending } from '../types';
 
 const ROW: string = 'flex gap-3 border-t border-border px-3 py-3 first:border-t-0';
 const ICON: string = 'grid size-8 shrink-0 place-items-center rounded-control';
@@ -13,7 +13,7 @@ const ICON: string = 'grid size-8 shrink-0 place-items-center rounded-control';
 export interface SetupNoticeItemsProps {
     readonly notices: SetupNotices;
     readonly onNavigate: () => void;
-    readonly onResolved: (item: ConversationPending) => void;
+    readonly onResolved: (item: ScriptPending) => void;
 }
 
 function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactElement {
@@ -44,13 +44,40 @@ function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactEl
     );
 }
 
+interface ResolveButtonProps {
+    readonly item: ScriptPending;
+    readonly busy: boolean;
+    readonly onResolve: () => void;
+}
+
+function ResolveButton({ item, busy, onResolve }: ResolveButtonProps): ReactElement | null {
+    const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
+    if (!canResolveByHand(item)) {
+        return null;
+    }
+    return (
+        <button
+            type="button"
+            onClick={onResolve}
+            aria-disabled={busy}
+            aria-busy={busy}
+            aria-label={t('noticeMarkResolvedLabel', { item: item.label })}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-content-muted underline-offset-2 hover:text-content hover:underline aria-disabled:cursor-wait"
+        >
+            {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+            {t('noticeMarkResolved')}
+        </button>
+    );
+}
+
 interface PendingItemProps {
-    readonly item: ConversationPending;
+    readonly item: ScriptPending;
+    readonly busy: boolean;
     readonly onNavigate: () => void;
     readonly onResolve: () => void;
 }
 
-function PendingItem({ item, onNavigate, onResolve }: PendingItemProps): ReactElement {
+function PendingItem({ item, busy, onNavigate, onResolve }: PendingItemProps): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
     const link: PendingLink = pendingLinkOf(item.key);
     return (
@@ -61,7 +88,9 @@ function PendingItem({ item, onNavigate, onResolve }: PendingItemProps): ReactEl
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <span className="flex flex-col gap-0.5">
                     <span className="text-sm text-content">{item.label}</span>
-                    <span className="text-xs text-content-muted">{t('noticePendingHint')}</span>
+                    <span className="text-xs text-content-muted">
+                        {canResolveByHand(item) ? t('noticePendingHint') : t('noticePendingAutoHint')}
+                    </span>
                 </span>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                     <Link
@@ -74,14 +103,7 @@ function PendingItem({ item, onNavigate, onResolve }: PendingItemProps): ReactEl
                         {t('pendingCardResolve')}
                         <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
-                    <button
-                        type="button"
-                        onClick={onResolve}
-                        aria-label={t('noticeMarkResolvedLabel', { item: item.label })}
-                        className="inline-flex min-h-11 items-center text-sm font-medium text-content-muted underline-offset-2 hover:text-content hover:underline"
-                    >
-                        {t('noticeMarkResolved')}
-                    </button>
+                    <ResolveButton item={item} busy={busy} onResolve={onResolve} />
                 </div>
             </div>
         </li>
@@ -92,14 +114,16 @@ export function SetupNoticeItems({ notices, onNavigate, onResolved }: SetupNotic
     return (
         <>
             {notices.resume === null ? null : <ResumeItem notice={notices.resume} />}
-            {notices.pending.map((item: ConversationPending): ReactElement => (
+            {notices.pending.map((item: ScriptPending): ReactElement => (
                 <PendingItem
                     key={item.key}
                     item={item}
+                    busy={notices.resolving.busyKey === item.key}
                     onNavigate={onNavigate}
                     onResolve={(): void => {
-                        notices.resolve(item.key);
-                        onResolved(item);
+                        notices.resolving.resolve(item, (): void => {
+                            onResolved(item);
+                        });
                     }}
                 />
             ))}
