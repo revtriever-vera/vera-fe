@@ -38,7 +38,7 @@ function PremiumPlan({
             <TrialStrip me={me} onSubscribe={onSubscribe} />
             <SubscriptionCard me={me} onSubscribe={onSubscribe} peopleCount={peopleCount} />
             <OfferCard me={me} />
-            {me.usage === null ? null : <UsageCard usage={me.usage} />}
+            {me.usage === null ? null : <UsageCard me={me} usage={me.usage} />}
             {me.subscription === null ? null : <InvoicesHistory />}
         </div>
     );

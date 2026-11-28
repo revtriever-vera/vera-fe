@@ -75,6 +75,12 @@ function GateDemos(): ReactElement {
             <Demo label="Portão: cota esgotada" state={demoState({ usage: usage(10000, 'paused') }, 'paused')}>
                 <PremiumGate feature="ai">Função liberada.</PremiumGate>
             </Demo>
+            <Demo
+                label="Portão: limite de IA esgotado no Free"
+                state={demoState({ plan: 'free', usage: usage(10000, 'paused') }, 'paused')}
+            >
+                <PremiumGate feature="ai">Função liberada.</PremiumGate>
+            </Demo>
             <Demo label="Portão: carregando" state={demoState({ isLoading: true }, 'loading')}>
                 <PremiumGate feature="ai">Função liberada.</PremiumGate>
             </Demo>

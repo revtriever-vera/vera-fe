@@ -10,6 +10,7 @@ import type { BillingMe } from '../types';
 import { OfferCard } from './offer-card';
 import { PlanCards } from './plan-cards';
 import { PlanCompareTable } from './plan-compare-table';
+import { UsageCard } from './usage-card';
 
 export interface FreePlanProps {
     readonly me: BillingMe;
@@ -46,8 +47,9 @@ export function FreePlan({ me, onSubscribe }: FreePlanProps): ReactElement {
                 />
             ) : null}
             <OfferCard me={me} />
+            {me.usage === null ? null : <UsageCard me={me} usage={me.usage} />}
             <PlanCards me={me} onSubscribe={onSubscribe} />
-            <PlanCompareTable />
+            <PlanCompareTable me={me} />
         </div>
     );
 }

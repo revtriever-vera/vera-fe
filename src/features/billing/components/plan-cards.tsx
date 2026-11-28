@@ -4,7 +4,9 @@ import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { formatCurrency } from '@/shared/lib/format/currency';
 import { priceText } from '../lib/billing-format';
+import { AI_LIMIT_CENTS } from '../lib/plan-limits';
 import type { BillingMe } from '../types';
 
 export interface PlanCardsProps {
@@ -24,7 +26,9 @@ export function PlanCards({ me, onSubscribe }: PlanCardsProps): ReactElement {
             >
                 <h3 className="m-0 text-base font-semibold text-content">{t('planTab.cards.freeLabel')}</h3>
                 <p className="m-0 text-lg font-semibold text-content">{priceText({ ...me, priceCents: 0 }, locale)}</p>
-                <p className="m-0 text-sm text-content-muted">{t('planTab.cards.freeText')}</p>
+                <p className="m-0 text-sm text-content-muted">
+                    {t('planTab.cards.freeText', { amount: formatCurrency(AI_LIMIT_CENTS.free, me.currency, locale) })}
+                </p>
                 <div className="mt-auto pt-2">
                     <Badge>{t('planTab.cards.current')}</Badge>
                 </div>
@@ -38,7 +42,9 @@ export function PlanCards({ me, onSubscribe }: PlanCardsProps): ReactElement {
                     {priceText(me, locale)}
                     <span className="text-sm font-normal text-content-muted">{t('planTab.cards.perMonth')}</span>
                 </p>
-                <p className="m-0 text-sm text-content-muted">{t('planTab.cards.premiumText')}</p>
+                <p className="m-0 text-sm text-content-muted">
+                    {t('planTab.cards.premiumText', { amount: formatCurrency(AI_LIMIT_CENTS.premium, me.currency, locale) })}
+                </p>
                 <div className="mt-auto flex flex-col items-start gap-2 pt-2">
                     {canSubscribe ? <Button onClick={onSubscribe}>{t('planTab.cards.subscribe')}</Button> : null}
                     {canSubscribe ? <span className="text-xs text-content-muted">{t('planTab.cards.hint')}</span> : null}

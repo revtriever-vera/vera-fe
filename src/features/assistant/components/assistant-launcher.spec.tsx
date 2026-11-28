@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { assistantMessage, assistantUsage, conversationWith, emptyConversation } from '../../../../test/fixtures/assistant';
 import { server } from '../../../../test/msw/server';
-import { renderSummaries } from '../../../../test/render-summaries';
+import { renderSummaries, type SummariesRenderOptions } from '../../../../test/render-summaries';
 import type { ConversationView } from '../types';
 import { AssistantLauncher } from './assistant-launcher';
 
@@ -12,9 +12,9 @@ function serveConversation(view: ConversationView): void {
     server.use(http.get('*/assistant/conversations/current', (): Response => HttpResponse.json(view)));
 }
 
-async function openPanel(): Promise<UserEvent> {
+async function openPanel(options: SummariesRenderOptions = {}): Promise<UserEvent> {
     const user: UserEvent = userEvent.setup();
-    renderSummaries(<AssistantLauncher />);
+    renderSummaries(<AssistantLauncher />, options);
     await user.click(await screen.findByRole('button', { name: 'Perguntar à Vera' }));
     return user;
 }
@@ -87,6 +87,16 @@ describe('cota', () => {
         expect(await screen.findByText('Perguntas pausadas até 1º de dezembro.')).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Sua pergunta' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
+        expect(screen.queryByRole('link', { name: 'Ver o Premium' })).not.toBeInTheDocument();
+    });
+
+    it('no Free em 100%, diz que o limite acabou e mostra Ver o Premium', async () => {
+        serveConversation(emptyConversation({ usage: assistantUsage({ state: 'paused', usedBps: 10000 }) }));
+        await openPanel({ billing: { plan: 'free' } });
+        expect(await screen.findByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver o Premium' })).toHaveAttribute('href', '/settings/plan');
+        expect(screen.queryByText('Perguntas pausadas até 1º de dezembro.')).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Sua pergunta' })).toBeDisabled();
     });
 });
 

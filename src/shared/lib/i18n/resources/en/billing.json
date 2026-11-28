@@ -7,6 +7,11 @@
     "pausedNoDate": "This month's quota is used up. It comes back when the month turns.",
     "loading": "Checking your plan"
   },
+  "limit": {
+    "freeReachedTitle": "This month's AI limit is used up.",
+    "freeReached": "It comes back on {{date}}. Premium has a higher limit.",
+    "freeReachedNoDate": "It comes back when the month turns. Premium has a higher limit."
+  },
   "meter": {
     "title": "{{month}} quota",
     "label": "Monthly usage quota",
@@ -15,8 +20,10 @@
     "remaining": "{{percent}}% left",
     "nearLimit": "Close to the limit",
     "paused": "Paused until it renews",
-    "byFeature": "Explanations {{ai}}% · WhatsApp {{whatsapp}}%",
-    "note": "Each explanation written and each WhatsApp message uses a little; the quota covers a normal month of use."
+    "byFeature": "Copilot and summaries {{ai}}% · WhatsApp {{whatsapp}}%",
+    "byFeatureFree": "Copilot and summaries {{ai}}%",
+    "note": "Each copilot question, each summary and each WhatsApp message uses a little of the limit.",
+    "noteFree": "Each copilot question and each summary uses a little of the limit."
   },
   "banner": {
     "warningTitle": "{{percent}}% of the {{month}} quota used",
@@ -31,12 +38,13 @@
     "tellOwner": "Let the account Owner know.",
     "dismiss": "Dismiss the notice",
     "trialEndingTitle": "Your trial ends on {{date}}.",
-    "trialEnding": "Subscribe to keep the summaries and WhatsApp."
+    "trialEnding": "Subscribe to keep Vera on WhatsApp and the higher AI limit."
   },
   "toast": {
     "warning": "You have used {{percent}}% of this month's quota",
     "paused": "Quota used up: explanations and WhatsApp paused until {{date}}",
-    "payFailed": "We could not open the payment page. Try again."
+    "payFailed": "We could not open the payment page. Try again.",
+    "freePaused": "This month's AI limit is used up. It comes back on {{date}}."
   },
   "errors": {
     "generic": "We could not load your plan. Try again.",
@@ -63,15 +71,15 @@
     "ownerOnly": "Only the account Owner changes the plan.",
     "free": {
       "title": "Your plan",
-      "description": "Free: full portfolio and spending, no cost and no time limit.",
+      "description": "Free: portfolio, spending, copilot and written summaries, no cost and no time limit.",
       "chip": "Free",
       "openInvoice": "There is an open charge.",
       "openInvoicePay": "Pay"
     },
     "cards": {
-      "freeText": "Everything Vera has today.",
+      "freeText": "Portfolio, spending, copilot, written summaries and Google Calendar, with {{amount}} of AI per month.",
       "current": "Current plan",
-      "premiumText": "Everything in Free, plus written summaries and Vera on WhatsApp with meetings and reminders.",
+      "premiumText": "Everything in Free, with {{amount}} of AI per month and Vera on WhatsApp.",
       "subscribe": "Subscribe to Premium",
       "hint": "Pix or card · cancel anytime, no fee",
       "perMonth": "/month",
@@ -89,11 +97,14 @@
         "spending": "Spending through Open Finance, categories and rules",
         "cuts": "Where to cut",
         "export": "Export portfolio and transactions",
-        "summaries": "Written summaries of the month, the cuts and the portfolio",
-        "whatsapp": "Vera on WhatsApp: questions about portfolio and spending",
-        "calendar": "Google Calendar meetings and WhatsApp reminders"
+        "assistant": "Copilot: questions about the portfolio, spending and Vera",
+        "summaries": "Written summaries of the month, the cuts and the portfolio, and the Month X-ray paragraph",
+        "calendar": "Google Calendar meetings in Vera",
+        "whatsapp": "Vera on WhatsApp: questions and reminders",
+        "aiLimit": "AI limit per month"
       },
-      "note": "Premium includes a monthly usage quota for the summaries and WhatsApp. When it runs out, those two features pause until the month turns; there is no extra charge."
+      "note": "The AI limit covers the copilot, the summaries and WhatsApp, and renews every month. On Free, when it runs out, you wait for the month to turn or subscribe to Premium.",
+      "perMonth": "{{amount}}/month"
     },
     "subscription": {
       "title": "Subscription",
@@ -164,7 +175,9 @@
     },
     "usage": {
       "title": "Usage this month",
-      "description": "Only the written summaries and WhatsApp use the quota."
+      "description": "The copilot, the written summaries and WhatsApp use this limit.",
+      "descriptionFree": "The copilot and the written summaries use this limit.",
+      "cap": "{{plan}}: up to {{amount}} of AI per month."
     },
     "offer": {
       "title": "Your offer",
@@ -174,7 +187,7 @@
       "title": "Premium for free until {{date}}",
       "detail": "If you do not subscribe, the account goes back to Free on that date.",
       "endingTitle": "Your trial ends on {{date}}.",
-      "endingDetail": "Subscribe to keep the summaries and WhatsApp."
+      "endingDetail": "Subscribe to keep Vera on WhatsApp and the higher AI limit."
     }
   },
   "checkout": {

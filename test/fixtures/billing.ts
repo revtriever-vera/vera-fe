@@ -34,7 +34,7 @@ export function billingMe(overrides: Partial<BillingMe> = {}): BillingMe {
 export function freeBilling(overrides: Partial<BillingMe> = {}): BillingMe {
     return billingMe({
         plan: 'free',
-        features: { ai: 'premium_required', whatsapp: 'premium_required', calendar: 'premium_required' },
+        features: { ai: 'available', whatsapp: 'premium_required', calendar: 'available' },
         ...overrides
     });
 }
