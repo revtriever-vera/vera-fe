@@ -2324,6 +2324,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portfolio/evolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evolution of the net worth, month by month
+         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. Amounts are integers in minor units of the base currency; shares are basis points.
+         */
+        get: operations["PortfolioEvolutionController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portfolio/concentration": {
         parameters: {
             query?: never;
@@ -23350,6 +23370,214 @@ export interface operations {
             };
             /** @description There is no review for the month */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PortfolioEvolutionController_read: {
+        parameters: {
+            query?: {
+                /** @description First month of the window, YYYY-MM. Absent: since the first month with history */
+                from?: string;
+                /** @description Last month of the window, YYYY-MM. Absent or the current month: the series ends with the point of today */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Evolution of the company net worth */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Currency of every amount
+                         * @enum {string}
+                         */
+                        baseCurrency: "BRL" | "USD";
+                        /**
+                         * @description `ready`; `building` while the past months are being rebuilt from the operations (read again later); `empty` when the account has no holding and no history (points is empty)
+                         * @enum {string}
+                         */
+                        status: "ready" | "building" | "empty";
+                        /** @description Classes of today, by sort order. A null classId in the series is the bucket without class */
+                        classes: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id
+                             */
+                            classId: string;
+                            /** @description Key of a default class; null for a user class */
+                            systemKey: string | null;
+                            /** @description Name chosen by the user; null when the default name of the key applies. Untrusted text */
+                            name: string | null;
+                            /** @description Name to show, resolved in the language of the request */
+                            displayName: string;
+                            /** @description Color token of the class */
+                            colorKey: string;
+                            /** @description Order of the class */
+                            sortOrder: number;
+                        }[];
+                        /** @description One point per monthly photo in the window, oldest first, then the point of today */
+                        points: {
+                            /**
+                             * @description `month`: the monthly photo (the portfolio at the opening of the month); `today`: the value of the overview now
+                             * @enum {string}
+                             */
+                            kind: "month" | "today";
+                            /** @description Key of the monthly photo, YYYY-MM; null for the point of today */
+                            month: string | null;
+                            /** @description Date the value refers to: the last day of the previous month for a photo, today for `today` */
+                            date: string;
+                            /** @description Net worth at the point, minor units of the base currency. The point of today equals the overview total */
+                            totalMinor: number;
+                            /** @description Value of every class, in the order of `classes`; the values add up to totalMinor */
+                            byClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Value of the class at the point, minor units of the base currency */
+                                valueMinor: number;
+                                /** @description Share of the class in the total of the point, basis points; the shares add up to 10000 when the total is positive */
+                                shareBps: number;
+                            }[];
+                            /** @description Net contribution since the previous point of the whole series (the first point of the account starts at zero) */
+                            contributionMinor: number;
+                            /** @description Net contribution since the previous point, by class, in the order of `classes` */
+                            contributionByClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Net contribution to the class (buys minus sells, fixed income applied), minor units of the base currency */
+                                contributionMinor: number;
+                            }[];
+                            /** @description Change of the total since the previous point minus the contribution; income paid in cash is inside it */
+                            appreciationMinor: number;
+                            /** @description Income (dividends, interest) paid since the previous point; informative, already inside appreciationMinor */
+                            incomeMinor: number;
+                            quality: {
+                                /** @description Share of the value priced by an estimate (own last trade, average price, projected curve), basis points */
+                                estimatedShareBps: number;
+                                /** @description Holdings without price at the point; they are out of the value and of the contribution */
+                                missingCount: number;
+                                /** @description Assets whose operations do not explain the quantity at the point */
+                                notClosingCount: number;
+                            };
+                        }[];
+                        /** @description Totals of the window; null when there is no point */
+                        period: {
+                            /** @description Date of the first point of the window */
+                            fromDate: string;
+                            /** @description Date of the last point of the window */
+                            toDate: string;
+                            /** @description Total of the first point of the window */
+                            startMinor: number;
+                            /** @description Total of the last point of the window; endMinor - startMinor = contributionMinor + appreciationMinor */
+                            endMinor: number;
+                            /** @description Net contribution of the points after the first one of the window */
+                            contributionMinor: number;
+                            /** @description Appreciation of the points after the first one of the window */
+                            appreciationMinor: number;
+                            /** @description Income of the points after the first one of the window; already inside appreciationMinor */
+                            incomeMinor: number;
+                            /** @description Where the contribution of the window went, in the order of `classes` */
+                            contributionByClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Net contribution to the class (buys minus sells, fixed income applied), minor units of the base currency */
+                                contributionMinor: number;
+                            }[];
+                        } | null;
+                        /** @description Classes by variation in the window, largest first; classes with no value and no contribution in the window come last */
+                        ranking: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id (the class of today); null for holdings without class
+                             */
+                            classId: string | null;
+                            /** @description Value of the class at the first point of the window */
+                            startMinor: number;
+                            /** @description Value of the class at the last point of the window */
+                            endMinor: number;
+                            /** @description endMinor - startMinor; the ranking is ordered by it, descending */
+                            variationMinor: number;
+                            /** @description Net contribution to the class in the window */
+                            contributionMinor: number;
+                            /** @description variationMinor - contributionMinor */
+                            appreciationMinor: number;
+                            /** @description Share of the class at the first point, basis points */
+                            startShareBps: number;
+                            /** @description Share of the class at the last point, basis points */
+                            endShareBps: number;
+                        }[];
+                        /** @description Null when the account has no contribution */
+                        firstContribution: {
+                            /** @description Month of the first contribution, YYYY-MM */
+                            month: string;
+                            /** @description Net contributions since then, from the operations and the titles, without depending on any price */
+                            totalMinor: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Invalid query: a month outside YYYY-MM or `from` after `to` (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

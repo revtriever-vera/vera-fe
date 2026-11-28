@@ -10,6 +10,30 @@
   "listLabel": "Suggestion by class",
   "announce": "Suggestion updated for {{amount}}",
   "classShare": "{{before}} → {{after}} (target {{target}})",
+  "trend": {
+    "fell": "{{name}} fell from {{from}} to {{to}} {{period}}. The target is {{target}}.",
+    "fellAboveTarget": "{{name}} fell from {{from}} to {{to}} {{period}}, above the {{target}} target.",
+    "rose": "{{name}} rose from {{from}} to {{to}} {{period}}. The target is {{target}}.",
+    "roseAboveTarget": "{{name}} rose from {{from}} to {{to}} {{period}}, above the {{target}} target.",
+    "stable": "{{name}} held steady at {{to}} {{period}}.",
+    "estimatedShare": "{{share}} (estimated)",
+    "within": {
+      "1": "in one month",
+      "2": "in two months",
+      "3": "in three months",
+      "4": "in four months",
+      "5": "in five months",
+      "6": "in six months"
+    },
+    "lastMonths": {
+      "1": "over the last month",
+      "2": "over the last two months",
+      "3": "over the last three months",
+      "4": "over the last four months",
+      "5": "over the last five months",
+      "6": "over the last six months"
+    }
+  },
   "assetsLabel": "Holdings in {{name}}",
   "units": {
     "shares_one": "≈ {{value}} share",
