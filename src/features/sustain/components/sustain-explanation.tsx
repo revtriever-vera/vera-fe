@@ -4,29 +4,36 @@ import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
-import { incomeBlock, spendingBlock, sustainableBlock, type ExplainContext } from '../lib/explain-rows';
+import { incomeBlock, spendingBlock, sustainableBlock, type ExplainContext, type SustainableInput } from '../lib/explain-rows';
 import type { Sustain } from '../types';
 import { ExplainBlock } from './explain-block';
 
 export interface SustainExplanationProps {
     readonly sustain: Sustain;
+    readonly sustainable: SustainableInput;
     readonly onClose: () => void;
 }
 
-function ExplanationBlocks({ sustain, context }: { readonly sustain: Sustain; readonly context: ExplainContext }): ReactElement {
-    const ready: boolean = sustain.state === 'ready';
+interface BlocksProps {
+    readonly sustain: Sustain;
+    readonly sustainable: SustainableInput;
+    readonly context: ExplainContext;
+}
+
+function ExplanationBlocks({ sustain, sustainable, context }: BlocksProps): ReactElement {
+    const { spending, coverage, income }: Sustain = sustain;
     return (
         <div className="flex flex-col gap-5">
-            <ExplainBlock {...sustainableBlock(context, sustain)} />
-            {ready && sustain.spending !== null ? <ExplainBlock {...spendingBlock(context, sustain, sustain.spending)} /> : null}
-            {ready && sustain.income !== null && sustain.income.state !== 'no_history' ? (
-                <ExplainBlock {...incomeBlock(context, sustain.income)} />
-            ) : null}
+            <ExplainBlock {...sustainableBlock(context, sustainable)} />
+            {spending === null || coverage === null ? null : <ExplainBlock {...spendingBlock(context, spending, coverage)} />}
+            {coverage === null || income === null || income.state === 'no_history' ? null : (
+                <ExplainBlock {...incomeBlock(context, income)} />
+            )}
         </div>
     );
 }
 
-export function SustainExplanation({ sustain, onClose }: SustainExplanationProps): ReactElement {
+export function SustainExplanation({ sustain, sustainable, onClose }: SustainExplanationProps): ReactElement {
     const { t }: UseTranslationResponse<'sustain', undefined> = useTranslation('sustain');
     const locale: SupportedLocale = useLocale();
     const context: ExplainContext = { t, locale, currency: sustain.currency };
@@ -42,7 +49,7 @@ export function SustainExplanation({ sustain, onClose }: SustainExplanationProps
                 </Button>
             }
         >
-            <ExplanationBlocks sustain={sustain} context={context} />
+            <ExplanationBlocks sustain={sustain} sustainable={sustainable} context={context} />
         </Modal>
     );
 }

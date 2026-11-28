@@ -236,6 +236,29 @@ describe('cartão do sustento: ver a conta', () => {
         expect(within(dialog).getByText('1 provento em outra moeda ficou fora do total.')).toBeInTheDocument();
     });
 
+    it('com história curta de proventos diz que ainda não há média', async () => {
+        const dialog: HTMLElement = await openExplanation(
+            readySustain({
+                income: sustainIncome({
+                    state: 'short_history',
+                    months: 1,
+                    fromMonth: '2026-10',
+                    toMonth: '2026-10',
+                    totalMinor: 12000,
+                    monthlyAverageMinor: null,
+                    fixedCoverageBps: null,
+                    groceriesAverageMinor: null,
+                    groceriesMonths: null
+                })
+            })
+        );
+
+        expect(within(dialog).getByText('Em outubro de 2026.')).toBeInTheDocument();
+        expect(within(dialog).getByText(/Com menos de 6 meses de proventos não há média/)).toBeInTheDocument();
+        expect(within(dialog).queryByText('Média por mês')).not.toBeInTheDocument();
+        expect(within(card()).getByText('No último mês caíram R$ 120 em proventos. Ainda é cedo para uma média.')).toBeInTheDocument();
+    });
+
     it('sem extrato explica só a renda e fecha', async () => {
         const user: UserEvent = userEvent.setup();
         const dialog: HTMLElement = await openExplanation(needsSpendingDataSustain());
