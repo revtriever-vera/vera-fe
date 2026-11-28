@@ -25,7 +25,7 @@
   "openNoticesCount_one": "Avisos: {{count}} aviso",
   "openNoticesCount_other": "Avisos: {{count}} avisos",
   "noticesEmpty": "Nenhum aviso por enquanto.",
-  "noticesResolved": "Marcada como resolvida: {{item}}",
+  "noticesResolved": "Marcada como resolvida: {{item}}. Ela não volta para a lista.",
   "noticesResolveFailed": "Não deu para marcar como resolvida. Tente de novo.",
   "noticesBadgeMany": "9+",
   "userMenuPlan": "Plano e uso",

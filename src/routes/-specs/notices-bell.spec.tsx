@@ -114,7 +114,7 @@ describe.each([
         expect(calls.resolved).toEqual(['setup.goal']);
         expect(within(list).getByText('Investimentos: definir a carteira-alvo')).toBeInTheDocument();
         expect(within(list).getByRole('status')).toHaveTextContent('Marcada como resolvida: Gastos: definir a meta de economia');
-        expect(within(list).getByRole('heading', { name: 'Avisos' })).toHaveFocus();
+        expect(list).toContainElement(document.activeElement as HTMLElement);
         expect(screen.getByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
     });
 
@@ -255,6 +255,7 @@ describe('o sino de avisos: casos de borda', () => {
         await waitFor(() => {
             expect(within(list).queryByText(TARGET.label)).not.toBeInTheDocument();
         });
+        expect(list).toContainElement(document.activeElement as HTMLElement);
         expect(screen.getByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
     });
 

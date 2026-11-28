@@ -47,10 +47,11 @@ function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactEl
 interface ResolveButtonProps {
     readonly item: ScriptPending;
     readonly busy: boolean;
+    readonly locked: boolean;
     readonly onResolve: () => void;
 }
 
-function ResolveButton({ item, busy, onResolve }: ResolveButtonProps): ReactElement | null {
+function ResolveButton({ item, busy, locked, onResolve }: ResolveButtonProps): ReactElement | null {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
     if (!canResolveByHand(item)) {
         return null;
@@ -59,10 +60,10 @@ function ResolveButton({ item, busy, onResolve }: ResolveButtonProps): ReactElem
         <button
             type="button"
             onClick={onResolve}
-            aria-disabled={busy}
+            aria-disabled={locked}
             aria-busy={busy}
             aria-label={t('noticeMarkResolvedLabel', { item: item.label })}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-content-muted underline-offset-2 hover:text-content hover:underline aria-disabled:cursor-wait"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-content-muted underline-offset-2 hover:text-content hover:underline aria-disabled:cursor-wait aria-disabled:opacity-60"
         >
             {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
             {t('noticeMarkResolved')}
@@ -73,11 +74,12 @@ function ResolveButton({ item, busy, onResolve }: ResolveButtonProps): ReactElem
 interface PendingItemProps {
     readonly item: ScriptPending;
     readonly busy: boolean;
+    readonly locked: boolean;
     readonly onNavigate: () => void;
     readonly onResolve: () => void;
 }
 
-function PendingItem({ item, busy, onNavigate, onResolve }: PendingItemProps): ReactElement {
+function PendingItem({ item, busy, locked, onNavigate, onResolve }: PendingItemProps): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
     const link: PendingLink = pendingLinkOf(item.key);
     return (
@@ -103,7 +105,7 @@ function PendingItem({ item, busy, onNavigate, onResolve }: PendingItemProps): R
                         {t('pendingCardResolve')}
                         <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
-                    <ResolveButton item={item} busy={busy} onResolve={onResolve} />
+                    <ResolveButton item={item} busy={busy} locked={locked} onResolve={onResolve} />
                 </div>
             </div>
         </li>
@@ -119,6 +121,7 @@ export function SetupNoticeItems({ notices, onNavigate, onResolved }: SetupNotic
                     key={item.key}
                     item={item}
                     busy={notices.resolving.busyKey === item.key}
+                    locked={notices.resolving.busyKey !== null}
                     onNavigate={onNavigate}
                     onResolve={(): void => {
                         notices.resolving.resolve(item, (): void => {

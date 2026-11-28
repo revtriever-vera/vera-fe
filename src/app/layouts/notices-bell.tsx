@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement, type RefObject } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Bell } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -37,6 +37,18 @@ interface PanelProps {
     readonly onClose: () => void;
 }
 
+function useFocusWhenListShrinks(headingRef: RefObject<HTMLHeadingElement | null>, size: number): void {
+    const lastSize: RefObject<number> = useRef<number>(size);
+    useEffect((): void => {
+        const shrank: boolean = size < lastSize.current;
+        lastSize.current = size;
+        const panel: HTMLElement | null | undefined = headingRef.current?.parentElement;
+        if (shrank && panel !== null && panel !== undefined && !panel.contains(document.activeElement)) {
+            headingRef.current?.focus();
+        }
+    }, [headingRef, size]);
+}
+
 interface ResolveFeedbackProps {
     readonly resolved: ScriptPending | null;
     readonly failed: boolean;
@@ -53,11 +65,13 @@ function ResolveFeedback({ resolved, failed }: ResolveFeedbackProps): ReactEleme
                     </p>
                 )}
             </output>
-            {failed ? (
-                <p role="alert" className="m-0 border-t border-border bg-critical/10 px-3 py-2.5 text-xs text-content">
-                    {t('noticesResolveFailed')}
-                </p>
-            ) : null}
+            <div role="alert" className="empty:hidden">
+                {failed ? (
+                    <p className="m-0 border-t border-border bg-critical/10 px-3 py-2.5 text-xs text-content">
+                        {t('noticesResolveFailed')}
+                    </p>
+                ) : null}
+            </div>
         </>
     );
 }
@@ -67,6 +81,7 @@ function NoticesPanel({ notices, onClose }: PanelProps): ReactElement {
     const headingId: string = useId();
     const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
     const [resolved, setResolved] = useState<ScriptPending | null>(null);
+    useFocusWhenListShrinks(headingRef, notices.pending.length);
     const onResolved = (item: ScriptPending): void => {
         setResolved(item);
         headingRef.current?.focus();

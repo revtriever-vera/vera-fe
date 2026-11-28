@@ -25,7 +25,7 @@
   "openNoticesCount_one": "Notices: {{count}} notice",
   "openNoticesCount_other": "Notices: {{count}} notices",
   "noticesEmpty": "No notices for now.",
-  "noticesResolved": "Marked as done: {{item}}",
+  "noticesResolved": "Marked as done: {{item}}. It won't come back to the list.",
   "noticesResolveFailed": "Unable to mark it as done. Try again.",
   "noticesBadgeMany": "9+",
   "userMenuPlan": "Plan and usage",
