@@ -1,14 +1,14 @@
 import type { ReactElement } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { nearestIndex, PLOT_HEIGHT, PLOT_WIDTH, percentOf, xAt, yAt } from '../lib/chart-scale';
-import { lineRuns, valueCeiling, type LineRun } from '../lib/evolution-paths';
+import { lineRuns, valueCeiling } from '../lib/evolution-paths';
 import { windowEstimated } from '../lib/evolution-view-model';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import type { EvolutionPoint } from '../types';
 import { ChartFrame, type AxisTick } from './chart-frame';
 import { ChartScrubber } from './chart-scrubber';
 import { EvolutionCard } from './evolution-card';
+import { EstimatedKey, NetWorthLines, netWorthTitle } from './net-worth-lines';
 import { NetWorthTable } from './evolution-tables';
 import { PointReadout } from './point-readout';
 
@@ -19,31 +19,8 @@ export interface NetWorthChartProps {
     readonly format: EvolutionFormat;
 }
 
-const DASH: string = '6 5';
-
 export function valueTicks(max: number, format: EvolutionFormat): readonly AxisTick[] {
     return [0, 0.5, 1].map((ratio: number): AxisTick => ({ ratio, label: format.compact(max * ratio) }));
-}
-
-function Lines({ runs }: { readonly runs: readonly LineRun[] }): ReactElement {
-    return (
-        <>
-            {runs.map((run: LineRun): ReactElement => (
-                <path
-                    key={run.d}
-                    d={run.d}
-                    fill="none"
-                    stroke="var(--color-chart-line)"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeDasharray={run.estimated ? DASH : undefined}
-                    vectorEffect="non-scaling-stroke"
-                    data-estimated={run.estimated ? 'true' : undefined}
-                />
-            ))}
-        </>
-    );
 }
 
 function Marker({ x, y }: { readonly x: number; readonly y: number }): ReactElement {
@@ -56,27 +33,6 @@ function Marker({ x, y }: { readonly x: number; readonly y: number }): ReactElem
     );
 }
 
-function EstimatedKey(): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
-    return (
-        <p className="flex items-center gap-2 text-xs text-content-muted">
-            <svg aria-hidden="true" width="20" height="4" className="shrink-0">
-                <line x1="0" y1="2" x2="20" y2="2" stroke="var(--color-chart-line)" strokeWidth={2} strokeDasharray={DASH} />
-            </svg>
-            {t('netWorth.legendEstimated')}
-        </p>
-    );
-}
-
-function chartTitle(t: TFunction<'portfolioEvolution'>, first: EvolutionPoint, last: EvolutionPoint, format: EvolutionFormat): string {
-    return t('netWorth.chartTitle', {
-        start: format.money(first.totalMinor),
-        from: format.pointLabel(first),
-        end: format.money(last.totalMinor),
-        to: format.pointLabel(last)
-    });
-}
-
 export function NetWorthChart({ points, selected, onSelect, format }: NetWorthChartProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const max: number = valueCeiling(points);
@@ -84,7 +40,7 @@ export function NetWorthChart({ points, selected, onSelect, format }: NetWorthCh
     const last: EvolutionPoint = points.at(-1) as EvolutionPoint;
     const point: EvolutionPoint = points[selected] ?? last;
     const x: number = xAt(selected, points.length);
-    const title: string = chartTitle(t, first, last, format);
+    const title: string = netWorthTitle(t, first, last, format);
     return (
         <EvolutionCard title={t('netWorth.title')}>
             <ChartFrame
@@ -105,7 +61,7 @@ export function NetWorthChart({ points, selected, onSelect, format }: NetWorthCh
                     />
                 }
             >
-                <Lines runs={lineRuns(points, max)} />
+                <NetWorthLines runs={lineRuns(points, max)} />
             </ChartFrame>
             {windowEstimated(points) ? <EstimatedKey /> : null}
             <PointReadout point={point} format={format} />
