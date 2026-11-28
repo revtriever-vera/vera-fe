@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import loginPhoto from '@/assets/login/vera-login.jpg';
 import { env } from '@/shared/config/env';
+import { BrandMark } from '@/shared/ui/brand-mark';
 
 export function LoginHero(): ReactElement {
     const photoUrl: string = env.VITE_LOGIN_PHOTO_URL === '' ? loginPhoto : env.VITE_LOGIN_PHOTO_URL;
@@ -10,17 +11,7 @@ export function LoginHero(): ReactElement {
             <img src={photoUrl} alt="" className="absolute inset-0 size-full max-w-none object-cover object-[55%_30%]" />
             <div className="login-photo-overlay absolute inset-0" />
             <div className="absolute bottom-7 left-7 hidden size-14 place-items-center rounded-2xl bg-accent-contrast/20 text-accent-contrast backdrop-blur-sm min-[861px]:grid">
-                <svg width="30" height="30" viewBox="0 0 24 24">
-                    <path
-                        d="M4.8 6 L12 19.2 L19.2 6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.9"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-                    <circle cx="12" cy="8.6" r="2.2" fill="currentColor" />
-                </svg>
+                <BrandMark size={34} tone="light" />
             </div>
         </div>
     );

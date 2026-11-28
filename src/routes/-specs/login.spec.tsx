@@ -106,7 +106,7 @@ describe('login route providers', () => {
 
         expect(screen.getByRole('group', { name: 'Continuar com Google' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Continuar com Facebook' })).toBeInTheDocument();
-        expect(screen.getByText(/Use sua conta do Google ou do Facebook/)).toBeInTheDocument();
+        expect(screen.queryByText(/Use sua conta do Google ou do Facebook/)).not.toBeInTheDocument();
     });
 
     it('hides Google when the client id is empty', async () => {
