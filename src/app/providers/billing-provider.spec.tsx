@@ -57,7 +57,20 @@ describe('BillingProvider', () => {
 
         expect(screen.getByText('plano free carregando')).toBeInTheDocument();
         expect(await screen.findByText('plano free pronto')).toBeInTheDocument();
-        expect(screen.getByText('ai premium_required')).toBeInTheDocument();
+        expect(screen.getByText('ai available')).toBeInTheDocument();
+    });
+
+    it('keeps a feature locked when /billing/me says so', async () => {
+        server.use(
+            http.get('*/billing/me', () =>
+                HttpResponse.json(
+                    freeBilling({ features: { ai: 'premium_required', whatsapp: 'premium_required', calendar: 'available' } })
+                )
+            )
+        );
+        setup();
+
+        expect(await screen.findByText('ai premium_required')).toBeInTheDocument();
     });
 
     it('lets the features through when the plan cannot be read', async () => {
@@ -109,6 +122,17 @@ describe('BillingProvider', () => {
         usage = billingUsage({ usedBps: 10000, state: 'paused' });
         await act(async (): Promise<void> => client.invalidateQueries());
         expect(await screen.findByText('Cota esgotada: explicações e WhatsApp pausados até 1º de novembro')).toBeInTheDocument();
+    });
+
+    it('on Free, the paused toast says the AI limit is over', async () => {
+        let usage: BillingUsage = billingUsage({ usedBps: 8500, state: 'warning' });
+        server.use(http.get('*/billing/me', () => HttpResponse.json(freeBilling({ usage }))));
+        const client: QueryClient = setup();
+        await screen.findByText('plano free pronto');
+
+        usage = billingUsage({ usedBps: 10000, state: 'paused' });
+        await act(async (): Promise<void> => client.invalidateQueries());
+        expect(await screen.findByText('O limite de IA do mês acabou. Ele volta em 1º de novembro.')).toBeInTheDocument();
     });
 
     it('opens the payment tab on click with the link of the open invoice', async () => {

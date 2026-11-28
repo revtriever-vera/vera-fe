@@ -7,6 +7,11 @@
     "pausedNoDate": "Cota do mês esgotada. Volta na virada do mês.",
     "loading": "Verificando o seu plano"
   },
+  "limit": {
+    "freeReachedTitle": "O limite de IA do mês acabou.",
+    "freeReached": "Ele volta em {{date}}. O Premium tem um limite maior.",
+    "freeReachedNoDate": "Ele volta na virada do mês. O Premium tem um limite maior."
+  },
   "meter": {
     "title": "Cota de {{month}}",
     "label": "Cota de uso do mês",
@@ -15,8 +20,10 @@
     "remaining": "Sobram {{percent}}%",
     "nearLimit": "Perto do limite",
     "paused": "Pausado até a renovação",
-    "byFeature": "Explicações {{ai}}% · WhatsApp {{whatsapp}}%",
-    "note": "Cada explicação gerada e cada mensagem no WhatsApp usam um pouco; a cota cobre o uso normal de um mês."
+    "byFeature": "Copiloto e resumos {{ai}}% · WhatsApp {{whatsapp}}%",
+    "byFeatureFree": "Copiloto e resumos {{ai}}%",
+    "note": "Cada pergunta ao copiloto, cada resumo e cada mensagem no WhatsApp usam um pouco do limite.",
+    "noteFree": "Cada pergunta ao copiloto e cada resumo usam um pouco do limite."
   },
   "banner": {
     "warningTitle": "{{percent}}% da cota de {{month}} usada",
@@ -31,12 +38,13 @@
     "tellOwner": "Avise o Dono da conta.",
     "dismiss": "Dispensar o aviso",
     "trialEndingTitle": "Seu teste acaba em {{date}}.",
-    "trialEnding": "Assine para não perder os resumos e o WhatsApp."
+    "trialEnding": "Assine para manter a Vera no WhatsApp e o limite de IA maior."
   },
   "toast": {
     "warning": "Você já usou {{percent}}% da cota do mês",
     "paused": "Cota esgotada: explicações e WhatsApp pausados até {{date}}",
-    "payFailed": "Não foi possível abrir a página de pagamento. Tente de novo."
+    "payFailed": "Não foi possível abrir a página de pagamento. Tente de novo.",
+    "freePaused": "O limite de IA do mês acabou. Ele volta em {{date}}."
   },
   "errors": {
     "generic": "Não foi possível consultar o seu plano. Tente de novo.",
@@ -63,15 +71,15 @@
     "ownerOnly": "Só o Dono da conta muda o plano.",
     "free": {
       "title": "Seu plano",
-      "description": "Free: carteira e gastos completos, sem custo e sem prazo.",
+      "description": "Free: carteira, gastos, copiloto e resumos em texto, sem custo e sem prazo.",
       "chip": "Free",
       "openInvoice": "Há uma cobrança em aberto.",
       "openInvoicePay": "Pagar"
     },
     "cards": {
-      "freeText": "Tudo que existe hoje na Vera.",
+      "freeText": "Carteira, gastos, copiloto, resumos em texto e Google Agenda, com {{amount}} de IA por mês.",
       "current": "Plano atual",
-      "premiumText": "Tudo do Free, mais resumos em texto e a Vera no WhatsApp com reuniões e lembretes.",
+      "premiumText": "Tudo do Free, com {{amount}} de IA por mês e a Vera no WhatsApp.",
       "subscribe": "Assinar o Premium",
       "hint": "Pix ou cartão · cancele quando quiser, sem multa",
       "perMonth": "/mês",
@@ -89,11 +97,14 @@
         "spending": "Gastos pelo Open Finance, categorias e regras",
         "cuts": "Onde cortar",
         "export": "Exportar carteira e transações",
-        "summaries": "Resumos em texto do mês, dos cortes e da carteira",
-        "whatsapp": "Vera no WhatsApp: perguntas sobre carteira e gastos",
-        "calendar": "Reuniões no Google Agenda e lembretes pelo WhatsApp"
+        "assistant": "Copiloto: perguntas sobre a carteira, os gastos e a Vera",
+        "summaries": "Resumos em texto do mês, dos cortes e da carteira, e o parágrafo do Raio-X do mês",
+        "calendar": "Reuniões do Google Agenda na Vera",
+        "whatsapp": "Vera no WhatsApp: perguntas e lembretes",
+        "aiLimit": "Limite de IA por mês"
       },
-      "note": "O Premium inclui uma cota mensal de uso para os resumos e o WhatsApp. Se acabar, essas duas funções pausam até o mês virar; não existe cobrança extra."
+      "note": "O limite de IA cobre o copiloto, os resumos e o WhatsApp e renova todo mês. No Free, quando ele acaba, você espera o mês virar ou assina o Premium.",
+      "perMonth": "{{amount}}/mês"
     },
     "subscription": {
       "title": "Assinatura",
@@ -164,7 +175,9 @@
     },
     "usage": {
       "title": "Uso do mês",
-      "description": "Só os resumos em texto e o WhatsApp usam a cota."
+      "description": "O copiloto, os resumos em texto e o WhatsApp usam este limite.",
+      "descriptionFree": "O copiloto e os resumos em texto usam este limite.",
+      "cap": "{{plan}}: até {{amount}} de IA por mês."
     },
     "offer": {
       "title": "Sua oferta",
@@ -174,7 +187,7 @@
       "title": "Premium grátis até {{date}}",
       "detail": "Se você não assinar, a conta volta ao Free nessa data.",
       "endingTitle": "Seu teste acaba em {{date}}.",
-      "endingDetail": "Assine para não perder os resumos e o WhatsApp."
+      "endingDetail": "Assine para manter a Vera no WhatsApp e o limite de IA maior."
     }
   },
   "checkout": {

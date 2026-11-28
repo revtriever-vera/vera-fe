@@ -212,12 +212,27 @@ describe('Raio-X do mês: parágrafo', () => {
         expect(within(region).queryByRole('button', { name: 'Permitir o envio' })).not.toBeInTheDocument();
     });
 
-    it('Free vê os números completos e o parágrafo com o cadeado do Premium', async () => {
+    it('Free vê os números e o parágrafo, sem o cadeado do Premium', async () => {
         server.use(http.get('*/billing/me', () => HttpResponse.json(freeBilling())));
-        serve(sampleReviewList(), sampleReview());
+        serve(sampleReviewList(), sampleReview({ summary: PARAGRAPH }));
         renderRouterAt('/portfolio/review', { signedIn: true });
 
         expect(await screen.findByRole('img', { name: 'Sua carteira: +1,42%' })).toBeInTheDocument();
+        expect(await screen.findByText(PARAGRAPH)).toBeInTheDocument();
+        expect(screen.queryByText(/No Premium, a Vera escreve aqui um parágrafo/)).not.toBeInTheDocument();
+    });
+
+    it('mostra o cadeado quando a API diz que o parágrafo pede o Premium', async () => {
+        server.use(
+            http.get('*/billing/me', () =>
+                HttpResponse.json(
+                    freeBilling({ features: { ai: 'premium_required', whatsapp: 'premium_required', calendar: 'available' } })
+                )
+            )
+        );
+        serve(sampleReviewList(), sampleReview());
+        renderRouterAt('/portfolio/review', { signedIn: true });
+
         const region: HTMLElement = await screen.findByRole('region', { name: /O mês em palavras/ });
         expect(within(region).getByText(/No Premium, a Vera escreve aqui um parágrafo/)).toBeInTheDocument();
     });

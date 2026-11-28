@@ -5,6 +5,7 @@ export const SETTINGS_TAB = {
     whatsapp: 'whatsapp',
     calendar: 'calendar',
     banks: 'banks',
+    modules: 'modules',
     preferences: 'preferences',
     privacy: 'privacy'
 } as const;
@@ -20,6 +21,7 @@ export type SettingsMode = (typeof SETTINGS_MODE)[keyof typeof SETTINGS_MODE];
 
 export interface SettingsTabContext {
     readonly mode: SettingsMode;
+    readonly modulesKnown: boolean;
 }
 
 export type SettingsTabLabelKey =
@@ -29,6 +31,7 @@ export type SettingsTabLabelKey =
     | 'tabs.whatsapp'
     | 'tabs.calendar'
     | 'tabs.banks'
+    | 'tabs.modules'
     | 'tabs.preferences'
     | 'tabs.privacy';
 

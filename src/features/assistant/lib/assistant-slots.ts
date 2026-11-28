@@ -15,10 +15,22 @@ export interface ImportReviewProps {
     readonly renderActions: (corrections: ImportCorrections | null) => ReactElement;
 }
 
+export interface ScriptMessageProps {
+    readonly message: {
+        readonly id: string;
+        readonly role: string;
+        readonly text: string;
+        readonly createdAt: string;
+        readonly payload: Readonly<Record<string, unknown>> | null;
+    };
+}
+
 export interface AssistantSlots {
     readonly ConsentRequest: ComponentType;
     readonly SentFrame: ComponentType<SentFrameProps>;
     readonly ImportReview: ComponentType<ImportReviewProps>;
+    readonly ScriptMessage: ComponentType<ScriptMessageProps>;
+    readonly ScriptResume: ComponentType;
 }
 
 function NoConsentRequest(): ReactNode {
@@ -33,8 +45,18 @@ function NoImportReview({ renderActions }: ImportReviewProps): ReactElement {
     return renderActions(null);
 }
 
+function NoScriptMessage(): ReactNode {
+    return null;
+}
+
+function NoScriptResume(): ReactNode {
+    return null;
+}
+
 export const AssistantSlotsContext: Context<AssistantSlots> = createContext<AssistantSlots>({
     ConsentRequest: NoConsentRequest,
     SentFrame: BareFrame,
-    ImportReview: NoImportReview
+    ImportReview: NoImportReview,
+    ScriptMessage: NoScriptMessage,
+    ScriptResume: NoScriptResume
 });

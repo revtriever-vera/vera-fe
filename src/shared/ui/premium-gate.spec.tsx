@@ -50,6 +50,18 @@ describe('PremiumGate', () => {
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
+    it('on Free, says the AI limit is over and offers Premium', async () => {
+        renderWithBilling(<PremiumGate feature="ai">função liberada</PremiumGate>, {
+            plan: 'free',
+            usage: billingUsage({ state: 'paused', usedBps: 10000, resetsAt: '2026-11-01T12:00:00.000Z' }),
+            featureState: access('paused')
+        });
+
+        expect(await screen.findByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        expect(screen.getByText('Ele volta em 1º de novembro. O Premium tem um limite maior.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver o Premium' })).toHaveAttribute('href', '/settings/plan');
+    });
+
     it('says the quota is over when the usage is unknown', async () => {
         renderWithBilling(<PremiumGate feature="ai">função liberada</PremiumGate>, { featureState: access('paused') });
 

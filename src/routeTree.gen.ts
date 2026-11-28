@@ -24,10 +24,6 @@ import { Route as AuthAppPlansRouteImport } from './routes/_auth/_app/plans'
 import { Route as AuthAppPortfolioRouteImport } from './routes/_auth/_app/portfolio'
 import { Route as AuthAppSettingsRouteImport } from './routes/_auth/_app/settings'
 import { Route as AuthAppSpendingRouteImport } from './routes/_auth/_app/spending'
-import { Route as AuthOnboardingIndexRouteImport } from './routes/_auth/onboarding/index'
-import { Route as AuthOnboardingAssetsRouteImport } from './routes/_auth/onboarding/assets'
-import { Route as AuthOnboardingBanksRouteImport } from './routes/_auth/onboarding/banks'
-import { Route as AuthOnboardingDoneRouteImport } from './routes/_auth/onboarding/done'
 import { Route as PlatformAdminIndexRouteImport } from './routes/_platform/admin.index'
 import { Route as PlatformAdminAccountsRouteImport } from './routes/_platform/admin.accounts'
 import { Route as PlatformAdminAuditRouteImport } from './routes/_platform/admin.audit'
@@ -124,26 +120,6 @@ const AuthAppSpendingRoute = AuthAppSpendingRouteImport.update({
   id: '/spending',
   path: '/spending',
   getParentRoute: () => AuthAppRoute,
-} as any)
-const AuthOnboardingIndexRoute = AuthOnboardingIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthOnboardingRoute,
-} as any)
-const AuthOnboardingAssetsRoute = AuthOnboardingAssetsRouteImport.update({
-  id: '/assets',
-  path: '/assets',
-  getParentRoute: () => AuthOnboardingRoute,
-} as any)
-const AuthOnboardingBanksRoute = AuthOnboardingBanksRouteImport.update({
-  id: '/banks',
-  path: '/banks',
-  getParentRoute: () => AuthOnboardingRoute,
-} as any)
-const AuthOnboardingDoneRoute = AuthOnboardingDoneRouteImport.update({
-  id: '/done',
-  path: '/done',
-  getParentRoute: () => AuthOnboardingRoute,
 } as any)
 const PlatformAdminIndexRoute = PlatformAdminIndexRouteImport.update({
   id: '/admin/',
@@ -276,7 +252,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthAppIndexRoute
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
-  '/onboarding': typeof AuthOnboardingRouteWithChildren
+  '/onboarding': typeof AuthOnboardingRoute
   '/ui': typeof DevUiRoute
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
@@ -285,15 +261,11 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/settings': typeof AuthAppSettingsRouteWithChildren
   '/spending': typeof AuthAppSpendingRouteWithChildren
-  '/onboarding/assets': typeof AuthOnboardingAssetsRoute
-  '/onboarding/banks': typeof AuthOnboardingBanksRoute
-  '/onboarding/done': typeof AuthOnboardingDoneRoute
   '/admin/accounts': typeof PlatformAdminAccountsRoute
   '/admin/audit': typeof PlatformAdminAuditRoute
   '/admin/links': typeof PlatformAdminLinksRoute
   '/admin/tokens': typeof PlatformAdminTokensRoute
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
-  '/onboarding/': typeof AuthOnboardingIndexRoute
   '/admin/': typeof PlatformAdminIndexRoute
   '/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
@@ -318,20 +290,17 @@ export interface FileRoutesByTo {
   '/': typeof AuthAppIndexRoute
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
+  '/onboarding': typeof AuthOnboardingRoute
   '/ui': typeof DevUiRoute
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
   '/plans': typeof AuthAppPlansRoute
-  '/onboarding/assets': typeof AuthOnboardingAssetsRoute
-  '/onboarding/banks': typeof AuthOnboardingBanksRoute
-  '/onboarding/done': typeof AuthOnboardingDoneRoute
   '/admin/accounts': typeof PlatformAdminAccountsRoute
   '/admin/audit': typeof PlatformAdminAuditRoute
   '/admin/links': typeof PlatformAdminLinksRoute
   '/admin/tokens': typeof PlatformAdminTokensRoute
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
-  '/onboarding': typeof AuthOnboardingIndexRoute
   '/admin': typeof PlatformAdminIndexRoute
   '/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
@@ -359,7 +328,7 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/login': typeof LoginRoute
   '/_auth/_app': typeof AuthAppRouteWithChildren
-  '/_auth/onboarding': typeof AuthOnboardingRouteWithChildren
+  '/_auth/onboarding': typeof AuthOnboardingRoute
   '/_dev/ui': typeof DevUiRoute
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
@@ -368,16 +337,12 @@ export interface FileRoutesById {
   '/_auth/_app/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/_auth/_app/settings': typeof AuthAppSettingsRouteWithChildren
   '/_auth/_app/spending': typeof AuthAppSpendingRouteWithChildren
-  '/_auth/onboarding/assets': typeof AuthOnboardingAssetsRoute
-  '/_auth/onboarding/banks': typeof AuthOnboardingBanksRoute
-  '/_auth/onboarding/done': typeof AuthOnboardingDoneRoute
   '/_platform/admin/accounts': typeof PlatformAdminAccountsRoute
   '/_platform/admin/audit': typeof PlatformAdminAuditRoute
   '/_platform/admin/links': typeof PlatformAdminLinksRoute
   '/_platform/admin/tokens': typeof PlatformAdminTokensRoute
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
   '/_auth/_app/': typeof AuthAppIndexRoute
-  '/_auth/onboarding/': typeof AuthOnboardingIndexRoute
   '/_platform/admin/': typeof PlatformAdminIndexRoute
   '/_auth/_app/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/_auth/_app/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
@@ -413,15 +378,11 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/settings'
     | '/spending'
-    | '/onboarding/assets'
-    | '/onboarding/banks'
-    | '/onboarding/done'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/links'
     | '/admin/tokens'
     | '/avisos/sair/$token'
-    | '/onboarding/'
     | '/admin/'
     | '/portfolio/agenda'
     | '/portfolio/assets'
@@ -446,20 +407,17 @@ export interface FileRouteTypes {
     | '/'
     | '/entrar'
     | '/login'
+    | '/onboarding'
     | '/ui'
     | '/admin/login'
     | '/convite/$token'
     | '/account'
     | '/plans'
-    | '/onboarding/assets'
-    | '/onboarding/banks'
-    | '/onboarding/done'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/links'
     | '/admin/tokens'
     | '/avisos/sair/$token'
-    | '/onboarding'
     | '/admin'
     | '/portfolio/agenda'
     | '/portfolio/assets'
@@ -495,16 +453,12 @@ export interface FileRouteTypes {
     | '/_auth/_app/portfolio'
     | '/_auth/_app/settings'
     | '/_auth/_app/spending'
-    | '/_auth/onboarding/assets'
-    | '/_auth/onboarding/banks'
-    | '/_auth/onboarding/done'
     | '/_platform/admin/accounts'
     | '/_platform/admin/audit'
     | '/_platform/admin/links'
     | '/_platform/admin/tokens'
     | '/avisos/sair/$token'
     | '/_auth/_app/'
-    | '/_auth/onboarding/'
     | '/_platform/admin/'
     | '/_auth/_app/portfolio/agenda'
     | '/_auth/_app/portfolio/assets'
@@ -643,34 +597,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/spending'
       preLoaderRoute: typeof AuthAppSpendingRouteImport
       parentRoute: typeof AuthAppRoute
-    }
-    '/_auth/onboarding/': {
-      id: '/_auth/onboarding/'
-      path: '/'
-      fullPath: '/onboarding/'
-      preLoaderRoute: typeof AuthOnboardingIndexRouteImport
-      parentRoute: typeof AuthOnboardingRoute
-    }
-    '/_auth/onboarding/assets': {
-      id: '/_auth/onboarding/assets'
-      path: '/assets'
-      fullPath: '/onboarding/assets'
-      preLoaderRoute: typeof AuthOnboardingAssetsRouteImport
-      parentRoute: typeof AuthOnboardingRoute
-    }
-    '/_auth/onboarding/banks': {
-      id: '/_auth/onboarding/banks'
-      path: '/banks'
-      fullPath: '/onboarding/banks'
-      preLoaderRoute: typeof AuthOnboardingBanksRouteImport
-      parentRoute: typeof AuthOnboardingRoute
-    }
-    '/_auth/onboarding/done': {
-      id: '/_auth/onboarding/done'
-      path: '/done'
-      fullPath: '/onboarding/done'
-      preLoaderRoute: typeof AuthOnboardingDoneRouteImport
-      parentRoute: typeof AuthOnboardingRoute
     }
     '/_platform/admin/': {
       id: '/_platform/admin/'
@@ -929,32 +855,14 @@ const AuthAppRouteChildren: AuthAppRouteChildren = {
 const AuthAppRouteWithChildren =
   AuthAppRoute._addFileChildren(AuthAppRouteChildren)
 
-interface AuthOnboardingRouteChildren {
-  AuthOnboardingAssetsRoute: typeof AuthOnboardingAssetsRoute
-  AuthOnboardingBanksRoute: typeof AuthOnboardingBanksRoute
-  AuthOnboardingDoneRoute: typeof AuthOnboardingDoneRoute
-  AuthOnboardingIndexRoute: typeof AuthOnboardingIndexRoute
-}
-
-const AuthOnboardingRouteChildren: AuthOnboardingRouteChildren = {
-  AuthOnboardingAssetsRoute: AuthOnboardingAssetsRoute,
-  AuthOnboardingBanksRoute: AuthOnboardingBanksRoute,
-  AuthOnboardingDoneRoute: AuthOnboardingDoneRoute,
-  AuthOnboardingIndexRoute: AuthOnboardingIndexRoute,
-}
-
-const AuthOnboardingRouteWithChildren = AuthOnboardingRoute._addFileChildren(
-  AuthOnboardingRouteChildren,
-)
-
 interface AuthRouteChildren {
   AuthAppRoute: typeof AuthAppRouteWithChildren
-  AuthOnboardingRoute: typeof AuthOnboardingRouteWithChildren
+  AuthOnboardingRoute: typeof AuthOnboardingRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthAppRoute: AuthAppRouteWithChildren,
-  AuthOnboardingRoute: AuthOnboardingRouteWithChildren,
+  AuthOnboardingRoute: AuthOnboardingRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

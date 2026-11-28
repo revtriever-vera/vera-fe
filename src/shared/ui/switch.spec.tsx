@@ -27,4 +27,14 @@ describe('Switch', () => {
         expect(onCheckedChange).not.toHaveBeenCalled();
         expect(screen.getByRole('switch')).toHaveAttribute('aria-busy', 'true');
     });
+
+    it('liga a explicação ao interruptor', () => {
+        render(
+            <>
+                <Switch checked disabled label="Gastos" describedBy="gastos-hint" onCheckedChange={vi.fn()} />
+                <span id="gastos-hint">Um módulo precisa ficar ligado.</span>
+            </>
+        );
+        expect(screen.getByRole('switch', { name: 'Gastos' })).toHaveAccessibleDescription('Um módulo precisa ficar ligado.');
+    });
 });

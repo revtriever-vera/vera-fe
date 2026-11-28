@@ -101,7 +101,7 @@ describe('aba Plano: teste', () => {
         const user: UserEvent = await openPlan();
 
         expect(await screen.findByText('Seu teste acaba em 1 de dezembro de 2026.')).toBeInTheDocument();
-        expect(screen.getByText('Assine para não perder os resumos e o WhatsApp.')).toBeInTheDocument();
+        expect(screen.getByText('Assine para manter a Vera no WhatsApp e o limite de IA maior.')).toBeInTheDocument();
         await user.click(screen.getAllByRole('button', { name: 'Assinar o Premium' })[0] as HTMLElement);
 
         expect(await screen.findByText('Nada é cobrado hoje. Em 1 de dezembro de 2026 cobramos R$ 7,45.')).toBeInTheDocument();

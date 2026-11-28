@@ -47,8 +47,20 @@ afterEach(() => {
 });
 
 describe('aba Google Agenda: estados', () => {
-    it('no Free mostra o cartão bloqueado com a ação para o plano', async () => {
+    it('no Free a Agenda fica liberada, sem cadeado', async () => {
         mockCalendar(connectionView(), [], freeBilling());
+        await openTab();
+
+        expect(await screen.findByRole('button', { name: 'Conectar Google Agenda' })).toBeInTheDocument();
+        expect(screen.queryByText('Disponível no Premium, junto com a Vera no WhatsApp.')).not.toBeInTheDocument();
+    });
+
+    it('mostra o cartão bloqueado quando a API diz que a Agenda pede o Premium', async () => {
+        mockCalendar(
+            connectionView(),
+            [],
+            freeBilling({ features: { ai: 'available', whatsapp: 'premium_required', calendar: 'premium_required' } })
+        );
         await openTab();
 
         expect(await screen.findByText('Disponível no Premium, junto com a Vera no WhatsApp.')).toBeInTheDocument();

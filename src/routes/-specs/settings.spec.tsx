@@ -43,7 +43,7 @@ describe('rota /settings', () => {
         expect(screen.getByText('Plano, integrações e os seus dados.')).toBeInTheDocument();
     });
 
-    it('lista as sete abas da versão hospedada, sem Integrações', async () => {
+    it('lista as oito abas da versão hospedada, sem Integrações', async () => {
         renderRouterAt('/settings/preferences', { signedIn: true });
 
         const nav: HTMLElement = await settingsNav();
@@ -52,7 +52,7 @@ describe('rota /settings', () => {
             within(nav)
                 .getAllByRole('link')
                 .map((link: HTMLElement): string => link.textContent ?? '')
-        ).toEqual(['Plano e uso', 'Pessoas', 'WhatsApp', 'Google Agenda', 'Bancos', 'Preferências', 'Dados e privacidade']);
+        ).toEqual(['Plano e uso', 'Pessoas', 'WhatsApp', 'Google Agenda', 'Bancos', 'Módulos', 'Preferências', 'Dados e privacidade']);
         expect(activeTabs(nav)).toEqual(['Preferências']);
     });
 

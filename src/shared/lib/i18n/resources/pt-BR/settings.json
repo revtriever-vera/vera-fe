@@ -10,7 +10,36 @@
     "whatsapp": "WhatsApp",
     "calendar": "Google Agenda",
     "banks": "Bancos",
+    "modules": "Módulos",
     "preferences": "Preferências",
     "privacy": "Dados e privacidade"
+  },
+  "modules": {
+    "title": "Módulos",
+    "description": "Escolha o que aparece no menu. Desligar um módulo só o esconde: nada é apagado e dá para ligar de novo quando quiser.",
+    "portfolio": {
+      "name": "Investimentos",
+      "description": "Carteira, carteira-alvo, onde aportar, objetivos e ativos.",
+      "on": "Investimentos ligado",
+      "off": "Investimentos desligado",
+      "noticeTitle": "Investimentos está desligado",
+      "noticeDescription": "Ligue para acompanhar a carteira, a carteira-alvo e onde aportar. Os dados que você já tinha continuam guardados.",
+      "turnOn": "Ligar Investimentos"
+    },
+    "spending": {
+      "name": "Gastos",
+      "description": "Resumo do mês, transações, assinaturas e contas, e onde cortar.",
+      "on": "Gastos ligado",
+      "off": "Gastos desligado",
+      "noticeTitle": "Gastos está desligado",
+      "noticeDescription": "Ligue para acompanhar as transações, as assinaturas e onde cortar. Os dados que você já tinha continuam guardados.",
+      "turnOn": "Ligar Gastos"
+    },
+    "askEditor": "Peça a um Dono ou Editor para mudar.",
+    "askEditorToTurnOn": "Peça a um Dono ou Editor para ligar.",
+    "lastOn": "Um módulo precisa ficar ligado. Ligue o outro antes de desligar este.",
+    "errors": {
+      "generic": "Não deu para salvar. Confira a conexão e tente de novo."
+    }
   }
 }

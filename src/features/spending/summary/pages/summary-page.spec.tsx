@@ -347,7 +347,7 @@ describe('resumo do mês: estados', () => {
         renderRouterAt('/spending', { signedIn: true });
 
         expect(await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Conectar bancos' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ligar a sincronização automática' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Importar extrato' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Explorar com dados de exemplo' })).toBeInTheDocument();
     });

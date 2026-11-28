@@ -92,7 +92,7 @@ export function BillingProvider({ children }: { readonly children: ReactNode }):
     const query: UseQueryResult<BillingMe> = useBillingMe();
     const payInvoice: BillingState['payInvoice'] = usePayInvoice(query.data?.openInvoice?.id ?? null);
     useInvalidateOnProblem(queryClient);
-    useUsageToasts(query.data?.usage ?? null);
+    useUsageToasts(query.data?.usage ?? null, query.data?.plan ?? 'free');
 
     const value: BillingState = useMemo(
         (): BillingState => ({

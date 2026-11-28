@@ -30,8 +30,21 @@ describe('QuotaMeter', () => {
     it('splits the usage by feature in the full variant', () => {
         render(<QuotaMeter full usage={billingUsage({ byFeature: { ai: { usedBps: 2000 }, whatsapp: { usedBps: 1400 } } })} />);
 
-        expect(screen.getByText(/Explicações 20% · WhatsApp 14%/)).toBeInTheDocument();
-        expect(screen.getByText(/a cota cobre o uso normal de um mês/)).toBeInTheDocument();
+        expect(screen.getByText(/Copiloto e resumos 20% · WhatsApp 14%/)).toBeInTheDocument();
+        expect(screen.getByText(/cada mensagem no WhatsApp usam um pouco do limite/)).toBeInTheDocument();
+    });
+
+    it('leaves WhatsApp out of the split on Free', () => {
+        render(
+            <QuotaMeter
+                full
+                withWhatsapp={false}
+                usage={billingUsage({ byFeature: { ai: { usedBps: 2000 }, whatsapp: { usedBps: 0 } } })}
+            />
+        );
+
+        expect(screen.getByText(/Copiloto e resumos 20%/)).toBeInTheDocument();
+        expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument();
     });
 
     it('leaves the split out of the compact variant', () => {

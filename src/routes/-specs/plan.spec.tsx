@@ -82,17 +82,45 @@ afterEach((): void => {
 });
 
 describe('aba Plano: Free', () => {
-    it('mostra os dois planos, o comparativo e a nota da cota', async () => {
+    it('mostra os dois planos com o limite de IA de cada um e o comparativo novo', async () => {
         mockBilling(freeBilling());
         await openPlan();
 
-        expect(await screen.findByText('Free: carteira e gastos completos, sem custo e sem prazo.')).toBeInTheDocument();
+        expect(await screen.findByText('Free: carteira, gastos, copiloto e resumos em texto, sem custo e sem prazo.')).toBeInTheDocument();
+        expect(
+            screen.getByText(/^Carteira, gastos, copiloto, resumos em texto e Google Agenda, com R\$\s5,00 de IA por mês\.$/)
+        ).toBeInTheDocument();
+        expect(screen.getByText(/^Tudo do Free, com R\$\s10,00 de IA por mês e a Vera no WhatsApp\.$/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Assinar o Premium' })).toBeInTheDocument();
         expect(screen.getByText('Plano atual')).toBeInTheDocument();
-        const table: HTMLElement = screen.getByRole('table', { name: 'Free e Premium lado a lado' });
-        expect(within(table).getAllByRole('row')).toHaveLength(8);
-        expect(screen.getByText(/não existe cobrança extra/)).toBeInTheDocument();
+        expect(screen.queryByText(/não existe cobrança extra/)).not.toBeInTheDocument();
         expect(tracked).toContainEqual({ name: 'plan_viewed', props: { plan: 'free' } });
+    });
+
+    it('o comparativo libera copiloto, resumos e Agenda no Free e deixa só o WhatsApp no Premium', async () => {
+        mockBilling(freeBilling());
+        await openPlan();
+
+        const table: HTMLElement = await screen.findByRole('table', { name: 'Free e Premium lado a lado' });
+        expect(within(table).getAllByRole('row')).toHaveLength(10);
+        const freeCell = (name: RegExp): string | null =>
+            within(within(table).getByRole('row', { name })).getAllByRole('cell')[0]?.textContent ?? null;
+        expect(freeCell(/^Copiloto/)).toBe('Incluído');
+        expect(freeCell(/^Resumos em texto/)).toBe('Incluído');
+        expect(freeCell(/^Reuniões do Google Agenda/)).toBe('Incluído');
+        expect(freeCell(/^Vera no WhatsApp/)).toBe('Não incluído');
+        const limit: HTMLElement = within(table).getByRole('row', { name: /^Limite de IA por mês/ });
+        expect(within(limit).getByText(/^R\$\s5,00\/mês$/)).toBeInTheDocument();
+        expect(within(limit).getByText(/^R\$\s10,00\/mês$/)).toBeInTheDocument();
+    });
+
+    it('no Free, o uso do mês mostra o limite do plano', async () => {
+        mockBilling(freeBilling({ usage: billingUsage({ byFeature: { ai: { usedBps: 3400 }, whatsapp: { usedBps: 0 } } }) }));
+        await openPlan();
+
+        expect(await screen.findByText(/^Free: até R\$\s5,00 de IA por mês\.$/)).toBeInTheDocument();
+        expect(screen.getByText('O copiloto e os resumos em texto usam este limite.')).toBeInTheDocument();
+        expect(screen.getByText(/Copiloto e resumos 34%/)).toBeInTheDocument();
     });
 
     it('quem não é Dono não vê o botão de assinar', async () => {
@@ -237,6 +265,7 @@ describe('aba Plano: Premium', () => {
         expect(screen.getByRole('button', { name: 'Trocar cartão' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Cancelar assinatura' })).toBeInTheDocument();
         expect(screen.getByText('Uso do mês')).toBeInTheDocument();
+        expect(screen.getByText(/^Premium: até R\$\s10,00 de IA por mês\.$/)).toBeInTheDocument();
         const history: HTMLElement = await screen.findByRole('table', { name: 'Histórico de cobranças' });
         expect(within(history).getByText('Paga')).toBeInTheDocument();
         expect(screen.queryByText('Ver pessoas')).not.toBeInTheDocument();

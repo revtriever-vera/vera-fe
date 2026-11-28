@@ -248,6 +248,24 @@ describe('SummaryCard com permissão', () => {
         expect(screen.getByRole('button', { name: 'Escrever de novo' })).toBeDisabled();
     });
 
+    it('no Free, o resumo guardado com o limite esgotado mostra Ver o Premium', async () => {
+        useConsent(grantedConsent());
+        useSummary(summaryView({ usage: { state: 'paused', usedBps: 10000, resetsAt: '2026-12-01T03:00:00.000Z' } }));
+        renderSummaries(<SummaryCard kind="month" month="2026-09" />, { billing: { plan: 'free' } });
+        expect(await screen.findByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver o Premium' })).toBeInTheDocument();
+        expect(screen.queryByText('Pausado até 1º de dezembro')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Escrever de novo' })).toBeDisabled();
+    });
+
+    it('no Free com a IA liberada, o resumo aparece sem cadeado', async () => {
+        useConsent(grantedConsent());
+        useSummary(summaryView());
+        renderSummaries(<SummaryCard kind="month" month="2026-09" />, { billing: { plan: 'free' } });
+        expect(await screen.findByText(/R\$ 8\.420/)).toBeInTheDocument();
+        expect(screen.queryByText(/No Premium, a Vera escreve aqui/)).not.toBeInTheDocument();
+    });
+
     it('a cota acima de 80% mostra o aviso com a porcentagem', async () => {
         useConsent(grantedConsent());
         useSummary(summaryView({ usage: { state: 'warning', usedBps: 8500, resetsAt: '2026-12-01T03:00:00.000Z' } }));
@@ -313,6 +331,17 @@ describe('SummaryCard parâmetros', () => {
     });
 });
 
+function failWithCap(plan: 'free' | 'premium'): void {
+    server.use(
+        http.get('*/ai/summaries/:kind', (): Response =>
+            HttpResponse.json(
+                { ...problem('usage.cap_reached', 429), meta: { feature: 'ai', resetsAt: '2026-12-01T03:00:00.000Z', plan } },
+                { status: 429 }
+            )
+        )
+    );
+}
+
 describe('SummaryCard erros', () => {
     function failSummary(type: string, status: number): void {
         server.use(http.get('*/ai/summaries/:kind', (): Response => HttpResponse.json(problem(type, status), { status })));
@@ -339,6 +368,26 @@ describe('SummaryCard erros', () => {
         });
         expect(await screen.findByText(message)).toBeInTheDocument();
         expect(screen.queryByText('detalhe técnico que não vai para a tela')).not.toBeInTheDocument();
+    });
+
+    it('no Free, o 429 de limite mostra Ver o Premium dentro do cartão', async () => {
+        useConsent(grantedConsent());
+        failWithCap('free');
+        renderSummaries(<SummaryCard kind="month" month="2026-09" />, { billing: { plan: 'free' } });
+        expect(await screen.findByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        const region: HTMLElement = screen.getByRole('region', { name: 'Resumo de setembro' });
+        expect(within(region).getByText('Ele volta em 1º de dezembro. O Premium tem um limite maior.')).toBeInTheDocument();
+        expect(within(region).getByRole('link', { name: 'Ver o Premium' })).toHaveAttribute('href', '/settings/plan');
+    });
+
+    it('no Premium, o 429 de limite segue com a pausa até o mês virar', async () => {
+        useConsent(grantedConsent());
+        failWithCap('premium');
+        renderSummaries(<SummaryCard kind="month" month="2026-09" />);
+        expect(
+            await screen.findByText('Resumos pausados até 1º de dezembro. A cota do mês acabou; o resto da Vera segue normal.')
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Ver o Premium' })).not.toBeInTheDocument();
     });
 
     it('ai.consent_required volta ao pedido de permissão', async () => {

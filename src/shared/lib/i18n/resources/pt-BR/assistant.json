@@ -59,9 +59,10 @@
   },
   "delete": {
     "title": "Apagar a conversa?",
-    "body": "As perguntas e as respostas somem e não dá para recuperar.",
+    "body": "As perguntas e as respostas somem e não dá para recuperar. A configuração da conta não é apagada.",
     "confirm": "Apagar conversa",
-    "failed": "Não consegui apagar a conversa."
+    "failed": "Não consegui apagar a conversa.",
+    "bodyWithSetup": "As perguntas e as respostas somem e não dá para recuperar. O histórico da configuração fica aqui, e a configuração da conta não é apagada."
   },
   "errors": {
     "generic": "Não consegui enviar a pergunta. Tente de novo.",

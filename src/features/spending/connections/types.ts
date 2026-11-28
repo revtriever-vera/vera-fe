@@ -20,6 +20,14 @@ export type AddItemsResponse = ApiPaths['/spending/connections']['post']['respon
 
 export type ItemResult = AddItemsResponse['results'][number];
 
+export type ConnectToken = ApiPaths['/spending/connections/connect-token']['post']['responses'][200]['content']['application/json'];
+
+export type ConnectResultBody = NonNullable<
+    ApiPaths['/spending/connections/connect-result']['post']['requestBody']
+>['content']['application/json'];
+
+export type ConnectResult = ApiPaths['/spending/connections/connect-result']['post']['responses'][200]['content']['application/json'];
+
 export type ItemOutcome = ItemResult['outcome'];
 
 export interface RemoveOptions {

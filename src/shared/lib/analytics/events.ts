@@ -1,6 +1,5 @@
 export type AuthProviderName = 'google' | 'facebook';
 export type MemberRoleName = 'owner' | 'editor' | 'viewer';
-export type OnboardingStepName = 'welcome' | 'assets' | 'banks' | 'done';
 export type AssetTypeName = 'fixed_income' | 'tesouro' | 'acoes_br' | 'fii' | 'acoes_eua' | 'reits' | 'cripto' | 'fundos';
 export type AddAssetSource = 'search' | 'fixed_income';
 export type IssuerKindName = 'bank' | 'company';
@@ -18,10 +17,11 @@ export type InvoicePayOriginName = 'banner' | 'plan';
 export type IntegrationKindName = 'llm' | 'whatsapp' | 'google';
 export type WhatsAppLinkVia = 'button' | 'qr';
 export type CurrencyCode = 'BRL' | 'USD';
-export type SpendingImportFormatName = 'ofx' | 'csv_nubank_card' | 'csv_nubank_account' | 'csv_generic';
+export type SpendingImportFormatName = 'ofx' | 'csv_nubank_card' | 'csv_nubank_account' | 'csv_generic' | 'model';
 export type SpendingFlexibilityName = 'fixed' | 'flexible';
 export type SpendingRuleMatchName = 'description' | 'contains';
-export type SettingsTabName = 'plan' | 'integrations' | 'people' | 'whatsapp' | 'calendar' | 'banks' | 'preferences' | 'privacy';
+export type SettingsTabName =
+    'plan' | 'integrations' | 'people' | 'whatsapp' | 'calendar' | 'banks' | 'modules' | 'preferences' | 'privacy';
 export type SummaryKindName = 'month' | 'cuts' | 'portfolio';
 export type SummaryCardStateName = 'locked' | 'consent' | 'text';
 export type SummaryConsentSourceName = 'summary_card' | 'privacy_settings';
@@ -43,15 +43,8 @@ export interface AnalyticsEventMap {
     settings_viewed: { tab: SettingsTabName };
     user_menu_opened: undefined;
     language_changed: { locale: 'pt-BR' | 'en' };
-    onboarding_started: undefined;
-    onboarding_step_viewed: { step: OnboardingStepName };
-    onboarding_step_completed: { step: OnboardingStepName };
-    onboarding_step_skipped: { step: OnboardingStepName };
-    onboarding_dismissed: { at: OnboardingStepName };
-    onboarding_finished: undefined;
-    onboarding_connections_opened: undefined;
-    onboarding_import_opened: undefined;
-    onboarding_pluggy_link_clicked: { target: 'meu' | 'dashboard' };
+    onboarding_action: { type: string };
+    onboarding_file: { modelConsent: boolean; enableModule: string | null };
     sample_data_loaded: { source: 'empty_state' | 'welcome'; screen: string };
     sample_data_cleared: undefined;
     portfolio_export_downloaded: { format: ExportFormatName };

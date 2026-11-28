@@ -7,10 +7,11 @@ import { useDeleteConversation } from '../api/use-delete-conversation.mutation';
 
 export interface DeleteConversationDialogProps {
     readonly conversationId: string;
+    readonly keepsSetup: boolean;
     readonly onClose: () => void;
 }
 
-export function DeleteConversationDialog({ conversationId, onClose }: DeleteConversationDialogProps): ReactElement {
+export function DeleteConversationDialog({ conversationId, keepsSetup, onClose }: DeleteConversationDialogProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const toast: ToastApi = useToast();
     const deletion: UseMutationResult<void, Error, string> = useDeleteConversation();
@@ -18,7 +19,7 @@ export function DeleteConversationDialog({ conversationId, onClose }: DeleteConv
         <ConfirmDialog
             destructive
             title={t('delete.title')}
-            description={t('delete.body')}
+            description={keepsSetup ? t('delete.bodyWithSetup') : t('delete.body')}
             confirmLabel={t('delete.confirm')}
             pending={deletion.isPending}
             onCancel={onClose}

@@ -15,6 +15,7 @@ const BAR_TONES: Readonly<Record<BillingUsageState, string>> = {
 export interface QuotaMeterProps {
     readonly usage: BillingUsage;
     readonly full?: boolean;
+    readonly withWhatsapp?: boolean;
 }
 
 function stateText(t: UseTranslationResponse<'billing', undefined>['t'], state: BillingUsageState, percent: number): string {
@@ -24,10 +25,17 @@ function stateText(t: UseTranslationResponse<'billing', undefined>['t'], state: 
     return state === 'warning' ? t('meter.nearLimit') : t('meter.remaining', { percent: 100 - percent });
 }
 
-function FullDetails({ usage }: { readonly usage: BillingUsage }): ReactElement {
+function FullDetails({ usage, withWhatsapp }: { readonly usage: BillingUsage; readonly withWhatsapp: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     const ai: number = usedPercent(usage.byFeature.ai.usedBps);
     const whatsapp: number = usedPercent(usage.byFeature.whatsapp.usedBps);
+    if (!withWhatsapp) {
+        return (
+            <p className="m-0 text-xs text-content-muted">
+                {t('meter.byFeatureFree', { ai })} {t('meter.noteFree')}
+            </p>
+        );
+    }
     return (
         <p className="m-0 text-xs text-content-muted">
             {t('meter.byFeature', { ai, whatsapp })} {t('meter.note')}
@@ -35,7 +43,7 @@ function FullDetails({ usage }: { readonly usage: BillingUsage }): ReactElement 
     );
 }
 
-export function QuotaMeter({ usage, full = false }: QuotaMeterProps): ReactElement {
+export function QuotaMeter({ usage, full = false, withWhatsapp = true }: QuotaMeterProps): ReactElement {
     const { t }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     const locale: SupportedLocale = useLocale();
     const percent: number = usedPercent(usage.usedBps);
@@ -56,7 +64,7 @@ export function QuotaMeter({ usage, full = false }: QuotaMeterProps): ReactEleme
                 <span>{t('meter.renews', { date: formatDayMonth(usage.resetsAt, locale) })}</span>
                 <span>{stateText(t, usage.state, percent)}</span>
             </div>
-            {full ? <FullDetails usage={usage} /> : null}
+            {full ? <FullDetails usage={usage} withWhatsapp={withWhatsapp} /> : null}
         </div>
     );
 }

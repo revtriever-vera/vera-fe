@@ -12,6 +12,7 @@ export function sessionIdentity(overrides: Partial<SessionIdentity> = {}): Sessi
         preferredLocale: null,
         loginProvider: 'google',
         companyName: 'Maria Teste',
+        modules: { portfolio: true, spending: true },
         ...overrides
     };
 }
@@ -27,6 +28,7 @@ export function sessionUser(overrides: Partial<SessionUser> = {}): SessionUser {
         preferredLocale: null,
         loginProvider: 'google',
         companyName: 'Maria Teste',
+        modules: { portfolio: true, spending: true },
         ...overrides
     };
 }
