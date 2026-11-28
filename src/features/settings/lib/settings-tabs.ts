@@ -17,6 +17,11 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
     { id: SETTINGS_TAB.whatsapp, labelKey: 'tabs.whatsapp', visible: always },
     { id: SETTINGS_TAB.calendar, labelKey: 'tabs.calendar', visible: always },
     { id: SETTINGS_TAB.banks, labelKey: 'tabs.banks', visible: always },
+    {
+        id: SETTINGS_TAB.modules,
+        labelKey: 'tabs.modules',
+        visible: (context: SettingsTabContext): boolean => context.modulesKnown
+    },
     { id: SETTINGS_TAB.preferences, labelKey: 'tabs.preferences', visible: always },
     { id: SETTINGS_TAB.privacy, labelKey: 'tabs.privacy', visible: always }
 ];

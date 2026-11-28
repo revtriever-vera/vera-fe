@@ -1,7 +1,8 @@
+import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
 import { Flag, List, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
-export type NavGroup = 'portfolio' | 'spending';
+export type NavGroup = keyof AccountModules;
 
 export type NavLabelKey = keyof typeof ptBRCommon;
 
@@ -49,4 +50,8 @@ export function activeNavId(pathname: string, items: readonly NavItem[]): string
     );
     const best: NavItem | undefined = [...matches].sort((a: NavItem, b: NavItem): number => b.to.length - a.to.length)[0];
     return best?.id ?? null;
+}
+
+export function navItemsFor(items: readonly NavItem[], modules: AccountModules): readonly NavItem[] {
+    return items.filter((item: NavItem): boolean => item.group === undefined || modules[item.group]);
 }

@@ -7,15 +7,17 @@ export interface SwitchProps {
     readonly label: string;
     readonly disabled?: boolean;
     readonly busy?: boolean;
+    readonly describedBy?: string;
 }
 
-export function Switch({ checked, onCheckedChange, label, disabled = false, busy = false }: SwitchProps): ReactElement {
+export function Switch({ checked, onCheckedChange, label, disabled = false, busy = false, describedBy }: SwitchProps): ReactElement {
     return (
         <button
             type="button"
             role="switch"
             aria-checked={checked}
             aria-label={label}
+            aria-describedby={describedBy}
             aria-busy={busy}
             disabled={disabled || busy}
             onClick={(): void => {
