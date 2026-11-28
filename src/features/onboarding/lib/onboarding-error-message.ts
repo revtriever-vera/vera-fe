@@ -18,7 +18,9 @@ const ERROR_KEYS: Readonly<Record<string, OnboardingKey>> = {
     'file.too_large': 'errorFileTooLarge',
     'file.required': 'errorFileMissing',
     'model.unavailable': 'errorModelUnavailable',
+    'imports.model_unavailable': 'errorModelUnavailable',
     'preview.expired': 'errorReviewExpired',
+    'imports.preview_expired': 'errorReviewExpired',
     'usage.cap_reached': 'errorAiCapReached'
 };
 

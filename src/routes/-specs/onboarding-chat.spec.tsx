@@ -8,6 +8,7 @@ import { problem, sessionIdentity } from '../../../test/fixtures/auth';
 import { chip, conversation, message, MODULE_CHIPS, welcomeMessage } from '../../../test/fixtures/onboarding';
 import { failConversationActions, mockConversationApi, type ConversationApi } from '../../../test/helpers/onboarding-conversation-api';
 import { server } from '../../../test/msw/server';
+import type { ConversationCard } from '@/features/onboarding/types';
 import { renderRouterAt } from '../../../test/router';
 
 const NARROW_WIDTH: number = 390;
@@ -246,7 +247,9 @@ describe('/onboarding: botões, texto e erros', () => {
 
     it('um cartão que a tela ainda não desenha vira Em breve aqui', async () => {
         mockConversationApi(
-            conversation({ messages: [message('vera', 'Conecte o banco.', { card: { type: 'pluggyConnect' }, open: true })] })
+            conversation({
+                messages: [message('vera', 'Um cartão novo.', { card: { type: 'futureCard' } as unknown as ConversationCard, open: true })]
+            })
         );
         await openChat();
 

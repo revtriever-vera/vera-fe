@@ -110,8 +110,8 @@
   "empty": {
     "noTransactionsTitle": "Nenhuma transação importada",
     "noTransactionsDescription": "Com 3 meses de extrato, a Vera acha o que se repete.",
-    "viewerDescription": "Peça a quem edita a conta para conectar os bancos ou importar um extrato.",
-    "connect": "Conectar bancos",
+    "viewerDescription": "Peça a quem edita a conta para ligar a sincronização automática ou importar um extrato.",
+    "connect": "Ligar a sincronização automática",
     "import": "Importar extrato",
     "noSeriesTitle": "Nada se repetiu nos últimos 13 meses",
     "noSeriesDescription": "Quando uma cobrança se repetir, ela aparece aqui para você confirmar.",

@@ -40,6 +40,7 @@
     "i18next": "^26.4.2",
     "lucide-react": "^1.28.0",
     "openapi-fetch": "^0.17.0",
+    "pluggy-connect-sdk": "2.15.0",
     "posthog-js": "^1.438.7",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.8",

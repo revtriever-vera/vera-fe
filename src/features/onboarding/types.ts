@@ -55,7 +55,19 @@ export const WELCOME_STEPS: readonly string[] = ['modules', 'explain'];
 
 export const PORTFOLIO_STEPS: readonly string[] = ['sources', 'b3File', 'extFile', 'cryptoFile', 'bankFixed', 'target'];
 
-export const SPENDING_STEPS: readonly string[] = ['spendPath', 'pluggySecret', 'pluggyRange', 'statement', 'goal'];
+export const SPENDING_STEPS: readonly string[] = [
+    'spendPath',
+    'pluggySecret',
+    'pluggyWidget',
+    'pluggyRange',
+    'statementBank',
+    'statement',
+    'goal'
+];
+
+export const SPENDING_PENDING_PREFIX: string = 'spending.';
+
+export const UNCATEGORIZED_PENDING_KEY: string = 'spending.uncategorized';
 
 export const MODULES_PENDING_KEY: string = 'setup.modules';
 
@@ -66,8 +78,14 @@ export const PENDING_PATHS = {
     portfolio: '/portfolio/assets',
     targets: '/portfolio/targets',
     connections: '/spending/connections',
-    cuts: '/spending/cuts'
+    cuts: '/spending/cuts',
+    transactions: '/spending/transactions'
 } as const;
+
+export interface PendingLink {
+    readonly to: string;
+    readonly search?: { readonly uncategorized: true };
+}
 
 export const PROGRESS_SEGMENTS = ['modules', 'portfolio', 'spending', 'done'] as const;
 export type ProgressSegment = (typeof PROGRESS_SEGMENTS)[number];

@@ -115,3 +115,67 @@ export function readReviewCard(card: ConversationCard): ReviewCardFields {
         missingCost: fields['missingCost'] === true
     };
 }
+
+export interface CredentialsCardFields {
+    readonly guide: DownloadGuide | null;
+    readonly retry: boolean;
+}
+
+export function readCredentialsCard(card: ConversationCard): CredentialsCardFields {
+    const fields: Fields = card;
+    return { guide: readGuide(fields['guide']), retry: fields['retry'] === true };
+}
+
+export const SPENDING_REVIEW_MODULE: string = 'spending';
+
+export interface StatementSampleRow {
+    readonly date: string;
+    readonly description: string;
+    readonly amountMinor: number;
+}
+
+export interface StatementReviewFields {
+    readonly transactions: number;
+    readonly outflowMinor: number;
+    readonly inflowMinor: number;
+    readonly currency: string;
+    readonly periodStart: string | null;
+    readonly periodEnd: string | null;
+    readonly pagesNotRead: number;
+    readonly sample: readonly StatementSampleRow[];
+}
+
+function count(fields: Fields, key: string): number {
+    const value: unknown = fields[key];
+    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+function day(fields: Fields, key: string): string | null {
+    const value: string = text(fields, key);
+    return value === '' ? null : value;
+}
+
+function readSampleRow(fields: Fields): StatementSampleRow {
+    return { date: text(fields, 'date'), description: text(fields, 'description'), amountMinor: count(fields, 'amountMinor') };
+}
+
+export function isStatementReview(card: ConversationCard): boolean {
+    const fields: Fields = card;
+    return fields['module'] === SPENDING_REVIEW_MODULE;
+}
+
+export function readStatementReview(card: ConversationCard): StatementReviewFields {
+    const fields: Fields = card;
+    return {
+        transactions: count(fields, 'transactions'),
+        outflowMinor: count(fields, 'outflowMinor'),
+        inflowMinor: count(fields, 'inflowMinor'),
+        currency: text(fields, 'currency'),
+        periodStart: day(fields, 'periodStart'),
+        periodEnd: day(fields, 'periodEnd'),
+        pagesNotRead: count(fields, 'pagesNotRead'),
+        sample: records(fields['sample'])
+            .map(readSampleRow)
+            .filter((row: StatementSampleRow): boolean => row.date !== '')
+    };
+}

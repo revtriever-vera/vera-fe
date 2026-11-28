@@ -198,7 +198,7 @@ describe('RecurringPage: sem séries e com falha', () => {
 
         expect(await screen.findByText('Nenhuma transação importada')).toBeInTheDocument();
         expect(screen.getByText('Com 3 meses de extrato, a Vera acha o que se repete.')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Conectar bancos' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ligar a sincronização automática' })).toBeInTheDocument();
     });
 
     it('avisa que nada se repetiu quando há transações', async () => {

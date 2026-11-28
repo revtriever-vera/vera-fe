@@ -85,7 +85,20 @@
   "pendingCardDismiss": "Dismiss",
   "errorFileTooLarge": "This file is over 10 MB. Send a smaller one or split it by period.",
   "errorFileMissing": "The file did not arrive. Send it again.",
-  "errorModelUnavailable": "Reading this format is unavailable right now. The B3 Excel and the exchange CSV still work.",
+  "errorModelUnavailable": "Reading this format is unavailable right now. The B3 Excel, the exchange CSV and the bank OFX or CSV still work.",
   "errorReviewExpired": "This reading expired. Send the file again and I read it right away.",
-  "errorAiCapReached": "You reached the AI limit of the month, so I cannot read this format now. The B3 Excel and the exchange CSV still work."
+  "errorAiCapReached": "You reached the AI limit of the month, so I cannot read this format now. The B3 Excel and the exchange CSV still work.",
+  "statementTransactions": "Transactions",
+  "statementOutflow": "Outflows",
+  "statementInflow": "Inflows",
+  "statementPeriod": "From {{start}} to {{end}}",
+  "statementPeriodDay": "On {{day}}",
+  "statementSampleLabel": "Some of the transactions I read",
+  "statementDate": "Date",
+  "statementDescription": "Description",
+  "statementAmount": "Amount",
+  "statementMore_one": "And {{count}} more transaction in the file.",
+  "statementMore_other": "And {{count}} more transactions in the file.",
+  "statementPagesNotRead_one": "{{count}} page was not read.",
+  "statementPagesNotRead_other": "{{count}} pages were not read."
 }

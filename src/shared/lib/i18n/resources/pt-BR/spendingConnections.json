@@ -1,12 +1,12 @@
 {
   "page": {
-    "intro": "Seus extratos chegam pelo Open Finance usando a sua própria conta gratuita no Meu Pluggy, ou por arquivo exportado do banco.",
+    "intro": "Seus gastos chegam pela sincronização automática, com a sua própria conta gratuita no Meu Pluggy, ou por arquivo exportado do banco.",
     "loading": "Carregando as conexões",
     "loadError": "Não foi possível carregar as conexões.",
     "retry": "Tentar de novo"
   },
   "tutorial": {
-    "title": "Passo a passo do Meu Pluggy",
+    "title": "Passo a passo da sincronização automática",
     "intro": "Uns 10 a 15 minutos, uma vez só. Marque cada passo conforme for fazendo.",
     "show": "Ver passo a passo",
     "hide": "Ocultar passo a passo",
@@ -125,8 +125,8 @@
     }
   },
   "banks": {
-    "title": "Bancos conectados",
-    "intro": "Bancos conectados pelo Meu Pluggy.",
+    "title": "Bancos na sincronização automática",
+    "intro": "Bancos que a sincronização automática traz pelo Meu Pluggy.",
     "empty": "Nenhum banco conectado ainda.",
     "emptyHint": "Cole os Item IDs no formulário de credenciais para conectar seus bancos.",
     "unknownBank": "Banco",
@@ -179,5 +179,17 @@
   "trust": {
     "openSource": "O código é aberto: dá pra conferir o que é feito com as credenciais, ou rodar tudo no seu servidor.",
     "privacy": "Sua senha do banco nunca passa pela Vera. O acesso é só de leitura."
+  },
+  "script": {
+    "lockLine": "Vai cifrado direto para o cofre da Vera. Não aparece na conversa, no histórico nem para o suporte, e dá para apagar em Configurações › Bancos.",
+    "submit": "Salvar com segurança",
+    "widgetHint": "A janela da Pluggy abre aqui mesmo. Entre com a sua conta do Meu Pluggy.",
+    "widgetAction": "Abrir o Meu Pluggy",
+    "widgetOpening": "Abrindo…",
+    "widgetOpen": "Entre com a sua conta do Meu Pluggy na janela da Pluggy.",
+    "widgetSaving": "Registrando seus bancos…",
+    "widgetReopen": "Abrir de novo",
+    "widgetClosedTitle": "A janela fechou antes de você entrar",
+    "widgetClosedDetail": "Abra de novo quando quiser, ou mande o extrato."
   }
 }
