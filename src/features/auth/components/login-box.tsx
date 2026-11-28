@@ -25,16 +25,17 @@ export function LoginBox({ accountDeleted = false, accountLeft = false }: LoginB
 
     return (
         <div className="w-full max-w-[380px]">
-            <BrandLogo />
-            <h1 className="mt-9 mb-1.5 text-3xl font-extrabold tracking-tight">{t('title')}</h1>
-            <p className="mb-6 text-content-muted">{t('subtitle')}</p>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex justify-center">
+                <BrandLogo size="lg" />
+            </div>
+            <h1 className="sr-only">{t('title')}</h1>
+            <div className="mt-10 flex flex-col gap-2.5">
                 {accountDeleted ? <Alert tone="positive" title={t('accountDeleted')} /> : null}
                 {accountLeft ? <Alert tone="positive" title={t('accountLeft')} /> : null}
                 {login.error ? <Alert title={authErrorMessage(t, login.error)} /> : null}
                 <SocialButtons providers={providers} login={login} />
             </div>
-            <LegalNote />
+            <LegalNote className="text-center" />
         </div>
     );
 }
