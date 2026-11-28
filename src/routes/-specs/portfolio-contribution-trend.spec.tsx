@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { sampleSuggestion } from '../../../test/fixtures/contribution';
-import { sixMonthEvolution } from '../../../test/fixtures/contribution-evolution';
+import { sixMonthEvolution } from '../../../test/fixtures/evolution';
 import { installContributionApi } from '../../../test/helpers/contribution-api';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';

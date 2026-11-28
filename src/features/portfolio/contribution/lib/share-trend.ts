@@ -1,4 +1,5 @@
-import type { ContributionClass, ContributionEvolution, EvolutionPoint } from '../types';
+import type { ContributionClass } from '../types';
+import type { Evolution, EvolutionPoint } from '../../evolution/types';
 
 export const TREND_WINDOW_MONTHS: number = 6;
 export const STABLE_BELOW_BPS: number = 100;
@@ -40,7 +41,7 @@ function sharesOf(point: EvolutionPoint): ReadonlyMap<string | null, number> {
     );
 }
 
-function trendWindow(evolution: ContributionEvolution): TrendWindow | null {
+function trendWindow(evolution: Evolution): TrendWindow | null {
     const today: EvolutionPoint | undefined = evolution.points.at(-1);
     if (evolution.status !== 'ready' || today?.kind !== 'today') {
         return null;
@@ -84,10 +85,7 @@ function trendOf(span: TrendWindow, item: ContributionClass): ShareTrend | null 
     };
 }
 
-export function shareTrends(
-    evolution: ContributionEvolution | undefined,
-    classes: readonly ContributionClass[]
-): ReadonlyMap<string, ShareTrend> {
+export function shareTrends(evolution: Evolution | undefined, classes: readonly ContributionClass[]): ReadonlyMap<string, ShareTrend> {
     const trends: Map<string, ShareTrend> = new Map<string, ShareTrend>();
     const span: TrendWindow | null = evolution === undefined ? null : trendWindow(evolution);
     if (span === null) {

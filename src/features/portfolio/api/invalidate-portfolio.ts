@@ -7,6 +7,7 @@ export async function invalidatePortfolio(queryClient: QueryClient): Promise<voi
         queryClient.invalidateQueries({ queryKey: portfolioKeys.overview() }),
         queryClient.invalidateQueries({ queryKey: portfolioKeys.concentration() }),
         queryClient.invalidateQueries({ queryKey: portfolioKeys.classes() }),
-        queryClient.invalidateQueries({ queryKey: portfolioKeys.classDetails() })
+        queryClient.invalidateQueries({ queryKey: portfolioKeys.classDetails() }),
+        queryClient.invalidateQueries({ queryKey: portfolioKeys.evolution() })
     ]);
 }

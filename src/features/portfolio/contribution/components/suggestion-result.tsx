@@ -4,7 +4,8 @@ import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { shareTrends, type ShareTrend } from '../lib/share-trend';
-import type { ContributionClass, ContributionEvolution, ContributionSuggestion } from '../types';
+import type { ContributionClass, ContributionSuggestion } from '../types';
+import type { Evolution } from '../../evolution/types';
 import { CalculationNote } from './calculation-note';
 import { ContributionGoalsBlock } from './contribution-goals-block';
 import { ContributionClassCard } from './contribution-class-card';
@@ -12,7 +13,7 @@ import { ContributionWarnings } from './contribution-warnings';
 
 export interface SuggestionResultProps {
     readonly suggestion: ContributionSuggestion;
-    readonly evolution?: ContributionEvolution;
+    readonly evolution?: Evolution;
 }
 
 export function SuggestionResult({ suggestion, evolution }: SuggestionResultProps): ReactElement {

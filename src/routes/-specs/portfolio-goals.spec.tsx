@@ -177,6 +177,7 @@ describe('objetivos: navegação', () => {
         const labels: string[] = Array.from(tabs.querySelectorAll('a')).map((link: HTMLElement): string => link.textContent ?? '');
         expect(labels).toEqual([
             'Visão geral',
+            'Evolução',
             'Carteira-alvo',
             'Onde aportar',
             'Objetivos',

@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { contributionClass, sampleSuggestion } from '../../../../../test/fixtures/contribution';
-import { evolutionOf, monthPoint, sixMonthEvolution, todayPoint } from '../../../../../test/fixtures/contribution-evolution';
+import { evolutionOf, monthPoint, sixMonthEvolution, todayPoint } from '../../../../../test/fixtures/evolution';
 import { renderWithProviders } from '../../../../../test/render';
-import type { ContributionEvolution, ContributionSuggestion } from '../types';
+import type { ContributionSuggestion } from '../types';
+import type { Evolution } from '../../evolution/types';
 import { SuggestionResult } from './suggestion-result';
 
 function card(name: string): HTMLElement {
     return screen.getByText(name, { selector: 'span' }).closest('li.surface-card') as HTMLElement;
 }
 
-function show(evolution: ContributionEvolution | undefined, suggestion: ContributionSuggestion = sampleSuggestion()): void {
+function show(evolution: Evolution | undefined, suggestion: ContributionSuggestion = sampleSuggestion()): void {
     renderWithProviders(<SuggestionResult suggestion={suggestion} evolution={evolution} />);
 }
 
@@ -35,7 +36,7 @@ describe('SuggestionResult: o porquê da evolução', () => {
     });
 
     it('série curta conta os meses que existem e marca o ponto antigo estimado', () => {
-        const evolution: ContributionEvolution = evolutionOf([
+        const evolution: Evolution = evolutionOf([
             monthPoint('2026-09', { date: '2026-08-31', shares: { 'class-rf-ipca': 1500 }, estimatedShareBps: 4200 }),
             todayPoint({ date: '2026-11-28', shares: { 'class-rf-ipca': 730 } })
         ]);

@@ -61,7 +61,7 @@ describe('useUpdatePortfolioSettings', () => {
 });
 
 describe('invalidatePortfolio', () => {
-    it('invalida carteira, visão geral, concentração, classes e detalhes de classe', async () => {
+    it('invalida carteira, visão geral, concentração, classes, detalhes de classe e evolução', async () => {
         const { client }: QueryWrapper = createQueryWrapper();
         const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
 
@@ -73,7 +73,8 @@ describe('invalidatePortfolio', () => {
             portfolioKeys.overview(),
             portfolioKeys.concentration(),
             portfolioKeys.classes(),
-            portfolioKeys.classDetails()
+            portfolioKeys.classDetails(),
+            portfolioKeys.evolution()
         ]);
     });
 });

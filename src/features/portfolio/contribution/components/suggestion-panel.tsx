@@ -6,14 +6,15 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
-import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, type ContributionEvolution, type ContributionSuggestion } from '../types';
+import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, type ContributionSuggestion } from '../types';
+import type { Evolution } from '../../evolution/types';
 import { SuggestionResult } from './suggestion-result';
 import { TargetsNotSet } from './targets-not-set';
 
 export interface SuggestionPanelProps {
     readonly amountMinor: number | null;
     readonly query: UseQueryResult<ContributionSuggestion>;
-    readonly evolution?: ContributionEvolution;
+    readonly evolution?: Evolution;
 }
 
 function SuggestionLoading(): ReactElement {

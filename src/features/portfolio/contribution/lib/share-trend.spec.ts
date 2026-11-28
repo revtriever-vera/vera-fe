@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { contributionClass } from '../../../../../test/fixtures/contribution';
-import { evolutionOf, monthPoint, sixMonthEvolution, todayPoint } from '../../../../../test/fixtures/contribution-evolution';
-import type { ContributionClass, ContributionEvolution, EvolutionPoint } from '../types';
+import { evolutionOf, monthPoint, sixMonthEvolution, todayPoint } from '../../../../../test/fixtures/evolution';
+import type { ContributionClass } from '../types';
+import type { Evolution, EvolutionPoint } from '../../evolution/types';
 import { shareTrends, type ShareTrend } from './share-trend';
 
 const RF: ContributionClass = contributionClass({ classId: 'class-rf-ipca', targetBps: 1200 });
@@ -36,7 +37,7 @@ describe('shareTrends', () => {
     });
 
     it('série curta usa o primeiro mês que existe', () => {
-        const evolution: ContributionEvolution = evolutionOf([
+        const evolution: Evolution = evolutionOf([
             monthPoint('2026-09', { date: '2026-08-31', shares: { 'class-rf-ipca': 4000 } }),
             todayPoint({ date: '2026-11-28', shares: { 'class-rf-ipca': 3100 } })
         ]);
@@ -45,7 +46,7 @@ describe('shareTrends', () => {
     });
 
     it('pula o mês com patrimônio zero', () => {
-        const evolution: ContributionEvolution = evolutionOf([
+        const evolution: Evolution = evolutionOf([
             monthPoint('2026-08', { date: '2026-07-31', shares: { 'class-rf-ipca': 0 }, totalMinor: 0 }),
             monthPoint('2026-10', { date: '2026-09-30', shares: { 'class-rf-ipca': 5000 } }),
             todayPoint({ date: '2026-11-28', shares: { 'class-rf-ipca': 3100 } })
