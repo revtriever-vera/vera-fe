@@ -6,13 +6,14 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
-import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, type ContributionSuggestion } from '../types';
+import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, type ContributionEvolution, type ContributionSuggestion } from '../types';
 import { SuggestionResult } from './suggestion-result';
 import { TargetsNotSet } from './targets-not-set';
 
 export interface SuggestionPanelProps {
     readonly amountMinor: number | null;
     readonly query: UseQueryResult<ContributionSuggestion>;
+    readonly evolution?: ContributionEvolution;
 }
 
 function SuggestionLoading(): ReactElement {
@@ -44,7 +45,7 @@ function SuggestionFailure({ error, onRetry }: { readonly error: Error; readonly
     );
 }
 
-export function SuggestionPanel({ amountMinor, query }: SuggestionPanelProps): ReactElement {
+export function SuggestionPanel({ amountMinor, query, evolution }: SuggestionPanelProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     if (amountMinor === null) {
         return <p className="surface-card px-4 py-8 text-center text-sm text-content-muted">{t('empty')}</p>;
@@ -59,5 +60,5 @@ export function SuggestionPanel({ amountMinor, query }: SuggestionPanelProps): R
             />
         );
     }
-    return query.data === undefined ? <SuggestionLoading /> : <SuggestionResult suggestion={query.data} />;
+    return query.data === undefined ? <SuggestionLoading /> : <SuggestionResult suggestion={query.data} evolution={evolution} />;
 }
