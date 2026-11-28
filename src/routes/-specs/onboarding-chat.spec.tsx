@@ -9,6 +9,7 @@ import { chip, conversation, message, MODULE_CHIPS, welcomeMessage } from '../..
 import { failConversationActions, mockConversationApi, type ConversationApi } from '../../../test/helpers/onboarding-conversation-api';
 import { server } from '../../../test/msw/server';
 import type { ConversationCard } from '@/features/onboarding/types';
+import { openNotices } from '../../../test/helpers/notices';
 import { renderRouterAt } from '../../../test/router';
 
 const NARROW_WIDTH: number = 390;
@@ -85,7 +86,7 @@ describe('/onboarding: boas-vindas e escolha de módulos', () => {
 });
 
 describe('/onboarding: sair, voltar e concluir', () => {
-    it('Continuar depois leva ao painel com o cartão, que reabre a conversa com o histórico', async () => {
+    it('Continuar depois leva ao painel com o aviso no sino, que reabre a conversa com o histórico', async () => {
         const api: ConversationApi = mockConversationApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = await openChat();
@@ -94,10 +95,10 @@ describe('/onboarding: sair, voltar e concluir', () => {
 
         await user.click(screen.getByRole('button', { name: 'Continuar depois' }));
 
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Continuar configuração' });
+        expect(await screen.findByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/portfolio');
-        expect(within(card).getByRole('heading', { name: 'Continuar configuração · 1 etapa pela frente' })).toBeInTheDocument();
-        await user.click(within(card).getByRole('button', { name: 'Continuar' }));
+        const list: HTMLElement = await openNotices(user);
+        await user.click(within(list).getByRole('button', { name: /Continuar configuração · 1 etapa pela frente/ }));
 
         expect(await screen.findByText('Que bom te ver de volta.')).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/onboarding');
