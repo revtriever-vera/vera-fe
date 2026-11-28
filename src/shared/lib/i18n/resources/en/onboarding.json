@@ -86,5 +86,6 @@
   "errorFileTooLarge": "This file is over 10 MB. Send a smaller one or split it by period.",
   "errorFileMissing": "The file did not arrive. Send it again.",
   "errorModelUnavailable": "Reading this format is unavailable right now. The B3 Excel and the exchange CSV still work.",
-  "errorReviewExpired": "This reading expired. Send the file again and I read it right away."
+  "errorReviewExpired": "This reading expired. Send the file again and I read it right away.",
+  "errorAiCapReached": "You reached the AI limit of the month, so I cannot read this format now. The B3 Excel and the exchange CSV still work."
 }

@@ -86,5 +86,6 @@
   "errorFileTooLarge": "Esse arquivo passa de 10 MB. Mande um menor ou divida por período.",
   "errorFileMissing": "O arquivo não chegou. Envie de novo.",
   "errorModelUnavailable": "A leitura desse formato está fora do ar agora. O Excel da B3 e o CSV da exchange continuam funcionando.",
-  "errorReviewExpired": "Essa leitura venceu. Mande o arquivo de novo que eu leio na hora."
+  "errorReviewExpired": "Essa leitura venceu. Mande o arquivo de novo que eu leio na hora.",
+  "errorAiCapReached": "Você chegou ao limite de IA do mês, então não consigo ler esse formato agora. O Excel da B3 e o CSV da exchange continuam funcionando."
 }
