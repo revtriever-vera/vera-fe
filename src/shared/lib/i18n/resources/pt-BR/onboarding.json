@@ -77,6 +77,7 @@
   "pendingCardResolveLabel": "Resolver: {{item}}",
   "noticeResumeHint": "Reabre a conversa no ponto em que parou.",
   "noticePendingHint": "Ficou para depois na configuração.",
+  "noticePendingAutoHint": "Ficou para depois na configuração. Sai da lista quando estiver feita.",
   "noticeMarkResolved": "Já resolvi",
   "noticeMarkResolvedLabel": "Já resolvi: {{item}}",
   "errorFileTooLarge": "Esse arquivo passa de 10 MB. Mande um menor ou divida por período.",

@@ -3,6 +3,7 @@ import type { paths } from '@/shared/lib/api/schema';
 export type OnboardingState = paths['/onboarding']['get']['responses']['200']['content']['application/json'];
 export type OnboardingStatus = OnboardingState['status'];
 export type OnboardingScript = NonNullable<OnboardingState['script']>;
+export type ScriptPending = OnboardingScript['pending'][number];
 
 export type OnboardingConversation = paths['/onboarding/conversation']['get']['responses']['200']['content']['application/json'];
 export type ConversationMessage = OnboardingConversation['messages'][number];

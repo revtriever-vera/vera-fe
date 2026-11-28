@@ -4,8 +4,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
 import type { OnboardingState } from '@/features/onboarding/types';
-import { RESOLVED_PENDING_KEY } from '@/features/onboarding/lib/resolved-pending';
-import { sessionIdentity } from '../../../test/fixtures/auth';
+import { problem, sessionIdentity } from '../../../test/fixtures/auth';
 import { closedState, conversation, onboardingState } from '../../../test/fixtures/onboarding';
 import { mockConversationApi, type ConversationApi } from '../../../test/helpers/onboarding-conversation-api';
 import { NOTICES_TRIGGER, openNotices } from '../../../test/helpers/notices';
@@ -16,12 +15,11 @@ import { renderRouterAt } from '../../../test/router';
 type Script = NonNullable<OnboardingState['script']>;
 type Pending = Script['pending'];
 
-const PENDING: Pending = [
-    { key: 'setup.target', label: 'Investimentos: definir a carteira-alvo' },
-    { key: 'setup.goal', label: 'Configuração: Meta de economia' }
-];
+const TARGET: Pending[number] = { key: 'setup.target', label: 'Investimentos: definir a carteira-alvo', automatic: true };
+const GOAL: Pending[number] = { key: 'setup.goal', label: 'Gastos: definir a meta de economia', automatic: false };
+const PENDING: Pending = [TARGET, GOAL];
 
-const COMPANY_ID: string = sessionIdentity().companyId;
+const LEGACY_KEY: string = `vera.onboarding.pending-resolved.${sessionIdentity().companyId}`;
 
 function doneState(pending: Pending): OnboardingState {
     return closedState({
@@ -31,10 +29,30 @@ function doneState(pending: Pending): OnboardingState {
     });
 }
 
-function serveState(state: OnboardingState): { conversationCalls: number } {
-    const calls: { conversationCalls: number } = { conversationCalls: 0 };
+interface ServedState {
+    conversationCalls: number;
+    stateCalls: number;
+    state: OnboardingState;
+    readonly resolved: string[];
+}
+
+function serveState(state: OnboardingState): ServedState {
+    const calls: ServedState = { conversationCalls: 0, stateCalls: 0, state, resolved: [] };
     server.use(
-        http.get('*/onboarding', () => HttpResponse.json(state)),
+        http.get('*/onboarding', () => {
+            calls.stateCalls += 1;
+            return HttpResponse.json(calls.state);
+        }),
+        http.post('*/onboarding/pending/resolve', async ({ request }) => {
+            const body: { key: string } = (await request.json()) as { key: string };
+            calls.resolved.push(body.key);
+            const script: Script | null = calls.state.script;
+            calls.state = {
+                ...calls.state,
+                script: script && { ...script, pending: script.pending.filter((item) => item.key !== body.key) }
+            };
+            return HttpResponse.json(calls.state);
+        }),
         http.get('*/onboarding/conversation', () => {
             calls.conversationCalls += 1;
             return HttpResponse.json(conversation({ status: 'done', step: 'done' }));
@@ -46,10 +64,6 @@ function serveState(state: OnboardingState): { conversationCalls: number } {
 function trigger(): Promise<HTMLElement> {
     return screen.findByRole('button', { name: NOTICES_TRIGGER });
 }
-
-beforeEach(() => {
-    window.localStorage.removeItem(`${RESOLVED_PENDING_KEY}.${COMPANY_ID}`);
-});
 
 afterEach(() => {
     clearViewport();
@@ -64,7 +78,7 @@ describe.each([
     });
 
     it('depois de concluir com pendências, a faixa não aparece e o sino mostra o número e leva a cada tela', async () => {
-        const calls: { conversationCalls: number } = serveState(doneState(PENDING));
+        const calls: ServedState = serveState(doneState(PENDING));
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
 
@@ -73,7 +87,7 @@ describe.each([
         expect(screen.queryByRole('region', { name: 'Pendências da configuração' })).not.toBeInTheDocument();
         const list: HTMLElement = await openNotices(user);
         expect(within(list).getByText('Investimentos: definir a carteira-alvo')).toBeInTheDocument();
-        expect(within(list).getByRole('link', { name: 'Resolver: Configuração: Meta de economia' })).toHaveAttribute(
+        expect(within(list).getByRole('link', { name: 'Resolver: Gastos: definir a meta de economia' })).toHaveAttribute(
             'href',
             '/spending/cuts'
         );
@@ -86,34 +100,33 @@ describe.each([
         expect(calls.conversationCalls).toBe(0);
     });
 
-    it('Já resolvi tira a pendência da lista, baixa o número e não volta ao recarregar', async () => {
-        serveState(doneState(PENDING));
+    it('Já resolvi grava na API, tira a pendência da lista e baixa o número', async () => {
+        const calls: ServedState = serveState(doneState(PENDING));
         const user: UserEvent = userEvent.setup();
         renderRouterAt('/portfolio', { signedIn: true });
 
         const list: HTMLElement = await openNotices(user);
-        await user.click(within(list).getByRole('button', { name: 'Já resolvi: Configuração: Meta de economia' }));
+        await user.click(within(list).getByRole('button', { name: 'Já resolvi: Gastos: definir a meta de economia' }));
 
-        expect(within(list).queryByText('Configuração: Meta de economia')).not.toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(list).queryByText('Gastos: definir a meta de economia')).not.toBeInTheDocument();
+        });
+        expect(calls.resolved).toEqual(['setup.goal']);
         expect(within(list).getByText('Investimentos: definir a carteira-alvo')).toBeInTheDocument();
-        expect(within(list).getByRole('status')).toHaveTextContent('Escondida: Configuração: Meta de economia');
-        expect(within(list).getByRole('button', { name: 'Desfazer' })).toHaveFocus();
+        expect(within(list).getByRole('status')).toHaveTextContent('Marcada como resolvida: Gastos: definir a meta de economia');
+        expect(list).toContainElement(document.activeElement as HTMLElement);
         expect(screen.getByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
-        expect(window.localStorage.getItem(`${RESOLVED_PENDING_KEY}.${COMPANY_ID}`)).toBe('["setup.goal"]');
     });
 
-    it('Desfazer traz a pendência de volta e sobe o número', async () => {
+    it('a pendência que a API confere sozinha não oferece Já resolvi', async () => {
         serveState(doneState(PENDING));
         const user: UserEvent = userEvent.setup();
         renderRouterAt('/portfolio', { signedIn: true });
 
         const list: HTMLElement = await openNotices(user);
-        await user.click(within(list).getByRole('button', { name: 'Já resolvi: Configuração: Meta de economia' }));
-        await user.click(within(list).getByRole('button', { name: 'Desfazer' }));
-
-        expect(within(list).getByText('Configuração: Meta de economia')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
-        expect(window.localStorage.getItem(`${RESOLVED_PENDING_KEY}.${COMPANY_ID}`)).toBe('[]');
+        const item: HTMLElement = within(list).getByText(TARGET.label).closest('li') as HTMLElement;
+        expect(within(item).queryByRole('button', { name: /Já resolvi/ })).not.toBeInTheDocument();
+        expect(within(item).getByText(/Sai da lista quando estiver feita/)).toBeInTheDocument();
     });
 
     it('com o roteiro em pausa, o primeiro item é Continuar configuração e ele reabre a conversa no mesmo ponto', async () => {
@@ -178,7 +191,12 @@ describe('o sino de avisos: casos de borda', () => {
     it('com o roteiro em andamento em outra aba, só oferece continuar, sem as pendências', async () => {
         serveState(
             onboardingState({
-                script: { status: 'active', step: 'sources', remainingSteps: 3, pending: [{ key: 'setup.goal', label: 'Meta' }] }
+                script: {
+                    status: 'active',
+                    step: 'sources',
+                    remainingSteps: 3,
+                    pending: [{ key: 'setup.goal', label: 'Meta', automatic: false }]
+                }
             })
         );
         const user: UserEvent = userEvent.setup();
@@ -192,12 +210,72 @@ describe('o sino de avisos: casos de borda', () => {
     it('mais de nove avisos mostram 9+ no ponto', async () => {
         const many: Pending = Array.from({ length: 10 }, (_: unknown, index: number) => ({
             key: `setup.k${String(index)}`,
-            label: `Item ${String(index)}`
+            label: `Item ${String(index)}`,
+            automatic: false
         }));
         serveState(doneState(many));
         renderRouterAt('/portfolio', { signedIn: true });
 
         const button: HTMLElement = await screen.findByRole('button', { name: 'Avisos: 10 avisos' });
         expect(within(button).getByText('9+')).toBeInTheDocument();
+    });
+
+    it('pendência sem o campo automatic (API antiga) é tratada como manual', async () => {
+        serveState(doneState([{ key: 'portfolio.c6', label: 'Investimentos: cadastrar o C6' } as Pending[number]]));
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/portfolio', { signedIn: true });
+
+        const list: HTMLElement = await openNotices(user);
+        expect(within(list).getByRole('button', { name: 'Já resolvi: Investimentos: cadastrar o C6' })).toBeInTheDocument();
+    });
+
+    it('se a API falha ao marcar, a pendência fica e o aviso pede para tentar de novo', async () => {
+        serveState(doneState(PENDING));
+        server.use(http.post('*/onboarding/pending/resolve', () => HttpResponse.json(problem('internal', 500), { status: 500 })));
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/portfolio', { signedIn: true });
+
+        const list: HTMLElement = await openNotices(user);
+        await user.click(within(list).getByRole('button', { name: 'Já resolvi: Gastos: definir a meta de economia' }));
+
+        expect(await within(list).findByRole('alert')).toHaveTextContent('Não deu para marcar como resolvida. Tente de novo.');
+        expect(within(list).getByText('Gastos: definir a meta de economia')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
+    });
+
+    it('abrir o sino recarrega a lista: o que foi resolvido em outra tela some', async () => {
+        const calls: ServedState = serveState(doneState(PENDING));
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/portfolio', { signedIn: true });
+
+        expect(await screen.findByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
+        calls.state = doneState([GOAL]);
+        const list: HTMLElement = await openNotices(user);
+
+        await waitFor(() => {
+            expect(within(list).queryByText(TARGET.label)).not.toBeInTheDocument();
+        });
+        expect(list).toContainElement(document.activeElement as HTMLElement);
+        expect(screen.getByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
+    });
+
+    it('mudar de tela recarrega a lista e o número do sino', async () => {
+        const calls: ServedState = serveState(doneState(PENDING));
+        const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
+
+        expect(await screen.findByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
+        calls.state = doneState([GOAL]);
+        await router.navigate({ to: '/settings' });
+
+        expect(await screen.findByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
+    });
+
+    it('apaga o Já resolvi que o paliativo guardava no navegador', async () => {
+        window.localStorage.setItem(LEGACY_KEY, '["setup.goal"]');
+        serveState(doneState(PENDING));
+        renderRouterAt('/portfolio', { signedIn: true });
+
+        expect(await screen.findByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
+        expect(window.localStorage.getItem(LEGACY_KEY)).toBeNull();
     });
 });
