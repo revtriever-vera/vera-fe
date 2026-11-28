@@ -67,7 +67,7 @@ describe('/onboarding: boas-vindas e escolha de módulos', () => {
         expect(progressItem(/Módulos: concluído/)).toBeInTheDocument();
         expect(progressItem(/Investimentos: em andamento/)).toBeInTheDocument();
         expect(progressItem(/Gastos: desligado/)).toBeInTheDocument();
-        expect(screen.getByText('Em breve aqui')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Nenhum desses' })).toBeEnabled();
     });
 
     it('desabilita os botões das falas antigas', async () => {
@@ -229,14 +229,28 @@ describe('/onboarding: botões, texto e erros', () => {
         expect(await screen.findByText('Não foi possível concluir agora. Tente novamente em instantes.')).toBeInTheDocument();
     });
 
-    it('o clipe avisa que o envio de arquivo chega em breve', async () => {
+    it('o clipe abre a escolha de arquivo de qualquer formato', async () => {
         mockConversationApi();
         const user: UserEvent = userEvent.setup();
         await openChat();
+        const input: HTMLInputElement = screen.getByLabelText('Arquivo para enviar à Vera');
+        const opened: string[] = [];
+        input.addEventListener('click', (): void => {
+            opened.push(input.accept);
+        });
 
         await user.click(screen.getByRole('button', { name: 'Anexar arquivo' }));
 
-        expect(await screen.findByText('O envio de arquivos chega em breve.')).toBeInTheDocument();
+        expect(opened).toEqual(['']);
+    });
+
+    it('um cartão que a tela ainda não desenha vira Em breve aqui', async () => {
+        mockConversationApi(
+            conversation({ messages: [message('vera', 'Conecte o banco.', { card: { type: 'pluggyConnect' }, open: true })] })
+        );
+        await openChat();
+
+        expect(screen.getByText('Em breve aqui')).toBeInTheDocument();
     });
 });
 

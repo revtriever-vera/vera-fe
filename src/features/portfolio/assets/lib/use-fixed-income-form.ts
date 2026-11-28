@@ -26,7 +26,7 @@ import { useFailureReporter } from './use-failure-reporter';
 export interface FixedIncomeFormParams {
     readonly classes: readonly AssetClassView[];
     readonly initialClassId: string | undefined;
-    readonly onSaved: () => void;
+    readonly onSaved: (input: FixedIncomeFormInput) => void;
 }
 
 export interface FixedIncomeFormState extends IssuerHandlers {
@@ -82,7 +82,7 @@ function useIndexerChange(
 interface SubmitParams {
     readonly form: UseFormReturn<FixedIncomeFormInput>;
     readonly classes: readonly AssetClassView[];
-    readonly onSaved: () => void;
+    readonly onSaved: (input: FixedIncomeFormInput) => void;
     readonly setAlertMessage: (message: string | null) => void;
 }
 
@@ -106,7 +106,7 @@ function useTitleSubmit({ form, classes, onSaved, setAlertMessage }: SubmitParam
             const chosen: AssetClassView | undefined = classes.find((item: AssetClassView): boolean => item.id === input.classId);
             const className: string = chosen === undefined ? '' : classLabel(chosen.systemKey, chosen.name);
             toast.show({ tone: 'positive', title: t('toasts.added', { name: input.name.trim(), className }) });
-            onSaved();
+            onSaved(input);
         } catch (error) {
             report(error as Error);
         }

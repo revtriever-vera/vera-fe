@@ -3,6 +3,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { messageParagraphs } from '../lib/message-paragraphs';
 import { MESSAGE_ROLE, type ConversationAction, type ConversationMessage, type OnboardingConversation } from '../types';
+import type { CardFiles } from './cards/card-props';
 import { MessageCard } from './cards/message-card';
 import { ChatChips } from './chat-chips';
 
@@ -10,10 +11,11 @@ export interface ChatMessageProps {
     readonly message: ConversationMessage;
     readonly conversation: OnboardingConversation;
     readonly busy: boolean;
+    readonly files: CardFiles;
     readonly onAction: (action: ConversationAction) => void;
 }
 
-function Extras({ message, conversation, busy, onAction }: ChatMessageProps): ReactElement | null {
+function Extras({ message, conversation, busy, files, onAction }: ChatMessageProps): ReactElement | null {
     const payload: ConversationMessage['payload'] = message.payload;
     if (payload === undefined) {
         return null;
@@ -22,7 +24,14 @@ function Extras({ message, conversation, busy, onAction }: ChatMessageProps): Re
     return (
         <>
             {payload.card === undefined ? null : (
-                <MessageCard card={payload.card} open={payload.open} busy={busy} conversation={conversation} onAction={onAction} />
+                <MessageCard
+                    card={payload.card}
+                    open={payload.open}
+                    busy={busy}
+                    conversation={conversation}
+                    files={files}
+                    onAction={onAction}
+                />
             )}
             {payload.chips === undefined || payload.chips.length === 0 ? null : (
                 <ChatChips chips={payload.chips} enabled={open} onAction={onAction} />

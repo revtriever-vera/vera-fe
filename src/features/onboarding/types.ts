@@ -14,6 +14,19 @@ export type ConversationModules = OnboardingConversation['modules'];
 export type ConversationPending = OnboardingConversation['pending'][number];
 export type ConversationAction = paths['/onboarding/conversation/actions']['post']['requestBody']['content']['application/json'];
 export type ConversationActionType = ConversationAction['type'];
+export type ConversationFileBody = paths['/onboarding/conversation/files']['post']['requestBody']['content']['multipart/form-data'];
+export type ConversationModule = NonNullable<ConversationFileBody['enableModule']>;
+
+export interface ConversationFileInput {
+    readonly file: File;
+    readonly modelConsent?: boolean;
+    readonly enableModule?: ConversationModule;
+}
+
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+export type PortfolioSourceId = NonNullable<ConversationAction['sources']>[number];
+export const PORTFOLIO_SOURCE_IDS: readonly PortfolioSourceId[] = ['b3', 'ext', 'crypto', 'bank'];
 
 export const CONVERSATION_STATUS = {
     active: 'active',

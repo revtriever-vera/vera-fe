@@ -44,6 +44,7 @@ export interface AnalyticsEventMap {
     user_menu_opened: undefined;
     language_changed: { locale: 'pt-BR' | 'en' };
     onboarding_action: { type: string };
+    onboarding_file: { modelConsent: boolean; enableModule: string | null };
     sample_data_loaded: { source: 'empty_state' | 'welcome'; screen: string };
     sample_data_cleared: undefined;
     portfolio_export_downloaded: { format: ExportFormatName };
