@@ -96,9 +96,24 @@ describe.each([
 
         expect(within(list).queryByText('Configuração: Meta de economia')).not.toBeInTheDocument();
         expect(within(list).getByText('Investimentos: definir a carteira-alvo')).toBeInTheDocument();
-        expect(within(list).getByRole('heading', { name: 'Avisos' })).toHaveFocus();
+        expect(within(list).getByRole('status')).toHaveTextContent('Escondida: Configuração: Meta de economia');
+        expect(within(list).getByRole('button', { name: 'Desfazer' })).toHaveFocus();
         expect(screen.getByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
         expect(window.localStorage.getItem(`${RESOLVED_PENDING_KEY}.${COMPANY_ID}`)).toBe('["setup.goal"]');
+    });
+
+    it('Desfazer traz a pendência de volta e sobe o número', async () => {
+        serveState(doneState(PENDING));
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/portfolio', { signedIn: true });
+
+        const list: HTMLElement = await openNotices(user);
+        await user.click(within(list).getByRole('button', { name: 'Já resolvi: Configuração: Meta de economia' }));
+        await user.click(within(list).getByRole('button', { name: 'Desfazer' }));
+
+        expect(within(list).getByText('Configuração: Meta de economia')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Avisos: 2 avisos' })).toBeInTheDocument();
+        expect(window.localStorage.getItem(`${RESOLVED_PENDING_KEY}.${COMPANY_ID}`)).toBe('[]');
     });
 
     it('com o roteiro em pausa, o primeiro item é Continuar configuração e ele reabre a conversa no mesmo ponto', async () => {

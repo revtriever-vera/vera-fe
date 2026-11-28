@@ -25,6 +25,8 @@
   "openNoticesCount_one": "Avisos: {{count}} aviso",
   "openNoticesCount_other": "Avisos: {{count}} avisos",
   "noticesEmpty": "Nenhum aviso por enquanto.",
+  "noticesHidden": "Escondida: {{item}}",
+  "noticesUndo": "Desfazer",
   "noticesBadgeMany": "9+",
   "userMenuPlan": "Plano e uso",
   "userMenuSettings": "Configurações",

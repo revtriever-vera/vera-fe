@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ListChecks, MessageCircle } from 'lucide-react';
+import { ArrowRight, ListChecks, Loader2, MessageCircle } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { pendingLinkOf } from '../lib/pending-path';
@@ -13,7 +13,7 @@ const ICON: string = 'grid size-8 shrink-0 place-items-center rounded-control';
 export interface SetupNoticeItemsProps {
     readonly notices: SetupNotices;
     readonly onNavigate: () => void;
-    readonly onResolved: () => void;
+    readonly onResolved: (item: ConversationPending) => void;
 }
 
 function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactElement {
@@ -25,7 +25,7 @@ function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactEl
                 onClick={notice.resume}
                 disabled={notice.busy}
                 aria-busy={notice.busy}
-                className="flex w-full gap-3 px-3 py-3 text-left transition-colors hover:bg-accent-tint disabled:cursor-wait"
+                className="flex w-full gap-3 px-3 py-3 text-start transition-colors hover:bg-accent-tint focus-visible:-outline-offset-2 disabled:cursor-wait"
             >
                 <span className={cn(ICON, 'bg-accent text-accent-contrast')}>
                     <MessageCircle className="size-4" aria-hidden="true" />
@@ -34,7 +34,11 @@ function ResumeItem({ notice }: { readonly notice: SetupResumeNotice }): ReactEl
                     <span className="text-sm font-semibold text-content">{t('resumeCardHeading', { count: notice.remainingSteps })}</span>
                     <span className="text-xs text-content-muted">{t('noticeResumeHint')}</span>
                 </span>
-                <ArrowRight className="mt-2 size-4 shrink-0 text-accent-strong" aria-hidden="true" />
+                {notice.busy ? (
+                    <Loader2 className="mt-2 size-4 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />
+                ) : (
+                    <ArrowRight className="mt-2 size-4 shrink-0 text-accent-strong" aria-hidden="true" />
+                )}
             </button>
         </li>
     );
@@ -55,8 +59,11 @@ function PendingItem({ item, onNavigate, onResolve }: PendingItemProps): ReactEl
                 <ListChecks className="size-4" aria-hidden="true" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <span className="text-sm text-content">{item.label}</span>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="flex flex-col gap-0.5">
+                    <span className="text-sm text-content">{item.label}</span>
+                    <span className="text-xs text-content-muted">{t('noticePendingHint')}</span>
+                </span>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                     <Link
                         to={link.to}
                         search={link.search}
@@ -92,7 +99,7 @@ export function SetupNoticeItems({ notices, onNavigate, onResolved }: SetupNotic
                     onNavigate={onNavigate}
                     onResolve={(): void => {
                         notices.resolve(item.key);
-                        onResolved();
+                        onResolved(item);
                     }}
                 />
             ))}

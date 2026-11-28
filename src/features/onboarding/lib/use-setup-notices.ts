@@ -17,6 +17,7 @@ export interface SetupNotices {
     readonly resume: SetupResumeNotice | null;
     readonly pending: readonly ConversationPending[];
     readonly resolve: (key: string) => void;
+    readonly restore: (key: string) => void;
 }
 
 export function visiblePending(script: OnboardingScript | null, resolved: readonly string[]): readonly ConversationPending[] {
@@ -31,21 +32,35 @@ function scriptOf(state: OnboardingState | undefined, canEdit: boolean): Onboard
     return canEdit ? (state?.script ?? null) : null;
 }
 
-function useResolved(companyId: string): [readonly string[], (key: string) => void] {
+interface ResolvedKeys {
+    readonly resolved: readonly string[];
+    readonly resolve: (key: string) => void;
+    readonly restore: (key: string) => void;
+}
+
+function useResolved(companyId: string): ResolvedKeys {
     const [resolved, setResolved] = useState<readonly string[]>((): readonly string[] => readResolved(companyId));
-    const resolve = (key: string): void => {
-        const next: readonly string[] = [...resolved.filter((item: string): boolean => item !== key), key];
+    const save = (next: readonly string[]): void => {
         writeResolved(companyId, next);
         setResolved(next);
     };
-    return [resolved, resolve];
+    const without = (key: string): readonly string[] => resolved.filter((item: string): boolean => item !== key);
+    return {
+        resolved,
+        resolve: (key: string): void => {
+            save([...without(key), key]);
+        },
+        restore: (key: string): void => {
+            save(without(key));
+        }
+    };
 }
 
 export function useSetupNotices(): SetupNotices {
     const { canEdit } = useRole();
     const companyId: string = useSession().user?.companyId ?? '';
     const script: OnboardingScript | null = scriptOf(useOnboardingState().data, canEdit);
-    const [resolved, resolve] = useResolved(companyId);
+    const { resolved, resolve, restore }: ResolvedKeys = useResolved(companyId);
     const resumeScript: ResumeScript = useResumeScript();
     const pending: readonly ConversationPending[] = visiblePending(script, resolved);
     const resume: SetupResumeNotice | null =
@@ -58,5 +73,5 @@ export function useSetupNotices(): SetupNotices {
                       resumeScript.resume(script.status);
                   }
               };
-    return { count: pending.length + (resume === null ? 0 : 1), resume, pending, resolve };
+    return { count: pending.length + (resume === null ? 0 : 1), resume, pending, resolve, restore };
 }
