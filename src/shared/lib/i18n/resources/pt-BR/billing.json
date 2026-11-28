@@ -29,6 +29,7 @@
     "warningTitle": "{{percent}}% da cota de {{month}} usada",
     "warning": "Em 100%, explicações e WhatsApp pausam até {{date}}, sem cobrança extra.",
     "pausedTitle": "Pausado até {{date}}",
+    "pausedTitleNoDate": "Pausado até a virada do mês",
     "paused": "A cota do mês acabou. Explicações e WhatsApp voltam na virada do mês, sem cobrança extra; o resto da Vera segue normal.",
     "pastDueTitle": "Não conseguimos cobrar o Premium.",
     "pastDueUntil": "Ele continua até {{date}}.",

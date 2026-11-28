@@ -29,6 +29,7 @@
     "warningTitle": "{{percent}}% of the {{month}} quota used",
     "warning": "At 100%, explanations and WhatsApp pause until {{date}}, at no extra charge.",
     "pausedTitle": "Paused until {{date}}",
+    "pausedTitleNoDate": "Paused until the month turns",
     "paused": "The month's quota is used up. Explanations and WhatsApp come back when the month turns, at no extra charge; the rest of Vera keeps working.",
     "pastDueTitle": "We could not charge Premium.",
     "pastDueUntil": "It keeps working until {{date}}.",

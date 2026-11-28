@@ -289,16 +289,28 @@ describe('CutsPage: status', () => {
         expect(track).toHaveBeenCalledWith('spending_contribution_shortcut');
     });
 
-    it('sem renda: mostra o texto e o botão abre o diálogo da origem da renda', async () => {
+    it('sem renda e com a meta gravada: mostra a meta, o pedido da renda e o botão abre o diálogo da origem', async () => {
         installCutsApi({ override: noIncomeCuts() });
         const user: UserEvent = userEvent.setup();
         renderRouterAt(PATH, { signedIn: true });
 
-        expect(await screen.findByText('Sem renda registrada neste mês, não dá para calcular a meta.')).toBeInTheDocument();
+        expect(await screen.findByText('Sua meta: guardar 20% da renda')).toBeInTheDocument();
+        expect(
+            screen.getByText('Sem renda registrada neste mês, ainda não dá para calcular quanto guardar. Informe a renda para ver o valor.')
+        ).toBeInTheDocument();
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Definir a renda' }));
 
         expect(await screen.findByRole('radiogroup', { name: 'Origem da renda' })).toBeInTheDocument();
+    });
+
+    it('sem renda e sem meta: só pede a renda', async () => {
+        installCutsApi({ override: emptyCuts('2026-09', { status: 'no_income', goal: { bps: 0, minor: 0, simulated: false } }) });
+        renderRouterAt(PATH, { signedIn: true });
+
+        expect(await screen.findByText('Sem renda registrada neste mês, não dá para calcular a meta.')).toBeInTheDocument();
+        expect(screen.queryByText(/Sua meta: guardar/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Definir a renda' })).toBeInTheDocument();
     });
 
     it('sem dados: mostra o estado vazio', async () => {

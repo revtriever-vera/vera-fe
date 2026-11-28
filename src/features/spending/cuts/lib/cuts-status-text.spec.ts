@@ -10,7 +10,8 @@ describe('cutsStatusView', () => {
             textKey: 'status.cutSuggested',
             amountMinor: 224000,
             tone: 'caution',
-            count: 6
+            count: 6,
+            goalBps: null
         });
     });
 
@@ -35,14 +36,32 @@ describe('cutsStatusView', () => {
             textKey: 'status.goalMet',
             amountMinor: 56000,
             tone: 'positive',
-            count: 0
+            count: 0,
+            goalBps: null
         });
     });
 
-    it('no_income: só a frase, sem valor', () => {
-        const view: CutsStatusView | null = cutsStatusView(emptyCuts('2026-09', { status: 'no_income' }));
+    it('no_income sem meta: só a frase, sem valor', () => {
+        const view: CutsStatusView | null = cutsStatusView(
+            emptyCuts('2026-09', { status: 'no_income', goal: { bps: 0, minor: 0, simulated: false } })
+        );
 
-        expect(view).toEqual({ labelKey: null, textKey: 'status.noIncome', amountMinor: null, tone: null, count: 0 });
+        expect(view).toEqual({ labelKey: null, textKey: 'status.noIncome', amountMinor: null, tone: null, count: 0, goalBps: null });
+    });
+
+    it('no_income com a meta gravada: leva a meta e o pedido da renda', () => {
+        const view: CutsStatusView | null = cutsStatusView(
+            emptyCuts('2026-09', { status: 'no_income', goal: { bps: 2000, minor: 0, simulated: false } })
+        );
+
+        expect(view).toEqual({
+            labelKey: null,
+            textKey: 'status.noIncomeWithGoal',
+            amountMinor: null,
+            tone: null,
+            count: 0,
+            goalBps: 2000
+        });
     });
 
     it('no_data: nada a mostrar', () => {

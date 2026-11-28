@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { Menu, X } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -90,7 +90,11 @@ function Drawer({ items, topSlot, onClose }: DrawerProps): ReactElement {
     );
 }
 
-export function MobileTopBar(props: SidebarContentProps): ReactElement {
+export interface MobileTopBarProps extends SidebarContentProps {
+    readonly notices?: ReactNode;
+}
+
+export function MobileTopBar({ notices, ...props }: MobileTopBarProps): ReactElement {
     const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     const [open, setOpen] = useState<boolean>(false);
     const triggerRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
@@ -105,6 +109,7 @@ export function MobileTopBar(props: SidebarContentProps): ReactElement {
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-[861px]:hidden">
             <BrandLogo />
             <div className="flex items-center gap-1">
+                {notices}
                 <UserMenu />
                 <button
                     ref={triggerRef}

@@ -5,6 +5,7 @@ import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse, delay } from 'msw';
 import { server } from '../../../test/msw/server';
 import { closedState, conversation, onboardingState } from '../../../test/fixtures/onboarding';
+import { NOTICES_TRIGGER, openNotices } from '../../../test/helpers/notices';
 import { renderRouterAt } from '../../../test/router';
 import { problem, sessionIdentity } from '../../../test/fixtures/auth';
 import type { OnboardingConversation, OnboardingState } from '@/features/onboarding/types';
@@ -32,36 +33,39 @@ describe('portão do onboarding', () => {
         expect(screen.getByRole('main', { name: 'Configuração inicial' })).toBeInTheDocument();
     });
 
-    it('deixa o painel em / quando a conversa está em pausa, com o cartão', async () => {
-        serve(onboardingState(), conversation({ status: 'paused', remainingSteps: 3 }));
+    it('deixa o painel em / quando a conversa está em pausa, com Continuar configuração no sino', async () => {
+        serve(
+            onboardingState({ script: { status: 'paused', step: 'sources', remainingSteps: 3, pending: [] } }),
+            conversation({ status: 'paused', remainingSteps: 3 })
+        );
+        const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Continuar configuração' });
-        expect(within(card).getByRole('heading', { name: 'Continuar configuração · 3 etapas pela frente' })).toBeInTheDocument();
+        const list: HTMLElement = await openNotices(user);
+        expect(within(list).getByRole('button', { name: /Continuar configuração · 3 etapas pela frente/ })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/');
     });
 
-    it('não desvia outras rotas com a conversa em andamento e o cartão só abre o chat', async () => {
-        serve(onboardingState(), conversation({ pending: [{ key: 'setup.sources', label: 'Configuração: Investimentos' }] }));
+    it('não desvia outras rotas com a conversa em andamento e o sino só abre o chat', async () => {
+        serve(onboardingState({ script: { status: 'active', step: 'sources', remainingSteps: 2, pending: [] } }));
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
 
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Continuar configuração' });
-        expect(within(card).getByText('Ficou para depois: Configuração: Investimentos')).toBeInTheDocument();
-        await user.click(within(card).getByRole('button', { name: 'Continuar' }));
+        const list: HTMLElement = await openNotices(user);
+        await user.click(within(list).getByRole('button', { name: /Continuar configuração · 2 etapas pela frente/ }));
 
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/onboarding');
         });
     });
 
-    it('com o onboarding concluído, fica em /, sem cartão e sem abrir a conversa', async () => {
+    it('com o onboarding concluído, fica em /, sem aviso no sino e sem abrir a conversa', async () => {
         const calls: { conversationCalls: number } = serve(closedState());
         const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
         await screen.findByRole('navigation', { name: 'Navegação principal' });
         expect(router.state.location.pathname).toBe('/');
-        expect(screen.queryByRole('region', { name: 'Continuar configuração' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: NOTICES_TRIGGER })).toHaveAccessibleName('Avisos');
         expect(calls.conversationCalls).toBe(0);
     });
 

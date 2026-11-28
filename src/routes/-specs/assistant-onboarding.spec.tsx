@@ -1,13 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
 import type { ConversationView, MessageView } from '@/features/assistant/types';
 import type { OnboardingState } from '@/features/onboarding/types';
-import { PENDING_DISMISS_KEY } from '@/features/onboarding/lib/use-pending-setup';
 import { assistantMessage, conversationWith } from '../../../test/fixtures/assistant';
-import { sessionIdentity } from '../../../test/fixtures/auth';
 import { chip, closedState, conversation, MODULE_CHIPS, welcomeMessage } from '../../../test/fixtures/onboarding';
 import { mockConversationApi, type ConversationApi } from '../../../test/helpers/onboarding-conversation-api';
 import { server } from '../../../test/msw/server';
@@ -76,10 +74,6 @@ async function openPanel(path: string = '/portfolio'): Promise<{ user: UserEvent
     const panel: HTMLElement = await screen.findByRole('region', { name: 'Perguntar à Vera' });
     return { user, router, panel };
 }
-
-beforeEach(() => {
-    window.localStorage.removeItem(PENDING_DISMISS_KEY);
-});
 
 describe('o copiloto depois do onboarding', () => {
     it('mostra o histórico do roteiro com os botões desabilitados, sem as notas de sistema, e o campo de pergunta', async () => {
@@ -188,72 +182,5 @@ describe('o copiloto com o onboarding em pausa', () => {
         expect(await screen.findByText('Que bom te ver de volta.')).toBeInTheDocument();
         expect(screen.getByText(/Oi, Maria! Eu sou a Vera\./)).toBeInTheDocument();
         expect(api.actions).toEqual([{ type: 'RESUME' }]);
-    });
-});
-
-describe('pendências do onboarding no painel do app', () => {
-    const pending: Pending = [
-        { key: 'setup.sources', label: 'Configuração: Investimentos' },
-        { key: 'setup.goal', label: 'Configuração: Meta de economia' }
-    ];
-
-    it('depois de concluir, lista cada pendência com o caminho para resolver, sem abrir a conversa', async () => {
-        const calls: Calls = serve(doneState(pending), [conversationWith([])]);
-        renderRouterAt('/portfolio', { signedIn: true });
-
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Pendências da configuração' });
-        expect(within(card).getByRole('heading', { name: '2 pendências da configuração' })).toBeInTheDocument();
-        expect(within(card).getByRole('link', { name: 'Resolver: Configuração: Investimentos' })).toHaveAttribute(
-            'href',
-            '/portfolio/assets'
-        );
-        expect(within(card).getByRole('link', { name: 'Resolver: Configuração: Meta de economia' })).toHaveAttribute(
-            'href',
-            '/spending/cuts'
-        );
-        expect(screen.queryByRole('region', { name: 'Continuar configuração' })).not.toBeInTheDocument();
-        expect(calls.conversation).toBe(0);
-    });
-
-    it('o link leva à tela que resolve a pendência', async () => {
-        serve(doneState(pending), [conversationWith([])]);
-        const user: UserEvent = userEvent.setup();
-        const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
-
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Pendências da configuração' });
-        await user.click(within(card).getByRole('link', { name: 'Resolver: Configuração: Investimentos' }));
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio/assets');
-        });
-    });
-
-    it('Dispensar esconde o cartão e ele não volta ao recarregar', async () => {
-        serve(doneState(pending), [conversationWith([])]);
-        const user: UserEvent = userEvent.setup();
-        renderRouterAt('/portfolio', { signedIn: true });
-
-        const card: HTMLElement = await screen.findByRole('region', { name: 'Pendências da configuração' });
-        await user.click(within(card).getByRole('button', { name: 'Dispensar' }));
-
-        expect(screen.queryByRole('region', { name: 'Pendências da configuração' })).not.toBeInTheDocument();
-        expect(window.localStorage.getItem(PENDING_DISMISS_KEY)).toBe('setup.sources|setup.goal');
-    });
-
-    it('não aparece quando o roteiro terminou sem pendências', async () => {
-        serve(doneState(PENDING), [conversationWith([])]);
-        renderRouterAt('/portfolio', { signedIn: true });
-
-        await screen.findByRole('navigation', { name: 'Navegação principal' });
-        expect(screen.queryByRole('region', { name: 'Pendências da configuração' })).not.toBeInTheDocument();
-    });
-
-    it('não aparece para quem só lê a conta', async () => {
-        serve(doneState(pending), [conversationWith([])]);
-        renderRouterAt('/portfolio', { signedIn: true });
-        server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role: 'viewer' }))));
-
-        await screen.findByRole('navigation', { name: 'Navegação principal' });
-        expect(screen.queryByRole('region', { name: 'Pendências da configuração' })).not.toBeInTheDocument();
     });
 });

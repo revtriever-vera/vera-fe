@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { track } from '@/shared/lib/analytics';
 import type { ConsentState } from '../types';
+import { billingUsage } from '../../../../test/fixtures/billing';
 import { consentState, grantedConsent, payloadBody, summaryView } from '../../../../test/fixtures/summaries';
 import { problem } from '../../../../test/fixtures/auth';
 import { server } from '../../../../test/msw/server';
@@ -50,6 +51,40 @@ describe('SummaryCard sem a função', () => {
         await waitFor(() => {
             expect(screen.queryByRole('region')).not.toBeInTheDocument();
         });
+    });
+});
+
+describe('SummaryCard com o limite de IA em pausa', () => {
+    const resetsAt: string = '2026-12-01T03:00:00.000Z';
+
+    it('no Free, avisa que o limite acabou e oferece Ver o Premium em vez de sumir', async () => {
+        useConsent(consentState({ available: false }));
+        renderSummaries(<SummaryCard kind="portfolio" />, {
+            billing: { plan: 'free', featureState: featureAccess('paused'), usage: billingUsage({ state: 'paused', resetsAt }) }
+        });
+        const region: HTMLElement = await screen.findByRole('region', { name: 'Resumo da carteira' });
+        expect(within(region).getByText('O limite de IA do mês acabou.')).toBeInTheDocument();
+        expect(within(region).getByText('Ele volta em 1º de dezembro. O Premium tem um limite maior.')).toBeInTheDocument();
+        expect(within(region).getByRole('link', { name: 'Ver o Premium' })).toHaveAttribute('href', '/settings/plan');
+        expect(track).toHaveBeenCalledWith('summary_viewed', { kind: 'portfolio', state: 'paused' });
+    });
+
+    it('no Premium, mostra a pausa até a virada do mês', async () => {
+        useConsent(consentState({ available: false }));
+        renderSummaries(<SummaryCard kind="month" month="2026-09" />, {
+            billing: { plan: 'premium', featureState: featureAccess('paused'), usage: billingUsage({ state: 'paused', resetsAt }) }
+        });
+        const region: HTMLElement = await screen.findByRole('region', { name: 'Resumo de setembro' });
+        expect(within(region).getByText('Pausado até 1º de dezembro')).toBeInTheDocument();
+        expect(within(region).queryByRole('link', { name: 'Ver o Premium' })).not.toBeInTheDocument();
+    });
+
+    it('no Premium sem a data da virada, diz que volta na virada do mês', async () => {
+        useConsent(consentState({ available: false }));
+        renderSummaries(<SummaryCard kind="cuts" month="2026-09" />, {
+            billing: { plan: 'premium', featureState: featureAccess('paused'), usage: null }
+        });
+        expect(await screen.findByText('Pausado até a virada do mês')).toBeInTheDocument();
     });
 });
 
