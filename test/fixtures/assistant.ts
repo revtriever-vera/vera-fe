@@ -23,6 +23,7 @@ export function assistantMessage(overrides: Partial<MessageView> = {}): MessageV
         sentAvailable: false,
         notice: null,
         action: null,
+        payload: null,
         createdAt: '2026-11-25T12:00:00.000Z',
         ...overrides
     };

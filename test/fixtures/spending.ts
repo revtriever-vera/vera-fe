@@ -729,6 +729,8 @@ export function ofxPreview(overrides: Partial<ImportPreview> = {}): ImportPrevie
         accountHint: { institution: 'Nubank', numberLast4: '4321' },
         suggestedAccountId: accountId('nubank-card'),
         alreadyImportedAt: null,
+        totals: { inflowMinor: 900000, outflowMinor: 123070 },
+        model: null,
         ...overrides
     };
 }

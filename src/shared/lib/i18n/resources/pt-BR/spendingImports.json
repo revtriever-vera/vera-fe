@@ -11,7 +11,8 @@
     "ofx": "OFX",
     "csv_nubank_card": "CSV Nubank cartão",
     "csv_nubank_account": "CSV Nubank conta",
-    "csv_generic": "CSV genérico"
+    "csv_generic": "CSV genérico",
+    "model": "Lido pelo modelo"
   },
   "file": {
     "label": "Arquivo do extrato",
