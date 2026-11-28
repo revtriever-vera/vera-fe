@@ -10,6 +10,7 @@ export const ALREADY_CLOSED_CODE: string = 'onboarding.already_closed';
 
 const ERROR_KEYS: Readonly<Record<string, OnboardingKey>> = {
     [ALREADY_CLOSED_CODE]: 'errorAlreadyClosed',
+    'onboarding.action_out_of_step': 'errorOutOfStep',
     'onboarding.sample_unavailable': 'errorSampleUnavailable',
     'onboarding.sample_failed': 'errorSampleFailed',
     'core.too_many_attempts': 'errorTooManyAttempts'

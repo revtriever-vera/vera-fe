@@ -1428,6 +1428,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The onboarding conversation of the account
+         * @description One conversation per account, shared by every editor. The first call opens it with the welcome message and its four buttons; later calls return the same conversation with the whole history. The script never calls a language model.
+         */
+        get: operations["OnboardingConversationController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/conversation/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer the onboarding conversation
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation.
+         */
+        post: operations["OnboardingConversationController_act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/assets": {
         parameters: {
             query?: never;
@@ -14121,6 +14161,378 @@ export interface operations {
             };
             /** @description A module failed and nothing was removed (onboarding.sample_failed) */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingConversationController_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation and where the script is */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The onboarding conversation, one per account
+                         */
+                        conversationId: string;
+                        /**
+                         * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                         * @enum {string}
+                         */
+                        status: "active" | "paused" | "done";
+                        /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                        step: string;
+                        /** @description Steps still ahead, for the "Continuar configuração" card */
+                        remainingSteps: number;
+                        /** @description Modules of the account, as in GET /auth/me */
+                        modules: {
+                            /** @description Investments module on */
+                            portfolio: boolean;
+                            /** @description Spending module on */
+                            spending: boolean;
+                        };
+                        /** @description What was left for later, one item per step that was not done */
+                        pending: {
+                            /** @description Stable id of the pending item, such as `setup.sources` */
+                            key: string;
+                            /** @description Name of the pending item, as shown on the dashboard card */
+                            label: string;
+                        }[];
+                        /** @description The whole conversation, oldest first */
+                        messages: {
+                            /**
+                             * Format: uuid
+                             * @description Message id
+                             */
+                            id: string;
+                            /**
+                             * @description Who wrote it: Vera, the person, or a system note about something that happened outside the chat
+                             * @enum {string}
+                             */
+                            role: "vera" | "person" | "system";
+                            /** @description Text of the message; paragraphs are separated by a blank line */
+                            text: string;
+                            /**
+                             * Format: date-time
+                             * @description When it was written (ISO 8601)
+                             */
+                            createdAt: string;
+                            /** @description Present on the messages of the script; absent on free questions */
+                            payload?: {
+                                /** @description Answer buttons under the message */
+                                chips?: {
+                                    /** @description Stable id of the button, such as `modules.portfolio` */
+                                    id: string;
+                                    /** @description Text of the button */
+                                    label: string;
+                                    /** @description True for the secondary option, drawn with less weight */
+                                    quiet?: boolean;
+                                    /** @description Body to send to POST /onboarding/conversation/actions when the button is pressed */
+                                    action: {
+                                        /** @enum {string} */
+                                        type: "CHOOSE_MODULES";
+                                        portfolio: boolean;
+                                        spending: boolean;
+                                        typed?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TEXT";
+                                        text: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                    };
+                                }[];
+                                /** @description Card drawn under the message; the fields besides `type` depend on the card */
+                                card?: {
+                                    /**
+                                     * @description Which card the front draws under the message
+                                     * @enum {string}
+                                     */
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                };
+                                /** @description True only on the last message, while its buttons or card can still be used */
+                                open: boolean;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot run the onboarding (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingConversationController_act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
+                     * @enum {string}
+                     */
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    /** @description CHOOSE_MODULES only: turn the investments module on */
+                    portfolio?: boolean;
+                    /** @description CHOOSE_MODULES only: turn the spending module on */
+                    spending?: boolean;
+                    /** @description TEXT only: what the person typed, up to 1000 characters */
+                    text?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The conversation after the action */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description The onboarding conversation, one per account
+                         */
+                        conversationId: string;
+                        /**
+                         * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                         * @enum {string}
+                         */
+                        status: "active" | "paused" | "done";
+                        /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                        step: string;
+                        /** @description Steps still ahead, for the "Continuar configuração" card */
+                        remainingSteps: number;
+                        /** @description Modules of the account, as in GET /auth/me */
+                        modules: {
+                            /** @description Investments module on */
+                            portfolio: boolean;
+                            /** @description Spending module on */
+                            spending: boolean;
+                        };
+                        /** @description What was left for later, one item per step that was not done */
+                        pending: {
+                            /** @description Stable id of the pending item, such as `setup.sources` */
+                            key: string;
+                            /** @description Name of the pending item, as shown on the dashboard card */
+                            label: string;
+                        }[];
+                        /** @description The whole conversation, oldest first */
+                        messages: {
+                            /**
+                             * Format: uuid
+                             * @description Message id
+                             */
+                            id: string;
+                            /**
+                             * @description Who wrote it: Vera, the person, or a system note about something that happened outside the chat
+                             * @enum {string}
+                             */
+                            role: "vera" | "person" | "system";
+                            /** @description Text of the message; paragraphs are separated by a blank line */
+                            text: string;
+                            /**
+                             * Format: date-time
+                             * @description When it was written (ISO 8601)
+                             */
+                            createdAt: string;
+                            /** @description Present on the messages of the script; absent on free questions */
+                            payload?: {
+                                /** @description Answer buttons under the message */
+                                chips?: {
+                                    /** @description Stable id of the button, such as `modules.portfolio` */
+                                    id: string;
+                                    /** @description Text of the button */
+                                    label: string;
+                                    /** @description True for the secondary option, drawn with less weight */
+                                    quiet?: boolean;
+                                    /** @description Body to send to POST /onboarding/conversation/actions when the button is pressed */
+                                    action: {
+                                        /** @enum {string} */
+                                        type: "CHOOSE_MODULES";
+                                        portfolio: boolean;
+                                        spending: boolean;
+                                        typed?: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "TEXT";
+                                        text: string;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                                    };
+                                }[];
+                                /** @description Card drawn under the message; the fields besides `type` depend on the card */
+                                card?: {
+                                    /**
+                                     * @description Which card the front draws under the message
+                                     * @enum {string}
+                                     */
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                };
+                                /** @description True only on the last message, while its buttons or card can still be used */
+                                open: boolean;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot run the onboarding (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The action does not fit the current step (onboarding.action_out_of_step) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

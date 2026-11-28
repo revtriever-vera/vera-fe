@@ -49,6 +49,7 @@
     --color-partner: #1a56db;
     --color-scrollbar: #e6c9d6;
     --color-scrollbar-hover: #d3aabd;
+    --color-scrollbar-faint: #e9e5e7;
     --color-class-1: #5868d6;
     --color-class-2: #8b78e3;
     --color-class-3: #b45bd0;
@@ -239,5 +240,24 @@
         to {
             transform: scaleX(0);
         }
+    }
+}
+
+@utility scrollbar-faint {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-faint) transparent;
+
+    &::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: var(--color-scrollbar-faint);
+        border-radius: 999px;
     }
 }

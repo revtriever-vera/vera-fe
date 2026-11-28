@@ -16,7 +16,7 @@ import { track } from '@/shared/lib/analytics';
 import { SampleDataContext, type SampleDataControls } from '@/shared/lib/sample-data/sample-data-context';
 import { useToast, type ToastApi } from './toast-provider';
 
-const PRESERVED_ONBOARDING_SEGMENTS: ReadonlySet<unknown> = new Set<unknown>([onboardingKeys.state()[1], onboardingKeys.exit()[1]]);
+const PRESERVED_ONBOARDING_SEGMENTS: ReadonlySet<unknown> = new Set<unknown>([onboardingKeys.state()[1], onboardingKeys.conversation()[1]]);
 
 function isRefreshable(query: Query): boolean {
     const [scope, segment]: readonly unknown[] = query.queryKey;

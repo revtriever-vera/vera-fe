@@ -1,6 +1,5 @@
 export type AuthProviderName = 'google' | 'facebook';
 export type MemberRoleName = 'owner' | 'editor' | 'viewer';
-export type OnboardingStepName = 'welcome' | 'assets' | 'banks' | 'done';
 export type AssetTypeName = 'fixed_income' | 'tesouro' | 'acoes_br' | 'fii' | 'acoes_eua' | 'reits' | 'cripto' | 'fundos';
 export type AddAssetSource = 'search' | 'fixed_income';
 export type IssuerKindName = 'bank' | 'company';
@@ -44,15 +43,7 @@ export interface AnalyticsEventMap {
     settings_viewed: { tab: SettingsTabName };
     user_menu_opened: undefined;
     language_changed: { locale: 'pt-BR' | 'en' };
-    onboarding_started: undefined;
-    onboarding_step_viewed: { step: OnboardingStepName };
-    onboarding_step_completed: { step: OnboardingStepName };
-    onboarding_step_skipped: { step: OnboardingStepName };
-    onboarding_dismissed: { at: OnboardingStepName };
-    onboarding_finished: undefined;
-    onboarding_connections_opened: undefined;
-    onboarding_import_opened: undefined;
-    onboarding_pluggy_link_clicked: { target: 'meu' | 'dashboard' };
+    onboarding_action: { type: string };
     sample_data_loaded: { source: 'empty_state' | 'welcome'; screen: string };
     sample_data_cleared: undefined;
     portfolio_export_downloaded: { format: ExportFormatName };

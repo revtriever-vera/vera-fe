@@ -5,14 +5,15 @@ import { AppShell } from '@/app/layouts/app-shell';
 import { APP_NAV_ITEMS, navItemsFor } from '@/app/layouts/app-nav';
 import { useModules } from '@/app/providers/use-modules';
 import { SampleDataBanner } from '@/shared/ui/sample-data-banner';
-import { ResumeLink } from '@/features/onboarding/components/resume-link';
+import { ResumeCard } from '@/features/onboarding/components/resume-card';
 
 function AppLayout(): ReactElement {
     const { modules } = useModules();
     return (
-        <AppShell items={navItemsFor(APP_NAV_ITEMS, modules)} topSlot={<ResumeLink />}>
+        <AppShell items={navItemsFor(APP_NAV_ITEMS, modules)}>
             <AppBillingBanner />
             <SampleDataBanner />
+            <ResumeCard />
             <Outlet />
         </AppShell>
     );
