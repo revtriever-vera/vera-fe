@@ -38,6 +38,8 @@ import ptBRPortfolioChanges from './resources/pt-BR/portfolioChanges.json';
 import ptBRPortfolioReview from './resources/pt-BR/portfolioReview.json';
 import enPortfolioChanges from './resources/en/portfolioChanges.json';
 import enPortfolioReview from './resources/en/portfolioReview.json';
+import ptBRPortfolioEvolution from './resources/pt-BR/portfolioEvolution.json';
+import enPortfolioEvolution from './resources/en/portfolioEvolution.json';
 import ptBRSpendingRecurring from './resources/pt-BR/spendingRecurring.json';
 import enSpendingRecurring from './resources/en/spendingRecurring.json';
 import ptBROnboarding from './resources/pt-BR/onboarding.json';
@@ -91,6 +93,7 @@ type LocaleResources = {
     readonly portfolioAgenda: typeof ptBRPortfolioAgenda;
     readonly portfolioChanges: typeof ptBRPortfolioChanges;
     readonly portfolioReview: typeof ptBRPortfolioReview;
+    readonly portfolioEvolution: typeof ptBRPortfolioEvolution;
     readonly spendingRecurring: typeof ptBRSpendingRecurring;
     readonly onboarding: typeof ptBROnboarding;
     readonly spending: typeof ptBRSpending;
@@ -128,6 +131,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioAgenda: ptBRPortfolioAgenda,
         portfolioChanges: ptBRPortfolioChanges,
         portfolioReview: ptBRPortfolioReview,
+        portfolioEvolution: ptBRPortfolioEvolution,
         spendingRecurring: ptBRSpendingRecurring,
         onboarding: ptBROnboarding,
         spending: ptBRSpending,
@@ -163,6 +167,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioAgenda: enPortfolioAgenda,
         portfolioChanges: enPortfolioChanges,
         portfolioReview: enPortfolioReview,
+        portfolioEvolution: enPortfolioEvolution,
         spendingRecurring: enSpendingRecurring,
         onboarding: enOnboarding,
         spending: enSpending,
@@ -209,6 +214,7 @@ void i18next.use(initReactI18next).init({
         'portfolioAgenda',
         'portfolioChanges',
         'portfolioReview',
+        'portfolioEvolution',
         'spendingRecurring',
         'onboarding',
         'spending',

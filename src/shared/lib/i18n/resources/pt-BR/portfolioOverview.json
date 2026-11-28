@@ -5,6 +5,7 @@
   "loadError": "Não foi possível carregar a visão geral.",
   "retry": "Tentar de novo",
   "total": {
+    "evolutionLink": "Ver a evolução",
     "label": "Patrimônio total",
     "dollarExposure": "Exposição ao dólar",
     "outside": "Fora da faixa",

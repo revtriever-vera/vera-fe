@@ -4,6 +4,7 @@
     "tabsLabel": "Portfolio sections",
     "tabs": {
       "overview": "Overview",
+      "evolution": "Evolution",
       "targets": "Target portfolio",
       "contribution": "Where to invest",
       "goals": "Goals",
