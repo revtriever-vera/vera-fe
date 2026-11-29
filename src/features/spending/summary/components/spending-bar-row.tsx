@@ -34,13 +34,13 @@ function RowBadges({ row }: { readonly row: SummaryCategoryRow }): ReactElement 
     }
     if (row.deltaBps !== null && shouldHighlight(row)) {
         return (
-            <span className="flex items-center gap-1">
+            <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
+                <Badge tone="caution">{t('bars.delta', { delta: formatDeltaBps(row.deltaBps, locale) })}</Badge>
                 <Explain
                     topic={{ trigger: 'spending_above_average', classKey: null }}
                     point={EXPLAIN_POINTS.spendingAboveAverage}
                     tone="caution"
                 />
-                <Badge tone="caution">{t('bars.delta', { delta: formatDeltaBps(row.deltaBps, locale) })}</Badge>
             </span>
         );
     }
