@@ -113,7 +113,7 @@
     "invalid_file": "The file is corrupted. Download it from your bank again and send it.",
     "model_unavailable": "Reading with AI is down right now. Send the file again later.",
     "attachments_permission_off": "This attachment is a PDF or an image and needs to be read with AI. Tap “Read this file” to read only this one, or turn on reading PDFs and images above.",
-    "ai_consent_missing": "The account has not agreed to send data to the AI model yet. Tap “Read this file” to read only this one.",
+    "ai_consent_missing": "The account has not agreed to send data to the AI model yet. Accept it in Settings › Data and privacy and tap “Read this file”.",
     "hourly_limit": "Vera has read many files with AI in the last hour. Tap “Read now” in a little while.",
     "monthly_cap": "The monthly AI limit ran out.",
     "monthlyCapPremium": "It comes back on {{date}}. After that, tap “Read now”.",
