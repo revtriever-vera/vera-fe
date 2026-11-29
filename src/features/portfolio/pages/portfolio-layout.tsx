@@ -18,7 +18,8 @@ export function PortfolioLayout(): ReactElement {
         { to: '/portfolio/assets', label: t('layout.tabs.assets'), search },
         { to: '/portfolio/agenda', label: t('layout.tabs.agenda'), search },
         { to: '/portfolio/changes', label: t('layout.tabs.changes'), search },
-        { to: '/portfolio/review', label: t('layout.tabs.review'), search }
+        { to: '/portfolio/review', label: t('layout.tabs.review'), search },
+        { to: '/portfolio/tax-report', label: t('layout.tabs.taxReport'), search }
     ];
     return (
         <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 px-page-x py-page-y">

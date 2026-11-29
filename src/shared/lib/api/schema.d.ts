@@ -2400,6 +2400,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tax-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Holdings at 31/12 by average cost, for the income tax return
+         * @description For one calendar year, grouped by holder: every stock, FII, ETF and BDR of B3 in BRL with the quantity and the acquisition cost (quantity x average price) at 31/12 of the year before and at 31/12 of the year (today for the current year). The numbers are rebuilt from every stored operation, including the ones imported as history only; the rebuild up to today is compared with the current position and the status says whether the numbers could be verified. Each asset carries the group, code, issuer CNPJ and description of the Bens e Direitos sheet, and each holder lists what to fetch from the statements (fixed income, Tesouro, funds, crypto, foreign) and the income credited in the year, summed by paying source and split by sheet and code of the return (only what was credited, never the estimated agenda), and the months with a sale, with the gross value sold in stocks and in FII, ETF and BDR, marking the months the person should check on the ReVar of the Receita (stocks above R$ 20.000,00 in the month, any FII, ETF or BDR sale, or a sale without value). Read only: nothing is stored and no tax is computed. Example data is never included.
+         */
+        get: operations["TaxReportController_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portfolio/export": {
         parameters: {
             query?: never;
@@ -25330,6 +25350,239 @@ export interface operations {
             };
             /** @description The class does not exist in this company (allocation.class_not_found) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TaxReportController_report: {
+        parameters: {
+            query: {
+                /** @description Calendar year of the report. Accepted from the year of the first operation of the account to the current year (only the current year when the account has no operation); outside that range the answer is 400 tax_report.year_out_of_range */
+                year: number;
+                /** @description Holder filter: `any` (default) is everything, `all` is only what belongs to the whole account ("Conta toda"), or the id of a person to see only what is theirs */
+                holder?: ("any" | "all") | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Holdings of the year, by holder */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Calendar year of the report */
+                        year: number;
+                        /** @description True when the year is the current one and is not over yet */
+                        partial: boolean;
+                        /** @description First year the report accepts for this account: the year of its first operation, whatever the holder filter, or the current year when it has none */
+                        minYear: number;
+                        /** @description Last year the report accepts: the current year in the time zone of the company */
+                        maxYear: number;
+                        /** @description Where the group and code of each asset come from */
+                        codesFrom: {
+                            /** @description Exercise (year of the return) in which the group and code table was checked */
+                            exercise: number;
+                            /** @description Date the table was checked, YYYY-MM-DD */
+                            checkedOn: string;
+                            /** @description Exercise of the return for the year asked (year + 1); when it differs from exercise, the codes were not checked for it */
+                            declarationExercise: number;
+                        };
+                        /** @description One entry per holder with assets, items to fetch from statements, income or sales in the year, the whole account first */
+                        holders: {
+                            /**
+                             * Format: uuid
+                             * @description Person who holds the assets; null for the whole account ("Conta toda")
+                             */
+                            holderUserId: string | null;
+                            /** @description Stocks, FIIs, ETFs and BDRs of B3 in BRL, ordered by symbol */
+                            assets: {
+                                /**
+                                 * Format: uuid
+                                 * @description Catalog asset id
+                                 */
+                                assetId: string;
+                                /** @description Ticker on B3 */
+                                symbol: string;
+                                /** @description Name of the asset in the catalog */
+                                name: string;
+                                /**
+                                 * @description Kind of the asset
+                                 * @enum {string}
+                                 */
+                                kind: "stock" | "fii" | "etf" | "bdr";
+                                /** @description Holding at 31/12 of the year before; null when there is no history (no_history) or a sell exceeds the balance */
+                                previous: {
+                                    /** @description Date of the holding, YYYY-MM-DD: 31/12 of the year, or today for the current year */
+                                    date: string;
+                                    /** @description Quantity held at the end of that date, rebuilt from the operations traded up to it; "0" when none */
+                                    quantity: string;
+                                    /** @description Acquisition cost at that date, quantity x average price in the minor unit of BRL (half up). null when a buy without price makes the cost unknown */
+                                    costMinor: number | null;
+                                } | null;
+                                /** @description Holding at 31/12 of the year, or today when the year is not over; null in the same cases as previous */
+                                current: {
+                                    /** @description Date of the holding, YYYY-MM-DD: 31/12 of the year, or today for the current year */
+                                    date: string;
+                                    /** @description Quantity held at the end of that date, rebuilt from the operations traded up to it; "0" when none */
+                                    quantity: string;
+                                    /** @description Acquisition cost at that date, quantity x average price in the minor unit of BRL (half up). null when a buy without price makes the cost unknown */
+                                    costMinor: number | null;
+                                } | null;
+                                /** @description The current position, as stored; null when the asset is no longer held */
+                                today: {
+                                    /** @description Quantity of the current position */
+                                    quantity: string;
+                                    /** @description Quantity x current average price in the minor unit of BRL; null when the average price is unknown */
+                                    costMinor: number | null;
+                                } | null;
+                                /**
+                                 * @description verified: the operations rebuild the current position (quantity, and average price to the cent) and every cost is known; incomplete_history: they do not, see reason; no_history: the position has no operation
+                                 * @enum {string}
+                                 */
+                                status: "verified" | "incomplete_history" | "no_history";
+                                /**
+                                 * @description Why the status is incomplete_history: a sell larger than the balance, the rebuilt position differs from the current one, a buy without price leaves the cost unknown, or a bonus without the value the company attributed per share (bonus_cost: the cost comes from the income statement or the company notice). null otherwise
+                                 * @enum {string|null}
+                                 */
+                                reason: "sell_exceeds_position" | "position_mismatch" | "unknown_cost" | "bonus_cost" | null;
+                                /** @description Position operations (buy, sell, split, reverse split, bonus) traded up to current.date */
+                                operationsCount: number;
+                                /** @description Trade date of the first of those operations, YYYY-MM-DD; null without operations */
+                                firstTradeDate: string | null;
+                                /** @description Trade date of the last of those operations, YYYY-MM-DD; null without operations */
+                                lastTradeDate: string | null;
+                                /** @description Group of the asset in the Bens e Direitos sheet, two digits: 03 stock, 07 FII and ETF, 04 BDR. null for an ETF whose class Vera does not know */
+                                group: string | null;
+                                /** @description Code of the asset in the Bens e Direitos sheet, two digits: 01 stock, 03 FII, 04 BDR, 06 variable income ETF, 08 fixed income ETF. null when group is null */
+                                code: string | null;
+                                /** @description CNPJ of the issuer (company, FII or ETF), 14 digits without punctuation; null when Vera does not know it (always for BDR) */
+                                issuerCnpj: string | null;
+                                /** @description Text for the Discriminação field of the return, in Portuguese as the Receita program expects, built from the holding at current.date: quantity, name, symbol, CNPJ when known and average cost per unit when known; "Posição encerrada em <year>." when the quantity is zero and the asset was held at previous.date. null when current is null, or when the asset was bought and sold inside the year */
+                                description: string | null;
+                            }[];
+                            /** @description What the holder has today and this report does not inform, to fetch from the statements of the bank or broker: fixed income titles, Tesouro, funds, crypto and foreign assets, without any amount. Example data is never included */
+                            fromStatements: {
+                                /** @description Name of the holding as stored in Vera */
+                                label: string;
+                                /** @description Name of the issuer of a fixed income title, when Vera knows it; null otherwise */
+                                institution: string | null;
+                                /**
+                                 * @description Why this report gives no number for it: fixed income title, Tesouro Direto, investment fund, crypto or foreign asset
+                                 * @enum {string}
+                                 */
+                                reason: "fixed_income" | "treasury" | "fund" | "crypto" | "foreign";
+                            }[];
+                            /** @description What the holder received in the year, summed by paying source and split by sheet of the return */
+                            income: {
+                                /**
+                                 * @description statement: Vera has income credited in the year for this holder; none: it has none, and groups is empty
+                                 * @enum {string}
+                                 */
+                                source: "statement" | "none";
+                                /** @description Income credited in the year, by sheet and code: 09, 10, 99, then the review groups. Estimated income is never used */
+                                groups: {
+                                    /**
+                                     * @description Sheet of the return: exempt (Rendimentos Isentos e Não Tributáveis), exclusive (Tributação Exclusiva/Definitiva), review (no sheet Vera can state; check the statement)
+                                     * @enum {string}
+                                     */
+                                    sheet: "exempt" | "exclusive" | "review";
+                                    /** @description Code of the line in that sheet, two digits: 09 stock dividends, 10 JCP, 99 FII income. null for review */
+                                    code: string | null;
+                                    /**
+                                     * @description Why the group is review: BDR income, ETF income, a stock income that is neither dividend nor JCP, a FII income that is not "rendimento", interest or staking, or an asset outside B3. null outside review
+                                     * @enum {string|null}
+                                     */
+                                    reason: "bdr_income" | "etf_income" | "stock_other_income" | "fii_other_income" | "interest_or_staking" | "outside_b3" | null;
+                                    /** @description Name of the line in the return, in Portuguese as the Receita program shows it (for review, the reason to check the statement). The JCP line says the amount is as credited on B3 */
+                                    label: string;
+                                    /** @description One entry per paying asset, ordered by symbol */
+                                    payers: {
+                                        /**
+                                         * Format: uuid
+                                         * @description Catalog asset id of the payer
+                                         */
+                                        assetId: string;
+                                        /** @description Ticker of the asset that paid */
+                                        symbol: string;
+                                        /** @description Name of the asset in the catalog */
+                                        name: string;
+                                        /** @description CNPJ of the paying source, 14 digits without punctuation, from the same source as the asset; null when Vera does not know it */
+                                        issuerCnpj: string | null;
+                                        /** @description Sum of what was credited in the calendar year, by credit date, in the minor unit of BRL, as it came in the statement (the B3 "Valor da Operação"). Vera never derives a gross amount from a net one */
+                                        amountMinor: number;
+                                        /** @description True from the 2026 calendar year on when the dividends of this payer to this holder sum more than R$ 50.000,00 in a month (Lei 15.270/2025: 10% may have been withheld; use the statement of the company). Vera never applies the withholding */
+                                        withholdingLikely: boolean;
+                                    }[];
+                                }[];
+                            };
+                            /** @description Months of the year with a sale of a stock, FII, ETF or BDR of B3 by this holder, in order; empty without sales. No gain, loss, tax or rate is ever reported */
+                            saleMonths: {
+                                /** @description Month of the trade date of the sales, YYYY-MM */
+                                month: string;
+                                /** @description Gross value of the stock sales traded in the month, in the minor unit of BRL. Only what Vera knows: a sale without value is left out and unknownAmount is true */
+                                stocksSoldMinor: number;
+                                /** @description Gross value of the FII, ETF and BDR sales traded in the month, in the minor unit of BRL, on the same terms */
+                                otherSoldMinor: number;
+                                /** @description True when the month asks the person to check whether tax is due (Vera never computes it): stocksSoldMinor above R$ 20.000,00 (Lei 11.033/2004, art. 3º, I; exactly R$ 20.000,00 does not count), any FII, ETF or BDR sale, or a sale without value */
+                                review: boolean;
+                                /** @description True when a sale of the month has neither gross value nor price, so the totals are a floor and review is true */
+                                unknownAmount: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid query, or year outside the accepted range (tax_report.year_out_of_range) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

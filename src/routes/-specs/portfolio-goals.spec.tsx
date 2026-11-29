@@ -184,7 +184,8 @@ describe('objetivos: navegação', () => {
             'Meus ativos',
             'Agenda',
             'O que mudou',
-            'Raio-X do mês'
+            'Raio-X do mês',
+            'Imposto de Renda'
         ]);
     });
 

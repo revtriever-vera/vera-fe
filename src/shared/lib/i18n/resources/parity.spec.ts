@@ -87,6 +87,8 @@ import ptBRAdmin from './pt-BR/admin.json';
 import enAdmin from './en/admin.json';
 import ptBRAssistant from './pt-BR/assistant.json';
 import enAssistant from './en/assistant.json';
+import ptBRPortfolioTaxReport from './pt-BR/portfolioTaxReport.json';
+import enPortfolioTaxReport from './en/portfolioTaxReport.json';
 import ptBRStudy from './pt-BR/study.json';
 import enStudy from './en/study.json';
 import ptBRSustain from './pt-BR/sustain.json';
@@ -110,6 +112,7 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'portfolioContribution', ptBR: ptBRPortfolioContribution, en: enPortfolioContribution },
     { name: 'portfolioGoals', ptBR: ptBRPortfolioGoals, en: enPortfolioGoals },
     { name: 'portfolioReview', ptBR: ptBRPortfolioReview, en: enPortfolioReview },
+    { name: 'portfolioTaxReport', ptBR: ptBRPortfolioTaxReport, en: enPortfolioTaxReport },
     { name: 'portfolioEvolution', ptBR: ptBRPortfolioEvolution, en: enPortfolioEvolution },
     { name: 'netWorth', ptBR: ptBRNetWorth, en: enNetWorth },
     { name: 'spendingRecurring', ptBR: ptBRSpendingRecurring, en: enSpendingRecurring },
