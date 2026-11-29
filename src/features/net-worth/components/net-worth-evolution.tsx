@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
@@ -17,8 +18,9 @@ function Waiting({ history }: { readonly history: NetWorthHistory }): ReactEleme
     const format: HistoryFormat = useHistoryFormat(history.baseCurrency);
     return (
         <div className="surface-card flex flex-col gap-1 p-4 sm:p-5">
-            <p className="numeric text-sm font-semibold text-content">
-                {t('evolution.todayValue', { value: format.money(history.current.netMinor) })}
+            <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-content">
+                <span className="numeric">{t('evolution.todayValue', { value: format.money(history.current.netMinor) })}</span>
+                {history.current.investmentsEstimated ? <Badge tone="neutral">{t('evolution.estimated')}</Badge> : null}
             </p>
             <p className="text-sm text-content-muted">{t('evolution.waiting')}</p>
         </div>

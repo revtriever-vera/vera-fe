@@ -37,7 +37,7 @@ export function ChangeList({ labels }: { readonly labels: readonly string[] }): 
 
 export function EvolutionReadout({ row, format }: EvolutionReadoutProps): ReactElement {
     return (
-        <div className="flex flex-col gap-1 rounded-control bg-surface-muted px-3 py-2">
+        <div className="flex flex-col gap-1 rounded-control border border-border bg-surface px-3 py-2">
             <p className="text-xs text-content-muted">{format.rowLabel(row)}</p>
             <p className="text-sm font-semibold text-content">
                 <NetValue row={row} format={format} />

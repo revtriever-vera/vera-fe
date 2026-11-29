@@ -38,7 +38,7 @@ export function EvolutionLegend({ changes, estimated }: EvolutionLegendProps): R
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-content-muted">
             {changes ? (
                 <li className="flex items-center gap-2">
-                    <span aria-hidden="true" className="size-2.5 shrink-0 rotate-45 rounded-[2px] border-2 border-chart-line bg-surface" />
+                    <span aria-hidden="true" className="size-3 shrink-0 rotate-45 rounded-[2px] border-2 border-chart-line bg-surface" />
                     {t('evolution.legendChange')}
                 </li>
             ) : null}

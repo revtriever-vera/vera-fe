@@ -60,7 +60,13 @@ describe('evolutionRows', () => {
 describe('periodChange', () => {
     it('soma com sinal o que entrou depois do primeiro mês, incluindo hoje', () => {
         expect(signedValue(MORTGAGE)).toBe(-25000000);
-        expect(periodChange(series())).toEqual({ fromMonth: '2026-09', deltaMinor: 15200000, addedMinor: 15000000, hasAdded: true });
+        expect(periodChange(series())).toEqual({
+            fromMonth: '2026-09',
+            deltaMinor: 15200000,
+            addedMinor: 15000000,
+            hasAdded: true,
+            estimated: true
+        });
     });
 
     it('não conta o que entrou no próprio mês de partida e pula a lacuna inicial', () => {
@@ -70,7 +76,13 @@ describe('periodChange', () => {
                 historyPoint({ month: '2026-10', netMinor: 3000000, added: [historyChange()] })
             ]
         });
-        expect(periodChange(history)).toEqual({ fromMonth: '2026-10', deltaMinor: 1000000, addedMinor: 0, hasAdded: false });
+        expect(periodChange(history)).toEqual({
+            fromMonth: '2026-10',
+            deltaMinor: 1000000,
+            addedMinor: 0,
+            hasAdded: false,
+            estimated: false
+        });
     });
 
     it('sem nenhum mês com dado, não há variação', () => {
@@ -106,6 +118,13 @@ describe('linha e marcadores', () => {
         expect(segments[0]?.d.startsWith('M666.')).toBe(true);
         expect(isolatedIndexes(rows)).toEqual([0]);
         expect(changedIndexes(rows)).toEqual([2, 3]);
+    });
+
+    it('não marca no eixo o mês sem dado dos investimentos', () => {
+        const rows: readonly EvolutionRow[] = evolutionRows(
+            netWorthHistory({ points: [historyPoint({ investmentsMinor: null, netMinor: null, added: [historyChange()] })] })
+        );
+        expect(changedIndexes(rows)).toEqual([]);
     });
 
     it('junta os trechos seguidos do mesmo tipo num caminho só', () => {

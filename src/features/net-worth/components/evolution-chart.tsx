@@ -23,9 +23,10 @@ export interface EvolutionChartProps {
     readonly format: HistoryFormat;
 }
 
-const MARK_CLASS: Readonly<Record<'change' | 'alone' | 'selected', string>> = {
+const MARK_CLASS: Readonly<Record<'change' | 'alone' | 'aloneEstimated' | 'selected', string>> = {
     change: 'size-3 rotate-45 rounded-[2px] border-2 border-chart-line bg-surface',
     alone: 'size-2 rounded-full bg-chart-line',
+    aloneEstimated: 'size-2.5 rounded-full border-2 border-dashed border-chart-line bg-surface',
     selected: 'size-2.5 rounded-full bg-chart-line ring-2 ring-surface'
 };
 
@@ -68,7 +69,13 @@ function Marks({
     return (
         <>
             {isolatedIndexes(rows).map((index: number): ReactElement => (
-                <Mark key={`alone-${String(index)}`} rows={rows} index={index} range={range} kind="alone" />
+                <Mark
+                    key={`alone-${String(index)}`}
+                    rows={rows}
+                    index={index}
+                    range={range}
+                    kind={rows[index]?.estimated === true ? 'aloneEstimated' : 'alone'}
+                />
             ))}
             {changedIndexes(rows).map((index: number): ReactElement => (
                 <Mark key={`change-${String(index)}`} rows={rows} index={index} range={range} kind="change" />
@@ -78,14 +85,19 @@ function Marks({
     );
 }
 
+function estimatedShown(rows: readonly EvolutionRow[]): boolean {
+    return rows.some((row: EvolutionRow): boolean => hasNet(row) && row.estimated);
+}
+
 function chartTitle(t: UseTranslationResponse<'netWorth', undefined>['t'], rows: readonly EvolutionRow[], format: HistoryFormat): string {
-    const first: EvolutionRow | undefined = rows.find((row: EvolutionRow): boolean => row.netMinor !== null);
+    const first: EvolutionRow | undefined = rows.find(hasNet);
     const last: EvolutionRow | undefined = rows.at(-1);
-    return t('evolution.chartTitle', {
-        start: format.money(first?.netMinor ?? 0),
-        from: first === undefined ? '' : format.rowLabel(first),
-        end: format.money(last?.netMinor ?? 0)
-    });
+    const end: string = format.money(last?.netMinor ?? 0);
+    const title: string =
+        first === undefined || first === last
+            ? t('evolution.chartTitleToday', { end })
+            : t('evolution.chartTitle', { start: format.money(first.netMinor ?? 0), from: format.rowLabel(first), end });
+    return estimatedShown(rows) ? t('evolution.titleWithNote', { title, note: t('evolution.estimatedNote') }) : title;
 }
 
 export function EvolutionChart({ rows, format }: EvolutionChartProps): ReactElement {
@@ -116,10 +128,7 @@ export function EvolutionChart({ rows, format }: EvolutionChartProps): ReactElem
             >
                 <NetLines segments={segments} />
             </ChartFrame>
-            <EvolutionLegend
-                changes={changedIndexes(rows).length > 0}
-                estimated={segments.some((segment: NetSegment): boolean => segment.estimated)}
-            />
+            <EvolutionLegend changes={changedIndexes(rows).length > 0} estimated={estimatedShown(rows)} />
             <EvolutionReadout row={row} format={format} />
         </div>
     );

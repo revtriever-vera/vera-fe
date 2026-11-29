@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Badge } from '@/shared/ui/badge';
 import { ResponsiveRows } from '@/shared/ui/responsive-rows';
 import type { TableColumn } from '@/shared/ui/table';
 import type { EvolutionRow } from '../lib/net-worth-evolution';
@@ -11,12 +12,23 @@ export interface EvolutionTableProps {
     readonly format: HistoryFormat;
 }
 
-function Amount({ amountMinor, format }: { readonly amountMinor: number | null; readonly format: HistoryFormat }): ReactElement {
+interface AmountProps {
+    readonly amountMinor: number | null;
+    readonly format: HistoryFormat;
+    readonly estimated?: boolean;
+}
+
+function Amount({ amountMinor, format, estimated = false }: AmountProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     if (amountMinor === null) {
         return <span className="text-content-muted">{t('evolution.gap')}</span>;
     }
-    return <span className="numeric">{format.money(amountMinor)}</span>;
+    return (
+        <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+            <span className="numeric">{format.money(amountMinor)}</span>
+            {estimated ? <Badge tone="neutral">{t('evolution.estimated')}</Badge> : null}
+        </span>
+    );
 }
 
 function useColumns(format: HistoryFormat): readonly TableColumn<EvolutionRow>[] {
@@ -36,7 +48,7 @@ function useColumns(format: HistoryFormat): readonly TableColumn<EvolutionRow>[]
             key: 'have',
             header: t('evolution.table.have'),
             align: 'right',
-            render: (row: EvolutionRow): ReactElement => <Amount amountMinor={row.haveMinor} format={format} />
+            render: (row: EvolutionRow): ReactElement => <Amount amountMinor={row.haveMinor} format={format} estimated={row.estimated} />
         },
         {
             key: 'owe',

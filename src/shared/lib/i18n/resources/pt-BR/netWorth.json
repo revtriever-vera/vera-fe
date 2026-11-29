@@ -130,6 +130,9 @@
     "todayValue": "Hoje: {{value}}",
     "today": "Hoje",
     "chartTitle": "Patrimônio líquido mês a mês, de {{start}} em {{from}} a {{end}} hoje",
+    "chartTitleToday": "Patrimônio líquido de {{end}} hoje",
+    "titleWithNote": "{{title}}. {{note}}",
+    "estimatedNote": "Parte dos investimentos tem preço estimado.",
     "scrubber": "Mês do gráfico",
     "valueText": "{{month}}: {{value}}",
     "valueTextChanges": "{{month}}: {{value}}. {{changes}}",
@@ -145,7 +148,8 @@
       "flat": "Igual a {{from}}.",
       "upAdded": "Subiu {{delta}} desde {{from}}, dos quais {{added}} são itens que entraram.",
       "downAdded": "Caiu {{delta}} desde {{from}}, com {{added}} de itens que entraram.",
-      "flatAdded": "Igual a {{from}}, com {{added}} de itens que entraram."
+      "flatAdded": "Igual a {{from}}, com {{added}} de itens que entraram.",
+      "addedNegative": "Os itens que entraram tiram {{added}}."
     },
     "table": {
       "label": "Patrimônio líquido mês a mês",

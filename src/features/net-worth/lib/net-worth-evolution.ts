@@ -19,6 +19,7 @@ export interface PeriodChange {
     readonly deltaMinor: number;
     readonly addedMinor: number;
     readonly hasAdded: boolean;
+    readonly estimated: boolean;
 }
 
 export interface NetRange {
@@ -86,7 +87,8 @@ export function periodChange(history: NetWorthHistory): PeriodChange | null {
         fromMonth: first.month,
         deltaMinor: history.current.netMinor - startNet,
         addedMinor: later.reduce((total: number, change: NetWorthChange): number => total + signedValue(change), 0),
-        hasAdded: later.length > 0
+        hasAdded: later.length > 0,
+        estimated: first.investmentsEstimated || history.current.investmentsEstimated
     };
 }
 
@@ -142,5 +144,7 @@ export function isolatedIndexes(rows: readonly EvolutionRow[]): readonly number[
 }
 
 export function changedIndexes(rows: readonly EvolutionRow[]): readonly number[] {
-    return rows.flatMap((row: EvolutionRow, index: number): readonly number[] => (row.added.length + row.ended.length > 0 ? [index] : []));
+    return rows.flatMap((row: EvolutionRow, index: number): readonly number[] =>
+        hasNet(row) && row.added.length + row.ended.length > 0 ? [index] : []
+    );
 }

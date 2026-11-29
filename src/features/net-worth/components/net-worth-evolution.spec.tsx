@@ -57,7 +57,7 @@ describe('evolução do patrimônio', () => {
         const rows: HTMLElement[] = within(await table()).getAllByRole('row');
         expect(rows.map((row: HTMLElement): string => plain(row.textContent))).toEqual([
             'MêsVocê tinhaVocê deviaLíquido',
-            'Hojeentrou: Financiamento do imóvelR$ 442.000,00R$ 250.000,00R$ 192.000,00estimado',
+            'Hojeentrou: Financiamento do imóvelR$ 442.000,00estimadoR$ 250.000,00R$ 192.000,00estimado',
             '11/2026entrou: ApartamentoR$ 441.000,00R$ 0,00R$ 441.000,00',
             '10/2026sem dado dos investimentosR$ 0,00sem dado dos investimentos',
             '09/2026R$ 40.000,00R$ 0,00R$ 40.000,00'
@@ -90,6 +90,33 @@ describe('evolução do patrimônio', () => {
 
         expect(await screen.findByText('Caiu R$ 10.000,00 desde 10/2026.')).toBeInTheDocument();
         expect(screen.queryByText('Mês em que um item entrou ou saiu')).not.toBeInTheDocument();
+    });
+
+    it('quando só entrou dívida, diz quanto os itens tiram, sem número negativo', async () => {
+        serve(
+            netWorthHistory({
+                points: [historyPoint({ month: '2026-10', netMinor: 5000000 })],
+                current: {
+                    ...netWorthHistory().current,
+                    netMinor: 1000000,
+                    debtsMinor: 3000000,
+                    added: [historyChange({ itemId: 'm', kind: 'mortgage', side: 'debt', name: null, valueMinor: 3000000 })]
+                }
+            })
+        );
+        renderWithProviders(<NetWorthEvolution />);
+
+        expect(await screen.findByText('Caiu R$ 40.000,00 desde 10/2026.')).toBeInTheDocument();
+        expect(screen.getByText('Os itens que entraram tiram R$ 30.000,00.')).toBeInTheDocument();
+        expect(screen.queryByText(/-R\$/)).not.toBeInTheDocument();
+    });
+
+    it('marca como estimado o valor de hoje quando não há meses', async () => {
+        serve(netWorthHistory({ current: { ...netWorthHistory().current, investmentsEstimated: true } }));
+        renderWithProviders(<NetWorthEvolution />);
+
+        expect(await screen.findByText('Hoje: R$ 40.000,00')).toBeInTheDocument();
+        expect(screen.getByText('estimado')).toBeInTheDocument();
     });
 
     it('só com o ponto de hoje, mostra o valor e a frase de espera, sem gráfico', async () => {
