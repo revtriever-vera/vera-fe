@@ -31,9 +31,9 @@ export function saleNotes(month: SaleMonth): readonly SaleNote[] {
         return [];
     }
     const notes: readonly (SaleNote | null)[] = [
+        month.unknownAmount ? SALE_NOTES.unknown : null,
         month.stocksSoldMinor > STOCK_SALES_REVIEW_LIMIT_MINOR ? SALE_NOTES.stocks : null,
-        month.otherSoldMinor > 0 ? SALE_NOTES.others : null,
-        month.unknownAmount ? SALE_NOTES.unknown : null
+        month.otherSoldMinor > 0 ? SALE_NOTES.others : null
     ];
     return notes.filter((note: SaleNote | null): note is SaleNote => note !== null);
 }

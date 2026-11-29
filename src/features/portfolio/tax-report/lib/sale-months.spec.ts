@@ -12,6 +12,7 @@ describe('saleNotes', () => {
         expect(saleNotes(saleMonth())).toEqual(['stocks']);
         expect(saleNotes(saleMonth({ stocksSoldMinor: 2000000, otherSoldMinor: 105000 }))).toEqual(['others']);
         expect(saleNotes(saleMonth({ stocksSoldMinor: 100, unknownAmount: true }))).toEqual(['unknown']);
+        expect(saleNotes(saleMonth({ otherSoldMinor: 100, unknownAmount: true }))).toEqual(['unknown', 'stocks', 'others']);
     });
 });
 
