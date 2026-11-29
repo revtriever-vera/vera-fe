@@ -43,6 +43,7 @@ const VALUE_SOURCES: ReadonlySet<string> = new Set<string>([
     'twelvedata',
     'alphavantage',
     'coingecko',
+    'mercadobitcoin',
     'tesouro_direto',
     'cvm',
     'curve_cdi',
