@@ -42,21 +42,20 @@ function UnlinkNotice({ reason }: { readonly reason: UnlinkReason | null }): Rea
     return reason === 'premium_ended' ? <Alert tone="caution" title={t('notice.premiumEnded')} /> : null;
 }
 
-function LinkedSections({
-    view,
-    paused,
-    onUnlinked
-}: {
+interface LinkedSectionsProps {
     readonly view: LinkView;
     readonly paused: boolean;
+    readonly calendarConnected: boolean;
     readonly onUnlinked: () => void;
-}): ReactElement {
+}
+
+function LinkedSections({ view, paused, calendarConnected, onUnlinked }: LinkedSectionsProps): ReactElement {
     const billing: BillingState = useBilling();
     const showMeter: boolean = billing.mode === 'hosted' && billing.usage !== null;
     return (
         <>
             <LinkedCard view={view} onUnlinked={onUnlinked} />
-            <ExamplesCard veraNumber={view.veraNumber} />
+            <ExamplesCard veraNumber={view.veraNumber} audioEnabled={view.audioEnabled ?? false} calendarConnected={calendarConnected} />
             <RemindersCard paused={paused} />
             {showMeter && billing.usage !== null ? (
                 <Card>
@@ -92,15 +91,16 @@ function useLinkedAnnouncement(view: LinkView | undefined, issued: IssuedLink | 
     const { t }: UseTranslationResponse<'whatsapp', undefined> = useTranslation('whatsapp');
     const toast: ToastApi = useToast();
     const consentGiven: boolean = issued?.consentGiven ?? false;
+    const audioEnabled: boolean = view?.audioEnabled ?? false;
     const onLinked: () => void = useCallback((): void => {
         track('whatsapp_linked', { consentGiven });
-        toast.show({ tone: 'positive', title: t('toasts.linked') });
+        toast.show({ tone: 'positive', title: t('toasts.linked'), detail: audioEnabled ? t('toasts.linkedAudio') : undefined });
         clear();
-    }, [consentGiven, toast, t, clear]);
+    }, [consentGiven, audioEnabled, toast, t, clear]);
     useAnnounceLinked(view?.status, onLinked);
 }
 
-function LinkSections({ paused }: { readonly paused: boolean }): ReactElement {
+function LinkSections({ paused, calendarConnected }: { readonly paused: boolean; readonly calendarConnected: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'whatsapp', undefined> = useTranslation('whatsapp');
     const { t: tBilling }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     const locale: SupportedLocale = useLocale();
@@ -121,7 +121,7 @@ function LinkSections({ paused }: { readonly paused: boolean }): ReactElement {
         <>
             {paused ? <PausedNotice /> : null}
             {linked ? (
-                <LinkedSections view={link.data} paused={paused} onUnlinked={clear} />
+                <LinkedSections view={link.data} paused={paused} calendarConnected={calendarConnected} onUnlinked={clear} />
             ) : (
                 <LinkFlow view={link.data} issued={issued} onIssued={setIssued} />
             )}
@@ -129,7 +129,11 @@ function LinkSections({ paused }: { readonly paused: boolean }): ReactElement {
     );
 }
 
-export function WhatsAppTab(): ReactElement {
+export interface WhatsAppTabProps {
+    readonly calendarConnected: boolean;
+}
+
+export function WhatsAppTab({ calendarConnected }: WhatsAppTabProps): ReactElement {
     const { t }: UseTranslationResponse<'whatsapp', undefined> = useTranslation('whatsapp');
     const billing: BillingState = useBilling();
     const state: FeatureAccess = billing.featureState('whatsapp');
@@ -142,5 +146,5 @@ export function WhatsAppTab(): ReactElement {
     if (state === 'disabled') {
         return <UnavailableCard />;
     }
-    return <LinkSections paused={state === 'paused'} />;
+    return <LinkSections paused={state === 'paused'} calendarConnected={calendarConnected} />;
 }
