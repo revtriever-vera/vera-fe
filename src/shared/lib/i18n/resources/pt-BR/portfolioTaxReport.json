@@ -73,6 +73,19 @@
       "outside_b3": "Provento de ativo fora da B3 não entra nesta página. Confira com o informe."
     }
   },
+  "sales": {
+    "title": "Meses para conferir",
+    "none": "Você não vendeu ações, FIIs, ETFs nem BDRs em {{year}}.",
+    "stocks": "Ações",
+    "others": "FII, ETF e BDR",
+    "note": {
+      "stocks": "Você vendeu {{amount}} em ações em {{month}}. Acima de R$ 20 mil no mês, o ganho com ações deixa de ser isento. A Vera não calcula o imposto.",
+      "others": "Venda de FII, ETF e BDR não tem a isenção de R$ 20 mil. Se houve ganho, há imposto. A Vera não calcula o imposto.",
+      "unknown": "Uma venda deste mês está sem valor. Confira no informe ou na nota de corretagem."
+    },
+    "revar": "Calcular no ReVar, da Receita Federal",
+    "newTab": "(abre em outra aba)"
+  },
   "statements": {
     "title": "Pegue no informe",
     "description": "A Vera não informa estes bens. Busque os valores no informe do banco ou da corretora.",

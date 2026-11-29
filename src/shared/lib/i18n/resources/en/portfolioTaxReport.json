@@ -73,6 +73,19 @@
       "outside_b3": "Income from an asset outside B3 is not on this page. Check the statement."
     }
   },
+  "sales": {
+    "title": "Months to check",
+    "none": "You did not sell stocks, FIIs, ETFs or BDRs in {{year}}.",
+    "stocks": "Stocks",
+    "others": "FII, ETF and BDR",
+    "note": {
+      "stocks": "You sold {{amount}} in stocks in {{month}}. Above R$ 20 thousand in a month, gains on stocks are no longer exempt. Vera does not calculate the tax.",
+      "others": "FII, ETF and BDR sales do not have the R$ 20 thousand exemption. If there was a gain, tax is due. Vera does not calculate the tax.",
+      "unknown": "A sale in this month has no amount. Check the statement or the brokerage note."
+    },
+    "revar": "Calculate on ReVar, from the Receita Federal",
+    "newTab": "(opens in a new tab)"
+  },
   "statements": {
     "title": "Get it from the statement",
     "description": "Vera does not report these assets. Get the values from your bank or broker statement.",
