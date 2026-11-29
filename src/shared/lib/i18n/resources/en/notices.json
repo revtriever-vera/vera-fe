@@ -1,7 +1,58 @@
 {
-  "title": "E-mail notices",
+  "title": "Notices",
   "description": "Choose what Vera sends to your e-mail. The choice is yours alone.",
   "loading": "Loading your notices",
+  "rule": "Vera writes at most once a day, between 9 am and 9 pm, and sends a summary on Monday.",
+  "groups": {
+    "weekly_summary": {
+      "title": "Weekly summary",
+      "example": "Monday morning: payouts, the bills of the week and how your spending went."
+    },
+    "income_maturity": {
+      "title": "Payouts and maturities",
+      "example": "The ITUB4 payout lands today: about R$ 84.20."
+    },
+    "bills": {
+      "title": "Bills to pay",
+      "example": "Rent is due tomorrow: R$ 1,800.00."
+    },
+    "goals": {
+      "title": "Goals",
+      "example": "Goal behind: Emergency fund. R$ 2,000.00 to go."
+    },
+    "portfolio_events": {
+      "title": "Portfolio events",
+      "example": "Tomorrow is the ex-date of MXRF11."
+    },
+    "monthly_review": {
+      "title": "Monthly review",
+      "example": "On the 1st, the month summary of your portfolio."
+    },
+    "other": {
+      "example": "A new notice from Vera."
+    }
+  },
+  "pause": {
+    "action": "Pause for 7 days",
+    "until": "Notices paused until {{date}}",
+    "resume": "Resume notices",
+    "paused": "Notices paused for 7 days.",
+    "resumed": "Vera is sending notices again."
+  },
+  "channel": {
+    "label": "Where you get them",
+    "options": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "chosen": {
+      "whatsapp": "Notices will arrive on WhatsApp.",
+      "email": "Notices will arrive by e-mail."
+    },
+    "linkNumber": "Link your number on WhatsApp",
+    "freeHint": "On Premium, Vera sends notices on WhatsApp.",
+    "seePremium": "See Premium"
+  },
   "types": {
     "goal_behind": {
       "title": "Goal behind",
@@ -46,7 +97,9 @@
   },
   "toast": {
     "on": "You will get this notice.",
-    "off": "You will no longer get this notice."
+    "off": "You will no longer get this notice.",
+    "groupOn": "You will get these notices.",
+    "groupOff": "You will no longer get these notices."
   },
   "unsubscribe": {
     "title": "Stop getting this notice?",
@@ -62,6 +115,8 @@
     "load": "Could not load the notices.",
     "invalidToken": "This link is no longer valid. Change the notice in Settings, Preferences.",
     "rateLimited": "Too many tries right now. Try again in a moment.",
-    "unknownType": "This notice no longer exists."
+    "unknownType": "This notice no longer exists.",
+    "unknownGroup": "This notice group no longer exists.",
+    "channelUnavailable": "WhatsApp is not available to you right now. Notices keep going by e-mail."
   }
 }
