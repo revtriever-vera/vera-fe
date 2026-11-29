@@ -49,8 +49,8 @@ export function HolderReport({ group, year, partial }: HolderReportProps): React
                 </h3>
             )}
             <AssetsSection group={group} year={year} partial={partial} level={level} />
-            <IncomeSection income={group.income} year={year} level={level} />
             <FromStatementsList items={group.fromStatements} level={level} />
+            <IncomeSection income={group.income} year={year} level={level} />
         </section>
     );
 }

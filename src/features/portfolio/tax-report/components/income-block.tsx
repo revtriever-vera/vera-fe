@@ -39,7 +39,7 @@ export function IncomeBlockCard({ block, level }: IncomeBlockCardProps): ReactEl
     return (
         <li>
             <article aria-labelledby={titleId} className="surface-card flex flex-col gap-2 pt-4">
-                <SectionHeading level={level} id={titleId} className="px-4 text-sm font-semibold text-content">
+                <SectionHeading level={level} id={titleId} className="px-4 text-base font-semibold text-content">
                     {blockTitle(t, block)}
                 </SectionHeading>
                 <BlockNote block={block} />
