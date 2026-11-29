@@ -33,6 +33,7 @@ import type ptBRSummaries from './shared/lib/i18n/resources/pt-BR/summaries.json
 import type ptBRAdmin from './shared/lib/i18n/resources/pt-BR/admin.json';
 import type ptBRAssistant from './shared/lib/i18n/resources/pt-BR/assistant.json';
 import type ptBRStudy from './shared/lib/i18n/resources/pt-BR/study.json';
+import type ptBRSustain from './shared/lib/i18n/resources/pt-BR/sustain.json';
 
 declare module 'i18next' {
     interface CustomTypeOptions {
@@ -74,6 +75,7 @@ declare module 'i18next' {
             admin: typeof ptBRAdmin;
             assistant: typeof ptBRAssistant;
             study: typeof ptBRStudy;
+            sustain: typeof ptBRSustain;
         };
     }
 }
