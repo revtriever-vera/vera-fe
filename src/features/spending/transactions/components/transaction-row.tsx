@@ -15,7 +15,9 @@ import { CategoryTile } from '../../components/category-tile';
 import { SignedAmount } from '../../components/signed-amount';
 import { useCategoryLabel, type CategoryLabel } from '../../lib/use-category-label';
 import type { CategoriesResponse, CategoryView, TransactionView } from '../../types';
+import { isManualTransaction } from '../lib/manual-transaction';
 import { transactionTitle } from '../lib/transaction-label';
+import { DeleteTransactionButton } from './delete-transaction-button';
 import { InlineCategorize } from './inline-categorize';
 import { RecategorizeDialog } from './recategorize-dialog';
 
@@ -37,8 +39,10 @@ export function TransactionTitle({ transaction }: TransactionProps): ReactElemen
                 <Badge>{t('row.installment', { number: transaction.installment.number, total: transaction.installment.total })}</Badge>
             )}
             {transaction.isSample ? <Badge tone="accent">{t('row.sample')}</Badge> : null}
+            {isManualTransaction(transaction) ? <Badge>{t('row.manual')}</Badge> : null}
             {transaction.isRecurring ? <RecurringBadge /> : null}
             <MarkRecurringButton transaction={transaction} />
+            <DeleteTransactionButton transaction={transaction} />
         </div>
     );
 }
