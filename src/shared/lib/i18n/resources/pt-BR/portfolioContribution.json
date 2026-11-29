@@ -10,6 +10,30 @@
   "listLabel": "Sugestão por classe",
   "announce": "Sugestão atualizada para {{amount}}",
   "classShare": "{{before}} → {{after}} (meta {{target}})",
+  "trend": {
+    "fell": "O peso de {{name}} caiu de {{from}} para {{to}} {{period}}. A meta é {{target}}.",
+    "fellAboveTarget": "O peso de {{name}} caiu de {{from}} para {{to}} {{period}}, acima da meta de {{target}}.",
+    "rose": "O peso de {{name}} subiu de {{from}} para {{to}} {{period}}. A meta é {{target}}.",
+    "roseAboveTarget": "O peso de {{name}} subiu de {{from}} para {{to}} {{period}}, acima da meta de {{target}}.",
+    "stable": "O peso de {{name}} ficou estável em {{to}} {{period}}.",
+    "estimatedShare": "{{share}} (estimado)",
+    "within": {
+      "1": "em um mês",
+      "2": "em dois meses",
+      "3": "em três meses",
+      "4": "em quatro meses",
+      "5": "em cinco meses",
+      "6": "em seis meses"
+    },
+    "lastMonths": {
+      "1": "no último mês",
+      "2": "nos últimos dois meses",
+      "3": "nos últimos três meses",
+      "4": "nos últimos quatro meses",
+      "5": "nos últimos cinco meses",
+      "6": "nos últimos seis meses"
+    }
+  },
   "assetsLabel": "Ativos de {{name}}",
   "units": {
     "shares_one": "≈ {{value}} cota",

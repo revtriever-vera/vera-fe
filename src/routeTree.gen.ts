@@ -35,6 +35,7 @@ import { Route as AuthAppPortfolioAgendaRouteImport } from './routes/_auth/_app/
 import { Route as AuthAppPortfolioAssetsRouteImport } from './routes/_auth/_app/portfolio.assets'
 import { Route as AuthAppPortfolioChangesRouteImport } from './routes/_auth/_app/portfolio.changes'
 import { Route as AuthAppPortfolioContributionRouteImport } from './routes/_auth/_app/portfolio.contribution'
+import { Route as AuthAppPortfolioEvolutionRouteImport } from './routes/_auth/_app/portfolio.evolution'
 import { Route as AuthAppPortfolioGetStartedRouteImport } from './routes/_auth/_app/portfolio.get-started'
 import { Route as AuthAppPortfolioGoalsRouteImport } from './routes/_auth/_app/portfolio.goals'
 import { Route as AuthAppPortfolioReviewRouteImport } from './routes/_auth/_app/portfolio.review'
@@ -177,6 +178,12 @@ const AuthAppPortfolioContributionRoute =
     path: '/contribution',
     getParentRoute: () => AuthAppPortfolioRoute,
   } as any)
+const AuthAppPortfolioEvolutionRoute =
+  AuthAppPortfolioEvolutionRouteImport.update({
+    id: '/evolution',
+    path: '/evolution',
+    getParentRoute: () => AuthAppPortfolioRoute,
+  } as any)
 const AuthAppPortfolioGetStartedRoute =
   AuthAppPortfolioGetStartedRouteImport.update({
     id: '/get-started',
@@ -271,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -306,6 +314,7 @@ export interface FileRoutesByTo {
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -348,6 +357,7 @@ export interface FileRoutesById {
   '/_auth/_app/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/_auth/_app/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/_auth/_app/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/_auth/_app/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/_auth/_app/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/_auth/_app/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/_auth/_app/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/portfolio/assets'
     | '/portfolio/changes'
     | '/portfolio/contribution'
+    | '/portfolio/evolution'
     | '/portfolio/get-started'
     | '/portfolio/goals'
     | '/portfolio/review'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/portfolio/assets'
     | '/portfolio/changes'
     | '/portfolio/contribution'
+    | '/portfolio/evolution'
     | '/portfolio/get-started'
     | '/portfolio/goals'
     | '/portfolio/review'
@@ -464,6 +476,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/portfolio/assets'
     | '/_auth/_app/portfolio/changes'
     | '/_auth/_app/portfolio/contribution'
+    | '/_auth/_app/portfolio/evolution'
     | '/_auth/_app/portfolio/get-started'
     | '/_auth/_app/portfolio/goals'
     | '/_auth/_app/portfolio/review'
@@ -675,6 +688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppPortfolioContributionRouteImport
       parentRoute: typeof AuthAppPortfolioRoute
     }
+    '/_auth/_app/portfolio/evolution': {
+      id: '/_auth/_app/portfolio/evolution'
+      path: '/evolution'
+      fullPath: '/portfolio/evolution'
+      preLoaderRoute: typeof AuthAppPortfolioEvolutionRouteImport
+      parentRoute: typeof AuthAppPortfolioRoute
+    }
     '/_auth/_app/portfolio/get-started': {
       id: '/_auth/_app/portfolio/get-started'
       path: '/get-started'
@@ -774,6 +794,7 @@ interface AuthAppPortfolioRouteChildren {
   AuthAppPortfolioAssetsRoute: typeof AuthAppPortfolioAssetsRoute
   AuthAppPortfolioChangesRoute: typeof AuthAppPortfolioChangesRoute
   AuthAppPortfolioContributionRoute: typeof AuthAppPortfolioContributionRoute
+  AuthAppPortfolioEvolutionRoute: typeof AuthAppPortfolioEvolutionRoute
   AuthAppPortfolioGetStartedRoute: typeof AuthAppPortfolioGetStartedRoute
   AuthAppPortfolioGoalsRoute: typeof AuthAppPortfolioGoalsRoute
   AuthAppPortfolioReviewRoute: typeof AuthAppPortfolioReviewRoute
@@ -787,6 +808,7 @@ const AuthAppPortfolioRouteChildren: AuthAppPortfolioRouteChildren = {
   AuthAppPortfolioAssetsRoute: AuthAppPortfolioAssetsRoute,
   AuthAppPortfolioChangesRoute: AuthAppPortfolioChangesRoute,
   AuthAppPortfolioContributionRoute: AuthAppPortfolioContributionRoute,
+  AuthAppPortfolioEvolutionRoute: AuthAppPortfolioEvolutionRoute,
   AuthAppPortfolioGetStartedRoute: AuthAppPortfolioGetStartedRoute,
   AuthAppPortfolioGoalsRoute: AuthAppPortfolioGoalsRoute,
   AuthAppPortfolioReviewRoute: AuthAppPortfolioReviewRoute,

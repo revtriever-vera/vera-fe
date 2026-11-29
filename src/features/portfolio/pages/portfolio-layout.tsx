@@ -11,6 +11,7 @@ export function PortfolioLayout(): ReactElement {
     const search: TabItem['search'] = { holder };
     const tabs: readonly TabItem[] = [
         { to: '/portfolio', label: t('layout.tabs.overview'), exact: true, search },
+        { to: '/portfolio/evolution', label: t('layout.tabs.evolution') },
         { to: '/portfolio/targets', label: t('layout.tabs.targets') },
         { to: '/portfolio/contribution', label: t('layout.tabs.contribution') },
         { to: '/portfolio/goals', label: t('layout.tabs.goals'), search },

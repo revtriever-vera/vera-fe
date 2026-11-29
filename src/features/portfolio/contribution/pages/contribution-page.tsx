@@ -13,6 +13,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { usePortfolioSettings } from '../../api/use-portfolio-settings.query';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
 import type { BaseCurrency, PortfolioSettings } from '../../types';
+import { useEvolution } from '../../evolution/api/use-evolution.query';
 import { useContributionSuggestion } from '../api/use-contribution-suggestion.query';
 import { AmountInput } from '../components/amount-input';
 import { GoalsPriorityToggle } from '../components/goals-priority-toggle';
@@ -20,6 +21,7 @@ import { SuggestionPanel } from '../components/suggestion-panel';
 import { majorToMinor, minorToMajor } from '../lib/amount-minor';
 import { DEFAULT_AMOUNT } from '../lib/quick-amounts';
 import type { ContributionSuggestion } from '../types';
+import type { Evolution } from '../../evolution/types';
 
 const DEBOUNCE_MS: number = 400;
 const EMPTY_AMOUNT: number = 0;
@@ -66,6 +68,7 @@ function ContributionBody({ currency }: { readonly currency: BaseCurrency }): Re
     const amountMinor: number | null = useDebouncedValue(draft, DEBOUNCE_MS);
     const [prioritize, setPrioritize] = useState<boolean>(true);
     const query: UseQueryResult<ContributionSuggestion> = useContributionSuggestion(amountMinor, prioritize);
+    const evolution: UseQueryResult<Evolution> = useEvolution(undefined);
     useAmountInUrl(amountMinor, currency);
     useRememberAmount(amountMinor);
     useTrackCalculated(query.data, currency);
@@ -79,7 +82,7 @@ function ContributionBody({ currency }: { readonly currency: BaseCurrency }): Re
                     setPrioritize(next);
                 }}
             />
-            <SuggestionPanel amountMinor={amountMinor} query={query} />
+            <SuggestionPanel amountMinor={amountMinor} query={query} evolution={evolution.data} />
         </div>
     );
 }

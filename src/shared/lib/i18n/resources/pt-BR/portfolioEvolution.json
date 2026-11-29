@@ -1,0 +1,97 @@
+{
+  "title": "Evolução",
+  "subtitle": "Seu patrimônio mês a mês, a partir das suas operações.",
+  "loading": "Carregando a evolução",
+  "loadError": "Não foi possível carregar a evolução.",
+  "retry": "Tentar de novo",
+  "range": {
+    "label": "Período",
+    "6m": "6 meses",
+    "1y": "1 ano",
+    "3y": "3 anos",
+    "all": "Desde o início"
+  },
+  "summary": "De {{start}} para {{end}}: {{contribution}} de aportes e {{appreciation}} de valorização.",
+  "estimated": {
+    "badge": "Estimado",
+    "share": "Estimado: {{share}} do valor"
+  },
+  "point": {
+    "today": "Hoje",
+    "value": "Patrimônio total",
+    "contribution": "Aporte",
+    "appreciation": "Valorização",
+    "income": "dos quais {{income}} em proventos",
+    "missing_one": "{{count}} ativo sem preço",
+    "missing_other": "{{count}} ativos sem preço"
+  },
+  "netWorth": {
+    "title": "Patrimônio mês a mês",
+    "chartTitle": "Patrimônio de {{start}} em {{from}} para {{end}} em {{to}}",
+    "scrubber": "Mês do patrimônio",
+    "legendEstimated": "Trecho com preço estimado",
+    "valueText": "{{date}}: {{value}}"
+  },
+  "byClass": {
+    "title": "Por classe",
+    "chartTitle": "Patrimônio por classe, de {{from}} a {{to}}",
+    "scrubber": "Mês da evolução por classe",
+    "modeLabel": "Mostrar em",
+    "value": "Valor",
+    "share": "%",
+    "valueText": "{{date}}: {{value}}"
+  },
+  "flows": {
+    "title": "Aportes e valorização",
+    "chartTitle": "Aporte e valorização de cada mês, de {{from}} a {{to}}",
+    "scrubber": "Mês do aporte e da valorização",
+    "contribution": "Aporte",
+    "appreciation": "Valorização",
+    "whereTitle": "Para onde foi o seu aporte",
+    "whereEmpty": "Nenhum aporte no período.",
+    "valueText": "{{date}}: aporte de {{contribution}} e valorização de {{appreciation}}"
+  },
+  "ranking": {
+    "title": "Classes que mais e menos cresceram",
+    "top": "Mais cresceram",
+    "bottom": "Menos cresceram",
+    "share": "{{start}} → {{end}}",
+    "empty": "Ainda não há classes com valor no período.",
+    "shareSpoken": "de {{start}} para {{end}} do patrimônio",
+    "topVariation": "Maior variação",
+    "bottomVariation": "Menor variação"
+  },
+  "quality": {
+    "estimated_one": "{{count}} mês com preço estimado. Nesses meses, o valor usa uma estimativa, como o último preço que você pagou ou recebeu.",
+    "estimated_other": "{{count}} meses com preço estimado. Nesses meses, o valor usa uma estimativa, como o último preço que você pagou ou recebeu.",
+    "missing": "Exterior e cripto ainda não entram no histórico."
+  },
+  "building": {
+    "title": "Montando sua evolução a partir das suas operações…",
+    "contributions": "Desde {{month}}, você aportou {{total}}.",
+    "hint": "A tela se atualiza quando terminar."
+  },
+  "preview": {
+    "title": "Sua evolução desde {{month}}",
+    "operations_one": "{{formatted}} operação importada",
+    "operations_other": "{{formatted}} operações importadas",
+    "contributed": "Aportado",
+    "today": "Hoje",
+    "building": "Montando sua evolução mês a mês…",
+    "open": "Ver a evolução"
+  },
+  "empty": {
+    "title": "Sua evolução começa nas suas operações",
+    "description": "Importe a Negociação e a Movimentação da B3 para ver o patrimônio mês a mês desde a primeira operação.",
+    "viewerDescription": "Quando alguém que edita a carteira importar as operações da B3, a evolução aparece aqui."
+  },
+  "table": {
+    "netWorth": "Patrimônio em cada data",
+    "byClass": "Valor de cada classe em cada data",
+    "flows": "Aporte e valorização em cada data",
+    "date": "Data",
+    "value": "Patrimônio total",
+    "estimated": "Parte estimada"
+  },
+  "unclassified": "Sem classe"
+}
