@@ -68,6 +68,14 @@
       "title": "The class targets do not add up to 100%",
       "detail": "The suggestion uses the targets as they are. Adjust your target portfolio so it reflects what you want.",
       "action": "Adjust targets"
+    },
+    "unknownClass": {
+      "missingRate": "{{name}} was left out of the contribution: the exchange rate is missing.",
+      "missingQuote_one": "{{name}} was left out of the contribution: {{count}} asset has no quote.",
+      "missingQuote_other": "{{name}} was left out of the contribution: {{count}} assets have no quote.",
+      "missingBoth_one": "{{name}} was left out of the contribution: {{count}} asset has no quote or exchange rate.",
+      "missingBoth_other": "{{name}} was left out of the contribution: {{count}} assets have no quote or exchange rate.",
+      "detail": "Without that value, the gap to the target is unknown. The contribution was split among the other classes."
     }
   },
   "error": {

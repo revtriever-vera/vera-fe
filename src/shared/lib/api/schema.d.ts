@@ -24075,7 +24075,7 @@ export interface operations {
                                 hint: "new_or_reinforce" | null;
                             };
                         }[];
-                        /** @description Only classes that receive money, by amount descending; the amounts add up to amountMinor minus goalsAmountMinor. The value and share before already count what the goals receive */
+                        /** @description Only classes that receive money, by amount descending; the amounts add up to amountMinor minus goalsAmountMinor. The value and share before already count what the goals receive. A class in unknownClasses never appears here */
                         classes: {
                             /**
                              * Format: uuid
@@ -24145,6 +24145,26 @@ export interface operations {
                                 targetInClassBps: number;
                             }[];
                         }[];
+                        /** @description Classes with a target left out of the suggestion because the value of some holding is unknown, so the gap to the target cannot be computed; empty when every value is known */
+                        unknownClasses: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id
+                             */
+                            classId: string;
+                            /** @description Key of a default class; null for a user class */
+                            systemKey: string | null;
+                            /** @description Name chosen by the user; null when the default name of the key applies */
+                            name: string | null;
+                            /** @description Color token of the class */
+                            colorKey: string;
+                            /** @description Target share of the class, in basis points */
+                            targetBps: number;
+                            /** @description Holdings of the class whose value is unknown */
+                            holdings: number;
+                            /** @description missing_quote: a holding has no quote; missing_rate: a holding has no exchange rate to the base currency */
+                            reasons: ("missing_quote" | "missing_rate")[];
+                        }[];
                     };
                 };
             };
@@ -24196,7 +24216,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Every class target is zero (contribution.targets_not_set) */
+            /** @description Every class target is zero (contribution.targets_not_set), or every class with a target has a holding without quote or exchange rate (contribution.values_unknown) */
             422: {
                 headers: {
                     [name: string]: unknown;

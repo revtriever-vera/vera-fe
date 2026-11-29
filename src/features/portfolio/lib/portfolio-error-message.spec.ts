@@ -24,6 +24,7 @@ const EPIC_CODES: readonly string[] = [
     'allocation.targets_must_sum_100',
     'allocation.targets_incomplete',
     'contribution.targets_not_set',
+    'contribution.values_unknown',
     'market-data.exchange_rate_unavailable',
     'validation_failed'
 ];

@@ -53,6 +53,7 @@ export function sampleSuggestion(overrides: Partial<ContributionSuggestion> = {}
         totalBeforeMinor: 177310040,
         totalAfterMinor: 178310040,
         warnings: [],
+        unknownClasses: [],
         goalsAmountMinor: 0,
         goals: [],
         classes: [
