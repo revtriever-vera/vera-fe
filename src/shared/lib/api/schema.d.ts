@@ -1497,11 +1497,15 @@ export interface paths {
         };
         /**
          * Search the asset catalog
-         * @description Lists active assets by ticker or name, ordered by relevance: exact symbol, symbol prefix, then name similarity. With an empty q it lists the popular assets of the group. Each asset carries the class suggested by its exposure (IVVB11 is acoes_eua), or null when the user must choose. Prices are not part of the catalog.
+         * @description Lists active assets by ticker or name, ordered by relevance: exact symbol, symbol prefix, then name similarity. Besides the shared catalog it lists the assets the company registered itself (ownedByCompany), never those of another company. With an empty q it lists the popular assets of the group. Each asset carries the class suggested by its exposure (IVVB11 is acoes_eua), or null when the user must choose. Prices are not part of the catalog.
          */
         get: operations["CatalogController_list"];
         put?: never;
-        post?: never;
+        /**
+         * Register an asset the catalog does not have
+         * @description Registers a US stock, ETF or REIT, or a crypto asset, with ticker and name, visible only to this company. The ticker is stored in upper case. When the shared catalog already has an active asset with the same market and ticker the answer is 409 with its id in meta.assetId, so the client offers that asset instead. When the company already registered the same market and ticker, the existing asset is returned with 200 and nothing is duplicated. The suggested class follows the kind (stock acoes_eua, reit reits, crypto cripto, etf none). The asset has no provider quote: the price comes from PUT /manual-prices/{assetId}.
+         */
+        post: operations["CatalogController_register"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1517,7 +1521,7 @@ export interface paths {
         };
         /**
          * Get one catalog asset
-         * @description Returns the asset by id, including delisted ones, so existing positions keep resolving.
+         * @description Returns the asset by id, including delisted ones, so existing positions keep resolving. An asset registered by another company answers 404, as if it did not exist.
          */
         get: operations["CatalogController_get"];
         put?: never;
@@ -15469,6 +15473,8 @@ export interface operations {
                             sector: string | null;
                             /** @description Slug of the issuer group from the curated profile, used to add up holdings of the same group; null when none */
                             issuerGroupId: string | null;
+                            /** @description True when the company registered this asset itself (POST /catalog/assets); it is visible only to that company */
+                            ownedByCompany: boolean;
                         }[];
                     };
                 };
@@ -15522,6 +15528,262 @@ export interface operations {
                 };
             };
             /** @description More than 60 searches in a minute for the company */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    CatalogController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Market of the asset: US (stocks, ETFs and REITs listed in the US) or CRYPTO
+                     * @enum {string}
+                     */
+                    market: "US" | "CRYPTO";
+                    /** @description Ticker, up to 12 characters among A-Z, 0-9, "." and "-"; it is stored in upper case (zzzt becomes ZZZT) */
+                    symbol: string;
+                    /** @description Asset name as the user knows it, up to 120 characters */
+                    name: string;
+                    /**
+                     * @description Instrument kind: stock, etf or reit for the US market; crypto for the CRYPTO market
+                     * @enum {string}
+                     */
+                    kind: "stock" | "etf" | "reit" | "crypto";
+                };
+            };
+        };
+        responses: {
+            /** @description The company had already registered this market and ticker; the existing asset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Catalog asset id
+                         */
+                        id: string;
+                        /** @description Display symbol, e.g. ITUB4, VOO, BTC or "Tesouro IPCA+ 2035" */
+                        symbol: string;
+                        /** @description Asset name as given by the source */
+                        name: string;
+                        /**
+                         * @description Market the asset comes from
+                         * @enum {string}
+                         */
+                        market: "B3" | "US" | "CRYPTO" | "TESOURO" | "CVM";
+                        /**
+                         * @description Instrument kind
+                         * @enum {string}
+                         */
+                        kind: "stock" | "etf" | "fii" | "bdr" | "reit" | "crypto" | "treasury" | "fund";
+                        /**
+                         * @description Registration type card the asset belongs to, following its exposure
+                         * @enum {string}
+                         */
+                        typeGroup: "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | "tesouro" | "fundos";
+                        /**
+                         * @description Currency of the quotes
+                         * @enum {string}
+                         */
+                        currency: "BRL" | "USD";
+                        /** @description Standard class suggested by exposure; null when there is no obvious default and the user must choose */
+                        suggestedClassKey: string | null;
+                        /** @description Whether the asset exposes the portfolio to the US dollar */
+                        dollarExposure: boolean;
+                        /** @description Decimal places accepted in the position quantity */
+                        quantityDecimals: number;
+                        /** @description Maturity date (YYYY-MM-DD) for Tesouro Direto bonds, otherwise null */
+                        maturityDate: string | null;
+                        /** @description Sector key from the curated profile (e.g. financeiro); null when the asset has no profile yet */
+                        sector: string | null;
+                        /** @description Slug of the issuer group from the curated profile, used to add up holdings of the same group; null when none */
+                        issuerGroupId: string | null;
+                        /** @description True when the company registered this asset itself (POST /catalog/assets); it is visible only to that company */
+                        ownedByCompany: boolean;
+                    };
+                };
+            };
+            /** @description Asset registered for the company */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Catalog asset id
+                         */
+                        id: string;
+                        /** @description Display symbol, e.g. ITUB4, VOO, BTC or "Tesouro IPCA+ 2035" */
+                        symbol: string;
+                        /** @description Asset name as given by the source */
+                        name: string;
+                        /**
+                         * @description Market the asset comes from
+                         * @enum {string}
+                         */
+                        market: "B3" | "US" | "CRYPTO" | "TESOURO" | "CVM";
+                        /**
+                         * @description Instrument kind
+                         * @enum {string}
+                         */
+                        kind: "stock" | "etf" | "fii" | "bdr" | "reit" | "crypto" | "treasury" | "fund";
+                        /**
+                         * @description Registration type card the asset belongs to, following its exposure
+                         * @enum {string}
+                         */
+                        typeGroup: "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | "tesouro" | "fundos";
+                        /**
+                         * @description Currency of the quotes
+                         * @enum {string}
+                         */
+                        currency: "BRL" | "USD";
+                        /** @description Standard class suggested by exposure; null when there is no obvious default and the user must choose */
+                        suggestedClassKey: string | null;
+                        /** @description Whether the asset exposes the portfolio to the US dollar */
+                        dollarExposure: boolean;
+                        /** @description Decimal places accepted in the position quantity */
+                        quantityDecimals: number;
+                        /** @description Maturity date (YYYY-MM-DD) for Tesouro Direto bonds, otherwise null */
+                        maturityDate: string | null;
+                        /** @description Sector key from the curated profile (e.g. financeiro); null when the asset has no profile yet */
+                        sector: string | null;
+                        /** @description Slug of the issuer group from the curated profile, used to add up holdings of the same group; null when none */
+                        issuerGroupId: string | null;
+                        /** @description True when the company registered this asset itself (POST /catalog/assets); it is visible only to that company */
+                        ownedByCompany: boolean;
+                    };
+                };
+            };
+            /** @description Invalid payload: market other than US or CRYPTO, ticker over 12 characters or outside A-Z, 0-9, "." and "-", kind of another market (zod details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The member is not an editor of the company (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The shared catalog already has this market and ticker (catalog.asset_already_in_catalog); meta.assetId is its id */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 30 registrations in an hour for the company */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -15607,6 +15869,8 @@ export interface operations {
                         sector: string | null;
                         /** @description Slug of the issuer group from the curated profile, used to add up holdings of the same group; null when none */
                         issuerGroupId: string | null;
+                        /** @description True when the company registered this asset itself (POST /catalog/assets); it is visible only to that company */
+                        ownedByCompany: boolean;
                     };
                 };
             };

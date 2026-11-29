@@ -30,7 +30,9 @@ export const portfolioKeys: {
     classDetails: () => readonly ['portfolio', 'class-detail'];
     classDetail: (classId: string) => readonly ['portfolio', 'class-detail', string];
     classDetailOf: (classId: string, holder: string | undefined) => readonly ['portfolio', 'class-detail', string, string];
+    catalogSearches: () => readonly ['portfolio', 'catalog-search'];
     catalogSearch: (params: CatalogSearchParams) => readonly ['portfolio', 'catalog-search', CatalogSearchParams];
+    catalogAsset: (id: string) => readonly ['portfolio', 'catalog-asset', string];
     quotes: (ids: readonly string[]) => readonly ['portfolio', 'quotes', readonly string[]];
     exchangeRate: (currency: string) => readonly ['portfolio', 'exchange-rate', string];
     fixedIncomePreview: (input: FixedIncomePreviewInput) => readonly ['portfolio', 'fixed-income-preview', FixedIncomePreviewInput];
@@ -60,8 +62,10 @@ export const portfolioKeys: {
     classDetail: (classId: string): readonly ['portfolio', 'class-detail', string] => [...portfolioKeys.classDetails(), classId] as const,
     classDetailOf: (classId: string, holder: string | undefined): readonly ['portfolio', 'class-detail', string, string] =>
         [...portfolioKeys.classDetail(classId), holder ?? ANY_HOLDER] as const,
+    catalogSearches: (): readonly ['portfolio', 'catalog-search'] => [...portfolioKeys.all, 'catalog-search'] as const,
     catalogSearch: (params: CatalogSearchParams): readonly ['portfolio', 'catalog-search', CatalogSearchParams] =>
-        [...portfolioKeys.all, 'catalog-search', params] as const,
+        [...portfolioKeys.catalogSearches(), params] as const,
+    catalogAsset: (id: string): readonly ['portfolio', 'catalog-asset', string] => [...portfolioKeys.all, 'catalog-asset', id] as const,
     quotes: (ids: readonly string[]): readonly ['portfolio', 'quotes', readonly string[]] => [...portfolioKeys.all, 'quotes', ids] as const,
     exchangeRate: (currency: string): readonly ['portfolio', 'exchange-rate', string] =>
         [...portfolioKeys.all, 'exchange-rate', currency] as const,

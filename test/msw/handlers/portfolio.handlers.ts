@@ -1,6 +1,6 @@
 import { http, HttpResponse, type RequestHandler } from 'msw';
 import type { UpdatePortfolioSettings } from '@/features/portfolio/types';
-import { exchangeRate, fgcSimulation, positionView, previewResult, titleView } from '../../fixtures/assets';
+import { catalogAsset, exchangeRate, fgcSimulation, positionView, previewResult, titleView } from '../../fixtures/assets';
 import { emptyFgc, emptyMaturities, realRates } from '../../fixtures/fixed-income';
 import { sampleSuggestion } from '../../fixtures/contribution';
 import { investmentImportList } from '../../fixtures/investment-imports';
@@ -19,6 +19,8 @@ export function portfolioHandlers(): RequestHandler[] {
         http.post('*/portfolio/contributions/suggest', () => HttpResponse.json(sampleSuggestion())),
         http.get('*/investment-imports', () => HttpResponse.json(investmentImportList())),
         http.get('*/catalog/assets', () => HttpResponse.json({ data: [] })),
+        http.get('*/catalog/assets/:id', ({ params }) => HttpResponse.json(catalogAsset({ id: String(params['id']) }))),
+        http.post('*/catalog/assets', () => HttpResponse.json(catalogAsset({ ownedByCompany: true }), { status: 201 })),
         http.get('*/market-data/quotes', () => HttpResponse.json({ quotes: [], pendingAssetIds: [] })),
         http.get('*/market-data/exchange-rates/:currency', () => HttpResponse.json(exchangeRate())),
         http.get('*/issuers', () => HttpResponse.json({ items: [] })),

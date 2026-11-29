@@ -7,6 +7,10 @@ export type CatalogSearchResponse = CatalogOperation['responses']['200']['conten
 export type CatalogAsset = CatalogSearchResponse['data'][number];
 export type CatalogGroup = NonNullable<NonNullable<CatalogOperation['parameters']['query']>['group']>;
 export type CatalogKind = CatalogAsset['kind'];
+export type CatalogAssetDetail = paths['/catalog/assets/{id}']['get']['responses']['200']['content']['application/json'];
+export type RegisterAssetBody = paths['/catalog/assets']['post']['requestBody']['content']['application/json'];
+export type RegisterAssetMarket = RegisterAssetBody['market'];
+export type RegisterAssetKind = RegisterAssetBody['kind'];
 
 export type QuotesResponse = paths['/market-data/quotes']['get']['responses']['200']['content']['application/json'];
 export type Quote = QuotesResponse['quotes'][number];
