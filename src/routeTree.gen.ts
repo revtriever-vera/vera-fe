@@ -20,6 +20,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthAppIndexRouteImport } from './routes/_auth/_app/index'
 import { Route as AuthAppAccountRouteImport } from './routes/_auth/_app/account'
+import { Route as AuthAppNetWorthRouteImport } from './routes/_auth/_app/net-worth'
 import { Route as AuthAppPlansRouteImport } from './routes/_auth/_app/plans'
 import { Route as AuthAppPortfolioRouteImport } from './routes/_auth/_app/portfolio'
 import { Route as AuthAppSettingsRouteImport } from './routes/_auth/_app/settings'
@@ -30,11 +31,14 @@ import { Route as PlatformAdminAuditRouteImport } from './routes/_platform/admin
 import { Route as PlatformAdminLinksRouteImport } from './routes/_platform/admin.links'
 import { Route as PlatformAdminTokensRouteImport } from './routes/_platform/admin.tokens'
 import { Route as AvisosSairTokenRouteImport } from './routes/avisos.sair.$token'
+import { Route as AuthAppLearnIndexRouteImport } from './routes/_auth/_app/learn.index'
+import { Route as AuthAppLearnMaterialIdRouteImport } from './routes/_auth/_app/learn.$materialId'
 import { Route as AuthAppPortfolioIndexRouteImport } from './routes/_auth/_app/portfolio.index'
 import { Route as AuthAppPortfolioAgendaRouteImport } from './routes/_auth/_app/portfolio.agenda'
 import { Route as AuthAppPortfolioAssetsRouteImport } from './routes/_auth/_app/portfolio.assets'
 import { Route as AuthAppPortfolioChangesRouteImport } from './routes/_auth/_app/portfolio.changes'
 import { Route as AuthAppPortfolioContributionRouteImport } from './routes/_auth/_app/portfolio.contribution'
+import { Route as AuthAppPortfolioEvolutionRouteImport } from './routes/_auth/_app/portfolio.evolution'
 import { Route as AuthAppPortfolioGetStartedRouteImport } from './routes/_auth/_app/portfolio.get-started'
 import { Route as AuthAppPortfolioGoalsRouteImport } from './routes/_auth/_app/portfolio.goals'
 import { Route as AuthAppPortfolioReviewRouteImport } from './routes/_auth/_app/portfolio.review'
@@ -102,6 +106,11 @@ const AuthAppAccountRoute = AuthAppAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthAppRoute,
 } as any)
+const AuthAppNetWorthRoute = AuthAppNetWorthRouteImport.update({
+  id: '/net-worth',
+  path: '/net-worth',
+  getParentRoute: () => AuthAppRoute,
+} as any)
 const AuthAppPlansRoute = AuthAppPlansRouteImport.update({
   id: '/plans',
   path: '/plans',
@@ -152,6 +161,16 @@ const AvisosSairTokenRoute = AvisosSairTokenRouteImport.update({
   path: '/avisos/sair/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthAppLearnIndexRoute = AuthAppLearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => AuthAppRoute,
+} as any)
+const AuthAppLearnMaterialIdRoute = AuthAppLearnMaterialIdRouteImport.update({
+  id: '/learn/$materialId',
+  path: '/learn/$materialId',
+  getParentRoute: () => AuthAppRoute,
+} as any)
 const AuthAppPortfolioIndexRoute = AuthAppPortfolioIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -176,6 +195,12 @@ const AuthAppPortfolioContributionRoute =
   AuthAppPortfolioContributionRouteImport.update({
     id: '/contribution',
     path: '/contribution',
+    getParentRoute: () => AuthAppPortfolioRoute,
+  } as any)
+const AuthAppPortfolioEvolutionRoute =
+  AuthAppPortfolioEvolutionRouteImport.update({
+    id: '/evolution',
+    path: '/evolution',
     getParentRoute: () => AuthAppPortfolioRoute,
   } as any)
 const AuthAppPortfolioGetStartedRoute =
@@ -264,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/settings': typeof AuthAppSettingsRouteWithChildren
@@ -274,10 +300,12 @@ export interface FileRoutesByFullPath {
   '/admin/tokens': typeof PlatformAdminTokensRoute
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
   '/admin/': typeof PlatformAdminIndexRoute
+  '/learn/$materialId': typeof AuthAppLearnMaterialIdRoute
   '/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -289,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/spending/rules': typeof AuthAppSpendingRulesRoute
   '/spending/transactions': typeof AuthAppSpendingTransactionsRoute
+  '/learn/': typeof AuthAppLearnIndexRoute
   '/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/settings/': typeof AuthAppSettingsIndexRoute
   '/spending/': typeof AuthAppSpendingIndexRoute
@@ -303,6 +332,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/admin/accounts': typeof PlatformAdminAccountsRoute
   '/admin/audit': typeof PlatformAdminAuditRoute
@@ -310,10 +340,12 @@ export interface FileRoutesByTo {
   '/admin/tokens': typeof PlatformAdminTokensRoute
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
   '/admin': typeof PlatformAdminIndexRoute
+  '/learn/$materialId': typeof AuthAppLearnMaterialIdRoute
   '/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -325,6 +357,7 @@ export interface FileRoutesByTo {
   '/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/spending/rules': typeof AuthAppSpendingRulesRoute
   '/spending/transactions': typeof AuthAppSpendingTransactionsRoute
+  '/learn': typeof AuthAppLearnIndexRoute
   '/portfolio': typeof AuthAppPortfolioIndexRoute
   '/settings': typeof AuthAppSettingsIndexRoute
   '/spending': typeof AuthAppSpendingIndexRoute
@@ -342,6 +375,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_auth/_app/account': typeof AuthAppAccountRoute
+  '/_auth/_app/net-worth': typeof AuthAppNetWorthRoute
   '/_auth/_app/plans': typeof AuthAppPlansRoute
   '/_auth/_app/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/_auth/_app/settings': typeof AuthAppSettingsRouteWithChildren
@@ -353,10 +387,12 @@ export interface FileRoutesById {
   '/avisos/sair/$token': typeof AvisosSairTokenRoute
   '/_auth/_app/': typeof AuthAppIndexRoute
   '/_platform/admin/': typeof PlatformAdminIndexRoute
+  '/_auth/_app/learn/$materialId': typeof AuthAppLearnMaterialIdRoute
   '/_auth/_app/portfolio/agenda': typeof AuthAppPortfolioAgendaRoute
   '/_auth/_app/portfolio/assets': typeof AuthAppPortfolioAssetsRoute
   '/_auth/_app/portfolio/changes': typeof AuthAppPortfolioChangesRoute
   '/_auth/_app/portfolio/contribution': typeof AuthAppPortfolioContributionRoute
+  '/_auth/_app/portfolio/evolution': typeof AuthAppPortfolioEvolutionRoute
   '/_auth/_app/portfolio/get-started': typeof AuthAppPortfolioGetStartedRoute
   '/_auth/_app/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/_auth/_app/portfolio/review': typeof AuthAppPortfolioReviewRoute
@@ -368,6 +404,7 @@ export interface FileRoutesById {
   '/_auth/_app/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/_auth/_app/spending/rules': typeof AuthAppSpendingRulesRoute
   '/_auth/_app/spending/transactions': typeof AuthAppSpendingTransactionsRoute
+  '/_auth/_app/learn/': typeof AuthAppLearnIndexRoute
   '/_auth/_app/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/_auth/_app/settings/': typeof AuthAppSettingsIndexRoute
   '/_auth/_app/spending/': typeof AuthAppSpendingIndexRoute
@@ -384,6 +421,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/net-worth'
     | '/plans'
     | '/portfolio'
     | '/settings'
@@ -394,10 +432,12 @@ export interface FileRouteTypes {
     | '/admin/tokens'
     | '/avisos/sair/$token'
     | '/admin/'
+    | '/learn/$materialId'
     | '/portfolio/agenda'
     | '/portfolio/assets'
     | '/portfolio/changes'
     | '/portfolio/contribution'
+    | '/portfolio/evolution'
     | '/portfolio/get-started'
     | '/portfolio/goals'
     | '/portfolio/review'
@@ -409,6 +449,7 @@ export interface FileRouteTypes {
     | '/spending/recurring'
     | '/spending/rules'
     | '/spending/transactions'
+    | '/learn/'
     | '/portfolio/'
     | '/settings/'
     | '/spending/'
@@ -423,6 +464,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/net-worth'
     | '/plans'
     | '/admin/accounts'
     | '/admin/audit'
@@ -430,10 +472,12 @@ export interface FileRouteTypes {
     | '/admin/tokens'
     | '/avisos/sair/$token'
     | '/admin'
+    | '/learn/$materialId'
     | '/portfolio/agenda'
     | '/portfolio/assets'
     | '/portfolio/changes'
     | '/portfolio/contribution'
+    | '/portfolio/evolution'
     | '/portfolio/get-started'
     | '/portfolio/goals'
     | '/portfolio/review'
@@ -445,6 +489,7 @@ export interface FileRouteTypes {
     | '/spending/recurring'
     | '/spending/rules'
     | '/spending/transactions'
+    | '/learn'
     | '/portfolio'
     | '/settings'
     | '/spending'
@@ -461,6 +506,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/_auth/_app/account'
+    | '/_auth/_app/net-worth'
     | '/_auth/_app/plans'
     | '/_auth/_app/portfolio'
     | '/_auth/_app/settings'
@@ -472,10 +518,12 @@ export interface FileRouteTypes {
     | '/avisos/sair/$token'
     | '/_auth/_app/'
     | '/_platform/admin/'
+    | '/_auth/_app/learn/$materialId'
     | '/_auth/_app/portfolio/agenda'
     | '/_auth/_app/portfolio/assets'
     | '/_auth/_app/portfolio/changes'
     | '/_auth/_app/portfolio/contribution'
+    | '/_auth/_app/portfolio/evolution'
     | '/_auth/_app/portfolio/get-started'
     | '/_auth/_app/portfolio/goals'
     | '/_auth/_app/portfolio/review'
@@ -487,6 +535,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/spending/recurring'
     | '/_auth/_app/spending/rules'
     | '/_auth/_app/spending/transactions'
+    | '/_auth/_app/learn/'
     | '/_auth/_app/portfolio/'
     | '/_auth/_app/settings/'
     | '/_auth/_app/spending/'
@@ -583,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppAccountRouteImport
       parentRoute: typeof AuthAppRoute
     }
+    '/_auth/_app/net-worth': {
+      id: '/_auth/_app/net-worth'
+      path: '/net-worth'
+      fullPath: '/net-worth'
+      preLoaderRoute: typeof AuthAppNetWorthRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
     '/_auth/_app/plans': {
       id: '/_auth/_app/plans'
       path: '/plans'
@@ -653,6 +709,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AvisosSairTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/_app/learn/': {
+      id: '/_auth/_app/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof AuthAppLearnIndexRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
+    '/_auth/_app/learn/$materialId': {
+      id: '/_auth/_app/learn/$materialId'
+      path: '/learn/$materialId'
+      fullPath: '/learn/$materialId'
+      preLoaderRoute: typeof AuthAppLearnMaterialIdRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
     '/_auth/_app/portfolio/': {
       id: '/_auth/_app/portfolio/'
       path: '/'
@@ -686,6 +756,13 @@ declare module '@tanstack/react-router' {
       path: '/contribution'
       fullPath: '/portfolio/contribution'
       preLoaderRoute: typeof AuthAppPortfolioContributionRouteImport
+      parentRoute: typeof AuthAppPortfolioRoute
+    }
+    '/_auth/_app/portfolio/evolution': {
+      id: '/_auth/_app/portfolio/evolution'
+      path: '/evolution'
+      fullPath: '/portfolio/evolution'
+      preLoaderRoute: typeof AuthAppPortfolioEvolutionRouteImport
       parentRoute: typeof AuthAppPortfolioRoute
     }
     '/_auth/_app/portfolio/get-started': {
@@ -794,6 +871,7 @@ interface AuthAppPortfolioRouteChildren {
   AuthAppPortfolioAssetsRoute: typeof AuthAppPortfolioAssetsRoute
   AuthAppPortfolioChangesRoute: typeof AuthAppPortfolioChangesRoute
   AuthAppPortfolioContributionRoute: typeof AuthAppPortfolioContributionRoute
+  AuthAppPortfolioEvolutionRoute: typeof AuthAppPortfolioEvolutionRoute
   AuthAppPortfolioGetStartedRoute: typeof AuthAppPortfolioGetStartedRoute
   AuthAppPortfolioGoalsRoute: typeof AuthAppPortfolioGoalsRoute
   AuthAppPortfolioReviewRoute: typeof AuthAppPortfolioReviewRoute
@@ -808,6 +886,7 @@ const AuthAppPortfolioRouteChildren: AuthAppPortfolioRouteChildren = {
   AuthAppPortfolioAssetsRoute: AuthAppPortfolioAssetsRoute,
   AuthAppPortfolioChangesRoute: AuthAppPortfolioChangesRoute,
   AuthAppPortfolioContributionRoute: AuthAppPortfolioContributionRoute,
+  AuthAppPortfolioEvolutionRoute: AuthAppPortfolioEvolutionRoute,
   AuthAppPortfolioGetStartedRoute: AuthAppPortfolioGetStartedRoute,
   AuthAppPortfolioGoalsRoute: AuthAppPortfolioGoalsRoute,
   AuthAppPortfolioReviewRoute: AuthAppPortfolioReviewRoute,
@@ -858,20 +937,26 @@ const AuthAppSpendingRouteWithChildren = AuthAppSpendingRoute._addFileChildren(
 
 interface AuthAppRouteChildren {
   AuthAppAccountRoute: typeof AuthAppAccountRoute
+  AuthAppNetWorthRoute: typeof AuthAppNetWorthRoute
   AuthAppPlansRoute: typeof AuthAppPlansRoute
   AuthAppPortfolioRoute: typeof AuthAppPortfolioRouteWithChildren
   AuthAppSettingsRoute: typeof AuthAppSettingsRouteWithChildren
   AuthAppSpendingRoute: typeof AuthAppSpendingRouteWithChildren
   AuthAppIndexRoute: typeof AuthAppIndexRoute
+  AuthAppLearnMaterialIdRoute: typeof AuthAppLearnMaterialIdRoute
+  AuthAppLearnIndexRoute: typeof AuthAppLearnIndexRoute
 }
 
 const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppAccountRoute: AuthAppAccountRoute,
+  AuthAppNetWorthRoute: AuthAppNetWorthRoute,
   AuthAppPlansRoute: AuthAppPlansRoute,
   AuthAppPortfolioRoute: AuthAppPortfolioRouteWithChildren,
   AuthAppSettingsRoute: AuthAppSettingsRouteWithChildren,
   AuthAppSpendingRoute: AuthAppSpendingRouteWithChildren,
   AuthAppIndexRoute: AuthAppIndexRoute,
+  AuthAppLearnMaterialIdRoute: AuthAppLearnMaterialIdRoute,
+  AuthAppLearnIndexRoute: AuthAppLearnIndexRoute,
 }
 
 const AuthAppRouteWithChildren =

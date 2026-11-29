@@ -1,8 +1,24 @@
-import type { ConversationCard, ConversationCardType, ConversationChip } from '@/features/onboarding/types';
+import type { ConversationCard, ConversationCardType, ConversationChip, EvolutionPreviewCard } from '@/features/onboarding/types';
 import { chip } from './onboarding';
 
-export function card(type: ConversationCardType, fields: Readonly<Record<string, unknown>> = {}): ConversationCard {
+export function card(
+    type: Exclude<ConversationCardType, EvolutionPreviewCard['type']>,
+    fields: Readonly<Record<string, unknown>> = {}
+): ConversationCard {
     return { ...fields, type };
+}
+
+export function evolutionPreviewCard(overrides: Partial<EvolutionPreviewCard> = {}): EvolutionPreviewCard {
+    return {
+        type: 'evolutionPreview',
+        firstMonth: '2019-11',
+        operationCount: 214,
+        contributionMinor: 8_240_000,
+        currency: 'BRL',
+        status: 'building',
+        href: '/portfolio/evolution',
+        ...overrides
+    };
 }
 
 export const SOURCE_OPTIONS: readonly Readonly<Record<string, string>>[] = [

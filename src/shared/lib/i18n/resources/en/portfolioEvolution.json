@@ -1,0 +1,97 @@
+{
+  "title": "Evolution",
+  "subtitle": "Your portfolio month by month, from your operations.",
+  "loading": "Loading the evolution",
+  "loadError": "Unable to load the evolution.",
+  "retry": "Try again",
+  "range": {
+    "label": "Period",
+    "6m": "6 months",
+    "1y": "1 year",
+    "3y": "3 years",
+    "all": "Since the start"
+  },
+  "summary": "From {{start}} to {{end}}: {{contribution}} in contributions and {{appreciation}} in appreciation.",
+  "estimated": {
+    "badge": "Estimated",
+    "share": "Estimated: {{share}} of the value"
+  },
+  "point": {
+    "today": "Today",
+    "value": "Portfolio value",
+    "contribution": "Contribution",
+    "appreciation": "Appreciation",
+    "income": "of which {{income}} in income",
+    "missing_one": "{{count}} asset without price",
+    "missing_other": "{{count}} assets without price"
+  },
+  "netWorth": {
+    "title": "Portfolio month by month",
+    "chartTitle": "Portfolio from {{start}} on {{from}} to {{end}} on {{to}}",
+    "scrubber": "Month of the portfolio",
+    "legendEstimated": "Stretch with estimated price",
+    "valueText": "{{date}}: {{value}}"
+  },
+  "byClass": {
+    "title": "By class",
+    "chartTitle": "Portfolio by class, from {{from}} to {{to}}",
+    "scrubber": "Month of the evolution by class",
+    "modeLabel": "Show as",
+    "value": "Value",
+    "share": "%",
+    "valueText": "{{date}}: {{value}}"
+  },
+  "flows": {
+    "title": "Contributions and appreciation",
+    "chartTitle": "Contribution and appreciation of each month, from {{from}} to {{to}}",
+    "scrubber": "Month of the contribution and appreciation",
+    "contribution": "Contribution",
+    "appreciation": "Appreciation",
+    "whereTitle": "Where your contribution went",
+    "whereEmpty": "No contribution in the period.",
+    "valueText": "{{date}}: contribution of {{contribution}} and appreciation of {{appreciation}}"
+  },
+  "ranking": {
+    "title": "Classes that grew the most and the least",
+    "top": "Grew the most",
+    "bottom": "Grew the least",
+    "share": "{{start}} → {{end}}",
+    "empty": "No class has value in the period yet.",
+    "shareSpoken": "from {{start}} to {{end}} of the portfolio",
+    "topVariation": "Largest variation",
+    "bottomVariation": "Smallest variation"
+  },
+  "quality": {
+    "estimated_one": "{{count}} month with estimated price. In these months, the value uses an estimate, such as the last price you paid or received.",
+    "estimated_other": "{{count}} months with estimated price. In these months, the value uses an estimate, such as the last price you paid or received.",
+    "missing": "Foreign assets and crypto are not in the history yet."
+  },
+  "building": {
+    "title": "Building your evolution from your operations…",
+    "contributions": "Since {{month}}, you contributed {{total}}.",
+    "hint": "The screen updates when it is done."
+  },
+  "preview": {
+    "title": "Your evolution since {{month}}",
+    "operations_one": "{{formatted}} operation imported",
+    "operations_other": "{{formatted}} operations imported",
+    "contributed": "Contributed",
+    "today": "Today",
+    "building": "Building your evolution month by month…",
+    "open": "See the evolution"
+  },
+  "empty": {
+    "title": "Your evolution starts with your operations",
+    "description": "Import the B3 trading and movement statements to see your portfolio month by month since the first operation.",
+    "viewerDescription": "When someone who edits the portfolio imports the B3 operations, the evolution shows up here."
+  },
+  "table": {
+    "netWorth": "Portfolio on each date",
+    "byClass": "Value of each class on each date",
+    "flows": "Contribution and appreciation on each date",
+    "date": "Date",
+    "value": "Portfolio value",
+    "estimated": "Estimated share"
+  },
+  "unclassified": "No class"
+}

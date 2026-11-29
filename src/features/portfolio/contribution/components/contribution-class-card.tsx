@@ -9,13 +9,16 @@ import { ClassTile } from '../../components/class-tile';
 import { toClassColorKey } from '../../lib/class-color';
 import { formatShareBps, formatTargetBps } from '../../lib/format-bps';
 import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
+import type { ShareTrend } from '../lib/share-trend';
 import type { ContributionClass } from '../types';
 import { ContributionAssetRow } from './contribution-asset-row';
+import { ShareTrendLine } from './share-trend-line';
 
 export interface ContributionClassCardProps {
     readonly item: ContributionClass;
     readonly currency: string;
     readonly portfolioEmpty: boolean;
+    readonly trend?: ShareTrend;
 }
 
 const LINK_CLASS: string = 'text-sm font-semibold text-accent-strong underline-offset-2 hover:underline';
@@ -43,7 +46,7 @@ function NoAssets({ item, portfolioEmpty }: { readonly item: ContributionClass; 
     );
 }
 
-export function ContributionClassCard({ item, currency, portfolioEmpty }: ContributionClassCardProps): ReactElement {
+export function ContributionClassCard({ item, currency, portfolioEmpty, trend }: ContributionClassCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     const locale: SupportedLocale = useLocale();
     const label: ClassLabel = useClassLabel();
@@ -66,6 +69,7 @@ export function ContributionClassCard({ item, currency, portfolioEmpty }: Contri
                 </div>
                 <Money amountMinor={item.amountMinor} currency={currency} className="text-lg font-extrabold text-content" />
             </div>
+            {trend === undefined ? null : <ShareTrendLine trend={trend} name={name} />}
             {item.note === 'no_assets' ? (
                 <NoAssets item={item} portfolioEmpty={portfolioEmpty} />
             ) : (

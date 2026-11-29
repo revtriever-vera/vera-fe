@@ -4,6 +4,7 @@
     "tabsLabel": "Portfolio sections",
     "tabs": {
       "overview": "Overview",
+      "evolution": "Evolution",
       "targets": "Target portfolio",
       "contribution": "Where to invest",
       "goals": "Goals",
@@ -55,11 +56,14 @@
     "twelvedata": "Twelve Data",
     "alphavantage": "Alpha Vantage",
     "coingecko": "CoinGecko",
+    "mercadobitcoin": "Mercado Bitcoin",
     "tesouro_direto": "Tesouro Transparente",
     "cvm": "CVM (daily quote, gross value)",
     "curve_cdi": "Estimated on the CDI curve",
     "curve_pre": "Estimated on the fixed-rate curve",
-    "curve_ipca": "Estimated on the IPCA+ curve"
+    "curve_ipca": "Estimated on the IPCA+ curve",
+    "manual": "Entered by you",
+    "unknown": "Other source"
   },
   "types": {
     "fixed_income": "Fixed income",
@@ -102,8 +106,10 @@
     "us": "US stocks and REITs: quotes via Finnhub.",
     "crypto": "Cryptocurrencies: quotes via CoinGecko.",
     "coingeckoLink": "Data provided by CoinGecko",
+    "mercadobitcoin": "Cryptocurrencies: quotes via Mercado Bitcoin.",
     "exchange": "Exchange rate: PTAX from the Central Bank of Brazil.",
     "treasury": "Treasury Direct: Tesouro Transparente.",
+    "manual": "Price you entered: counts until a quote arrives.",
     "series": "Fixed income: Central Bank series (CDI, Selic and IPCA).",
     "estimate": "Fixed income values are estimates and may differ from your statement."
   },
@@ -129,7 +135,11 @@
     "targetsMustSum100": "Targets must add up to exactly 100%.",
     "targetsIncomplete": "Enter a target for every asset in the class.",
     "contributionTargetsNotSet": "Set your target portfolio before simulating a contribution.",
-    "exchangeRateUnavailable": "Today's exchange rate is not available right now."
+    "exchangeRateUnavailable": "Today's exchange rate is not available right now.",
+    "manualPriceMarket": "This asset has an official price and does not take an entered price.",
+    "manualPriceCurrency": "Enter the price of this asset in reais.",
+    "manualPriceRate": "There is no exchange rate for that date yet. Choose another date or enter it in US$.",
+    "contributionValuesUnknown": "Every class with a target has an asset without a quote or exchange rate, so a contribution can't be suggested yet."
   },
   "concentration": {
     "loading": "Loading portfolio concentration",
@@ -152,7 +162,7 @@
     },
     "issuer": {
       "title": "By issuer",
-      "description": "How much of your net worth depends on each company or bank. Fixed income and stocks of the same group add up.",
+      "description": "How much of your portfolio depends on each company or bank. Fixed income and stocks of the same group add up.",
       "note": "ETFs, real estate funds and crypto have no single issuer and appear grouped."
     },
     "sector": {

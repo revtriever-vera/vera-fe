@@ -1,5 +1,6 @@
 import { createContext, type ComponentType, type Context } from 'react';
 import { ComingSoonCard } from '../components/cards/coming-soon-card';
+import type { EvolutionPreviewCard } from '../types';
 
 export interface BankFixedIncomeProps {
     readonly disabled: boolean;
@@ -16,14 +17,24 @@ export interface PluggyConnectProps {
     readonly onConnected: () => void;
 }
 
+export interface EvolutionPreviewProps {
+    readonly firstMonth: string;
+    readonly operationCount: number;
+    readonly contributionMinor: number;
+    readonly currency: string;
+    readonly status: EvolutionPreviewCard['status'];
+}
+
 export interface OnboardingSlots {
     readonly BankFixedIncome: ComponentType<BankFixedIncomeProps>;
     readonly PluggyCredentials: ComponentType<PluggyCredentialsProps>;
     readonly PluggyConnect: ComponentType<PluggyConnectProps>;
+    readonly EvolutionPreview: ComponentType<EvolutionPreviewProps>;
 }
 
 export const OnboardingSlotsContext: Context<OnboardingSlots> = createContext<OnboardingSlots>({
     BankFixedIncome: ComingSoonCard,
     PluggyCredentials: ComingSoonCard,
-    PluggyConnect: ComingSoonCard
+    PluggyConnect: ComingSoonCard,
+    EvolutionPreview: ComingSoonCard
 });

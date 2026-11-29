@@ -12,6 +12,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { ChangesPreview } from '../../changes/components/changes-preview';
 import { GoalsOverviewCard } from '../../goals/components/goals-overview-card';
+import { useHoldings } from '../../api/use-holdings.query';
 import { useOverview } from '../../api/use-overview.query';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
 import { DataSourcesNote } from '../../components/data-sources-note';
@@ -19,7 +20,8 @@ import { HolderEmpty } from '../../components/holder-empty';
 import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
 import { useHolderParam } from '../../lib/use-holder-param';
-import type { Overview } from '../../types';
+import { valuedSources } from '../../lib/value-source';
+import type { HoldingView, Overview } from '../../types';
 import { ActualVsTargetCard } from '../components/actual-vs-target-card';
 import { ClassCardList } from '../components/class-card-list';
 import { ClassTable } from '../components/class-table';
@@ -117,12 +119,19 @@ function DistributionCard({ model, overview }: { readonly model: OverviewViewMod
     );
 }
 
-function OverviewContent({ overview, summarySlot }: { readonly overview: Overview; readonly summarySlot: ReactNode }): ReactElement {
+interface OverviewSlots {
+    readonly topSlot: ReactNode;
+    readonly summarySlot: ReactNode;
+    readonly netWorthSlot: ReactNode;
+}
+
+function OverviewContent({ overview, topSlot, summarySlot, netWorthSlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
     const model: OverviewViewModel = buildOverviewViewModel(overview);
     return (
         <div className="flex flex-col gap-4">
+            {topSlot}
             <div className="grid items-start gap-4 lg:grid-cols-2">
-                <TotalCard overview={overview} callout={model.callout} />
+                <TotalCard overview={overview} callout={model.callout} netWorthSlot={netWorthSlot} />
                 <ActualVsTargetCard model={model} currency={overview.baseCurrency} />
             </div>
             {summarySlot}
@@ -134,14 +143,14 @@ function OverviewContent({ overview, summarySlot }: { readonly overview: Overvie
     );
 }
 
-function OverviewBody({ summarySlot }: { readonly summarySlot: ReactNode }): ReactElement {
+function OverviewBody({ topSlot, summarySlot, netWorthSlot }: OverviewSlots): ReactElement {
     const holder: HolderParam = useHolderParam();
     const overview: UseQueryResult<Overview> = useOverview(holder);
     if (overview.data !== undefined) {
         return overview.data.empty ? (
             <OverviewEmpty holder={holder} />
         ) : (
-            <OverviewContent overview={overview.data} summarySlot={summarySlot} />
+            <OverviewContent overview={overview.data} topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
         );
     }
     if (overview.error !== null) {
@@ -157,17 +166,24 @@ function OverviewBody({ summarySlot }: { readonly summarySlot: ReactNode }): Rea
     return <OverviewLoading />;
 }
 
-export interface OverviewPageProps {
-    readonly summarySlot?: ReactNode;
+function OverviewSources(): ReactElement {
+    const holdings: readonly HoldingView[] = useHoldings(useHolderParam()).data?.data ?? [];
+    return <DataSourcesNote sources={valuedSources(holdings)} />;
 }
 
-export function OverviewPage({ summarySlot = null }: OverviewPageProps): ReactElement {
+export interface OverviewPageProps {
+    readonly topSlot?: ReactNode;
+    readonly summarySlot?: ReactNode;
+    readonly netWorthSlot?: ReactNode;
+}
+
+export function OverviewPage({ topSlot = null, summarySlot = null, netWorthSlot = null }: OverviewPageProps): ReactElement {
     return (
         <section className="flex flex-col gap-4">
             <OverviewHeader />
             <OverviewAlerts />
-            <OverviewBody summarySlot={summarySlot} />
-            <DataSourcesNote />
+            <OverviewBody topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
+            <OverviewSources />
         </section>
     );
 }

@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { track } from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button, buttonVariants } from '@/shared/ui/button';
@@ -57,6 +59,9 @@ function StatusActions({
     }
     if (cuts.status === 'no_income') {
         return <Button onClick={onDefineIncome}>{t('status.defineIncome')}</Button>;
+    }
+    if (cuts.status === 'cut_suggested' || cuts.status === 'exceeds_flexible') {
+        return <Explain topic={{ trigger: 'cut_suggested', classKey: null }} point={EXPLAIN_POINTS.cutsStatus} tone="caution" />;
     }
     return null;
 }

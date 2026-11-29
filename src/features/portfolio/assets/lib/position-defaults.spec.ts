@@ -12,7 +12,9 @@ describe('position-defaults', () => {
             quantity: '',
             averagePrice: '',
             classId: 'class-acoes-eua',
-            holder: 'all'
+            holder: 'all',
+            todayPrice: '',
+            todayPriceCurrency: 'BRL'
         });
     });
 

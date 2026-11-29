@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Target, Zap } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { buttonVariants } from '@/shared/ui/button';
@@ -28,10 +30,13 @@ export function LargestDeviationCallout({ callout }: LargestDeviationCalloutProp
                 <Target aria-hidden="true" className="size-4 shrink-0" />
                 <span>{callout.status === DEVIATION_STATUS.above ? t('callout.above', values) : t('callout.below', values)}</span>
             </span>
-            <Link to="/portfolio/contribution" className={buttonVariants({ size: 'sm', className: 'min-[480px]:ml-auto' })}>
-                <Zap aria-hidden="true" className="size-3.5" />
-                {t('callout.action')}
-            </Link>
+            <span className="flex flex-wrap items-center gap-1 min-[480px]:ml-auto">
+                <Explain topic={{ trigger: 'target_deviation', classKey: null }} point={EXPLAIN_POINTS.largestDeviation} tone="accent" />
+                <Link to="/portfolio/contribution" className={buttonVariants({ size: 'sm' })}>
+                    <Zap aria-hidden="true" className="size-3.5" />
+                    {t('callout.action')}
+                </Link>
+            </span>
         </div>
     );
 }

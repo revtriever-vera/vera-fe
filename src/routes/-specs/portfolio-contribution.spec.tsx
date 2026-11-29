@@ -70,7 +70,7 @@ describe('aporte: sugestão', () => {
     it('mostra a nota da conta com o patrimônio da API e o aviso de que não é recomendação', async () => {
         openScreen();
 
-        expect(await screen.findByText(/o patrimônio vai a R\$ 1\.783\.100,40/)).toBeInTheDocument();
+        expect(await screen.findByText(/a carteira vai a R\$ 1\.783\.100,40/)).toBeInTheDocument();
         expect(screen.getByText(/Não é recomendação de investimento\./)).toBeInTheDocument();
         expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Sugestão atualizada para R$ 10.000,00');
     });
@@ -216,6 +216,39 @@ describe('aporte: avisos e estados', () => {
 
         expect(await screen.findByText(/Muitas simulações em pouco tempo/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    });
+
+    it('422 de valores desconhecidos mostra a mensagem própria, sem o detalhe técnico', async () => {
+        installContributionApi({ failure: { type: 'contribution.values_unknown', status: 422 } });
+        renderRouterAt(PATH, { signedIn: true });
+
+        expect(await screen.findByText(/Todas as classes com meta têm ativo sem cotação ou sem câmbio/)).toBeInTheDocument();
+        expect(screen.queryByText('technical detail')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    });
+
+    it('classe fora do aporte por falta de câmbio mostra o aviso, ao lado do aviso das metas', async () => {
+        installContributionApi({
+            suggestion: sampleSuggestion({
+                unknownClasses: [
+                    {
+                        classId: 'class-cripto',
+                        systemKey: 'cripto',
+                        name: null,
+                        colorKey: 'c8',
+                        targetBps: 1000,
+                        holdings: 2,
+                        reasons: ['missing_rate']
+                    }
+                ],
+                warnings: ['class_targets_not_100']
+            })
+        });
+        renderRouterAt(PATH, { signedIn: true });
+
+        expect(await screen.findByText('Cripto ficou fora do aporte: falta o câmbio.')).toBeInTheDocument();
+        expect(screen.getByText('As metas das classes não somam 100%')).toBeInTheDocument();
+        expect(cards()).toHaveLength(4);
     });
 
     it('erro genérico mostra o alerta de falha', async () => {

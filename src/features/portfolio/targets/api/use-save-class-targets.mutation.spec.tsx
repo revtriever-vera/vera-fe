@@ -20,6 +20,7 @@ const EXPECTED: unknown[] = [
     portfolioKeys.concentration(),
     portfolioKeys.classes(),
     portfolioKeys.classDetails(),
+    portfolioKeys.evolution(),
     portfolioKeys.contributions()
 ];
 

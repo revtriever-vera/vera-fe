@@ -16,6 +16,7 @@ export interface AssistantComposerProps {
     readonly usage: AssistantUsage | null;
     readonly busy: boolean;
     readonly canAttach: boolean;
+    readonly attachRequest?: number;
     readonly onSend: (text: string, file: File | null) => void;
 }
 
@@ -108,7 +109,7 @@ function ComposerField({ id, noteId, inputRef, paused, state }: FieldProps): Rea
     );
 }
 
-export function AssistantComposer({ inputRef, usage, busy, canAttach, onSend }: AssistantComposerProps): ReactElement {
+export function AssistantComposer({ inputRef, usage, busy, canAttach, attachRequest = 0, onSend }: AssistantComposerProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const fieldId: string = useId();
     const noteId: string = useId();
@@ -126,6 +127,7 @@ export function AssistantComposer({ inputRef, usage, busy, canAttach, onSend }: 
             {canAttach && !paused ? (
                 <AssistantFileField
                     file={state.file}
+                    openRequest={attachRequest}
                     onPicked={state.setFile}
                     onClear={(): void => {
                         state.setFile(null);
