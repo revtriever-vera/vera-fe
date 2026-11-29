@@ -1,4 +1,4 @@
-import { niceCeiling, PLOT_HEIGHT, PLOT_WIDTH, slotCenter, xAt, yAt } from './chart-scale';
+import { niceCeiling, PLOT_HEIGHT, PLOT_WIDTH, slotCenter, xAt, yAt } from '@/shared/lib/chart-scale';
 import { isEstimated, valuesByClass, type ClassSeries } from './evolution-series';
 import type { AreaMode, ClassValue, EvolutionPoint } from '../types';
 

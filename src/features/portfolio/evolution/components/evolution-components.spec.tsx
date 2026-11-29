@@ -6,7 +6,7 @@ import { renderWithProviders } from '../../../../../test/render';
 import { classSeries } from '../lib/evolution-series';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import type { Evolution, EvolutionPoint } from '../types';
-import { ChartScrubber } from './chart-scrubber';
+import { ChartScrubber } from '@/shared/ui/chart-scrubber';
 import { ClassRanking } from './class-ranking';
 import { ContributionByClass } from './contribution-by-class';
 import { HistoryQualityNote } from './history-quality-note';

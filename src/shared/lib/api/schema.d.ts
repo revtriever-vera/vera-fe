@@ -1808,6 +1808,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/net-worth/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the monthly evolution of the net worth
+         * @description One point per month (the opening, day 1) plus today. Investments of a month are the monthly total of `GET /portfolio/evolution`; a month without a portfolio snapshot, or with a snapshot in another currency, is a gap (`investmentsMinor` and `netMinor` null), never zero. Items count on day 1 of each month by the same rule of `GET /net-worth`, converted by the dollar rate up to that day when the base currency is USD. Each point lists the items that started (`added`) or stopped (`ended`) counting since the previous one. `current` is today, with the same numbers of `GET /net-worth` for the whole account. The series is of the whole account: there is no holder filter. Computed on read.
+         */
+        get: operations["NetWorthController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/net-worth/items": {
         parameters: {
             query?: never;
@@ -18672,6 +18692,226 @@ export interface operations {
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_history: {
+        parameters: {
+            query?: {
+                /** @description How many monthly points, counted back from the last month that opened before today: 1 to 36, default 12. Out of range answers 422 */
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Monthly net worth and today */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Base currency of the company; every `*Minor` is in it */
+                        baseCurrency: string;
+                        /** @description One point per month, oldest first, from the first month in which something counts; empty when nothing counted before today. Today is not repeated here */
+                        points: {
+                            /** @description Month of the point, YYYY-MM. The point is the opening of the month (day 1) */
+                            month: string;
+                            /** @description Portfolio total of the month, the same monthly `totalMinor` of `GET /portfolio/evolution`. Null when the month has no portfolio snapshot or the snapshot is in another currency (a gap, never zero); 0 when the account never had investments */
+                            investmentsMinor: number | null;
+                            /** @description True when part of `investmentsMinor` comes from an estimated price or an asset without a quote; the screen says "estimado" */
+                            investmentsEstimated: boolean;
+                            /** @description Sum of the informed assets that count on day 1 of the month (investments not included) */
+                            assetsMinor: number;
+                            /** @description Sum of the informed debts that count on day 1 of the month, positive */
+                            debtsMinor: number;
+                            /** @description `investmentsMinor + assetsMinor - debtsMinor`; null when `investmentsMinor` is null */
+                            netMinor: number | null;
+                            /** @description True when the base currency is not BRL and there is no dollar rate up to that date: the items then count as 0 */
+                            missingRate: boolean;
+                            /** @description Items that started counting since the previous point ("entrou: Apartamento") */
+                            added: {
+                                /**
+                                 * Format: uuid
+                                 * @description Net worth item id
+                                 */
+                                itemId: string;
+                                /**
+                                 * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                                 * @enum {string}
+                                 */
+                                kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                                /**
+                                 * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                                 * @enum {string}
+                                 */
+                                side: "asset" | "debt";
+                                /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                                name: string | null;
+                                /** @description In `added`, the value of the item at the point it started counting; in `ended`, the last value before it stopped. Base currency, cents */
+                                valueMinor: number;
+                            }[];
+                            /** @description Items that stopped counting since the previous point ("saiu: Carro") */
+                            ended: {
+                                /**
+                                 * Format: uuid
+                                 * @description Net worth item id
+                                 */
+                                itemId: string;
+                                /**
+                                 * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                                 * @enum {string}
+                                 */
+                                kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                                /**
+                                 * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                                 * @enum {string}
+                                 */
+                                side: "asset" | "debt";
+                                /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                                name: string | null;
+                                /** @description In `added`, the value of the item at the point it started counting; in `ended`, the last value before it stopped. Base currency, cents */
+                                valueMinor: number;
+                            }[];
+                        }[];
+                        /** @description Today, after the last monthly point; `added` and `ended` are relative to it */
+                        current: {
+                            /** @description Today in the company time zone, YYYY-MM-DD */
+                            asOf: string;
+                            /** @description The same `investments.valueMinor` of `GET /net-worth` (whole account) */
+                            investmentsMinor: number;
+                            /** @description True when part of the portfolio total today has an estimated price or no quote */
+                            investmentsEstimated: boolean;
+                            /** @description The same `assetsMinor` of `GET /net-worth` (whole account) */
+                            assetsMinor: number;
+                            /** @description The same `debtsMinor` of `GET /net-worth` (whole account) */
+                            debtsMinor: number;
+                            /** @description The same `netMinor` of `GET /net-worth` (whole account) */
+                            netMinor: number;
+                            /** @description True when the base currency is not BRL and there is no dollar rate up to that date: the items then count as 0 */
+                            missingRate: boolean;
+                            /** @description Items that started counting since the previous point ("entrou: Apartamento") */
+                            added: {
+                                /**
+                                 * Format: uuid
+                                 * @description Net worth item id
+                                 */
+                                itemId: string;
+                                /**
+                                 * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                                 * @enum {string}
+                                 */
+                                kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                                /**
+                                 * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                                 * @enum {string}
+                                 */
+                                side: "asset" | "debt";
+                                /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                                name: string | null;
+                                /** @description In `added`, the value of the item at the point it started counting; in `ended`, the last value before it stopped. Base currency, cents */
+                                valueMinor: number;
+                            }[];
+                            /** @description Items that stopped counting since the previous point ("saiu: Carro") */
+                            ended: {
+                                /**
+                                 * Format: uuid
+                                 * @description Net worth item id
+                                 */
+                                itemId: string;
+                                /**
+                                 * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                                 * @enum {string}
+                                 */
+                                kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                                /**
+                                 * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                                 * @enum {string}
+                                 */
+                                side: "asset" | "debt";
+                                /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                                name: string | null;
+                                /** @description In `added`, the value of the item at the point it started counting; in `ended`, the last value before it stopped. Base currency, cents */
+                                valueMinor: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description `months` is out of 1 to 36 (net_worth.history_months_out_of_range, meta.min and meta.max) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

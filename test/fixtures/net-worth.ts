@@ -1,4 +1,11 @@
-import type { NetWorthItem, NetWorthItemDetail, NetWorthOverview } from '@/features/net-worth/types';
+import type {
+    NetWorthChange,
+    NetWorthHistory,
+    NetWorthHistoryPoint,
+    NetWorthItem,
+    NetWorthItemDetail,
+    NetWorthOverview
+} from '@/features/net-worth/types';
 
 export const NET_WORTH_AS_OF: string = '2026-11-28';
 
@@ -75,4 +82,49 @@ export function overviewWith(items: readonly NetWorthItem[], investmentsMinor: n
 
 export function itemDetail(item: NetWorthItem): NetWorthItemDetail {
     return { ...item, values: [{ valueDate: item.valueDate, valueMinor: item.nativeValueMinor }] };
+}
+
+export function historyPoint(overrides: Partial<NetWorthHistoryPoint> = {}): NetWorthHistoryPoint {
+    return {
+        month: '2026-09',
+        investmentsMinor: 4000000,
+        investmentsEstimated: false,
+        assetsMinor: 0,
+        debtsMinor: 0,
+        netMinor: 4000000,
+        missingRate: false,
+        added: [],
+        ended: [],
+        ...overrides
+    };
+}
+
+export function historyChange(overrides: Partial<NetWorthChange> = {}): NetWorthChange {
+    return {
+        itemId: '00000000-0000-4000-8000-0000000000f2',
+        kind: 'real_estate',
+        side: 'asset',
+        name: 'Apartamento',
+        valueMinor: 40000000,
+        ...overrides
+    };
+}
+
+export function netWorthHistory(overrides: Partial<NetWorthHistory> = {}): NetWorthHistory {
+    return {
+        baseCurrency: 'BRL',
+        points: [],
+        current: {
+            asOf: NET_WORTH_AS_OF,
+            investmentsMinor: 4000000,
+            investmentsEstimated: false,
+            assetsMinor: 0,
+            debtsMinor: 0,
+            netMinor: 4000000,
+            missingRate: false,
+            added: [],
+            ended: []
+        },
+        ...overrides
+    };
 }
