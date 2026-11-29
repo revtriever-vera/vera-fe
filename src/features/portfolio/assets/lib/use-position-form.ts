@@ -12,6 +12,7 @@ import type { AssetClassView } from '../../types';
 import type { UseMutationResult } from '@tanstack/react-query';
 import type { ApiError } from '@/shared/lib/api/api-error';
 import { useCreatePosition } from '../api/use-create-position.mutation';
+import { useTodayPriceSaver, type TodayPriceSaver } from './use-today-price-saver';
 import type { AddAssetType } from './asset-types';
 import { createPositionSchema, type PositionFormInput } from '../schemas/position.schema';
 import type { CatalogAsset, CreatePositionBody, PositionView } from '../types';
@@ -90,13 +91,36 @@ function usePositionFailure({
     );
 }
 
-function usePositionSubmit(params: SubmitParams): { submit: () => Promise<void>; busy: boolean } {
-    const { form, type, asset, classes, onSaved, setAlertMessage }: SubmitParams = params;
+type AddedAnnouncer = (asset: CatalogAsset, input: PositionFormInput, priced: boolean) => void;
+
+function useAddedAnnouncer(type: AddAssetType, classes: readonly AssetClassView[]): AddedAnnouncer {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const toast: ToastApi = useToast();
     const classLabel: ClassLabel = useClassLabel();
     const { multi }: PeopleState = usePeople();
+    return (asset: CatalogAsset, input: PositionFormInput, priced: boolean): void => {
+        track('portfolio_asset_added', { type, source: 'search' });
+        trackHolder(input.holder, multi, 'add');
+        if (!priced) {
+            toast.show({
+                tone: 'caution',
+                title: t('toasts.addedWithoutPrice', { name: asset.symbol }),
+                detail: t('toasts.addedWithoutPriceDetail'),
+                durationMs: 0
+            });
+            return;
+        }
+        const className: string = classNameOf(classes, input.classId, classLabel);
+        toast.show({ tone: 'positive', title: t('toasts.added', { name: asset.symbol, className }) });
+    };
+}
+
+function usePositionSubmit(params: SubmitParams): { submit: () => Promise<void>; busy: boolean } {
+    const { form, type, asset, classes, onSaved, setAlertMessage }: SubmitParams = params;
+    const { multi }: PeopleState = usePeople();
     const create: UseMutationResult<PositionView, ApiError, CreatePositionBody> = useCreatePosition();
+    const saveTodayPrice: TodayPriceSaver = useTodayPriceSaver();
+    const announce: AddedAnnouncer = useAddedAnnouncer(type, classes);
     const report: (error: Error) => void = usePositionFailure(params);
     const submit: () => Promise<void> = form.handleSubmit(async (input: PositionFormInput): Promise<void> => {
         if (asset === null) {
@@ -105,16 +129,14 @@ function usePositionSubmit(params: SubmitParams): { submit: () => Promise<void>;
         setAlertMessage(null);
         try {
             await create.mutateAsync(toPositionBody(asset, input, multi));
-            track('portfolio_asset_added', { type, source: 'search' });
-            trackHolder(input.holder, multi, 'add');
-            const className: string = classNameOf(classes, input.classId, classLabel);
-            toast.show({ tone: 'positive', title: t('toasts.added', { name: asset.symbol, className }) });
-            onSaved();
         } catch (error) {
             report(error as Error);
+            return;
         }
+        announce(asset, input, await saveTodayPrice.save(asset, input));
+        onSaved();
     });
-    return { submit, busy: create.isPending };
+    return { submit, busy: create.isPending || saveTodayPrice.busy };
 }
 
 export function usePositionForm({ classes, initialClassId, type, asset, onSaved, onDuplicate }: PositionFormParams): PositionFormState {

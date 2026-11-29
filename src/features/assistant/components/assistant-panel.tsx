@@ -18,6 +18,7 @@ export interface AssistantPanelProps {
     readonly path: string;
     readonly onClose: () => void;
     readonly variant?: AssistantPanelVariant;
+    readonly attachRequest?: number;
 }
 
 const VARIANT_CLASS: Readonly<Record<AssistantPanelVariant, string>> = {
@@ -106,9 +107,10 @@ interface PanelContentProps {
     readonly path: string;
     readonly expanded: boolean;
     readonly input: RefObject<HTMLTextAreaElement | null>;
+    readonly attachRequest: number;
 }
 
-function PanelContent({ chat, path, expanded, input }: PanelContentProps): ReactElement {
+function PanelContent({ chat, path, expanded, input, attachRequest }: PanelContentProps): ReactElement {
     const { canEdit }: { canEdit: boolean } = useRole();
     const { ScriptResume } = useAssistantSlots();
     const column: string = cn('mx-auto w-full', expanded && 'max-w-4xl');
@@ -123,7 +125,14 @@ function PanelContent({ chat, path, expanded, input }: PanelContentProps): React
             <AssistantQuota usage={chat.usage} />
             <div className="border-t border-border">
                 <div className={column}>
-                    <AssistantComposer inputRef={input} usage={chat.usage} busy={chat.busy} canAttach={canEdit} onSend={chat.send} />
+                    <AssistantComposer
+                        inputRef={input}
+                        usage={chat.usage}
+                        busy={chat.busy}
+                        canAttach={canEdit}
+                        attachRequest={attachRequest}
+                        onSend={chat.send}
+                    />
                 </div>
             </div>
         </>
@@ -151,7 +160,7 @@ function PanelDialogs({ chat, deletingId, onStopDeleting }: DialogsProps): React
     );
 }
 
-export function AssistantPanel({ path, onClose, variant = 'side' }: AssistantPanelProps): ReactElement {
+export function AssistantPanel({ path, onClose, variant = 'side', attachRequest = 0 }: AssistantPanelProps): ReactElement {
     const titleId: string = useId();
     const [expanded, setExpanded] = useState<boolean>(variant === 'full');
     const chat: AssistantChat = useAssistantChat(path);
@@ -174,7 +183,7 @@ export function AssistantPanel({ path, onClose, variant = 'side' }: AssistantPan
                     }}
                     onClose={onClose}
                 />
-                <PanelContent chat={chat} path={path} expanded={expanded} input={input} />
+                <PanelContent chat={chat} path={path} expanded={expanded} input={input} attachRequest={attachRequest} />
             </section>
             <PanelDialogs
                 chat={chat}

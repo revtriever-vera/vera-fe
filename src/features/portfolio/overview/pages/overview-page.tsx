@@ -12,6 +12,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { ChangesPreview } from '../../changes/components/changes-preview';
 import { GoalsOverviewCard } from '../../goals/components/goals-overview-card';
+import { useHoldings } from '../../api/use-holdings.query';
 import { useOverview } from '../../api/use-overview.query';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
 import { DataSourcesNote } from '../../components/data-sources-note';
@@ -19,7 +20,8 @@ import { HolderEmpty } from '../../components/holder-empty';
 import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
 import { useHolderParam } from '../../lib/use-holder-param';
-import type { Overview } from '../../types';
+import { valuedSources } from '../../lib/value-source';
+import type { HoldingView, Overview } from '../../types';
 import { ActualVsTargetCard } from '../components/actual-vs-target-card';
 import { ClassCardList } from '../components/class-card-list';
 import { ClassTable } from '../components/class-table';
@@ -163,6 +165,11 @@ function OverviewBody({ topSlot, summarySlot }: OverviewSlots): ReactElement {
     return <OverviewLoading />;
 }
 
+function OverviewSources(): ReactElement {
+    const holdings: readonly HoldingView[] = useHoldings(useHolderParam()).data?.data ?? [];
+    return <DataSourcesNote sources={valuedSources(holdings)} />;
+}
+
 export interface OverviewPageProps {
     readonly topSlot?: ReactNode;
     readonly summarySlot?: ReactNode;
@@ -174,7 +181,7 @@ export function OverviewPage({ topSlot = null, summarySlot = null }: OverviewPag
             <OverviewHeader />
             <OverviewAlerts />
             <OverviewBody topSlot={topSlot} summarySlot={summarySlot} />
-            <DataSourcesNote />
+            <OverviewSources />
         </section>
     );
 }

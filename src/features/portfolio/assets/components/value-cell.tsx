@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { formatIsoDate } from '@/shared/lib/format/date';
+import { formatIsoDate, formatIsoDayMonth } from '@/shared/lib/format/date';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
@@ -8,22 +8,40 @@ import { Money } from '@/shared/ui/money';
 import type { BaseCurrency, HoldingView } from '../../types';
 import { isCvmMarket } from '../lib/cnpj';
 import { hasUnreliableValue, holdingFlags, type HoldingFlag } from '../lib/holding-flags';
+import type { PriceAction } from '../lib/manual-price';
+import { PriceActionButton, priceActionFor, type PriceHandler } from './price-action-button';
 
 const FLAG_TONES: Readonly<Record<HoldingFlag, 'neutral' | 'caution'>> = {
     missing_quote: 'caution',
     stale: 'caution',
     estimated: 'neutral',
     matured: 'caution',
-    missing_rate: 'caution'
+    missing_rate: 'caution',
+    manual: 'neutral',
+    manual_stale: 'caution'
 };
+
+function flagText(
+    flag: HoldingFlag,
+    holding: HoldingView,
+    t: UseTranslationResponse<'portfolioAssets', undefined>['t'],
+    locale: SupportedLocale
+): string {
+    if (flag === 'stale') {
+        return holding.priceDate === null ? t('flags.staleUnknown') : t('flags.stale', { date: formatIsoDate(holding.priceDate, locale) });
+    }
+    if (flag === 'manual') {
+        return holding.priceDate === null
+            ? t('flags.manualUndated')
+            : t('flags.manual', { date: formatIsoDayMonth(holding.priceDate, locale) });
+    }
+    return t(`flags.${flag}`);
+}
 
 function FlagChip({ flag, holding }: { readonly flag: HoldingFlag; readonly holding: HoldingView }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const locale: SupportedLocale = useLocale();
-    const stale: string =
-        holding.priceDate === null ? t('flags.staleUnknown') : t('flags.stale', { date: formatIsoDate(holding.priceDate, locale) });
-    const text: string = flag === 'stale' ? stale : t(`flags.${flag}`);
-    return <Badge tone={FLAG_TONES[flag]}>{text}</Badge>;
+    return <Badge tone={FLAG_TONES[flag]}>{flagText(flag, holding, t, locale)}</Badge>;
 }
 
 function GrossQuoteChip({ holding }: { readonly holding: HoldingView }): ReactElement | null {
@@ -35,8 +53,13 @@ function GrossQuoteChip({ holding }: { readonly holding: HoldingView }): ReactEl
     return <Badge tone="neutral">{t('flags.grossQuote', { date: formatIsoDate(holding.priceDate, locale) })}</Badge>;
 }
 
-export function FlagChips({ holding }: { readonly holding: HoldingView }): ReactElement | null {
-    const flags: readonly HoldingFlag[] = holdingFlags(holding);
+export interface FlagChipsProps {
+    readonly holding: HoldingView;
+    readonly hidden?: HoldingFlag | null;
+}
+
+export function FlagChips({ holding, hidden = null }: FlagChipsProps): ReactElement | null {
+    const flags: readonly HoldingFlag[] = holdingFlags(holding).filter((flag: HoldingFlag): boolean => flag !== hidden);
     if (flags.length === 0) {
         return null;
     }
@@ -52,10 +75,12 @@ export function FlagChips({ holding }: { readonly holding: HoldingView }): React
 export interface ValueCellProps {
     readonly holding: HoldingView;
     readonly baseCurrency: BaseCurrency;
+    readonly onPrice?: PriceHandler;
 }
 
-export function ValueCell({ holding, baseCurrency }: ValueCellProps): ReactElement {
+export function ValueCell({ holding, baseCurrency, onPrice }: ValueCellProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const action: PriceAction | null = priceActionFor(holding, onPrice);
     const unavailable: boolean = hasUnreliableValue(holding);
     const showNative: boolean = !unavailable && holding.nativeCurrency !== baseCurrency;
     return (
@@ -69,7 +94,10 @@ export function ValueCell({ holding, baseCurrency }: ValueCellProps): ReactEleme
                 </span>
             ) : null}
             <GrossQuoteChip holding={holding} />
-            <FlagChips holding={holding} />
+            <FlagChips holding={holding} hidden={action === 'enter' ? 'missing_quote' : null} />
+            {action === null || onPrice === undefined ? null : (
+                <PriceActionButton holding={holding} action={action} onPrice={onPrice} className="self-start" />
+            )}
         </span>
     );
 }
