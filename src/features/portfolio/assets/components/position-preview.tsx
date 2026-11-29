@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { Controller, useWatch, type FieldErrors, type UseFormReturn } from 'react-hook-form';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useLocale } from '@/shared/lib/i18n';
@@ -33,6 +33,7 @@ export interface PositionPreviewProps {
     readonly classes: readonly AssetClassView[];
     readonly formId: string;
     readonly alertMessage: string | null;
+    readonly focusQuantity?: boolean;
     readonly onSubmit: () => void;
 }
 
@@ -235,7 +236,25 @@ function PositionFields({
     );
 }
 
-export function PositionPreview({ asset, form, classes, formId, alertMessage, onSubmit }: PositionPreviewProps): ReactElement {
+function useQuantityFocus(form: UseFormReturn<PositionFormInput>, assetId: string, enabled: boolean): void {
+    const { setFocus } = form;
+    useEffect((): void => {
+        if (enabled) {
+            setFocus('quantity');
+        }
+    }, [setFocus, assetId, enabled]);
+}
+
+export function PositionPreview({
+    asset,
+    form,
+    classes,
+    formId,
+    alertMessage,
+    focusQuantity = false,
+    onSubmit
+}: PositionPreviewProps): ReactElement {
+    useQuantityFocus(form, asset.id, focusQuantity);
     const values: PositionFormInput = useWatch({ control: form.control }) as PositionFormInput;
     const preview: PreviewValue = usePreviewValue(asset, values.quantity, {
         text: values.todayPrice,

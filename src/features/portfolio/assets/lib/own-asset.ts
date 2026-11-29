@@ -55,7 +55,11 @@ export function offersRegistration(text: string, assets: readonly CatalogAsset[]
         return true;
     }
     const ticker: string = normalizeTicker(text);
-    return isTicker(text) && !assets.some((asset: CatalogAsset): boolean => asset.symbol.toUpperCase() === ticker);
+    const term: string = text.trim().toLowerCase();
+    const covered: boolean = assets.some(
+        (asset: CatalogAsset): boolean => asset.symbol.toUpperCase() === ticker || asset.name.toLowerCase().includes(term)
+    );
+    return isTicker(text) && !covered;
 }
 
 export function pricedByPerson(asset: Pick<CatalogAsset, 'market'>): boolean {

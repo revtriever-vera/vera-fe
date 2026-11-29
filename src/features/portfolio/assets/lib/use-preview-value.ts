@@ -1,5 +1,5 @@
 import { useExchangeRate } from '../api/use-exchange-rate.query';
-import { useQuotes } from '../api/use-quotes.query';
+import { useQuotes, type QuoteBook } from '../api/use-quotes.query';
 import { usePortfolioSettings } from '../../api/use-portfolio-settings.query';
 import type { BaseCurrency, ManualPriceCurrency } from '../../types';
 import type { CatalogAsset, ExchangeRateView, Quote } from '../types';
@@ -59,8 +59,9 @@ function useConvertedValue(unit: UnitPrice | null, quantityText: string): Conver
 }
 
 export function usePreviewValue(asset: CatalogAsset, quantityText: string, typed: TypedPrice | null = null): PreviewValue {
-    const quote: Quote | null = useQuotes([asset.id]).quotes.get(asset.id) ?? null;
-    const asksPrice: boolean = quote === null && pricedByPerson(asset);
+    const book: QuoteBook = useQuotes([asset.id]);
+    const quote: Quote | null = book.quotes.get(asset.id) ?? null;
+    const asksPrice: boolean = !book.isLoading && quote === null && pricedByPerson(asset);
     const unit: UnitPrice | null = unitPriceOf(quote, asksPrice ? typed : null);
     const converted: ConvertedValue = useConvertedValue(unit, quantityText);
     return { quote, asksPrice, usesTypedPrice: asksPrice && unit !== null, ...converted };

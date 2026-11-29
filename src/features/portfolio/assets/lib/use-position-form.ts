@@ -105,7 +105,8 @@ function useAddedAnnouncer(type: AddAssetType, classes: readonly AssetClassView[
             toast.show({
                 tone: 'caution',
                 title: t('toasts.addedWithoutPrice', { name: asset.symbol }),
-                detail: t('toasts.addedWithoutPriceDetail')
+                detail: t('toasts.addedWithoutPriceDetail'),
+                durationMs: 0
             });
             return;
         }

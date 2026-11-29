@@ -62,7 +62,10 @@ describe('cadastrar o ativo que não está no catálogo: cripto', () => {
         await setup.user.type(within(form).getByRole('textbox', { name: 'Nome' }), 'Pepe X');
         await setup.user.click(within(form).getByRole('button', { name: 'Cadastrar e continuar' }));
 
-        expect(await screen.findByRole('textbox', { name: 'Quantidade' })).toBeInTheDocument();
+        const quantity: HTMLElement = await screen.findByRole('textbox', { name: 'Quantidade' });
+        await waitFor(() => {
+            expect(quantity).toHaveFocus();
+        });
         expect(api.registerBodies).toEqual([{ market: 'CRYPTO', symbol: 'PEPEX', name: 'Pepe X', kind: 'crypto' }]);
         expect(screen.getByText('Pepe X')).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Preço de hoje (opcional)' })).toBeInTheDocument();

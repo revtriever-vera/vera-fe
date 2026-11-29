@@ -58,6 +58,7 @@ describe('offersRegistration', () => {
         expect(offersRegistration('aap', [aapl])).toBe(true);
         expect(offersRegistration('aapl', [aapl])).toBe(false);
         expect(offersRegistration('apple inc', [aapl])).toBe(false);
+        expect(offersRegistration('bitcoin', [catalogAsset({ symbol: 'BTC', name: 'Bitcoin' })])).toBe(false);
     });
 });
 

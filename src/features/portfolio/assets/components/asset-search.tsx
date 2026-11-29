@@ -174,7 +174,7 @@ function RegisterOffer({ group, results, onRegister }: RegisterOfferProps): Reac
             onClick={(): void => {
                 onRegister(registerDraft(term));
             }}
-            className="flex w-full items-center gap-2 rounded-control border border-dashed border-border-strong p-2.5 text-left text-sm font-semibold text-accent-strong transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:outline-none"
+            className="flex w-full items-center gap-2 rounded-control border border-dashed border-border-strong p-2.5 text-left text-sm font-semibold text-accent-strong transition-colors hover:bg-surface-muted"
         >
             <Plus className="size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 truncate">{t('register.offer', { text: registerOfferText(term) })}</span>

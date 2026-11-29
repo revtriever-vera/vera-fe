@@ -42,14 +42,14 @@ interface RightColumnProps {
     readonly state: PositionFormState;
     readonly classes: readonly AssetClassView[];
     readonly spec: RegisterSpec | null;
-    readonly onPick: (asset: CatalogAsset) => void;
+    readonly onRegistered: (asset: CatalogAsset) => void;
     readonly onClose: () => void;
 }
 
-function RightColumn({ flow, state, classes, spec, onPick, onClose }: RightColumnProps): ReactElement {
+function RightColumn({ flow, state, classes, spec, onRegistered, onClose }: RightColumnProps): ReactElement {
     if (flow.registering !== null && spec !== null) {
         const draft: RegisterDraft = flow.registering;
-        return <RegisterAssetForm key={`${draft.symbol}|${draft.name}`} spec={spec} draft={draft} onPick={onPick} />;
+        return <RegisterAssetForm key={`${draft.symbol}|${draft.name}`} spec={spec} draft={draft} onPick={onRegistered} />;
     }
     if (flow.picked === null) {
         return <PickHint />;
@@ -64,6 +64,7 @@ function RightColumn({ flow, state, classes, spec, onPick, onClose }: RightColum
             classes={classes}
             formId={FORM_ID}
             alertMessage={state.alertMessage}
+            focusQuantity={flow.focusQuantity}
             onSubmit={(): void => {
                 void state.submit();
             }}
@@ -76,10 +77,15 @@ function useHeldPositions(): ReadonlyMap<string, string> {
     return useMemo((): ReadonlyMap<string, string> => heldPositions(holdings.data?.data ?? []), [holdings.data]);
 }
 
-function pickHandler(state: PositionFormState, flow: AddAssetFlow, held: ReadonlyMap<string, string>): (asset: CatalogAsset) => void {
+function pickHandler(
+    state: PositionFormState,
+    flow: AddAssetFlow,
+    held: ReadonlyMap<string, string>,
+    focusQuantity: boolean = false
+): (asset: CatalogAsset) => void {
     return (asset: CatalogAsset): void => {
         state.select(asset);
-        flow.pick(asset, held.get(asset.id) ?? null);
+        flow.pick(asset, held.get(asset.id) ?? null, focusQuantity);
     };
 }
 
@@ -137,7 +143,16 @@ export function PositionStep({ type, flow, classes, initialClassId, onBack, onCl
             left={
                 <SearchColumn type={type} group={group} flow={flow} held={held} classes={classes} registers={spec !== null} onPick={pick} />
             }
-            right={<RightColumn flow={flow} state={state} classes={classes} spec={spec} onPick={pick} onClose={onClose} />}
+            right={
+                <RightColumn
+                    flow={flow}
+                    state={state}
+                    classes={classes}
+                    spec={spec}
+                    onRegistered={pickHandler(state, flow, held, true)}
+                    onClose={onClose}
+                />
+            }
         />
     );
 }
