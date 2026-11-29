@@ -8,7 +8,7 @@ function Part({ part }: { readonly part: AnswerPart }): ReactElement {
     }
     if (part.kind === 'link') {
         return (
-            <Link to={part.href} className="font-medium text-accent-strong underline underline-offset-2">
+            <Link to={part.href} className="inline-block font-medium text-accent-strong underline underline-offset-2">
                 {part.text}
             </Link>
         );
