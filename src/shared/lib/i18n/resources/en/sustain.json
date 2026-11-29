@@ -71,5 +71,50 @@
       "excluded_one": "{{count}} income entry in another currency was left out of the total.",
       "excluded_other": "{{count}} income entries in another currency were left out of the total."
     }
+  },
+  "projection": {
+    "ready": "At {{amount}} a month, they cover 100% in {{year}}.",
+    "noContribution": "With no new contributions, they cover 100% in {{year}}.",
+    "already": "Your investments already pay for your expenses, by the 4% rule.",
+    "beyond": "At {{amount}} a month, only in more than {{years}} years.",
+    "beyondNoContribution": "With no new contributions, only in more than {{years}} years.",
+    "source": {
+      "simulated": "test value, not saved yet",
+      "simulatedReadOnly": "test value",
+      "informed": "amount you entered",
+      "operations": "from your purchase history",
+      "spending_transfers": "from the transfers to investments in your expenses",
+      "none": "no contributions found in your data"
+    },
+    "disclaimer": "Estimate in today's money, at 4% a year above inflation. It is not a promise of returns nor a recommendation.",
+    "try": "Try another contribution",
+    "fieldLabel": "Contribution per month",
+    "fieldQuestion": "How much do you invest per month?",
+    "tooHigh": "Use an amount up to {{max}}.",
+    "failed": "I could not work out this amount right now. Try again in a moment.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Contribution saved.",
+    "backToDetected": "Back to detected: {{amount}}",
+    "backToNone": "Back to detected: no contributions",
+    "cleared": "Back to the detected contribution.",
+    "errorInvalid": "Use an amount between zero and {{max}}.",
+    "errorForbidden": "You have read-only access: you can try amounts, but not save them.",
+    "errorGeneric": "I could not save the contribution. Try again in a moment."
+  },
+  "explainProjection": {
+    "heading": "Year they cover 100%",
+    "formula": "Today's net worth + a contribution every month, earning {{rate}} a year above inflation, until it reaches the target",
+    "netWorth": "Net worth today",
+    "contribution": "Contribution per month ({{source}})",
+    "target": "Target: 12 months of expenses ÷ {{rate}}",
+    "rate": "Return above inflation",
+    "rateValue": "{{rate}} a year",
+    "year": "Year",
+    "already": "Already there",
+    "beyond": "More than {{years}} years",
+    "start": "Counting from {{month}}.",
+    "rounding": "The year rounds up, and the calculation stops at {{years}} years.",
+    "today": "All in today's money: expenses stay at today's standard of living."
   }
 }

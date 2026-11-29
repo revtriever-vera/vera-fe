@@ -5,12 +5,14 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
 import { incomeBlock, spendingBlock, sustainableBlock, type ExplainContext, type SustainableInput } from '../lib/explain-rows';
-import type { Sustain } from '../types';
+import { projectionBlock } from '../lib/projection-rows';
+import type { Sustain, SustainProjection } from '../types';
 import { ExplainBlock } from './explain-block';
 
 export interface SustainExplanationProps {
     readonly sustain: Sustain;
     readonly sustainable: SustainableInput;
+    readonly projection?: SustainProjection | null;
     readonly onClose: () => void;
 }
 
@@ -18,9 +20,10 @@ interface BlocksProps {
     readonly sustain: Sustain;
     readonly sustainable: SustainableInput;
     readonly context: ExplainContext;
+    readonly projection: SustainProjection | null;
 }
 
-function ExplanationBlocks({ sustain, sustainable, context }: BlocksProps): ReactElement {
+function ExplanationBlocks({ sustain, sustainable, context, projection }: BlocksProps): ReactElement {
     const { spending, coverage, income }: Sustain = sustain;
     return (
         <div className="flex flex-col gap-5">
@@ -29,11 +32,13 @@ function ExplanationBlocks({ sustain, sustainable, context }: BlocksProps): Reac
             {coverage === null || income === null || income.state === 'no_history' ? null : (
                 <ExplainBlock {...incomeBlock(context, income)} />
             )}
+            {projection === null ? null : <ExplainBlock {...projectionBlock(context, sustain, projection)} />}
+            {projection === null ? null : <p className="text-xs text-content-muted">{context.t('projection.disclaimer')}</p>}
         </div>
     );
 }
 
-export function SustainExplanation({ sustain, sustainable, onClose }: SustainExplanationProps): ReactElement {
+export function SustainExplanation({ sustain, sustainable, projection = null, onClose }: SustainExplanationProps): ReactElement {
     const { t }: UseTranslationResponse<'sustain', undefined> = useTranslation('sustain');
     const locale: SupportedLocale = useLocale();
     const context: ExplainContext = { t, locale, currency: sustain.currency };
@@ -49,7 +54,7 @@ export function SustainExplanation({ sustain, sustainable, onClose }: SustainExp
                 </Button>
             }
         >
-            <ExplanationBlocks sustain={sustain} sustainable={sustainable} context={context} />
+            <ExplanationBlocks sustain={sustain} sustainable={sustainable} context={context} projection={projection} />
         </Modal>
     );
 }

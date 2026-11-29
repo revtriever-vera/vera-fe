@@ -13,3 +13,11 @@ export const SUSTAIN_SCREEN = {
 } as const;
 
 export type SustainScreen = (typeof SUSTAIN_SCREEN)[keyof typeof SUSTAIN_SCREEN];
+
+export type SustainProjection = Sustain['projection'];
+export type SustainProjectionState = SustainProjection['state'];
+export type SustainContribution = NonNullable<SustainProjection['contribution']>;
+export type SustainContributionSource = SustainContribution['source'];
+export type SustainDetectedContribution = NonNullable<SustainProjection['detected']>;
+export type SustainWithOptionalProjection = Omit<Sustain, 'projection'> & { readonly projection?: SustainProjection | null };
+export type SustainSettings = paths['/sustain/settings']['patch']['responses']['200']['content']['application/json'];

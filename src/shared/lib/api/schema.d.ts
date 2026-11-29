@@ -2373,7 +2373,7 @@ export interface paths {
         };
         /**
          * How much of the expenses the investments already sustain
-         * @description Any role. Pure calculation, no language model and no AI usage. Withdrawal rule at rateBps (400 = 4% a year): sustainable.monthlyMinor = net worth × rate ÷ 12 (rounded down); coverage.totalBps = sustainable ÷ average expense × 10000 and coverage.fixedBps = sustainable ÷ average fixed expense × 10000 (both rounded down, above 10000 past 100%); target.totalMinor = average expense × 12 ÷ rate (rounded up, 300 times the monthly expense at 4%); target.remainingMinor = target − net worth, never negative. The net worth is the whole portfolio of every holder, emergency reserve and goal money included (same total as GET /portfolio/overview); holdings without a quote count as zero. The average expense is the one the emergency reserve uses in Goals: last 3 closed months with transactions, in the account time zone; the fixed average uses the same months and the expense categories marked as fixed. A module that is off is left out of the calculation even when it still has data. When the account has no base for the number, state says why and coverage is null; the blocks of the side that exists stay filled. Not cached: it changes with every statement.
+         * @description Any role. Pure calculation, no language model and no AI usage. Withdrawal rule at rateBps (400 = 4% a year): sustainable.monthlyMinor = net worth × rate ÷ 12 (rounded down); coverage.totalBps = sustainable ÷ average expense × 10000 and coverage.fixedBps = sustainable ÷ average fixed expense × 10000 (both rounded down, above 10000 past 100%); target.totalMinor = average expense × 12 ÷ rate (rounded up, 300 times the monthly expense at 4%); target.remainingMinor = target − net worth, never negative. The net worth is the whole portfolio of every holder, emergency reserve and goal money included (same total as GET /portfolio/overview); holdings without a quote count as zero. The average expense is the one the emergency reserve uses in Goals: last 3 closed months with transactions, in the account time zone; the fixed average uses the same months and the expense categories marked as fixed. A module that is off is left out of the calculation even when it still has data. When the account has no base for the number, state says why and coverage is null; the blocks of the side that exists stay filled. Not cached: it changes with every statement. projection: year the investments cover 100% at the monthly contribution, in today money (constant expense, portfolio growing annualRateBps above inflation, compounded monthly: r = (1 + rate)^(1/12) − 1); months = ln((target + C/r) ÷ (netWorth + C/r)) ÷ ln(1 + r), rounded up, and year is the year of startMonth + months; past 50 years there is no year. The contribution C is, in this order: contributionMinor of the query (simulated, nothing saved), the saved value (informed), the imported operations of the last 12 closed months (operations), the net outflows to the Investments category (spending_transfers), or 0 (none).
          */
         get: operations["SustainController_get"];
         put?: never;
@@ -2382,6 +2382,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/sustain/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save or clear the monthly contribution of the projection
+         * @description Owner and Editor. Saves the monthly contribution the account informs, which replaces the detected one in GET /sustain (projection.contribution.source = informed); null clears it and the detected contribution is used again. Stored in the portfolio settings of the account, exported with the account and deleted with it.
+         */
+        patch: operations["SustainSettingsController_update"];
         trace?: never;
     };
     "/portfolio/contributions/suggest": {
@@ -23705,7 +23725,10 @@ export interface operations {
     };
     SustainController_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Simulates the projection with this monthly contribution in BRL minor units (0 to 100000000), saving nothing. Out of range returns 422 sustain.invalid_contribution */
+                contributionMinor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -23807,11 +23830,231 @@ export interface operations {
                                 ledger: number;
                             };
                         } | null;
+                        /** @description Year the investments cover 100% of the average expense at the monthly contribution */
+                        projection: {
+                            /**
+                             * @description unavailable: the sustain state is not ready; already: coverage.totalBps is 10000 or more; beyond_horizon: the target takes more than horizonYears at this contribution; ready: year and months are filled
+                             * @enum {string}
+                             */
+                            state: "ready" | "already" | "beyond_horizon" | "unavailable";
+                            /** @description Calendar year of the month the target is reached (startMonth + months); filled only when ready */
+                            year: number | null;
+                            /** @description Months until portfolio.totalMinor reaches target.totalMinor, rounded up: n = ln((target + C/r) ÷ (netWorth + C/r)) ÷ ln(1 + r), with C the monthly contribution and r = (1 + annualRateBps/10000)^(1/12) − 1 (compound, not rate ÷ 12). Everything in today money: the expense stays constant and the portfolio grows at the rate above inflation. 0 when already, null when beyond_horizon or unavailable */
+                            months: number | null;
+                            /** @description Annual real growth rate above inflation, in basis points (400 = 4% a year) */
+                            annualRateBps: number;
+                            /** @description Projection horizon in years (50); past it there is no year */
+                            horizonYears: number;
+                            /** @description Month the projection starts from, YYYY-MM, in the account time zone */
+                            startMonth: string;
+                            /** @description Contribution the projection used; null when the projection is unavailable */
+                            contribution: {
+                                /** @description Monthly contribution used in the projection, in BRL minor units */
+                                monthlyMinor: number;
+                                /**
+                                 * @description First that applies: simulated (the contributionMinor query parameter, nothing saved), informed (saved with PATCH /sustain/settings), then the detected source (see detected.source)
+                                 * @enum {string}
+                                 */
+                                source: "simulated" | "informed" | "operations" | "spending_transfers" | "none";
+                                /** @description Months averaged by a detected source; null for simulated, informed and none */
+                                months: number | null;
+                            } | null;
+                            /** @description What the contribution would be without a simulated or informed value ("back to detected"); null when unavailable */
+                            detected: {
+                                /** @description Detected monthly contribution, in BRL minor units (0 with source none) */
+                                monthlyMinor: number;
+                                /**
+                                 * @description operations: imported history of the last 12 closed months, buys (gross + fees) minus sells (gross − fees) minus income received (net of withheld tax), divided by the closed months since the first operation of the account (up to 12, at least 3), rounded down, used when above zero; spending_transfers: net outflows to the system category Investments in the months of the spending average, divided by those months, rounded down, used when above zero; none: no new contributions (0)
+                                 * @enum {string}
+                                 */
+                                source: "operations" | "spending_transfers" | "none";
+                                /** @description Months averaged; null with source none */
+                                months: number | null;
+                                /** @description Operations in another currency without the BRL value, left out of the operations average */
+                                excludedCount: number;
+                            } | null;
+                            /** @description Monthly contribution saved by the account (PATCH /sustain/settings), in BRL minor units; null when not set */
+                            informedMonthlyMinor: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description contributionMinor is not an integer (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description contributionMinor below 0 or above 100000000 (sustain.invalid_contribution) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SustainSettingsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Monthly contribution in BRL minor units, from 0 to 100000000 (R$ 1.000.000,00); null clears it and the projection goes back to the detected contribution. Out of range returns 422 sustain.invalid_contribution */
+                    monthlyContributionMinor: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Monthly contribution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Monthly contribution in BRL minor units, from 0 to 100000000 (R$ 1.000.000,00) */
+                        monthlyContributionMinor: number | null;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person cannot change the account (identity.forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Contribution below 0 or above 100000000 (sustain.invalid_contribution) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
