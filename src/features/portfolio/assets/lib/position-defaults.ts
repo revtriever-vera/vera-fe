@@ -28,6 +28,8 @@ export function positionDefaults(
         quantity: '',
         averagePrice: '',
         classId: defaultClassId(classes, asset?.suggestedClassKey ?? null, initialClassId),
-        holder: HOLDER_ALL
+        holder: HOLDER_ALL,
+        todayPrice: '',
+        todayPriceCurrency: asset?.currency ?? 'BRL'
     };
 }

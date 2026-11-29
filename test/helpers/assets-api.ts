@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HoldingsResponse } from '@/features/portfolio/types';
+import type { SaveManualPriceBody } from '@/features/portfolio/types';
 import type {
     CatalogAsset,
     CreatePositionBody,
@@ -10,9 +11,11 @@ import type {
     FixedIncomePreviewBody,
     IssuerItem,
     PositionView,
-    Quote
+    Quote,
+    RegisterAssetBody
 } from '@/features/portfolio/assets/types';
-import { exchangeRate, fgcSimulation, issuerItem, positionView, previewResult, titleView } from '../fixtures/assets';
+import { catalogAsset, exchangeRate, fgcSimulation, issuerItem, positionView, previewResult, titleView } from '../fixtures/assets';
+import { manualPrice } from '../fixtures/portfolio';
 import { server } from '../msw/server';
 
 export interface AssetsApiOptions {
@@ -34,6 +37,9 @@ export interface AssetsApi {
     readonly titleBodies: CreateTitleBody[];
     readonly issuerSearches: string[];
     readonly fgcBodies: FgcSimulationBody[];
+    readonly registerBodies: RegisterAssetBody[];
+    readonly manualPriceBodies: { assetId: string; body: SaveManualPriceBody }[];
+    readonly writes: string[];
 }
 
 export function mockAssetsApi({
@@ -56,7 +62,10 @@ export function mockAssetsApi({
         previewBodies: [],
         titleBodies: [],
         issuerSearches: [],
-        fgcBodies: []
+        fgcBodies: [],
+        registerBodies: [],
+        manualPriceBodies: [],
+        writes: []
     };
     server.use(
         http.get('*/catalog/assets', ({ request }) => {
@@ -107,6 +116,7 @@ export function mockAssetsApi({
         http.post('*/positions', async ({ request }) => {
             const body: CreatePositionBody = (await request.json()) as CreatePositionBody;
             api.positionBodies.push(body);
+            api.writes.push('POST /positions');
             return HttpResponse.json(
                 positionView({ assetId: body.assetId, quantity: body.quantity, classId: body.classId ?? 'class-acoes-br' }),
                 { status: 201 }
@@ -120,10 +130,46 @@ export function mockAssetsApi({
             return HttpResponse.json(positionView({ id: String(params['id']), ...patch }));
         })
     );
+    server.use(...ownAssetHandlers(api));
     if (holdings !== undefined) {
         server.use(http.get('*/portfolio/holdings', () => HttpResponse.json(holdings)));
     }
     return api;
+}
+
+function ownAssetHandlers(api: AssetsApi): ReturnType<typeof http.post>[] {
+    return [
+        http.post('*/catalog/assets', async ({ request }) => {
+            const body: RegisterAssetBody = (await request.json()) as RegisterAssetBody;
+            api.registerBodies.push(body);
+            api.writes.push('POST /catalog/assets');
+            return HttpResponse.json(ownAsset(body), { status: 201 });
+        }),
+        http.put('*/manual-prices/:assetId', async ({ request, params }) => {
+            const body: SaveManualPriceBody = (await request.json()) as SaveManualPriceBody;
+            const assetId: string = String(params['assetId']);
+            api.manualPriceBodies.push({ assetId, body });
+            api.writes.push(`PUT /manual-prices/${assetId}`);
+            return HttpResponse.json(manualPrice({ assetId, price: body.price, currency: 'USD', priceDate: body.priceDate }));
+        })
+    ];
+}
+
+export function ownAsset(body: RegisterAssetBody): CatalogAsset {
+    const crypto: boolean = body.market === 'CRYPTO';
+    return catalogAsset({
+        id: `own-${body.symbol.toLowerCase()}`,
+        symbol: body.symbol.toUpperCase(),
+        name: body.name,
+        market: body.market,
+        kind: body.kind,
+        typeGroup: crypto ? 'cripto' : body.kind === 'reit' ? 'reits' : 'acoes_eua',
+        currency: 'USD',
+        suggestedClassKey: { stock: 'acoes_eua', reit: 'reits', crypto: 'cripto', etf: null }[body.kind],
+        dollarExposure: true,
+        quantityDecimals: crypto ? 8 : 0,
+        ownedByCompany: true
+    });
 }
 
 export function problem(type: string, status: number, meta?: Record<string, unknown>): Response {

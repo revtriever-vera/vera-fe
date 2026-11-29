@@ -63,6 +63,36 @@
     "emptyFunds": "Nothing found. Try searching by the CNPJ in the fund regulation or fact sheet.",
     "fundsNotice": "PGBL and VGBL pension plans are not covered. You can add the pension fund by its CNPJ, but the value will not match your plan statement."
   },
+  "register": {
+    "offer": "Not found? Add {{text}}",
+    "title": "Add a new asset",
+    "description": "It stays in your account only. With no automatic quote, you enter the price in the next step.",
+    "symbol": "Ticker",
+    "symbolHint": "Up to {{count}} letters, numbers, dots or hyphens",
+    "name": "Name",
+    "namePlaceholder": {
+      "US": "Apple Inc.",
+      "CRYPTO": "Bitcoin"
+    },
+    "kind": "Type",
+    "submit": "Add and continue",
+    "submitting": "Adding…",
+    "conflictTitle": "This ticker is already in the catalog",
+    "conflictTitleWith": "{{symbol}} is already in the catalog",
+    "conflictDescription": "{{name}}. Use the existing asset so you do not end up with two.",
+    "conflictFailed": "Couldn't open the existing asset. Search for the ticker in the list.",
+    "useExisting": "Use {{symbol}}",
+    "errors": {
+      "symbolRequired": "Enter the ticker.",
+      "symbolInvalid": "Use up to 12 letters, numbers, dots or hyphens, like BRK.B.",
+      "nameRequired": "Enter the asset's name.",
+      "nameTooLong": "Use up to 120 characters.",
+      "forbidden": "Only portfolio editors can add an asset.",
+      "tooMany": "You added many assets in the last hour. Try again later.",
+      "invalid": "Check the ticker, the name and the type.",
+      "failed": "Couldn't add it. Try again in a moment."
+    }
+  },
   "kinds": {
     "stock": "Stock",
     "etf": "ETF",
@@ -76,7 +106,8 @@
   "result": {
     "held": "Already in portfolio",
     "pricePending": "fetching price…",
-    "priceUnavailable": "price unavailable"
+    "priceUnavailable": "price unavailable",
+    "priceNone": "no quote"
   },
   "exposure": {
     "etf": "ETF traded on B3 with exposure to US stocks",
@@ -113,7 +144,12 @@
       "priceInvalid": "Enter a valid price.",
       "classRequired": "Choose the asset's class."
     },
-    "classNoSuggestionFund": "Multi-asset and pension: choose the class that represents the fund in your portfolio."
+    "classNoSuggestionFund": "Multi-asset and pension: choose the class that represents the fund in your portfolio.",
+    "todayPrice": "Today's price (optional)",
+    "todayPriceHint": "This asset has no automatic quote. With the price, it enters the total right away.",
+    "todayPriceCurrency": "Currency of today's price",
+    "legendManual": "By today's price you entered",
+    "legendNoPrice": "Without a price, the asset stays out of the total until you enter one"
   },
   "existing": {
     "title": "You already have this asset",
@@ -299,7 +335,9 @@
     "reclassifyFailed": "We could not change the class",
     "removed": "{{symbol}} removed from your portfolio",
     "removeFailed": "We could not remove it",
-    "exported": "Spreadsheet downloaded"
+    "exported": "Spreadsheet downloaded",
+    "addedWithoutPrice": "{{name}} added, without today's price",
+    "addedWithoutPriceDetail": "The price wasn't saved. Enter it on the asset's row in the portfolio."
   },
   "step": {
     "title": "Add your investments",

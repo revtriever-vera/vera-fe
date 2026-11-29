@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info, Plus } from 'lucide-react';
 import { useEffect, useRef, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ import { useQuotes, type QuoteBook } from '../api/use-quotes.query';
 import { colorKeyForClassKey } from '../lib/asset-types';
 import { catalogSearchTerm } from '../lib/cnpj';
 import { formatUnitPrice } from '../lib/format-unit-price';
+import { offersRegistration, pricedByPerson, registerDraft, registerOfferText, registerSpecOf, type RegisterDraft } from '../lib/own-asset';
 import type { CatalogAsset, CatalogGroup, CatalogSearchResponse, Quote } from '../types';
 import { CatalogSourceNote } from './catalog-source-note';
 import { AssetResultItem, type ResultPrice } from './asset-result-item';
@@ -30,12 +31,16 @@ export interface AssetSearchProps {
     readonly heldAssetIds: ReadonlySet<string>;
     readonly classes: readonly AssetClassView[];
     readonly onPick: (asset: CatalogAsset) => void;
+    readonly onRegister?: (draft: RegisterDraft) => void;
 }
 
 function priceOf(asset: CatalogAsset, book: QuoteBook, locale: SupportedLocale): ResultPrice {
     const quote: Quote | undefined = book.quotes.get(asset.id);
     if (quote !== undefined) {
         return { state: 'ready', text: formatUnitPrice(quote.price, quote.currency, locale) };
+    }
+    if (pricedByPerson(asset)) {
+        return book.isLoading ? { state: 'pending' } : { state: 'none' };
     }
     const waiting: boolean = book.isLoading || (book.pending.has(asset.id) && !book.exhausted);
     return waiting ? { state: 'pending' } : { state: 'unavailable' };
@@ -85,6 +90,7 @@ interface Results {
     readonly search: UseQueryResult<CatalogSearchResponse>;
     readonly assets: readonly CatalogAsset[];
     readonly book: QuoteBook;
+    readonly term: string;
 }
 
 function useResults(group: CatalogGroup, query: string): Results {
@@ -92,7 +98,7 @@ function useResults(group: CatalogGroup, query: string): Results {
     const search: UseQueryResult<CatalogSearchResponse> = useCatalogSearch({ group, q: catalogSearchTerm(group, debounced) });
     const assets: readonly CatalogAsset[] = search.data?.data ?? [];
     const book: QuoteBook = useQuotes(assets.map((asset: CatalogAsset): string => asset.id));
-    return { search, assets, book };
+    return { search, assets, book, term: debounced };
 }
 
 function FundsNotice(): ReactElement {
@@ -149,6 +155,33 @@ function ResultList({ results, pickedId, heldAssetIds, classes, onPick }: Result
     );
 }
 
+interface RegisterOfferProps {
+    readonly group: CatalogGroup;
+    readonly results: Results;
+    readonly onRegister: ((draft: RegisterDraft) => void) | undefined;
+}
+
+function RegisterOffer({ group, results, onRegister }: RegisterOfferProps): ReactElement | null {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const { search, assets, term }: Results = results;
+    const settled: boolean = search.isSuccess && !search.isPlaceholderData;
+    if (onRegister === undefined || registerSpecOf(group) === null || !settled || !offersRegistration(term, assets)) {
+        return null;
+    }
+    return (
+        <button
+            type="button"
+            onClick={(): void => {
+                onRegister(registerDraft(term));
+            }}
+            className="flex w-full items-center gap-2 rounded-control border border-dashed border-border-strong p-2.5 text-left text-sm font-semibold text-accent-strong transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:outline-none"
+        >
+            <Plus className="size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">{t('register.offer', { text: registerOfferText(term) })}</span>
+        </button>
+    );
+}
+
 export function AssetSearch({
     group,
     typeName,
@@ -157,7 +190,8 @@ export function AssetSearch({
     pickedId,
     heldAssetIds,
     classes,
-    onPick
+    onPick,
+    onRegister
 }: AssetSearchProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const container: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
@@ -176,6 +210,7 @@ export function AssetSearch({
             {results.search.isError ? <Alert tone="caution" title={t('search.failed')} /> : null}
             {results.search.isPending ? <ResultSkeleton /> : null}
             <ResultList results={results} pickedId={pickedId} heldAssetIds={heldAssetIds} classes={classes} onPick={onPick} />
+            <RegisterOffer group={group} results={results} onRegister={onRegister} />
             <CatalogSourceNote group={group} />
         </div>
     );
