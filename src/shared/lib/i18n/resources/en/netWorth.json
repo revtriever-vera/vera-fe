@@ -121,5 +121,13 @@
     "ended": "Item removed from the sum.",
     "reopened": "Item back in the sum.",
     "deleted": "Item deleted."
+  },
+  "overviewLine": {
+    "net": "Net worth: {{value}}",
+    "view": "View",
+    "viewLabel": "View your net worth",
+    "invite": "Property, car, FGTS and debts are not in this total yet.",
+    "inform": "Add",
+    "informLabel": "Add assets and debts"
   }
 }

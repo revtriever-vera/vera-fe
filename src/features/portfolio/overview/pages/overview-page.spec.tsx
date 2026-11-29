@@ -31,7 +31,7 @@ describe('visão geral: conteúdo', () => {
         installOverviewApi();
         await openOverview();
 
-        expect(screen.getByRole('heading', { name: 'Seu patrimônio' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Sua carteira' })).toBeInTheDocument();
         expect(screen.getByText('Exposição ao dólar')).toHaveTextContent(/Exposição ao dólar\s*47,4%/);
         expect(screen.getByText('Fora da faixa')).toHaveTextContent(/Fora da faixa\s*1 de 8/);
         const rate: HTMLElement = screen.getByText('US$ 1 = R$ 5,42');
@@ -266,7 +266,7 @@ describe('visão geral: estados', () => {
         server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ locale: 'en' }))));
 
         expect(await screen.findByText('R$1,773,100.40')).toBeInTheDocument();
-        expect(screen.getByText('Total net worth')).toBeInTheDocument();
+        expect(screen.getByText('Total invested')).toBeInTheDocument();
         expect(screen.getByText('Largest deviation: Crypto, 6.7 pp above target.')).toBeInTheDocument();
         expect(shortcutLink('Where to invest')).toBeInTheDocument();
     });

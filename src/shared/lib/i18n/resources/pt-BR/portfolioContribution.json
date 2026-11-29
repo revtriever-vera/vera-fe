@@ -55,7 +55,7 @@
   },
   "note": {
     "title": "Como a conta é feita",
-    "calculation": "A conta: com o aporte, o patrimônio vai a {{total}}. Cada classe abaixo da meta recebe a diferença até a meta; se o dinheiro não cobre tudo, ele é dividido proporcionalmente ao que falta. Dentro da classe, vale a mesma regra entre os ativos.",
+    "calculation": "A conta: com o aporte, a carteira vai a {{total}}. Cada classe abaixo da meta recebe a diferença até a meta; se o dinheiro não cobre tudo, ele é dividido proporcionalmente ao que falta. Dentro da classe, vale a mesma regra entre os ativos.",
     "disclaimer": "Isto é uma sugestão matemática para aproximar sua carteira da meta, sem vender nada. Não é recomendação de investimento."
   },
   "targetsNotSet": {
