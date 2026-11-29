@@ -5,6 +5,7 @@ import { i18n } from '@/shared/lib/i18n';
 import { createPositionSchema, createQuantitySchema, type PositionFormInput } from './position.schema';
 
 const t: TFunction<'portfolioAssets'> = i18n.getFixedT('pt-BR', 'portfolioAssets');
+const NO_TODAY_PRICE: Pick<PositionFormInput, 'todayPrice' | 'todayPriceCurrency'> = { todayPrice: '', todayPriceCurrency: 'USD' };
 
 function messages(result: { success: boolean; error?: { issues: ZodIssue[] } }): string[] {
     return result.error?.issues.map((issue: ZodIssue): string => issue.message) ?? [];
@@ -57,18 +58,31 @@ describe('createPositionSchema', () => {
             quantity: '10',
             averagePrice: '',
             classId: '',
-            holder: 'all'
+            holder: 'all',
+            ...NO_TODAY_PRICE
         });
 
         expect(messages(result)).toEqual(['Escolha a classe do ativo.']);
     });
 
     it('aceita preço médio vazio ou válido e recusa inválido', () => {
-        expect(schema.safeParse({ quantity: '10', averagePrice: '', classId: 'c', holder: 'all' }).success).toBe(true);
-        expect(schema.safeParse({ quantity: '10', averagePrice: '37,8', classId: 'c', holder: 'all' }).success).toBe(true);
-        expect(messages(schema.safeParse({ quantity: '10', averagePrice: 'x', classId: 'c', holder: 'all' }))).toEqual([
+        expect(schema.safeParse({ quantity: '10', averagePrice: '', classId: 'c', holder: 'all', ...NO_TODAY_PRICE }).success).toBe(true);
+        expect(schema.safeParse({ quantity: '10', averagePrice: '37,8', classId: 'c', holder: 'all', ...NO_TODAY_PRICE }).success).toBe(
+            true
+        );
+        expect(messages(schema.safeParse({ quantity: '10', averagePrice: 'x', classId: 'c', holder: 'all', ...NO_TODAY_PRICE }))).toEqual([
             'Informe um preço válido.'
         ]);
-        expect(schema.safeParse({ quantity: '10', averagePrice: '1.123456789', classId: 'c', holder: 'all' }).success).toBe(false);
+        expect(
+            schema.safeParse({ quantity: '10', averagePrice: '1.123456789', classId: 'c', holder: 'all', ...NO_TODAY_PRICE }).success
+        ).toBe(false);
+    });
+
+    it('aceita o preço de hoje vazio ou válido e recusa zero', () => {
+        const base: PositionFormInput = { quantity: '10', averagePrice: '', classId: 'c', holder: 'all', ...NO_TODAY_PRICE };
+
+        expect(schema.safeParse(base).success).toBe(true);
+        expect(schema.safeParse({ ...base, todayPrice: '12,00' }).success).toBe(true);
+        expect(messages(schema.safeParse({ ...base, todayPrice: '0' }))).toEqual(['Use um número maior que zero, como 230,10.']);
     });
 });

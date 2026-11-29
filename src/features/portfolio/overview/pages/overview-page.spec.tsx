@@ -3,7 +3,13 @@ import { screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
-import { allWithinOverview, emptyOverview, overviewWithQuality, sampleOverview } from '../../../../../test/fixtures/portfolio';
+import {
+    allWithinOverview,
+    emptyOverview,
+    overviewWithQuality,
+    sampleHoldings,
+    sampleOverview
+} from '../../../../../test/fixtures/portfolio';
 import { installOverviewApi, type OverviewApi } from '../../../../../test/helpers/overview-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
@@ -89,11 +95,22 @@ describe('visão geral: conteúdo', () => {
         expect(screen.getByRole('table').closest('.hidden')).toHaveClass('sm:block');
     });
 
-    it('mostra a atribuição de fontes de dados', async () => {
+    it('mostra a atribuição de fontes de dados das posições com valor', async () => {
         installOverviewApi();
+        server.use(http.get('*/portfolio/holdings', (): Response => HttpResponse.json(sampleHoldings())));
         await openOverview();
 
-        expect(screen.getByRole('link', { name: 'Dados fornecidos pela CoinGecko' })).toHaveAttribute('href', 'https://www.coingecko.com/');
+        expect(await screen.findByRole('link', { name: 'Dados fornecidos pela CoinGecko' })).toHaveAttribute(
+            'href',
+            'https://www.coingecko.com/'
+        );
+    });
+
+    it('mostra quanto do total vem de preço informado', async () => {
+        installOverviewApi({ overview: overviewWithQuality({ manualPrices: 1, manualValueMinor: 108400 }) });
+        await openOverview();
+
+        expect(screen.getByText('inclui R$ 1.084,00 com preço informado por você')).toBeInTheDocument();
     });
 });
 

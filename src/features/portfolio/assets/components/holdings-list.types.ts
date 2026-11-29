@@ -7,4 +7,6 @@ export interface HoldingsListProps {
     readonly onEdit: (holding: HoldingView) => void;
     readonly onCompleteIssuer: (holding: HoldingView) => void;
     readonly onRemove: (holding: HoldingView) => void;
+    readonly onPrice?: (holding: HoldingView) => void;
+    readonly pricedAssets: ReadonlySet<string>;
 }

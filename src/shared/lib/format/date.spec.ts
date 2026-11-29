@@ -27,6 +27,13 @@ describe('formatDate', () => {
     });
 });
 
+describe('formatIsoDayMonth', () => {
+    it('mostra dia e mês da data civil, sem deslocar pelo fuso', () => {
+        expect(formatIsoDayMonth('2026-11-28', 'pt-BR')).toBe('28/11');
+        expect(formatIsoDayMonth('2026-11-28', 'en')).toBe('11/28');
+    });
+});
+
 describe('formatIsoDate', () => {
     it('formata a data civil sem depender do fuso do navegador', () => {
         expect(formatIsoDate('2028-03-10', 'pt-BR')).toBe('10/03/2028');

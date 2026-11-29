@@ -7,6 +7,7 @@ import type { AssetClassView, HoldingView } from '../../types';
 import { AssetCell, QuantityOrTitle } from './asset-cell';
 import { ClassSelectCell } from './class-select-cell';
 import { HolderCell } from './holder-cell';
+import { hasManualPrice } from '../lib/manual-price';
 import { HoldingRowActions } from './holding-row-actions';
 import type { HoldingsListProps } from './holdings-list.types';
 import { QuantityCell } from './quantity-cell';
@@ -59,13 +60,19 @@ function identityColumns(
 
 function valueColumns(
     t: Translate,
-    { baseCurrency, onEdit, onRemove }: Pick<HoldingsListProps, 'baseCurrency' | 'onEdit' | 'onRemove'>
+    {
+        baseCurrency,
+        onEdit,
+        onRemove,
+        onPrice,
+        pricedAssets
+    }: Pick<HoldingsListProps, 'baseCurrency' | 'onEdit' | 'onRemove' | 'onPrice' | 'pricedAssets'>
 ): readonly TableColumn<HoldingView>[] {
     return [
         {
             key: 'value',
             header: t('columns.value'),
-            render: (holding: HoldingView): ReactElement => <ValueCell holding={holding} baseCurrency={baseCurrency} />
+            render: (holding: HoldingView): ReactElement => <ValueCell holding={holding} baseCurrency={baseCurrency} onPrice={onPrice} />
         },
         {
             key: 'source',
@@ -75,7 +82,15 @@ function valueColumns(
         {
             key: 'actions',
             header: t('columns.actions'),
-            render: (holding: HoldingView): ReactElement => <HoldingRowActions holding={holding} onEdit={onEdit} onRemove={onRemove} />
+            render: (holding: HoldingView): ReactElement => (
+                <HoldingRowActions
+                    holding={holding}
+                    onEdit={onEdit}
+                    onRemove={onRemove}
+                    onPrice={onPrice}
+                    priced={hasManualPrice(holding, pricedAssets)}
+                />
+            )
         }
     ];
 }
@@ -86,7 +101,7 @@ function withoutActions(columns: readonly TableColumn<HoldingView>[]): readonly 
 
 const MIN_WIDTH: string = 'min-w-[60rem]';
 
-export function HoldingsTable({ holdings, classes, baseCurrency, onEdit, onCompleteIssuer, onRemove }: HoldingsListProps): ReactElement {
+export function HoldingsTable({ holdings, classes, onCompleteIssuer, ...rest }: HoldingsListProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const { canEdit } = useRole();
     const { multi }: PeopleState = usePeople();
@@ -94,7 +109,7 @@ export function HoldingsTable({ holdings, classes, baseCurrency, onEdit, onCompl
     const holder: readonly TableColumn<HoldingView>[] = multi ? [holderColumn(tp('holder.column'))] : [];
     const allColumns: readonly TableColumn<HoldingView>[] = [
         ...identityColumns(t, classes, onCompleteIssuer, holder),
-        ...valueColumns(t, { baseCurrency, onEdit, onRemove })
+        ...valueColumns(t, rest)
     ];
     const columns: readonly TableColumn<HoldingView>[] = canEdit ? allColumns : withoutActions(allColumns);
     return (

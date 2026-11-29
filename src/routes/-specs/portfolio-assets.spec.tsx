@@ -201,7 +201,7 @@ describe('/portfolio/assets: sinalizações e estados', () => {
         renderRouterAt(PATH, { signedIn: true });
         await loaded('BBB1');
 
-        expect(screen.getByText('sem cotação ainda')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Informar preço de AAA1' })).toBeInTheDocument();
         expect(screen.getByText('cotação de 01/10/2026')).toBeInTheDocument();
         expect(screen.getByText('estimado')).toBeInTheDocument();
         expect(screen.getByText('vencido')).toBeInTheDocument();

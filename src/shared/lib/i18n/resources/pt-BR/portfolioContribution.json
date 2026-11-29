@@ -68,6 +68,14 @@
       "title": "As metas das classes não somam 100%",
       "detail": "A sugestão usa as metas como estão. Ajuste a carteira-alvo para ela refletir o que você quer.",
       "action": "Ajustar metas"
+    },
+    "unknownClass": {
+      "missingRate": "{{name}} ficou fora do aporte: falta o câmbio.",
+      "missingQuote_one": "{{name}} ficou fora do aporte: falta a cotação de {{count}} ativo.",
+      "missingQuote_other": "{{name}} ficou fora do aporte: falta a cotação de {{count}} ativos.",
+      "missingBoth_one": "{{name}} ficou fora do aporte: falta a cotação ou o câmbio de {{count}} ativo.",
+      "missingBoth_other": "{{name}} ficou fora do aporte: falta a cotação ou o câmbio de {{count}} ativos.",
+      "detail": "Sem esse valor, não dá para saber quanto falta até a meta. O aporte foi dividido entre as outras classes."
     }
   },
   "error": {

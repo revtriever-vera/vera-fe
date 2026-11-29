@@ -12,6 +12,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { ChangesPreview } from '../../changes/components/changes-preview';
 import { GoalsOverviewCard } from '../../goals/components/goals-overview-card';
+import { useHoldings } from '../../api/use-holdings.query';
 import { useOverview } from '../../api/use-overview.query';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
 import { DataSourcesNote } from '../../components/data-sources-note';
@@ -19,7 +20,8 @@ import { HolderEmpty } from '../../components/holder-empty';
 import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
 import { useHolderParam } from '../../lib/use-holder-param';
-import type { Overview } from '../../types';
+import { valuedSources } from '../../lib/value-source';
+import type { HoldingView, Overview } from '../../types';
 import { ActualVsTargetCard } from '../components/actual-vs-target-card';
 import { ClassCardList } from '../components/class-card-list';
 import { ClassTable } from '../components/class-table';
@@ -118,14 +120,16 @@ function DistributionCard({ model, overview }: { readonly model: OverviewViewMod
 }
 
 interface OverviewSlots {
+    readonly topSlot: ReactNode;
     readonly summarySlot: ReactNode;
     readonly netWorthSlot: ReactNode;
 }
 
-function OverviewContent({ overview, summarySlot, netWorthSlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
+function OverviewContent({ overview, topSlot, summarySlot, netWorthSlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
     const model: OverviewViewModel = buildOverviewViewModel(overview);
     return (
         <div className="flex flex-col gap-4">
+            {topSlot}
             <div className="grid items-start gap-4 lg:grid-cols-2">
                 <TotalCard overview={overview} callout={model.callout} netWorthSlot={netWorthSlot} />
                 <ActualVsTargetCard model={model} currency={overview.baseCurrency} />
@@ -139,14 +143,14 @@ function OverviewContent({ overview, summarySlot, netWorthSlot }: OverviewSlots 
     );
 }
 
-function OverviewBody({ summarySlot, netWorthSlot }: OverviewSlots): ReactElement {
+function OverviewBody({ topSlot, summarySlot, netWorthSlot }: OverviewSlots): ReactElement {
     const holder: HolderParam = useHolderParam();
     const overview: UseQueryResult<Overview> = useOverview(holder);
     if (overview.data !== undefined) {
         return overview.data.empty ? (
             <OverviewEmpty holder={holder} />
         ) : (
-            <OverviewContent overview={overview.data} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
+            <OverviewContent overview={overview.data} topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
         );
     }
     if (overview.error !== null) {
@@ -162,18 +166,24 @@ function OverviewBody({ summarySlot, netWorthSlot }: OverviewSlots): ReactElemen
     return <OverviewLoading />;
 }
 
+function OverviewSources(): ReactElement {
+    const holdings: readonly HoldingView[] = useHoldings(useHolderParam()).data?.data ?? [];
+    return <DataSourcesNote sources={valuedSources(holdings)} />;
+}
+
 export interface OverviewPageProps {
+    readonly topSlot?: ReactNode;
     readonly summarySlot?: ReactNode;
     readonly netWorthSlot?: ReactNode;
 }
 
-export function OverviewPage({ summarySlot = null, netWorthSlot = null }: OverviewPageProps): ReactElement {
+export function OverviewPage({ topSlot = null, summarySlot = null, netWorthSlot = null }: OverviewPageProps): ReactElement {
     return (
         <section className="flex flex-col gap-4">
             <OverviewHeader />
             <OverviewAlerts />
-            <OverviewBody summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
-            <DataSourcesNote />
+            <OverviewBody topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
+            <OverviewSources />
         </section>
     );
 }

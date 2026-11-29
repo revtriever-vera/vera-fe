@@ -1,6 +1,9 @@
 import { PieChart } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { activeNavId, APP_NAV_ITEMS, navItemsFor, type NavItem } from './app-nav';
+import { activeNavId, APP_NAV_ITEMS, navItemsFor, type NavAvailability, type NavItem } from './app-nav';
+
+const STUDY_ON: NavAvailability = { studyLibrary: true };
+const STUDY_OFF: NavAvailability = { studyLibrary: false };
 
 const ITEMS: readonly NavItem[] = [
     { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart },
@@ -30,7 +33,7 @@ describe('APP_NAV_ITEMS', () => {
             { portfolio: false, spending: true },
             { portfolio: false, spending: false }
         ]) {
-            expect(navItemsFor(APP_NAV_ITEMS, modules)[0]?.id).toBe('net-worth');
+            expect(navItemsFor(APP_NAV_ITEMS, modules, STUDY_OFF)[0]?.id).toBe('net-worth');
         }
     });
 
@@ -85,9 +88,9 @@ describe('grupo Carteira', () => {
         expect(activeNavId('/portfolio/goals', APP_NAV_ITEMS)).toBe('portfolio-goals');
     });
 
-    it('o menu tem Patrimônio sem grupo, os dois grupos e dez itens', () => {
+    it('o menu tem Patrimônio e Aprender sem grupo, os dois grupos e onze itens', () => {
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set([undefined, 'portfolio', 'spending']));
-        expect(APP_NAV_ITEMS).toHaveLength(10);
+        expect(APP_NAV_ITEMS).toHaveLength(11);
     });
 });
 
@@ -97,19 +100,48 @@ describe('navItemsFor', () => {
     }
 
     it('com os dois módulos ligados mostra o menu inteiro', () => {
-        expect(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: true })).toEqual(APP_NAV_ITEMS);
+        expect(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: true }, STUDY_ON)).toEqual(APP_NAV_ITEMS);
     });
 
     it('tira o grupo do módulo desligado', () => {
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }))).toEqual(new Set([undefined, 'portfolio']));
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }))).toEqual(new Set([undefined, 'spending']));
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }, STUDY_OFF))).toEqual(
+            new Set([undefined, 'portfolio'])
+        );
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }, STUDY_OFF))).toEqual(
+            new Set([undefined, 'spending'])
+        );
     });
 
     it('mantém os itens sem grupo', () => {
         const loose: NavItem = { id: 'loose', to: '/loose', labelKey: 'navPortfolioOverview', icon: PieChart };
 
         expect(
-            navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false }).map((item: NavItem): string => item.id)
+            navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false }, STUDY_OFF).map((item: NavItem): string => item.id)
         ).toEqual(['loose', 'net-worth']);
+    });
+});
+
+describe('item Aprender', () => {
+    function learnShown(modules: { portfolio: boolean; spending: boolean }, availability: NavAvailability): boolean {
+        return navItemsFor(APP_NAV_ITEMS, modules, availability).some((item: NavItem): boolean => item.id === 'learn');
+    }
+
+    it('fica depois de Gastos, por último no menu', () => {
+        expect(APP_NAV_ITEMS.at(-1)?.to).toBe('/learn');
+    });
+
+    it('aparece com os dois módulos e com cada um sozinho', () => {
+        expect(learnShown({ portfolio: true, spending: true }, STUDY_ON)).toBe(true);
+        expect(learnShown({ portfolio: true, spending: false }, STUDY_ON)).toBe(true);
+        expect(learnShown({ portfolio: false, spending: true }, STUDY_ON)).toBe(true);
+    });
+
+    it('some quando a biblioteca não responde', () => {
+        expect(learnShown({ portfolio: true, spending: true }, STUDY_OFF)).toBe(false);
+    });
+
+    it('marca Aprender em /learn e em /learn/<id>', () => {
+        expect(activeNavId('/learn', APP_NAV_ITEMS)).toBe('learn');
+        expect(activeNavId('/learn/b3-fgc', APP_NAV_ITEMS)).toBe('learn');
     });
 });

@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
+import type { ManualPriceCurrency } from '../../types';
+import { isValidPrice, parsePriceInput } from '../lib/price-input';
 import { decimalPlaces, fitsDecimals, isDecimalText, normalizeDecimalInput } from '../lib/quantity-decimals';
 
 const MAX_INTEGER_DIGITS: number = 18;
@@ -11,6 +13,8 @@ export interface PositionFormInput {
     averagePrice: string;
     classId: string;
     holder: string;
+    todayPrice: string;
+    todayPriceCurrency: ManualPriceCurrency;
 }
 
 export interface QuantityFormInput {
@@ -58,6 +62,13 @@ export function createPositionSchema(t: TFunction<'portfolioAssets'>, allowedDec
                 message: t('position.errors.priceInvalid')
             }),
         classId: z.string().min(1, t('position.errors.classRequired')),
-        holder: z.string()
+        holder: z.string(),
+        todayPrice: z
+            .string()
+            .trim()
+            .refine((value: string): boolean => value === '' || isValidPrice(parsePriceInput(value)), {
+                message: t('manualPrice.errors.priceInvalid')
+            }),
+        todayPriceCurrency: z.enum(['BRL', 'USD'])
     });
 }

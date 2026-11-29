@@ -6,7 +6,8 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
-import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, type ContributionSuggestion } from '../types';
+import { portfolioErrorMessage } from '../../lib/portfolio-error-message';
+import { TARGETS_NOT_SET, TOO_MANY_REQUESTS, VALUES_UNKNOWN, type ContributionSuggestion } from '../types';
 import type { Evolution } from '../../evolution/types';
 import { SuggestionResult } from './suggestion-result';
 import { TargetsNotSet } from './targets-not-set';
@@ -27,6 +28,18 @@ function SuggestionLoading(): ReactElement {
     );
 }
 
+function FailureMessage({ error }: { readonly error: Error }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
+    const { t: tp }: UseTranslationResponse<'portfolio', undefined> = useTranslation('portfolio');
+    if (error instanceof ApiError && error.problem.type === VALUES_UNKNOWN) {
+        return <Alert tone="caution" title={t('error.title')} detail={portfolioErrorMessage(tp, error)} />;
+    }
+    if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS) {
+        return <Alert tone="caution" title={t('error.title')} detail={t('error.rateLimited')} />;
+    }
+    return <FailureAlert error={error} title={t('error.title')} />;
+}
+
 function SuggestionFailure({ error, onRetry }: { readonly error: Error; readonly onRetry: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     if (error instanceof ApiError && error.problem.type === TARGETS_NOT_SET) {
@@ -34,11 +47,7 @@ function SuggestionFailure({ error, onRetry }: { readonly error: Error; readonly
     }
     return (
         <div className="flex flex-col items-start gap-3">
-            {error instanceof ApiError && error.status === TOO_MANY_REQUESTS ? (
-                <Alert tone="caution" title={t('error.title')} detail={t('error.rateLimited')} />
-            ) : (
-                <FailureAlert error={error} title={t('error.title')} />
-            )}
+            <FailureMessage error={error} />
             <Button variant="secondary" onClick={onRetry}>
                 {t('error.retry')}
             </Button>

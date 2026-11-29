@@ -26,7 +26,7 @@ export function SuggestionResult({ suggestion, evolution }: SuggestionResultProp
             <output className="sr-only">
                 {t('announce', { amount: formatCurrency(suggestion.amountMinor, suggestion.baseCurrency, locale) })}
             </output>
-            <ContributionWarnings warnings={suggestion.warnings} />
+            <ContributionWarnings warnings={suggestion.warnings} unknownClasses={suggestion.unknownClasses} />
             <ContributionGoalsBlock goals={suggestion.goals} totalMinor={suggestion.goalsAmountMinor} currency={suggestion.baseCurrency} />
             <ul aria-label={t('listLabel')} className="flex flex-col gap-3">
                 {suggestion.classes.map((item: ContributionClass): ReactElement => (

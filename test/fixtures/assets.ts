@@ -24,6 +24,7 @@ export function catalogAsset(overrides: Partial<CatalogAsset> = {}): CatalogAsse
         maturityDate: null,
         sector: null,
         issuerGroupId: null,
+        ownedByCompany: false,
         ...overrides
     };
 }
