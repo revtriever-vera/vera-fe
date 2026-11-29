@@ -122,6 +122,43 @@
     "reopened": "Item back in the sum.",
     "deleted": "Item deleted."
   },
+  "evolution": {
+    "title": "Over time",
+    "loading": "Loading the history",
+    "loadError": "Unable to load the history.",
+    "waiting": "The history starts showing next month.",
+    "todayValue": "Today: {{value}}",
+    "today": "Today",
+    "chartTitle": "Net worth month by month, from {{start}} in {{from}} to {{end}} today",
+    "chartTitleToday": "Net worth of {{end}} today",
+    "titleWithNote": "{{title}}. {{note}}",
+    "estimatedNote": "Part of the investments has an estimated price.",
+    "scrubber": "Chart month",
+    "valueText": "{{month}}: {{value}}",
+    "valueTextChanges": "{{month}}: {{value}}. {{changes}}",
+    "gap": "no investment data",
+    "estimated": "estimated",
+    "added": "added: {{name}}",
+    "ended": "removed: {{name}}",
+    "legendChange": "Month an item was added or removed",
+    "legendEstimated": "Dashed: investments with an estimated price",
+    "change": {
+      "up": "Up {{delta}} since {{from}}.",
+      "down": "Down {{delta}} since {{from}}.",
+      "flat": "Same as {{from}}.",
+      "upAdded": "Up {{delta}} since {{from}}, of which {{added}} are items that were added.",
+      "downAdded": "Down {{delta}} since {{from}}, with {{added}} from items that were added.",
+      "flatAdded": "Same as {{from}}, with {{added}} from items that were added.",
+      "addedNegative": "The items that were added take away {{added}}."
+    },
+    "table": {
+      "label": "Net worth month by month",
+      "month": "Month",
+      "have": "You had",
+      "owe": "You owed",
+      "net": "Net"
+    }
+  },
   "overviewLine": {
     "net": "Net worth: {{value}}",
     "view": "View",

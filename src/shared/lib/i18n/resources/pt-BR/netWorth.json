@@ -122,6 +122,43 @@
     "reopened": "Item de volta na soma.",
     "deleted": "Item excluído."
   },
+  "evolution": {
+    "title": "Evolução",
+    "loading": "Carregando a evolução",
+    "loadError": "Não deu para carregar a evolução.",
+    "waiting": "A evolução aparece a partir do mês que vem.",
+    "todayValue": "Hoje: {{value}}",
+    "today": "Hoje",
+    "chartTitle": "Patrimônio líquido mês a mês, de {{start}} em {{from}} a {{end}} hoje",
+    "chartTitleToday": "Patrimônio líquido de {{end}} hoje",
+    "titleWithNote": "{{title}}. {{note}}",
+    "estimatedNote": "Parte dos investimentos tem preço estimado.",
+    "scrubber": "Mês do gráfico",
+    "valueText": "{{month}}: {{value}}",
+    "valueTextChanges": "{{month}}: {{value}}. {{changes}}",
+    "gap": "sem dado dos investimentos",
+    "estimated": "estimado",
+    "added": "entrou: {{name}}",
+    "ended": "saiu: {{name}}",
+    "legendChange": "Mês em que um item entrou ou saiu",
+    "legendEstimated": "Tracejado: investimentos com preço estimado",
+    "change": {
+      "up": "Subiu {{delta}} desde {{from}}.",
+      "down": "Caiu {{delta}} desde {{from}}.",
+      "flat": "Igual a {{from}}.",
+      "upAdded": "Subiu {{delta}} desde {{from}}, dos quais {{added}} são itens que entraram.",
+      "downAdded": "Caiu {{delta}} desde {{from}}, com {{added}} de itens que entraram.",
+      "flatAdded": "Igual a {{from}}, com {{added}} de itens que entraram.",
+      "addedNegative": "Os itens que entraram tiram {{added}}."
+    },
+    "table": {
+      "label": "Patrimônio líquido mês a mês",
+      "month": "Mês",
+      "have": "Você tinha",
+      "owe": "Você devia",
+      "net": "Líquido"
+    }
+  },
   "overviewLine": {
     "net": "Patrimônio líquido: {{value}}",
     "view": "Ver",

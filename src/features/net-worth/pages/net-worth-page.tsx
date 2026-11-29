@@ -10,6 +10,7 @@ import { useNetWorth } from '../api/use-net-worth.query';
 import { FollowUpCallout } from '../components/follow-up-callout';
 import { NetWorthDialogHost } from '../components/net-worth-dialog-host';
 import { NetWorthEmpty } from '../components/net-worth-empty';
+import { NetWorthEvolution } from '../components/net-worth-evolution';
 import { NetWorthSections } from '../components/net-worth-sections';
 import { NetWorthSummary } from '../components/net-worth-summary';
 import { groupItems, type NetWorthGroups } from '../lib/net-worth-groups';
@@ -113,6 +114,7 @@ function Content({ overview }: { readonly overview: NetWorthOverview }): ReactEl
             />
             {groups.assets.length + groups.debts.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
             <NetWorthSections overview={overview} groups={groups} onAction={dialogs.openItem} onReopen={reopen} />
+            <NetWorthEvolution />
             <NetWorthDialogHost dialogs={dialogs} today={overview.asOf} />
         </>
     );
