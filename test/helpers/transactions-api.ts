@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { AccountsResponse, RecategorizeBody, RuleView, TransactionView, TransactionsResponse } from '@/features/spending/types';
 import { canonicalAccounts, canonicalTransactions, ruleView } from '../fixtures/spending';
 import { server } from '../msw/server';
@@ -10,12 +10,14 @@ export interface TransactionsApiOptions {
     readonly patchFailures?: readonly { readonly type: string; readonly status: number }[];
     readonly exportFailure?: { readonly type: string; readonly status: number };
     readonly listFailureStatus?: number;
+    readonly deleteFailure?: { readonly type: string; readonly status: number };
 }
 
 export interface TransactionsApi {
     readonly lists: URLSearchParams[];
     readonly patches: { id: string; body: RecategorizeBody }[];
     readonly exports: URLSearchParams[];
+    readonly deletes: string[];
     readonly state: TransactionView[];
 }
 
@@ -78,12 +80,28 @@ function applyPatch(state: TransactionView[], id: string, body: RecategorizeBody
     return { transaction: target, recategorized: others.length };
 }
 
+function deleteHandler(api: TransactionsApi, options: TransactionsApiOptions): HttpHandler {
+    return http.delete('*/spending/transactions/:id', ({ params }) => {
+        const id: string = String(params['id']);
+        api.deletes.push(id);
+        if (options.deleteFailure !== undefined) {
+            return problem(options.deleteFailure.type, options.deleteFailure.status);
+        }
+        api.state.splice(
+            api.state.findIndex((item: TransactionView): boolean => item.id === id),
+            1
+        );
+        return new HttpResponse(null, { status: 204 });
+    });
+}
+
 export function mockTransactionsApi(options: TransactionsApiOptions = {}): TransactionsApi {
     const source: TransactionsResponse = options.transactions ?? canonicalTransactions();
     const api: TransactionsApi = {
         lists: [],
         patches: [],
         exports: [],
+        deletes: [],
         state: source.data.map((item: TransactionView): TransactionView => ({ ...item }))
     };
     const failures: { type: string; status: number }[] = [...(options.patchFailures ?? [])];
@@ -128,6 +146,7 @@ export function mockTransactionsApi(options: TransactionsApiOptions = {}): Trans
             const rule: RuleView | null = body.rule === null || body.rule === undefined ? null : ruleView({ matchType: body.rule.scope });
             return HttpResponse.json({ ...result, rule });
         }),
+        deleteHandler(api, options),
         http.get('*/spending/accounts', () => HttpResponse.json(options.accounts ?? canonicalAccounts()))
     );
     return api;
