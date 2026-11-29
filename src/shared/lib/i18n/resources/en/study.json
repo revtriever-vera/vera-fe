@@ -1,0 +1,31 @@
+{
+  "explain": {
+    "action": "Understand",
+    "label": "Understand: {{title}}",
+    "panelLabel": "Study material"
+  },
+  "material": {
+    "newTab": "{{label}} (opens in a new tab)",
+    "contentInPortuguese": "The source content is in Portuguese."
+  },
+  "sources": {
+    "cvm": "CVM",
+    "bcb": "Banco Central",
+    "tesouro_direto": "Tesouro Direto",
+    "b3": "B3"
+  },
+  "read": {
+    "page": {
+      "cvm": "Read on the CVM site",
+      "bcb": "Read on the Banco Central site",
+      "tesouro_direto": "Read on the Tesouro Direto site",
+      "b3": "Read on the B3 site"
+    },
+    "pdf": {
+      "cvm": "Read the CVM PDF",
+      "bcb": "Read the Banco Central PDF",
+      "tesouro_direto": "Read the Tesouro Direto PDF",
+      "b3": "Read the B3 PDF"
+    }
+  }
+}
