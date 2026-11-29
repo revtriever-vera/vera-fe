@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createItemBody, editItemBody, emptyItemValues, nameOrNull } from './item-form-values';
+import { createItemBody, editItemBody, emptyItemValues, nameOrNull, valueBody, type EditContext } from './item-form-values';
 
 const TODAY: string = '2026-11-28';
+const SERIES: string = '00000000-0000-4000-8000-0000000000c1';
+
+function editOf(kind: EditContext['item']['kind'], multi: boolean = false, linked: string | null = null): EditContext {
+    return { defaultName: 'Imóvel', multi, item: { kind, installmentMinor: null, recurringSeriesId: linked } };
+}
 
 describe('createItemBody', () => {
     it('manda só o tipo e o valor quando o resto é o padrão', () => {
@@ -40,7 +45,67 @@ describe('nomes', () => {
     });
 
     it('na edição, manda o nome nulo para voltar ao tipo e o titular só com mais de uma pessoa', () => {
-        expect(editItemBody({ name: 'Imóvel', holder: 'all' }, 'Imóvel', false)).toEqual({ name: null });
-        expect(editItemBody({ name: 'Casa', holder: 'user-2' }, 'Imóvel', true)).toEqual({ name: 'Casa', holderUserId: 'user-2' });
+        const base: { installmentMinor: null; recurringSeriesId: string } = { installmentMinor: null, recurringSeriesId: '' };
+        expect(editItemBody({ name: 'Imóvel', holder: 'all', ...base }, editOf('real_estate'))).toEqual({ name: null });
+        expect(editItemBody({ name: 'Casa', holder: 'user-2', ...base }, editOf('real_estate', true))).toEqual({
+            name: 'Casa',
+            holderUserId: 'user-2'
+        });
+    });
+});
+
+describe('parcelas', () => {
+    it('numa dívida, manda a parcela e as parcelas que faltam só quando informadas', () => {
+        const values: ReturnType<typeof emptyItemValues> = {
+            ...emptyItemValues('mortgage', TODAY, 'Financiamento do imóvel'),
+            valueMinor: 10000000,
+            installmentMinor: 185000,
+            installmentsLeft: ' 100 '
+        };
+        const context: { defaultName: string; multi: boolean; today: string } = {
+            defaultName: 'Financiamento do imóvel',
+            multi: false,
+            today: TODAY
+        };
+        expect(createItemBody(values, context)).toEqual({
+            kind: 'mortgage',
+            valueMinor: 10000000,
+            installmentMinor: 185000,
+            installmentsLeft: 100
+        });
+        expect(createItemBody({ ...values, installmentMinor: null, installmentsLeft: '' }, context)).toEqual({
+            kind: 'mortgage',
+            valueMinor: 10000000
+        });
+    });
+
+    it('num bem, nunca manda parcelas', () => {
+        const values: ReturnType<typeof emptyItemValues> = {
+            ...emptyItemValues('real_estate', TODAY, 'Imóvel'),
+            valueMinor: 100,
+            installmentMinor: 5,
+            installmentsLeft: '3'
+        };
+        expect(createItemBody(values, { defaultName: 'Imóvel', multi: false, today: TODAY })).toEqual({
+            kind: 'real_estate',
+            valueMinor: 100
+        });
+        expect(valueBody({ valueMinor: 100, installmentsLeft: '3' }, 'real_estate')).toEqual({ valueMinor: 100 });
+        expect(valueBody({ valueMinor: 100, installmentsLeft: '97' }, 'mortgage')).toEqual({ valueMinor: 100, installmentsLeft: 97 });
+    });
+
+    it('na edição, liga e desliga a conta só quando muda, e nunca no cartão parcelado', () => {
+        const values: { name: string; holder: string; installmentMinor: number; recurringSeriesId: string } = {
+            name: 'Imóvel',
+            holder: 'all',
+            installmentMinor: 185000,
+            recurringSeriesId: SERIES
+        };
+        expect(editItemBody(values, editOf('mortgage'))).toEqual({ name: null, installmentMinor: 185000, recurringSeriesId: SERIES });
+        expect(editItemBody(values, editOf('mortgage', false, SERIES))).toEqual({ name: null, installmentMinor: 185000 });
+        expect(editItemBody({ ...values, recurringSeriesId: '' }, editOf('mortgage', false, SERIES))).toMatchObject({
+            recurringSeriesId: null
+        });
+        expect(editItemBody(values, editOf('card_installments'))).toEqual({ name: null, installmentMinor: 185000 });
     });
 });

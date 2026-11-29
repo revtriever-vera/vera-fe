@@ -7,10 +7,12 @@ import { Alert } from '@/shared/ui/alert';
 import { DateField } from '@/shared/ui/date-field';
 import { Field } from '@/shared/ui/field';
 import { MoneyInput } from '@/shared/ui/money-input';
+import { isDebtKind } from '../lib/debt-kinds';
 import type { ItemFormState } from '../lib/use-item-form';
 import type { ItemFormInput } from '../schemas/net-worth-item.schema';
 import { NET_WORTH_INPUT_CURRENCY, type NetWorthKind } from '../types';
 import { HolderSelectField } from './holder-select-field';
+import { InstallmentMinorField, InstallmentsLeftField } from './installment-fields';
 import { KindHint } from './kind-hint';
 
 export const ITEM_FORM_ID: string = 'net-worth-item-form';
@@ -59,13 +61,39 @@ function DateControl({ form, today }: { readonly form: FormApi; readonly today: 
     );
 }
 
-function MoreOptions({ form, today }: { readonly form: FormApi; readonly today: string }): ReactElement {
+function DebtInstallments({ form }: { readonly form: FormApi }): ReactElement {
+    return (
+        <>
+            <Controller
+                control={form.control}
+                name="installmentMinor"
+                render={({ field }): ReactElement => (
+                    <InstallmentMinorField
+                        value={field.value}
+                        error={form.formState.errors.installmentMinor?.message}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                    />
+                )}
+            />
+            <InstallmentsLeftField error={form.formState.errors.installmentsLeft?.message} {...form.register('installmentsLeft')} />
+        </>
+    );
+}
+
+function hasHiddenError(errors: FormApi['formState']['errors']): boolean {
+    return [errors.name, errors.valueDate, errors.installmentMinor, errors.installmentsLeft].some(
+        (error: unknown): boolean => error !== undefined
+    );
+}
+
+function MoreOptions({ form, today, kind }: { readonly form: FormApi; readonly today: string; readonly kind: NetWorthKind }): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     const [userOpen, setUserOpen] = useState<boolean>(false);
     const panelId: string = useId();
     const holder: string = useWatch({ control: form.control, name: 'holder' });
     const errors: FormApi['formState']['errors'] = form.formState.errors;
-    const open: boolean = userOpen || errors.name !== undefined || errors.valueDate !== undefined;
+    const open: boolean = userOpen || hasHiddenError(errors);
     return (
         <div className="flex flex-col gap-3">
             <button
@@ -84,6 +112,7 @@ function MoreOptions({ form, today }: { readonly form: FormApi; readonly today: 
                 {t('form.moreOptions')}
             </button>
             <div id={panelId} hidden={!open} className="flex flex-col gap-4">
+                {isDebtKind(kind) ? <DebtInstallments form={form} /> : null}
                 <Field label={t('form.name')} autoComplete="off" error={errors.name?.message} {...form.register('name')} />
                 <DateControl form={form} today={today} />
                 <HolderSelectField
@@ -111,7 +140,7 @@ export function ItemForm({ state, kind }: { readonly state: ItemFormState; reado
         >
             {state.alertMessage === null ? null : <Alert title={state.alertMessage} />}
             <ValueField form={state.form} kind={kind} />
-            <MoreOptions form={state.form} today={state.today} />
+            <MoreOptions form={state.form} today={state.today} kind={kind} />
             <button
                 type="button"
                 onClick={(): void => {

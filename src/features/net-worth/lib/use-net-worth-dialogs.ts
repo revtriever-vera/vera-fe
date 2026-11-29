@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FINANCING_OF, type NetWorthItem, type NetWorthKind } from '../types';
 
-export type ItemAction = 'update' | 'edit' | 'end' | 'delete';
+export type ItemAction = 'update' | 'confirm' | 'edit' | 'end' | 'delete';
 
 export type NetWorthDialog =
     { readonly type: 'add'; readonly kind: NetWorthKind | null } | { readonly type: ItemAction; readonly item: NetWorthItem };

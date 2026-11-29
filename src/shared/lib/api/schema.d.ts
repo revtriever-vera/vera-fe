@@ -1797,7 +1797,7 @@ export interface paths {
         };
         /**
          * Read the net worth: investments plus informed assets minus informed debts
-         * @description Sums the portfolio total (the same `totalMinor` of `GET /portfolio/overview` with the same holder, 0 when the investments module is off) with the value that counts today of each informed item: the last value informed up to today, none from `endedOn` on. Items are informed in BRL and converted to the base currency by the same dollar rate the portfolio uses. Lists every item of the holder filter, ended ones included, with its last value, date and whether it is stale.
+         * @description Sums the portfolio total (the same `totalMinor` of `GET /portfolio/overview` with the same holder, 0 when the investments module is off) with the value that counts today of each informed item: the last value informed up to today, none from `endedOn` on. Items are informed in BRL and converted to the base currency by the same dollar rate the portfolio uses. Lists every item of the holder filter, ended ones included, with its last value, date and whether it is stale. A debt linked to a recurring series ("Assinaturas e contas") counts by its estimate: the last informed balance times the installments left now over the installments left then, counting the regular charges of the series after the date of the balance, while that balance is at most 365 days old (`estimated`, `estimatedMinor`, `paidInstallmentsSince`). A debt with `installmentMinor` and no link gets up to 3 `suggestedSeries` when the spending module is on.
          */
         get: operations["NetWorthController_overview"];
         put?: never;
@@ -1817,7 +1817,7 @@ export interface paths {
         };
         /**
          * Read the monthly evolution of the net worth
-         * @description One point per month (the opening, day 1) plus today. Investments of a month are the monthly total of `GET /portfolio/evolution`; a month without a portfolio snapshot, or with a snapshot in another currency, is a gap (`investmentsMinor` and `netMinor` null), never zero. Items count on day 1 of each month by the same rule of `GET /net-worth`, converted by the dollar rate up to that day when the base currency is USD. Each point lists the items that started (`added`) or stopped (`ended`) counting since the previous one. `current` is today, with the same numbers of `GET /net-worth` for the whole account. The series is of the whole account: there is no holder filter. Computed on read.
+         * @description One point per month (the opening, day 1) plus today. Investments of a month are the monthly total of `GET /portfolio/evolution`; a month without a portfolio snapshot, or with a snapshot in another currency, is a gap (`investmentsMinor` and `netMinor` null), never zero. Items count on day 1 of each month by the same rule of `GET /net-worth`, converted by the dollar rate up to that day when the base currency is USD. Each point lists the items that started (`added`) or stopped (`ended`) counting since the previous one. A linked debt counts by the same estimate of `GET /net-worth`, with the charges up to day 1 of the month, only while its balance is at most 365 days old today; older points use the informed values. `current` is today, with the same numbers of `GET /net-worth` for the whole account. The series is of the whole account: there is no holder filter. Computed on read.
          */
         get: operations["NetWorthController_history"];
         put?: never;
@@ -1839,7 +1839,7 @@ export interface paths {
         put?: never;
         /**
          * Inform an asset or a debt
-         * @description Creates an item from its type and a value; the date defaults to today in the company time zone and the name is optional. The value is always positive, also for a debt: the side comes from the type. The company holds at most 50 active items.
+         * @description Creates an item from its type and a value; the date defaults to today in the company time zone and the name is optional. The value is always positive, also for a debt: the side comes from the type. The company holds at most 50 active items. A debt also takes `installmentMinor` and `installmentsLeft`.
          */
         post: operations["NetWorthController_create"];
         delete?: never;
@@ -1871,7 +1871,7 @@ export interface paths {
         head?: never;
         /**
          * Edit an item
-         * @description Changes the name, the holder and `endedOn` ("Não tenho mais"). An ended item stops counting from that date on and keeps its history; `endedOn: null` reopens it, within the limit of 50 active items.
+         * @description Changes the name, the holder and `endedOn` ("Não tenho mais"). An ended item stops counting from that date on and keeps its history; `endedOn: null` reopens it, within the limit of 50 active items. A debt also takes `installmentMinor` and `recurringSeriesId` (the series that pays it); linking a suggested series confirms it in "Assinaturas e contas".
          */
         patch: operations["NetWorthController_update"];
         trace?: never;
@@ -1887,7 +1887,7 @@ export interface paths {
         put?: never;
         /**
          * Inform a new value of an item
-         * @description Adds a dated value to the history ("Atualizar"); the date defaults to today. Informing a date that already has a value replaces the value of that day.
+         * @description Adds a dated value to the history ("Atualizar", "Confirmar saldo"); the date defaults to today. Informing a date that already has a value replaces the value of that day. A debt also takes `installmentsLeft`; the count of paid installments restarts from the new value, so the estimate goes away until the next charge.
          */
         post: operations["NetWorthController_addValue"];
         delete?: never;
@@ -11140,15 +11140,21 @@ export interface operations {
                                 chave: string;
                                 /** @description Default label of a system class */
                                 rotulo_padrao?: string;
-                                /** @description Current share, formatted */
-                                atual: string;
+                                /** @description Current share, formatted; null when no holding of the class has a known value */
+                                atual: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
                                 /**
-                                 * @description Against the tolerance band
-                                 * @enum {string}
+                                 * @description Against the tolerance band; null when no holding of the class has a known value
+                                 * @enum {string|null}
                                  */
-                                situacao: "abaixo" | "dentro" | "acima";
+                                situacao: "abaixo" | "dentro" | "acima" | null;
+                                sem_valor?: {
+                                    /** @description Holdings whose value is unknown and left out of the sums */
+                                    ativos: number;
+                                    /** @description Why: no exchange rate, no quote */
+                                    motivos: ("sem_cambio" | "sem_cotacao")[];
+                                };
                             }[];
                             aporte_planejado?: {
                                 /** @description Planned contribution, formatted */
@@ -11159,6 +11165,12 @@ export interface operations {
                                     /** @description Amount, formatted */
                                     valor: string;
                                 }[];
+                            };
+                            sem_valor?: {
+                                /** @description Holdings whose value is unknown and left out of the sums */
+                                ativos: number;
+                                /** @description Why: no exchange rate, no quote */
+                                motivos: ("sem_cambio" | "sem_cotacao")[];
                             };
                         } | {
                             /** @description Month reviewed, YYYY-MM */
@@ -18647,10 +18659,54 @@ export interface operations {
                             side: "asset" | "debt";
                             /** @description Name typed by the person; null when none was given (the screen shows the type) */
                             name: string | null;
-                            /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                            /** @description The value that enters the totals, converted to the base currency (cents): `estimatedMinor` when `estimated` is true, the last informed value otherwise. It counts only while the item has not ended */
                             valueMinor: number;
                             /** @description Last informed value as typed, in BRL cents */
                             nativeValueMinor: number;
+                            /** @description Last informed value as typed, in BRL cents (the same as `nativeValueMinor`) */
+                            informedMinor: number;
+                            /** @description Estimated balance of a linked debt, in BRL cents: `informedMinor × installmentsLeftNow ÷ installmentsLeft`, rounded to the cent. Null without a linked series, without `installmentsLeft`, without a charge since the value, with a broken link or with the last value more than 365 days old */
+                            estimatedMinor: number | null;
+                            /** @description True when `valueMinor` is the estimate; the screen then says "estimado". Exact on SAC, slightly below the real debt on Price */
+                            estimated: boolean;
+                            /** @description Regular charges of the linked series dated after the last informed value; 0 without a link, with a broken link or with the last value more than 365 days old */
+                            paidInstallmentsSince: number;
+                            /** @description Installments left on the date of the last informed value, as informed */
+                            installmentsLeft: number | null;
+                            /** @description `installmentsLeft − paidInstallmentsSince`, never below 0; null when `installmentsLeft` is null */
+                            installmentsLeftNow: number | null;
+                            /** @description Value of one installment, in BRL cents, as informed; null for an asset */
+                            installmentMinor: number | null;
+                            /**
+                             * Format: uuid
+                             * @description Recurring series linked to the debt; null when none
+                             */
+                            recurringSeriesId: string | null;
+                            /** @description True when the linked series was stopped, dismissed or removed: there is no estimate and the informed value counts */
+                            linkBroken: boolean;
+                            /** @description Up to 3 suggested or confirmed recurring series whose value range holds `installmentMinor`, closest typical value first. Only for a debt that can be linked, has `installmentMinor`, has no linked series and is active, in an account with spending on */
+                            suggestedSeries: {
+                                /**
+                                 * Format: uuid
+                                 * @description Recurring series id, to send as `recurringSeriesId`
+                                 */
+                                id: string;
+                                /** @description Name of the series in "Assinaturas e contas" */
+                                name: string;
+                                /**
+                                 * @description `suggested` becomes `confirmed` when linked
+                                 * @enum {string}
+                                 */
+                                status: "suggested" | "confirmed";
+                                /** @description Cadence of the series: `weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `semiannual` or `annual` */
+                                cadence: string;
+                                /** @description Typical charge of the series, positive, in BRL cents */
+                                typicalAmountMinor: number;
+                                /** @description Lowest charge kept in the series, in BRL cents */
+                                minAmountMinor: number;
+                                /** @description Highest charge kept in the series, in BRL cents */
+                                maxAmountMinor: number;
+                            }[];
                             /** @description Date of the last informed value, YYYY-MM-DD */
                             valueDate: string;
                             /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
@@ -18962,6 +19018,10 @@ export interface operations {
                      * @description Holder of the item: id of an active person of the account; null is the whole account ("Conta toda")
                      */
                     holderUserId?: string | null;
+                    /** @description Value of one installment of a debt, in BRL cents. Used to suggest the recurring series that pays it. Null clears it. An asset answers 422 (net_worth.installments_not_allowed) */
+                    installmentMinor?: number | null;
+                    /** @description How many installments of the debt were left on the date of this value, 1 to 1200. With a linked series it makes the estimate; null or absent means unknown. An asset answers 422 (net_worth.installments_not_allowed) */
+                    installmentsLeft?: number | null;
                 };
             };
         };
@@ -18987,10 +19047,54 @@ export interface operations {
                         side: "asset" | "debt";
                         /** @description Name typed by the person; null when none was given (the screen shows the type) */
                         name: string | null;
-                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        /** @description The value that enters the totals, converted to the base currency (cents): `estimatedMinor` when `estimated` is true, the last informed value otherwise. It counts only while the item has not ended */
                         valueMinor: number;
                         /** @description Last informed value as typed, in BRL cents */
                         nativeValueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents (the same as `nativeValueMinor`) */
+                        informedMinor: number;
+                        /** @description Estimated balance of a linked debt, in BRL cents: `informedMinor × installmentsLeftNow ÷ installmentsLeft`, rounded to the cent. Null without a linked series, without `installmentsLeft`, without a charge since the value, with a broken link or with the last value more than 365 days old */
+                        estimatedMinor: number | null;
+                        /** @description True when `valueMinor` is the estimate; the screen then says "estimado". Exact on SAC, slightly below the real debt on Price */
+                        estimated: boolean;
+                        /** @description Regular charges of the linked series dated after the last informed value; 0 without a link, with a broken link or with the last value more than 365 days old */
+                        paidInstallmentsSince: number;
+                        /** @description Installments left on the date of the last informed value, as informed */
+                        installmentsLeft: number | null;
+                        /** @description `installmentsLeft − paidInstallmentsSince`, never below 0; null when `installmentsLeft` is null */
+                        installmentsLeftNow: number | null;
+                        /** @description Value of one installment, in BRL cents, as informed; null for an asset */
+                        installmentMinor: number | null;
+                        /**
+                         * Format: uuid
+                         * @description Recurring series linked to the debt; null when none
+                         */
+                        recurringSeriesId: string | null;
+                        /** @description True when the linked series was stopped, dismissed or removed: there is no estimate and the informed value counts */
+                        linkBroken: boolean;
+                        /** @description Up to 3 suggested or confirmed recurring series whose value range holds `installmentMinor`, closest typical value first. Only for a debt that can be linked, has `installmentMinor`, has no linked series and is active, in an account with spending on */
+                        suggestedSeries: {
+                            /**
+                             * Format: uuid
+                             * @description Recurring series id, to send as `recurringSeriesId`
+                             */
+                            id: string;
+                            /** @description Name of the series in "Assinaturas e contas" */
+                            name: string;
+                            /**
+                             * @description `suggested` becomes `confirmed` when linked
+                             * @enum {string}
+                             */
+                            status: "suggested" | "confirmed";
+                            /** @description Cadence of the series: `weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `semiannual` or `annual` */
+                            cadence: string;
+                            /** @description Typical charge of the series, positive, in BRL cents */
+                            typicalAmountMinor: number;
+                            /** @description Lowest charge kept in the series, in BRL cents */
+                            minAmountMinor: number;
+                            /** @description Highest charge kept in the series, in BRL cents */
+                            maxAmountMinor: number;
+                        }[];
                         /** @description Date of the last informed value, YYYY-MM-DD */
                         valueDate: string;
                         /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
@@ -19008,6 +19112,8 @@ export interface operations {
                             valueDate: string;
                             /** @description Value as informed, in BRL cents */
                             valueMinor: number;
+                            /** @description Installments left on that date, as informed; null when not informed */
+                            installmentsLeft: number | null;
                         }[];
                     };
                 };
@@ -19084,7 +19190,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field), the limit of active items was reached (net_worth.limit_reached, meta.limit) or the holder is not a person of the account (members.invalid_holder) */
+            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field), the limit of active items was reached (net_worth.limit_reached, meta.limit), the holder is not a person of the account (members.invalid_holder) or installment fields on an asset, or `recurringSeriesId` on `card_installments` (net_worth.installments_not_allowed, meta.field) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -19143,10 +19249,54 @@ export interface operations {
                         side: "asset" | "debt";
                         /** @description Name typed by the person; null when none was given (the screen shows the type) */
                         name: string | null;
-                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        /** @description The value that enters the totals, converted to the base currency (cents): `estimatedMinor` when `estimated` is true, the last informed value otherwise. It counts only while the item has not ended */
                         valueMinor: number;
                         /** @description Last informed value as typed, in BRL cents */
                         nativeValueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents (the same as `nativeValueMinor`) */
+                        informedMinor: number;
+                        /** @description Estimated balance of a linked debt, in BRL cents: `informedMinor × installmentsLeftNow ÷ installmentsLeft`, rounded to the cent. Null without a linked series, without `installmentsLeft`, without a charge since the value, with a broken link or with the last value more than 365 days old */
+                        estimatedMinor: number | null;
+                        /** @description True when `valueMinor` is the estimate; the screen then says "estimado". Exact on SAC, slightly below the real debt on Price */
+                        estimated: boolean;
+                        /** @description Regular charges of the linked series dated after the last informed value; 0 without a link, with a broken link or with the last value more than 365 days old */
+                        paidInstallmentsSince: number;
+                        /** @description Installments left on the date of the last informed value, as informed */
+                        installmentsLeft: number | null;
+                        /** @description `installmentsLeft − paidInstallmentsSince`, never below 0; null when `installmentsLeft` is null */
+                        installmentsLeftNow: number | null;
+                        /** @description Value of one installment, in BRL cents, as informed; null for an asset */
+                        installmentMinor: number | null;
+                        /**
+                         * Format: uuid
+                         * @description Recurring series linked to the debt; null when none
+                         */
+                        recurringSeriesId: string | null;
+                        /** @description True when the linked series was stopped, dismissed or removed: there is no estimate and the informed value counts */
+                        linkBroken: boolean;
+                        /** @description Up to 3 suggested or confirmed recurring series whose value range holds `installmentMinor`, closest typical value first. Only for a debt that can be linked, has `installmentMinor`, has no linked series and is active, in an account with spending on */
+                        suggestedSeries: {
+                            /**
+                             * Format: uuid
+                             * @description Recurring series id, to send as `recurringSeriesId`
+                             */
+                            id: string;
+                            /** @description Name of the series in "Assinaturas e contas" */
+                            name: string;
+                            /**
+                             * @description `suggested` becomes `confirmed` when linked
+                             * @enum {string}
+                             */
+                            status: "suggested" | "confirmed";
+                            /** @description Cadence of the series: `weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `semiannual` or `annual` */
+                            cadence: string;
+                            /** @description Typical charge of the series, positive, in BRL cents */
+                            typicalAmountMinor: number;
+                            /** @description Lowest charge kept in the series, in BRL cents */
+                            minAmountMinor: number;
+                            /** @description Highest charge kept in the series, in BRL cents */
+                            maxAmountMinor: number;
+                        }[];
                         /** @description Date of the last informed value, YYYY-MM-DD */
                         valueDate: string;
                         /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
@@ -19164,6 +19314,8 @@ export interface operations {
                             valueDate: string;
                             /** @description Value as informed, in BRL cents */
                             valueMinor: number;
+                            /** @description Installments left on that date, as informed; null when not informed */
+                            installmentsLeft: number | null;
                         }[];
                     };
                 };
@@ -19381,6 +19533,13 @@ export interface operations {
                     holderUserId?: string | null;
                     /** @description "Não tenho mais": from this date on (inclusive) the item no longer counts and stays in the history. Null reopens it. A date after today answers 422 */
                     endedOn?: string | null;
+                    /** @description Value of one installment of a debt, in BRL cents. Used to suggest the recurring series that pays it. Null clears it. An asset answers 422 (net_worth.installments_not_allowed) */
+                    installmentMinor?: number | null;
+                    /**
+                     * Format: uuid
+                     * @description Recurring series ("Assinaturas e contas") that pays the debt; null unlinks. A suggested series becomes confirmed. A series of another company, dismissed, stopped or already linked to another debt answers 422 (net_worth.series_not_linkable, meta.reason); an asset or `card_installments` answers 422 (net_worth.installments_not_allowed)
+                     */
+                    recurringSeriesId?: string | null;
                 };
             };
         };
@@ -19406,10 +19565,54 @@ export interface operations {
                         side: "asset" | "debt";
                         /** @description Name typed by the person; null when none was given (the screen shows the type) */
                         name: string | null;
-                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        /** @description The value that enters the totals, converted to the base currency (cents): `estimatedMinor` when `estimated` is true, the last informed value otherwise. It counts only while the item has not ended */
                         valueMinor: number;
                         /** @description Last informed value as typed, in BRL cents */
                         nativeValueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents (the same as `nativeValueMinor`) */
+                        informedMinor: number;
+                        /** @description Estimated balance of a linked debt, in BRL cents: `informedMinor × installmentsLeftNow ÷ installmentsLeft`, rounded to the cent. Null without a linked series, without `installmentsLeft`, without a charge since the value, with a broken link or with the last value more than 365 days old */
+                        estimatedMinor: number | null;
+                        /** @description True when `valueMinor` is the estimate; the screen then says "estimado". Exact on SAC, slightly below the real debt on Price */
+                        estimated: boolean;
+                        /** @description Regular charges of the linked series dated after the last informed value; 0 without a link, with a broken link or with the last value more than 365 days old */
+                        paidInstallmentsSince: number;
+                        /** @description Installments left on the date of the last informed value, as informed */
+                        installmentsLeft: number | null;
+                        /** @description `installmentsLeft − paidInstallmentsSince`, never below 0; null when `installmentsLeft` is null */
+                        installmentsLeftNow: number | null;
+                        /** @description Value of one installment, in BRL cents, as informed; null for an asset */
+                        installmentMinor: number | null;
+                        /**
+                         * Format: uuid
+                         * @description Recurring series linked to the debt; null when none
+                         */
+                        recurringSeriesId: string | null;
+                        /** @description True when the linked series was stopped, dismissed or removed: there is no estimate and the informed value counts */
+                        linkBroken: boolean;
+                        /** @description Up to 3 suggested or confirmed recurring series whose value range holds `installmentMinor`, closest typical value first. Only for a debt that can be linked, has `installmentMinor`, has no linked series and is active, in an account with spending on */
+                        suggestedSeries: {
+                            /**
+                             * Format: uuid
+                             * @description Recurring series id, to send as `recurringSeriesId`
+                             */
+                            id: string;
+                            /** @description Name of the series in "Assinaturas e contas" */
+                            name: string;
+                            /**
+                             * @description `suggested` becomes `confirmed` when linked
+                             * @enum {string}
+                             */
+                            status: "suggested" | "confirmed";
+                            /** @description Cadence of the series: `weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `semiannual` or `annual` */
+                            cadence: string;
+                            /** @description Typical charge of the series, positive, in BRL cents */
+                            typicalAmountMinor: number;
+                            /** @description Lowest charge kept in the series, in BRL cents */
+                            minAmountMinor: number;
+                            /** @description Highest charge kept in the series, in BRL cents */
+                            maxAmountMinor: number;
+                        }[];
                         /** @description Date of the last informed value, YYYY-MM-DD */
                         valueDate: string;
                         /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
@@ -19427,6 +19630,8 @@ export interface operations {
                             valueDate: string;
                             /** @description Value as informed, in BRL cents */
                             valueMinor: number;
+                            /** @description Installments left on that date, as informed; null when not informed */
+                            installmentsLeft: number | null;
                         }[];
                     };
                 };
@@ -19527,7 +19732,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description `endedOn` is after today (net_worth.date_in_future), reopening passes the limit (net_worth.limit_reached) or the holder is not a person of the account (members.invalid_holder) */
+            /** @description `endedOn` is after today (net_worth.date_in_future), reopening passes the limit (net_worth.limit_reached), the holder is not a person of the account (members.invalid_holder), installment fields on an asset, or `recurringSeriesId` on `card_installments` (net_worth.installments_not_allowed, meta.field), or the series does not exist in this company, was dismissed or stopped, or already pays another debt (net_worth.series_not_linkable, meta.reason: `not_found`, `dismissed`, `stopped`, `already_linked`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -19570,6 +19775,8 @@ export interface operations {
                     valueMinor: number;
                     /** @description Date of the value, YYYY-MM-DD. Defaults to today in the company time zone; a date after today answers 422 */
                     valueDate?: string;
+                    /** @description How many installments of the debt were left on the date of this value, 1 to 1200. With a linked series it makes the estimate; null or absent means unknown. An asset answers 422 (net_worth.installments_not_allowed) */
+                    installmentsLeft?: number | null;
                 };
             };
         };
@@ -19595,10 +19802,54 @@ export interface operations {
                         side: "asset" | "debt";
                         /** @description Name typed by the person; null when none was given (the screen shows the type) */
                         name: string | null;
-                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        /** @description The value that enters the totals, converted to the base currency (cents): `estimatedMinor` when `estimated` is true, the last informed value otherwise. It counts only while the item has not ended */
                         valueMinor: number;
                         /** @description Last informed value as typed, in BRL cents */
                         nativeValueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents (the same as `nativeValueMinor`) */
+                        informedMinor: number;
+                        /** @description Estimated balance of a linked debt, in BRL cents: `informedMinor × installmentsLeftNow ÷ installmentsLeft`, rounded to the cent. Null without a linked series, without `installmentsLeft`, without a charge since the value, with a broken link or with the last value more than 365 days old */
+                        estimatedMinor: number | null;
+                        /** @description True when `valueMinor` is the estimate; the screen then says "estimado". Exact on SAC, slightly below the real debt on Price */
+                        estimated: boolean;
+                        /** @description Regular charges of the linked series dated after the last informed value; 0 without a link, with a broken link or with the last value more than 365 days old */
+                        paidInstallmentsSince: number;
+                        /** @description Installments left on the date of the last informed value, as informed */
+                        installmentsLeft: number | null;
+                        /** @description `installmentsLeft − paidInstallmentsSince`, never below 0; null when `installmentsLeft` is null */
+                        installmentsLeftNow: number | null;
+                        /** @description Value of one installment, in BRL cents, as informed; null for an asset */
+                        installmentMinor: number | null;
+                        /**
+                         * Format: uuid
+                         * @description Recurring series linked to the debt; null when none
+                         */
+                        recurringSeriesId: string | null;
+                        /** @description True when the linked series was stopped, dismissed or removed: there is no estimate and the informed value counts */
+                        linkBroken: boolean;
+                        /** @description Up to 3 suggested or confirmed recurring series whose value range holds `installmentMinor`, closest typical value first. Only for a debt that can be linked, has `installmentMinor`, has no linked series and is active, in an account with spending on */
+                        suggestedSeries: {
+                            /**
+                             * Format: uuid
+                             * @description Recurring series id, to send as `recurringSeriesId`
+                             */
+                            id: string;
+                            /** @description Name of the series in "Assinaturas e contas" */
+                            name: string;
+                            /**
+                             * @description `suggested` becomes `confirmed` when linked
+                             * @enum {string}
+                             */
+                            status: "suggested" | "confirmed";
+                            /** @description Cadence of the series: `weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `semiannual` or `annual` */
+                            cadence: string;
+                            /** @description Typical charge of the series, positive, in BRL cents */
+                            typicalAmountMinor: number;
+                            /** @description Lowest charge kept in the series, in BRL cents */
+                            minAmountMinor: number;
+                            /** @description Highest charge kept in the series, in BRL cents */
+                            maxAmountMinor: number;
+                        }[];
                         /** @description Date of the last informed value, YYYY-MM-DD */
                         valueDate: string;
                         /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
@@ -19616,6 +19867,8 @@ export interface operations {
                             valueDate: string;
                             /** @description Value as informed, in BRL cents */
                             valueMinor: number;
+                            /** @description Installments left on that date, as informed; null when not informed */
+                            installmentsLeft: number | null;
                         }[];
                     };
                 };
@@ -19716,7 +19969,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field) */
+            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field) or installment fields on an asset, or `recurringSeriesId` on `card_installments` (net_worth.installments_not_allowed, meta.field) */
             422: {
                 headers: {
                     [name: string]: unknown;

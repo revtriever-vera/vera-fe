@@ -3,7 +3,8 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { netWorthErrorMessage } from './net-worth-error-message';
 
-export type SuccessToastKey = 'toasts.created' | 'toasts.updated' | 'toasts.edited' | 'toasts.ended' | 'toasts.deleted';
+export type SuccessToastKey =
+    'toasts.created' | 'toasts.updated' | 'toasts.confirmed' | 'toasts.edited' | 'toasts.linked' | 'toasts.ended' | 'toasts.deleted';
 
 export interface SubmitAlert {
     readonly alertMessage: string | null;

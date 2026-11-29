@@ -30,7 +30,15 @@
     "update": "Update",
     "updateNamed": "Update {{name}}",
     "menu": "Actions for {{name}}",
-    "wholeAccount": "Whole account"
+    "wholeAccount": "Whole account",
+    "estimated": "estimated",
+    "paidSince_one": "{{count}} installment paid since {{date}} · {{left}} left",
+    "paidSince_other": "{{count}} installments paid since {{date}} · {{left}} left",
+    "confirm": "Confirm balance",
+    "confirmNamed": "Confirm balance of {{name}}",
+    "linkBroken": "The linked bill no longer exists",
+    "pickOther": "Choose another",
+    "pickOtherNamed": "Choose another bill for {{name}}"
   },
   "menu": {
     "update": "Update value",
@@ -38,6 +46,23 @@
     "end": "I no longer have it",
     "reopen": "Count it again",
     "delete": "Delete"
+  },
+  "suggestion": {
+    "question": "I found a bill of <amount/> {{cadence}} in your spending: {{name}}. Is it the installment of this debt?",
+    "link": "Yes, link it",
+    "linkNamed": "Yes, link {{series}} to {{name}}",
+    "dismiss": "No",
+    "dismissNamed": "No, {{series}} is not the installment of {{name}}"
+  },
+  "cadence": {
+    "weekly": "every week",
+    "biweekly": "every two weeks",
+    "monthly": "every month",
+    "bimonthly": "every two months",
+    "quarterly": "every three months",
+    "semiannual": "every six months",
+    "annual": "every year",
+    "regular": "regularly"
   },
   "kinds": {
     "fgts": "FGTS",
@@ -101,6 +126,16 @@
     "deleteTitle": "Delete {{name}}?",
     "deleteDescription": "The item and its whole value history are deleted and cannot be recovered. To keep the history, use “I no longer have it”.",
     "deleteConfirm": "Delete item",
+    "installmentMinor": "Installment amount",
+    "installmentsLeft": "Installments left",
+    "series": "Bill that pays this debt",
+    "seriesNone": "None",
+    "seriesOption": "{{name}}, {{amount}} {{cadence}}",
+    "seriesHint": "The bills in Subscriptions and bills. With a linked bill, Vera estimates the balance after each installment paid.",
+    "seriesLoadError": "Could not load the bills from Subscriptions and bills.",
+    "confirmTitle": "Confirm balance of {{name}}",
+    "confirmValue": "Balance owed today",
+    "confirmHint": "Estimated from the installments paid. Confirm the balance in your bank app when you can.",
     "errors": {
       "valueRequired": "Enter a value greater than zero.",
       "nameTooLong": "Use up to {{max}} characters.",
@@ -111,7 +146,13 @@
       "valueNotPositive": "Enter a value greater than zero.",
       "limitReached": "The account already has the maximum number of active items. End or delete one to add another.",
       "itemNotFound": "This item no longer exists. Refresh the page.",
-      "invalidHolder": "This person is no longer in the account. Pick someone else."
+      "invalidHolder": "This person is no longer in the account. Pick someone else.",
+      "installmentPositive": "Enter an amount above zero or leave it blank.",
+      "installmentsLeftRange": "Use a number from {{min}} to {{max}}.",
+      "installmentsNotAllowed": "This type does not take installments or a linked bill.",
+      "seriesNotFound": "This bill no longer exists in Subscriptions and bills. Choose another.",
+      "seriesEnded": "This bill was dismissed or stopped in Subscriptions and bills. Choose another.",
+      "seriesAlreadyLinked": "This bill already pays another debt. Choose another."
     }
   },
   "toasts": {
@@ -120,7 +161,9 @@
     "edited": "Changes saved.",
     "ended": "Item removed from the sum.",
     "reopened": "Item back in the sum.",
-    "deleted": "Item deleted."
+    "deleted": "Item deleted.",
+    "linked": "Bill linked to the debt.",
+    "confirmed": "Balance confirmed."
   },
   "evolution": {
     "title": "Over time",

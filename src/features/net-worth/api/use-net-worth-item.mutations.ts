@@ -40,11 +40,16 @@ export function useAddNetWorthValue(): UseMutationResult<NetWorthItemDetail, Api
 }
 
 export function useUpdateNetWorthItem(): UseMutationResult<NetWorthItemDetail, ApiError, UpdateNetWorthItemInput> {
+    const queryClient: QueryClient = useQueryClient();
     const refresh: () => Promise<void> = useRefreshNetWorth();
     return useMutation({
         mutationFn: async ({ id, body }: UpdateNetWorthItemInput): Promise<NetWorthItemDetail> =>
             unwrap(await apiClient.PATCH('/net-worth/items/{id}', { params: { path: { id } }, body })),
-        onSuccess: refresh
+        onSuccess: async (_data: NetWorthItemDetail, { body }: UpdateNetWorthItemInput): Promise<void> => {
+            const linked: Promise<void> | null =
+                body.recurringSeriesId === undefined ? null : queryClient.invalidateQueries({ queryKey: netWorthKeys.recurring });
+            await Promise.all([refresh(), linked]);
+        }
     });
 }
 

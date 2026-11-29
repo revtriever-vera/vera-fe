@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDate, formatDayMonthNumeric, formatIsoDate, formatMonthName, formatMonthYear, isSameLocalDay } from './date';
+import {
+    formatClock,
+    formatDate,
+    formatDayMonthNumeric,
+    formatIsoDate,
+    formatIsoDayMonth,
+    formatMonthName,
+    formatMonthYear,
+    isSameLocalDay
+} from './date';
 
 const SAME_INSTANT: Date = new Date('2026-01-15T14:30:00Z');
 
@@ -23,6 +32,13 @@ describe('formatIsoDate', () => {
         expect(formatIsoDate('2028-03-10', 'pt-BR')).toBe('10/03/2028');
         expect(formatIsoDate('2028-03-10', 'en')).toBe('03/10/2028');
         expect(formatIsoDate('2028-03-10T23:59:59Z', 'pt-BR')).toBe('10/03/2028');
+    });
+});
+
+describe('formatIsoDayMonth', () => {
+    it('escreve o dia e o mês da data civil, no idioma pedido', () => {
+        expect(formatIsoDayMonth('2026-08-10', 'pt-BR')).toBe('10/08');
+        expect(formatIsoDayMonth('2026-08-10', 'en')).toBe('08/10');
     });
 });
 
