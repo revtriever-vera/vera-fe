@@ -1,12 +1,14 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import { Flag, List, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { Flag, List, Mail, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
 export type NavLabelKey = keyof typeof ptBRCommon;
 
-export type NavBadge = 'spendingUncategorized' | 'recurringReview';
+export type NavBadge = 'spendingUncategorized' | 'recurringReview' | 'spendingInbox';
+
+export type NavAvailability = 'spendingInbox';
 
 export interface NavItem {
     readonly id: string;
@@ -16,6 +18,7 @@ export interface NavItem {
     readonly group?: NavGroup;
     readonly badge?: NavBadge;
     readonly exact?: boolean;
+    readonly availability?: NavAvailability;
 }
 
 export const APP_NAV_ITEMS: readonly NavItem[] = [
@@ -32,6 +35,15 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         icon: List,
         group: 'spending',
         badge: 'spendingUncategorized'
+    },
+    {
+        id: 'spending-inbox',
+        to: '/spending/inbox',
+        labelKey: 'navSpendingInbox',
+        icon: Mail,
+        group: 'spending',
+        badge: 'spendingInbox',
+        availability: 'spendingInbox'
     },
     {
         id: 'spending-recurring',
@@ -54,4 +66,8 @@ export function activeNavId(pathname: string, items: readonly NavItem[]): string
 
 export function navItemsFor(items: readonly NavItem[], modules: AccountModules): readonly NavItem[] {
     return items.filter((item: NavItem): boolean => item.group === undefined || modules[item.group]);
+}
+
+export function availableNavItems(items: readonly NavItem[], available: Readonly<Record<NavAvailability, boolean>>): readonly NavItem[] {
+    return items.filter((item: NavItem): boolean => item.availability === undefined || available[item.availability]);
 }

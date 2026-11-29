@@ -9,6 +9,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { ImportCard } from '../../imports/components/import-card';
 import { ImportStatementHost } from '../../imports/components/import-statement-host';
+import { InboxShortcutCard } from '../../inbox/components/inbox-shortcut-card';
 import type { ConnectionsResponse } from '../../types';
 import { useConnections, type ConnectionsState } from '../api/use-connections.query';
 import { ConnectionList } from '../components/connection-list';
@@ -62,6 +63,17 @@ function OwnerCredentials({ isOwner, credentials, editing, onEditingChange }: Ow
     return <CredentialsCard credentials={credentials} editing={editing} onEditingChange={onEditingChange} />;
 }
 
+function OtherSources(): ReactElement {
+    return (
+        <>
+            <InboxShortcutCard />
+            <RoleGate min="editor">
+                <ImportCard />
+            </RoleGate>
+        </>
+    );
+}
+
 function ConnectionsContent({ data, state, companyId, isOwner }: ContentProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const configured: boolean = data.credentials.configured;
@@ -94,9 +106,7 @@ function ConnectionsContent({ data, state, companyId, isOwner }: ContentProps): 
                             setEditing('rotate');
                         }}
                     />
-                    <RoleGate min="editor">
-                        <ImportCard />
-                    </RoleGate>
+                    <OtherSources />
                 </div>
             </div>
         </div>

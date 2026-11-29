@@ -44,6 +44,7 @@ import { Route as AuthAppSettingsTabRouteImport } from './routes/_auth/_app/sett
 import { Route as AuthAppSpendingIndexRouteImport } from './routes/_auth/_app/spending.index'
 import { Route as AuthAppSpendingConnectionsRouteImport } from './routes/_auth/_app/spending.connections'
 import { Route as AuthAppSpendingCutsRouteImport } from './routes/_auth/_app/spending.cuts'
+import { Route as AuthAppSpendingInboxRouteImport } from './routes/_auth/_app/spending.inbox'
 import { Route as AuthAppSpendingRecurringRouteImport } from './routes/_auth/_app/spending.recurring'
 import { Route as AuthAppSpendingRulesRouteImport } from './routes/_auth/_app/spending.rules'
 import { Route as AuthAppSpendingTransactionsRouteImport } from './routes/_auth/_app/spending.transactions'
@@ -224,6 +225,11 @@ const AuthAppSpendingCutsRoute = AuthAppSpendingCutsRouteImport.update({
   path: '/cuts',
   getParentRoute: () => AuthAppSpendingRoute,
 } as any)
+const AuthAppSpendingInboxRoute = AuthAppSpendingInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AuthAppSpendingRoute,
+} as any)
 const AuthAppSpendingRecurringRoute =
   AuthAppSpendingRecurringRouteImport.update({
     id: '/recurring',
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/settings/$tab': typeof AuthAppSettingsTabRoute
   '/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/spending/cuts': typeof AuthAppSpendingCutsRoute
+  '/spending/inbox': typeof AuthAppSpendingInboxRoute
   '/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/spending/rules': typeof AuthAppSpendingRulesRoute
   '/spending/transactions': typeof AuthAppSpendingTransactionsRoute
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/settings/$tab': typeof AuthAppSettingsTabRoute
   '/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/spending/cuts': typeof AuthAppSpendingCutsRoute
+  '/spending/inbox': typeof AuthAppSpendingInboxRoute
   '/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/spending/rules': typeof AuthAppSpendingRulesRoute
   '/spending/transactions': typeof AuthAppSpendingTransactionsRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/_auth/_app/settings/$tab': typeof AuthAppSettingsTabRoute
   '/_auth/_app/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/_auth/_app/spending/cuts': typeof AuthAppSpendingCutsRoute
+  '/_auth/_app/spending/inbox': typeof AuthAppSpendingInboxRoute
   '/_auth/_app/spending/recurring': typeof AuthAppSpendingRecurringRoute
   '/_auth/_app/spending/rules': typeof AuthAppSpendingRulesRoute
   '/_auth/_app/spending/transactions': typeof AuthAppSpendingTransactionsRoute
@@ -395,6 +404,7 @@ export interface FileRouteTypes {
     | '/settings/$tab'
     | '/spending/connections'
     | '/spending/cuts'
+    | '/spending/inbox'
     | '/spending/recurring'
     | '/spending/rules'
     | '/spending/transactions'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/settings/$tab'
     | '/spending/connections'
     | '/spending/cuts'
+    | '/spending/inbox'
     | '/spending/recurring'
     | '/spending/rules'
     | '/spending/transactions'
@@ -471,6 +482,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/settings/$tab'
     | '/_auth/_app/spending/connections'
     | '/_auth/_app/spending/cuts'
+    | '/_auth/_app/spending/inbox'
     | '/_auth/_app/spending/recurring'
     | '/_auth/_app/spending/rules'
     | '/_auth/_app/spending/transactions'
@@ -738,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppSpendingCutsRouteImport
       parentRoute: typeof AuthAppSpendingRoute
     }
+    '/_auth/_app/spending/inbox': {
+      id: '/_auth/_app/spending/inbox'
+      path: '/inbox'
+      fullPath: '/spending/inbox'
+      preLoaderRoute: typeof AuthAppSpendingInboxRouteImport
+      parentRoute: typeof AuthAppSpendingRoute
+    }
     '/_auth/_app/spending/recurring': {
       id: '/_auth/_app/spending/recurring'
       path: '/recurring'
@@ -815,6 +834,7 @@ const AuthAppSettingsRouteWithChildren = AuthAppSettingsRoute._addFileChildren(
 interface AuthAppSpendingRouteChildren {
   AuthAppSpendingConnectionsRoute: typeof AuthAppSpendingConnectionsRoute
   AuthAppSpendingCutsRoute: typeof AuthAppSpendingCutsRoute
+  AuthAppSpendingInboxRoute: typeof AuthAppSpendingInboxRoute
   AuthAppSpendingRecurringRoute: typeof AuthAppSpendingRecurringRoute
   AuthAppSpendingRulesRoute: typeof AuthAppSpendingRulesRoute
   AuthAppSpendingTransactionsRoute: typeof AuthAppSpendingTransactionsRoute
@@ -824,6 +844,7 @@ interface AuthAppSpendingRouteChildren {
 const AuthAppSpendingRouteChildren: AuthAppSpendingRouteChildren = {
   AuthAppSpendingConnectionsRoute: AuthAppSpendingConnectionsRoute,
   AuthAppSpendingCutsRoute: AuthAppSpendingCutsRoute,
+  AuthAppSpendingInboxRoute: AuthAppSpendingInboxRoute,
   AuthAppSpendingRecurringRoute: AuthAppSpendingRecurringRoute,
   AuthAppSpendingRulesRoute: AuthAppSpendingRulesRoute,
   AuthAppSpendingTransactionsRoute: AuthAppSpendingTransactionsRoute,

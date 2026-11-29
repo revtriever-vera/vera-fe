@@ -52,6 +52,8 @@ import ptBRSpendingCuts from './resources/pt-BR/spendingCuts.json';
 import enSpendingCuts from './resources/en/spendingCuts.json';
 import ptBRSpendingConnections from './resources/pt-BR/spendingConnections.json';
 import enSpendingConnections from './resources/en/spendingConnections.json';
+import ptBRSpendingInbox from './resources/pt-BR/spendingInbox.json';
+import enSpendingInbox from './resources/en/spendingInbox.json';
 import ptBRSpendingImports from './resources/pt-BR/spendingImports.json';
 import enSpendingImports from './resources/en/spendingImports.json';
 import ptBRSpendingRules from './resources/pt-BR/spendingRules.json';
@@ -98,6 +100,7 @@ type LocaleResources = {
     readonly spendingTransactions: typeof ptBRSpendingTransactions;
     readonly spendingCuts: typeof ptBRSpendingCuts;
     readonly spendingConnections: typeof ptBRSpendingConnections;
+    readonly spendingInbox: typeof ptBRSpendingInbox;
     readonly spendingImports: typeof ptBRSpendingImports;
     readonly spendingRules: typeof ptBRSpendingRules;
     readonly settings: typeof ptBRSettings;
@@ -135,6 +138,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         spendingTransactions: ptBRSpendingTransactions,
         spendingCuts: ptBRSpendingCuts,
         spendingConnections: ptBRSpendingConnections,
+        spendingInbox: ptBRSpendingInbox,
         spendingImports: ptBRSpendingImports,
         spendingRules: ptBRSpendingRules,
         settings: ptBRSettings,
@@ -170,6 +174,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         spendingTransactions: enSpendingTransactions,
         spendingCuts: enSpendingCuts,
         spendingConnections: enSpendingConnections,
+        spendingInbox: enSpendingInbox,
         spendingImports: enSpendingImports,
         spendingRules: enSpendingRules,
         settings: enSettings,
@@ -216,6 +221,7 @@ void i18next.use(initReactI18next).init({
         'spendingTransactions',
         'spendingCuts',
         'spendingConnections',
+        'spendingInbox',
         'spendingImports',
         'spendingRules',
         'settings',

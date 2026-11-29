@@ -24,6 +24,7 @@ import type ptBRSpendingSummary from './shared/lib/i18n/resources/pt-BR/spending
 import type ptBRSpendingTransactions from './shared/lib/i18n/resources/pt-BR/spendingTransactions.json';
 import type ptBRSpendingCuts from './shared/lib/i18n/resources/pt-BR/spendingCuts.json';
 import type ptBRSpendingConnections from './shared/lib/i18n/resources/pt-BR/spendingConnections.json';
+import type ptBRSpendingInbox from './shared/lib/i18n/resources/pt-BR/spendingInbox.json';
 import type ptBRSpendingImports from './shared/lib/i18n/resources/pt-BR/spendingImports.json';
 import type ptBRSpendingRules from './shared/lib/i18n/resources/pt-BR/spendingRules.json';
 import type ptBRSettings from './shared/lib/i18n/resources/pt-BR/settings.json';
@@ -63,6 +64,7 @@ declare module 'i18next' {
             spendingTransactions: typeof ptBRSpendingTransactions;
             spendingCuts: typeof ptBRSpendingCuts;
             spendingConnections: typeof ptBRSpendingConnections;
+            spendingInbox: typeof ptBRSpendingInbox;
             spendingImports: typeof ptBRSpendingImports;
             spendingRules: typeof ptBRSpendingRules;
             settings: typeof ptBRSettings;

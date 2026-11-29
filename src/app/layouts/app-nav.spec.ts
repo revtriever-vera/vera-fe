@@ -1,6 +1,6 @@
 import { PieChart } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { activeNavId, APP_NAV_ITEMS, navItemsFor, type NavItem } from './app-nav';
+import { activeNavId, APP_NAV_ITEMS, availableNavItems, navItemsFor, type NavItem } from './app-nav';
 
 const ITEMS: readonly NavItem[] = [
     { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart },
@@ -30,18 +30,20 @@ describe('APP_NAV_ITEMS', () => {
 describe('grupo Gastos', () => {
     const spending: readonly NavItem[] = APP_NAV_ITEMS.filter((item: NavItem): boolean => item.group === 'spending');
 
-    it('tem os quatro itens, na ordem do menu, sem Conexões', () => {
+    it('tem os cinco itens, na ordem do menu, sem Conexões', () => {
         expect(spending.map((item: NavItem): string => item.to)).toEqual([
             '/spending',
             '/spending/transactions',
+            '/spending/inbox',
             '/spending/recurring',
             '/spending/cuts'
         ]);
     });
 
-    it('Transações e Assinaturas e contas carregam contador', () => {
+    it('Transações, Extrato por e-mail e Assinaturas e contas carregam contador', () => {
         expect(spending.filter((item: NavItem): boolean => item.badge !== undefined).map((item: NavItem): string => item.id)).toEqual([
             'spending-transactions',
+            'spending-inbox',
             'spending-recurring'
         ]);
     });
@@ -50,6 +52,7 @@ describe('grupo Gastos', () => {
         expect(activeNavId('/spending', APP_NAV_ITEMS)).toBe('spending-summary');
         expect(activeNavId('/spending/transactions', APP_NAV_ITEMS)).toBe('spending-transactions');
         expect(activeNavId('/spending/recurring', APP_NAV_ITEMS)).toBe('spending-recurring');
+        expect(activeNavId('/spending/inbox', APP_NAV_ITEMS)).toBe('spending-inbox');
         expect(activeNavId('/spending/connections', APP_NAV_ITEMS)).toBeNull();
         expect(activeNavId('/spending/rules', APP_NAV_ITEMS)).toBeNull();
     });
@@ -72,9 +75,9 @@ describe('grupo Carteira', () => {
         expect(activeNavId('/portfolio/goals', APP_NAV_ITEMS)).toBe('portfolio-goals');
     });
 
-    it('o menu tem só os dois grupos e nove itens', () => {
+    it('o menu tem só os dois grupos e dez itens', () => {
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set(['portfolio', 'spending']));
-        expect(APP_NAV_ITEMS).toHaveLength(9);
+        expect(APP_NAV_ITEMS).toHaveLength(10);
     });
 });
 
@@ -96,5 +99,16 @@ describe('navItemsFor', () => {
         const loose: NavItem = { id: 'loose', to: '/loose', labelKey: 'navPortfolioOverview', icon: PieChart };
 
         expect(navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false })).toEqual([loose]);
+    });
+});
+
+describe('availableNavItems', () => {
+    it('esconde Extrato por e-mail enquanto o recebimento não está disponível', () => {
+        const ids = (available: boolean): string[] =>
+            availableNavItems(APP_NAV_ITEMS, { spendingInbox: available }).map((item: NavItem): string => item.id);
+
+        expect(ids(false)).not.toContain('spending-inbox');
+        expect(ids(true)).toContain('spending-inbox');
+        expect(ids(false)).toHaveLength(APP_NAV_ITEMS.length - 1);
     });
 });
