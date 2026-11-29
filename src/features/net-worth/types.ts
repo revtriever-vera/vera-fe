@@ -7,6 +7,10 @@ export type NetWorthSide = NetWorthItem['side'];
 export type NetWorthItemDetail = paths['/net-worth/items/{id}']['get']['responses']['200']['content']['application/json'];
 export type CreateNetWorthItemBody = paths['/net-worth/items']['post']['requestBody']['content']['application/json'];
 export type AddNetWorthValueBody = paths['/net-worth/items/{id}/values']['post']['requestBody']['content']['application/json'];
+export type NetWorthHistory = paths['/net-worth/history']['get']['responses']['200']['content']['application/json'];
+export type NetWorthHistoryPoint = NetWorthHistory['points'][number];
+export type NetWorthHistoryCurrent = NetWorthHistory['current'];
+export type NetWorthChange = NetWorthHistoryPoint['added'][number];
 export type UpdateNetWorthItemBody = paths['/net-worth/items/{id}']['patch']['requestBody']['content']['application/json'];
 
 export const NET_WORTH_KIND = {

@@ -27,6 +27,14 @@ export function yAt(value: number, max: number): number {
     return PLOT_HEIGHT - (value / max) * PLOT_HEIGHT;
 }
 
+export function yInRange(value: number, min: number, max: number): number {
+    const span: number = max - min;
+    if (span <= 0) {
+        return PLOT_HEIGHT;
+    }
+    return PLOT_HEIGHT - ((value - min) / span) * PLOT_HEIGHT;
+}
+
 export function percentOf(coordinate: number, size: number): string {
     return `${String((coordinate / size) * 100)}%`;
 }
