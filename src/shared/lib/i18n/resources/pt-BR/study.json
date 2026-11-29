@@ -27,5 +27,39 @@
       "tesouro_direto": "Ler o PDF do Tesouro Direto",
       "b3": "Ler o PDF da B3"
     }
+  },
+  "learn": {
+    "title": "Aprender",
+    "description": "Material público escolhido pelo que a sua carteira e os seus gastos mostram hoje.",
+    "focusTitle": "Material indicado",
+    "suggestionsTitle": "Para a sua situação",
+    "suggestionsError": "Não foi possível ler a sua situação agora. A biblioteca continua abaixo.",
+    "retry": "Tentar de novo",
+    "libraryTitle": "Biblioteca",
+    "themeLabel": "Tema",
+    "allThemes": "Todos os temas",
+    "loading": "Carregando o material",
+    "loadError": "Não foi possível carregar a biblioteca.",
+    "empty": "Nenhum material para os módulos ligados nesta conta.",
+    "disclaimer": "Material público da CVM, do Banco Central, do Tesouro Direto e da B3. A Vera resume e linka. Isto não é uma recomendação de compra ou venda."
+  },
+  "themes": {
+    "comecar": "Para começar",
+    "renda_fixa": "Renda fixa",
+    "tesouro": "Tesouro Direto",
+    "vencimento": "Vencimento",
+    "fgc": "FGC",
+    "fiis": "Fundos imobiliários",
+    "acoes": "Ações",
+    "cripto": "Criptoativos",
+    "fundos": "Fundos de investimento",
+    "diversificacao": "Diversificação",
+    "carteira_alvo": "Carteira-alvo e rebalanceamento",
+    "orcamento": "Orçamento",
+    "dividas": "Dívidas",
+    "reserva": "Reserva de emergência",
+    "objetivos": "Objetivos",
+    "impostos": "Impostos",
+    "golpes": "Golpes"
   }
 }

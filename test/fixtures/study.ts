@@ -1,4 +1,4 @@
-import type { StudyMaterial, StudyMaterialsResponse } from '@/features/study/types';
+import type { StudyMaterial, StudyMaterialsResponse, StudySuggestion, StudySuggestionsResponse } from '@/features/study/types';
 
 export function studyMaterial(overrides: Partial<StudyMaterial> = {}): StudyMaterial {
     return {
@@ -70,5 +70,27 @@ export function studyCatalog(): readonly StudyMaterial[] {
 }
 
 export function studyMaterials(items: readonly StudyMaterial[] = []): StudyMaterialsResponse {
+    return { items: [...items] };
+}
+
+export function studySuggestion(overrides: Partial<StudySuggestion> = {}): StudySuggestion {
+    return {
+        trigger: 'class_concentration',
+        classKey: 'fii',
+        reason: 'Seus FIIs são 42% do patrimônio.',
+        material: studyMaterial({
+            id: 'cvm-fii',
+            source: 'cvm',
+            url: 'https://www.gov.br/investidor/fii',
+            title: 'Fundos imobiliários',
+            theme: 'fiis',
+            triggers: ['class_concentration'],
+            classKeys: ['fii']
+        }),
+        ...overrides
+    };
+}
+
+export function studySuggestions(items: readonly StudySuggestion[] = []): StudySuggestionsResponse {
     return { items: [...items] };
 }

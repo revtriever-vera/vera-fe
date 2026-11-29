@@ -27,5 +27,39 @@
       "tesouro_direto": "Read the Tesouro Direto PDF",
       "b3": "Read the B3 PDF"
     }
+  },
+  "learn": {
+    "title": "Learn",
+    "description": "Public material picked by what your portfolio and your spending show today.",
+    "focusTitle": "Suggested material",
+    "suggestionsTitle": "For your situation",
+    "suggestionsError": "Unable to read your situation right now. The library is still below.",
+    "retry": "Try again",
+    "libraryTitle": "Library",
+    "themeLabel": "Theme",
+    "allThemes": "All themes",
+    "loading": "Loading the material",
+    "loadError": "Unable to load the library.",
+    "empty": "No material for the modules turned on in this account.",
+    "disclaimer": "Public material from CVM, Banco Central, Tesouro Direto and B3. Vera summarizes and links to it. This is not a recommendation to buy or sell."
+  },
+  "themes": {
+    "comecar": "Getting started",
+    "renda_fixa": "Fixed income",
+    "tesouro": "Tesouro Direto",
+    "vencimento": "Maturity",
+    "fgc": "FGC",
+    "fiis": "Real estate funds",
+    "acoes": "Stocks",
+    "cripto": "Crypto assets",
+    "fundos": "Investment funds",
+    "diversificacao": "Diversification",
+    "carteira_alvo": "Target portfolio and rebalancing",
+    "orcamento": "Budget",
+    "dividas": "Debt",
+    "reserva": "Emergency fund",
+    "objetivos": "Goals",
+    "impostos": "Taxes",
+    "golpes": "Scams"
   }
 }
