@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { PLOT_HEIGHT, PLOT_WIDTH } from '../lib/chart-scale';
+import { PLOT_HEIGHT, PLOT_WIDTH } from '@/shared/lib/chart-scale';
 
 export interface AxisTick {
     readonly label: string;

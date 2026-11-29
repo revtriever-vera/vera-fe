@@ -24,6 +24,19 @@ describe('activeNavId', () => {
 });
 
 describe('APP_NAV_ITEMS', () => {
+    it('abre com Patrimônio, sem grupo, para qualquer combinação de módulos', () => {
+        expect(APP_NAV_ITEMS[0]).toMatchObject({ id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth' });
+        expect(APP_NAV_ITEMS[0]?.group).toBeUndefined();
+        for (const modules of [
+            { portfolio: true, spending: true },
+            { portfolio: true, spending: false },
+            { portfolio: false, spending: true },
+            { portfolio: false, spending: false }
+        ]) {
+            expect(navItemsFor(APP_NAV_ITEMS, modules, STUDY_OFF)[0]?.id).toBe('net-worth');
+        }
+    });
+
     it('has unique ids and paths', () => {
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem): string => item.id)).size).toBe(APP_NAV_ITEMS.length);
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem): string => item.to)).size).toBe(APP_NAV_ITEMS.length);
@@ -75,9 +88,9 @@ describe('grupo Carteira', () => {
         expect(activeNavId('/portfolio/goals', APP_NAV_ITEMS)).toBe('portfolio-goals');
     });
 
-    it('o menu tem os dois grupos e Aprender fora deles, dez itens', () => {
-        expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set(['portfolio', 'spending', undefined]));
-        expect(APP_NAV_ITEMS).toHaveLength(10);
+    it('o menu tem Patrimônio e Aprender sem grupo, os dois grupos e onze itens', () => {
+        expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set([undefined, 'portfolio', 'spending']));
+        expect(APP_NAV_ITEMS).toHaveLength(11);
     });
 });
 
@@ -91,14 +104,20 @@ describe('navItemsFor', () => {
     });
 
     it('tira o grupo do módulo desligado', () => {
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }, STUDY_OFF))).toEqual(new Set(['portfolio']));
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }, STUDY_OFF))).toEqual(new Set(['spending']));
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }, STUDY_OFF))).toEqual(
+            new Set([undefined, 'portfolio'])
+        );
+        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }, STUDY_OFF))).toEqual(
+            new Set([undefined, 'spending'])
+        );
     });
 
     it('mantém os itens sem grupo', () => {
         const loose: NavItem = { id: 'loose', to: '/loose', labelKey: 'navPortfolioOverview', icon: PieChart };
 
-        expect(navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false }, STUDY_OFF)).toEqual([loose]);
+        expect(
+            navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false }, STUDY_OFF).map((item: NavItem): string => item.id)
+        ).toEqual(['loose', 'net-worth']);
     });
 });
 

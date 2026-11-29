@@ -14,6 +14,7 @@ import { LargestDeviationCallout } from './largest-deviation-callout';
 export interface TotalCardProps {
     readonly overview: Overview;
     readonly callout: Callout | null;
+    readonly netWorthSlot?: ReactNode;
 }
 
 interface PillProps {
@@ -43,7 +44,7 @@ function manualValueMinor(quality: Partial<Pick<Overview['quality'], 'manualValu
     return quality.manualValueMinor ?? 0;
 }
 
-export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
+export function TotalCard({ overview, callout, netWorthSlot = null }: TotalCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const locale: SupportedLocale = useLocale();
     return (
@@ -59,6 +60,7 @@ export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
                     className="text-3xl font-extrabold tracking-tight"
                 />
                 <ManualTotalLine amountMinor={manualValueMinor(overview.quality)} currency={overview.baseCurrency} />
+                {netWorthSlot}
             </div>
             <div className="flex flex-wrap gap-2">
                 <Pill label={t('total.dollarExposure')} value={formatShareBps(overview.dollarExposure.shareBps, locale)} />

@@ -34,7 +34,7 @@ describe('TotalCard', () => {
     it('com a API antiga, sem o campo, não mostra a linha e não quebra', () => {
         renderWithProviders(<TotalCard overview={legacyOverview()} callout={null} />);
 
-        expect(screen.getByText('Patrimônio total')).toBeInTheDocument();
+        expect(screen.getByText('Total investido')).toBeInTheDocument();
         expect(screen.queryByText(/preço informado por você/)).not.toBeInTheDocument();
     });
 });

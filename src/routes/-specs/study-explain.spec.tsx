@@ -45,7 +45,7 @@ describe('Entenda na carteira', () => {
         installOverviewApi({ overview: allWithinOverview() });
         renderRouterAt('/portfolio', { signedIn: true });
 
-        await screen.findByRole('heading', { name: 'Seu patrimônio' });
+        await screen.findByRole('heading', { name: 'Sua carteira' });
         expect(screen.queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
     });
 

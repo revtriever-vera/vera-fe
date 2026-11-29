@@ -1,6 +1,6 @@
 {
   "title": "Evolução",
-  "subtitle": "Seu patrimônio mês a mês, a partir das suas operações.",
+  "subtitle": "Sua carteira mês a mês, a partir das suas operações.",
   "loading": "Carregando a evolução",
   "loadError": "Não foi possível carregar a evolução.",
   "retry": "Tentar de novo",
@@ -18,7 +18,7 @@
   },
   "point": {
     "today": "Hoje",
-    "value": "Patrimônio total",
+    "value": "Valor da carteira",
     "contribution": "Aporte",
     "appreciation": "Valorização",
     "income": "dos quais {{income}} em proventos",
@@ -26,15 +26,15 @@
     "missing_other": "{{count}} ativos sem preço"
   },
   "netWorth": {
-    "title": "Patrimônio mês a mês",
-    "chartTitle": "Patrimônio de {{start}} em {{from}} para {{end}} em {{to}}",
-    "scrubber": "Mês do patrimônio",
+    "title": "Carteira mês a mês",
+    "chartTitle": "Carteira de {{start}} em {{from}} para {{end}} em {{to}}",
+    "scrubber": "Mês da carteira",
     "legendEstimated": "Trecho com preço estimado",
     "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
     "title": "Por classe",
-    "chartTitle": "Patrimônio por classe, de {{from}} a {{to}}",
+    "chartTitle": "Carteira por classe, de {{from}} a {{to}}",
     "scrubber": "Mês da evolução por classe",
     "modeLabel": "Mostrar em",
     "value": "Valor",
@@ -57,7 +57,7 @@
     "bottom": "Menos cresceram",
     "share": "{{start}} → {{end}}",
     "empty": "Ainda não há classes com valor no período.",
-    "shareSpoken": "de {{start}} para {{end}} do patrimônio",
+    "shareSpoken": "de {{start}} para {{end}} da carteira",
     "topVariation": "Maior variação",
     "bottomVariation": "Menor variação"
   },
@@ -82,15 +82,15 @@
   },
   "empty": {
     "title": "Sua evolução começa nas suas operações",
-    "description": "Importe a Negociação e a Movimentação da B3 para ver o patrimônio mês a mês desde a primeira operação.",
+    "description": "Importe a Negociação e a Movimentação da B3 para ver a carteira mês a mês desde a primeira operação.",
     "viewerDescription": "Quando alguém que edita a carteira importar as operações da B3, a evolução aparece aqui."
   },
   "table": {
-    "netWorth": "Patrimônio em cada data",
+    "netWorth": "Carteira em cada data",
     "byClass": "Valor de cada classe em cada data",
     "flows": "Aporte e valorização em cada data",
     "date": "Data",
-    "value": "Patrimônio total",
+    "value": "Valor da carteira",
     "estimated": "Parte estimada"
   },
   "unclassified": "Sem classe"

@@ -290,7 +290,7 @@
   },
   "remove": {
     "title": "Remover {{symbol}} da carteira?",
-    "description": "As metas ligadas a ele deixam de existir e o valor sai do patrimônio.",
+    "description": "As metas ligadas a ele deixam de existir e o valor sai da carteira.",
     "confirm": "Remover"
   },
   "edit": {
@@ -307,7 +307,7 @@
     "taxExempt": "Isento",
     "net": "Líquido estimado",
     "estimatedAsOf": "estimado em {{date}}",
-    "note": "O líquido é só uma referência: o patrimônio sempre soma o valor bruto."
+    "note": "O líquido é só uma referência: a carteira sempre soma o valor bruto."
   },
   "export": {
     "button": "Baixar planilha",

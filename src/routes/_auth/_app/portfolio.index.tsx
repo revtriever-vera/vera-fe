@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { NetWorthLine } from '@/features/net-worth/components/net-worth-line';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 import { OverviewPage } from '@/features/portfolio/overview/pages/overview-page';
 import { ModuleTurnOnButton } from '@/features/settings/modules/components/module-turn-on-button';
@@ -13,11 +14,13 @@ const overviewSearchSchema = z.object({
 });
 
 function PortfolioIndexRoute(): ReactElement {
+    const { holder } = Route.useSearch();
     useSustain();
     return (
         <OverviewPage
             topSlot={<SustainCard screen="portfolio" moduleAction={<ModuleTurnOnButton module="spending" />} />}
             summarySlot={<SummaryCard kind="portfolio" />}
+            netWorthSlot={<NetWorthLine holder={holder} />}
         />
     );
 }

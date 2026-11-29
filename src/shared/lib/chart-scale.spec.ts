@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestIndex, nearestSlot, niceCeiling, percentOf, PLOT_HEIGHT, PLOT_WIDTH, slotCenter, xAt, yAt } from './chart-scale';
+import { nearestIndex, nearestSlot, niceCeiling, percentOf, PLOT_HEIGHT, PLOT_WIDTH, slotCenter, xAt, yAt, yInRange } from './chart-scale';
 
 describe('niceCeiling', () => {
     it('arredonda para cima num número redondo', () => {
@@ -32,5 +32,17 @@ describe('posições no gráfico', () => {
         expect(nearestSlot(0.99, 4)).toBe(3);
         expect(nearestSlot(1, 4)).toBe(3);
         expect(nearestSlot(0.3, 4)).toBe(1);
+    });
+});
+
+describe('yInRange', () => {
+    it('põe o mínimo embaixo, o máximo em cima e o zero no meio', () => {
+        expect(yInRange(-100, -100, 300)).toBe(PLOT_HEIGHT);
+        expect(yInRange(300, -100, 300)).toBe(0);
+        expect(yInRange(0, -100, 300)).toBe(PLOT_HEIGHT * 0.75);
+    });
+
+    it('sem intervalo, fica embaixo', () => {
+        expect(yInRange(5, 5, 5)).toBe(PLOT_HEIGHT);
     });
 });

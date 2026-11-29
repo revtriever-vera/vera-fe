@@ -42,6 +42,13 @@ describe('formatIsoDate', () => {
     });
 });
 
+describe('formatIsoDayMonth', () => {
+    it('escreve o dia e o mês da data civil, no idioma pedido', () => {
+        expect(formatIsoDayMonth('2026-08-10', 'pt-BR')).toBe('10/08');
+        expect(formatIsoDayMonth('2026-08-10', 'en')).toBe('08/10');
+    });
+});
+
 describe('formatMonthName', () => {
     it('escreve só o nome do mês, no idioma pedido', () => {
         expect(formatMonthName('2026-09', 'pt-BR')).toBe('setembro');

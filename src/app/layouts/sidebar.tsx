@@ -85,6 +85,12 @@ function groupItems(items: readonly NavItem[]): ReadonlyMap<NavGroup | undefined
     return groups;
 }
 
+function leadingUngrouped(items: readonly NavItem[]): readonly NavItem[] {
+    const firstGrouped: number = items.findIndex((item: NavItem): boolean => item.group !== undefined);
+    const head: readonly NavItem[] = firstGrouped === -1 ? items : items.slice(0, firstGrouped);
+    return head.filter((item: NavItem): boolean => item.group === undefined);
+}
+
 export interface SidebarContentProps {
     readonly items: readonly NavItem[];
     readonly topSlot?: ReactNode;
@@ -95,7 +101,9 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
     const pathname: string = useRouterState({ select: (state): string => state.location.pathname });
     const activeId: string | null = activeNavId(pathname, items);
     const byGroup: ReadonlyMap<NavGroup | undefined, readonly NavItem[]> = groupItems(items);
-    const ungrouped: readonly NavItem[] = byGroup.get(undefined) ?? [];
+    const leading: readonly NavItem[] = leadingUngrouped(items);
+    const leadingIds: ReadonlySet<string> = new Set(leading.map((item: NavItem): string => item.id));
+    const trailing: readonly NavItem[] = (byGroup.get(undefined) ?? []).filter((item: NavItem): boolean => !leadingIds.has(item.id));
     const badgeCounts: BadgeCounts = { spendingUncategorized: useNavBadgeCount(items), recurringReview: useRecurringBadgeCount(items) };
 
     return (
@@ -105,6 +113,7 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
             </div>
             {topSlot}
             <nav aria-label={t('navLabel')} className="flex flex-1 flex-col gap-5 overflow-y-auto">
+                {leading.length > 0 ? <NavSection items={leading} activeId={activeId} badgeCounts={badgeCounts} /> : null}
                 {GROUP_ORDER.map((group: NavGroup): ReactElement | null => {
                     const inGroup: readonly NavItem[] = byGroup.get(group) ?? [];
                     return inGroup.length === 0 ? null : (
@@ -117,7 +126,7 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
                         />
                     );
                 })}
-                {ungrouped.length > 0 ? <NavSection items={ungrouped} activeId={activeId} badgeCounts={badgeCounts} /> : null}
+                {trailing.length > 0 ? <NavSection items={trailing} activeId={activeId} badgeCounts={badgeCounts} /> : null}
             </nav>
         </div>
     );

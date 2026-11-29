@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { nearestIndex, PLOT_HEIGHT, PLOT_WIDTH, percentOf, xAt, yAt } from '../lib/chart-scale';
+import { nearestIndex, PLOT_HEIGHT, PLOT_WIDTH, percentOf, xAt, yAt } from '@/shared/lib/chart-scale';
 import { lineRuns, valueCeiling } from '../lib/evolution-paths';
 import { windowEstimated } from '../lib/evolution-view-model';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import type { EvolutionPoint } from '../types';
-import { ChartFrame, type AxisTick } from './chart-frame';
-import { ChartScrubber } from './chart-scrubber';
+import { ChartFrame, type AxisTick } from '@/shared/ui/chart-frame';
+import { ChartScrubber } from '@/shared/ui/chart-scrubber';
 import { EvolutionCard } from './evolution-card';
 import { EstimatedKey, NetWorthLines, netWorthTitle } from './net-worth-lines';
 import { NetWorthTable } from './evolution-tables';

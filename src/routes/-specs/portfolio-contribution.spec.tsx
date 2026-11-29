@@ -70,7 +70,7 @@ describe('aporte: sugestão', () => {
     it('mostra a nota da conta com o patrimônio da API e o aviso de que não é recomendação', async () => {
         openScreen();
 
-        expect(await screen.findByText(/o patrimônio vai a R\$ 1\.783\.100,40/)).toBeInTheDocument();
+        expect(await screen.findByText(/a carteira vai a R\$ 1\.783\.100,40/)).toBeInTheDocument();
         expect(screen.getByText(/Não é recomendação de investimento\./)).toBeInTheDocument();
         expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Sugestão atualizada para R$ 10.000,00');
     });

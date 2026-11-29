@@ -50,7 +50,7 @@ describe('/onboarding: cartão da evolução', () => {
         expect(await within(card).findByText('Montando sua evolução mês a mês…')).toBeInTheDocument();
         expect(within(card).queryByRole('img')).not.toBeInTheDocument();
 
-        expect(await within(card).findByRole('img', { name: /^Patrimônio de / }, { timeout: 8000 })).toBeInTheDocument();
+        expect(await within(card).findByRole('img', { name: /^Carteira de / }, { timeout: 8000 })).toBeInTheDocument();
         expect(within(card).getByText('Hoje')).toBeInTheDocument();
         expect(within(card).getByText('R$ 116.000,00')).toBeInTheDocument();
         expect(within(card).queryByText('Montando sua evolução mês a mês…')).not.toBeInTheDocument();
@@ -61,10 +61,10 @@ describe('/onboarding: cartão da evolução', () => {
         serveEvolution(readyEvolution());
         const user: UserEvent = userEvent.setup();
         const { router, card } = await openChatWith(evolutionPreviewCard({ status: 'ready' }));
-        expect(await within(card).findByRole('img', { name: /^Patrimônio de / })).toBeInTheDocument();
+        expect(await within(card).findByRole('img', { name: /^Carteira de / })).toBeInTheDocument();
 
         await user.click(within(card).getByRole('link', { name: 'Ver a evolução' }));
-        expect(await screen.findByRole('heading', { name: 'Patrimônio mês a mês' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Carteira mês a mês' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/portfolio/evolution');
 
         const history: { back: () => void } = router.history as { back: () => void };

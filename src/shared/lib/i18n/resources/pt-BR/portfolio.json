@@ -161,7 +161,7 @@
     },
     "issuer": {
       "title": "Por emissor",
-      "description": "Quanto do patrimônio depende de cada empresa ou banco. Renda fixa e ações do mesmo grupo somam juntas.",
+      "description": "Quanto da carteira depende de cada empresa ou banco. Renda fixa e ações do mesmo grupo somam juntas.",
       "note": "ETFs, fundos imobiliários e cripto não têm um emissor único e aparecem agrupados."
     },
     "sector": {

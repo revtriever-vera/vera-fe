@@ -122,15 +122,16 @@ function DistributionCard({ model, overview }: { readonly model: OverviewViewMod
 interface OverviewSlots {
     readonly topSlot: ReactNode;
     readonly summarySlot: ReactNode;
+    readonly netWorthSlot: ReactNode;
 }
 
-function OverviewContent({ overview, topSlot, summarySlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
+function OverviewContent({ overview, topSlot, summarySlot, netWorthSlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
     const model: OverviewViewModel = buildOverviewViewModel(overview);
     return (
         <div className="flex flex-col gap-4">
             {topSlot}
             <div className="grid items-start gap-4 lg:grid-cols-2">
-                <TotalCard overview={overview} callout={model.callout} />
+                <TotalCard overview={overview} callout={model.callout} netWorthSlot={netWorthSlot} />
                 <ActualVsTargetCard model={model} currency={overview.baseCurrency} />
             </div>
             {summarySlot}
@@ -142,14 +143,14 @@ function OverviewContent({ overview, topSlot, summarySlot }: OverviewSlots & { r
     );
 }
 
-function OverviewBody({ topSlot, summarySlot }: OverviewSlots): ReactElement {
+function OverviewBody({ topSlot, summarySlot, netWorthSlot }: OverviewSlots): ReactElement {
     const holder: HolderParam = useHolderParam();
     const overview: UseQueryResult<Overview> = useOverview(holder);
     if (overview.data !== undefined) {
         return overview.data.empty ? (
             <OverviewEmpty holder={holder} />
         ) : (
-            <OverviewContent overview={overview.data} topSlot={topSlot} summarySlot={summarySlot} />
+            <OverviewContent overview={overview.data} topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
         );
     }
     if (overview.error !== null) {
@@ -173,14 +174,15 @@ function OverviewSources(): ReactElement {
 export interface OverviewPageProps {
     readonly topSlot?: ReactNode;
     readonly summarySlot?: ReactNode;
+    readonly netWorthSlot?: ReactNode;
 }
 
-export function OverviewPage({ topSlot = null, summarySlot = null }: OverviewPageProps): ReactElement {
+export function OverviewPage({ topSlot = null, summarySlot = null, netWorthSlot = null }: OverviewPageProps): ReactElement {
     return (
         <section className="flex flex-col gap-4">
             <OverviewHeader />
             <OverviewAlerts />
-            <OverviewBody topSlot={topSlot} summarySlot={summarySlot} />
+            <OverviewBody topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />
             <OverviewSources />
         </section>
     );

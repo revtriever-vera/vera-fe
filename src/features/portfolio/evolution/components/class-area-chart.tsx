@@ -1,14 +1,14 @@
 import { useState, type ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { SegmentedControl, type SegmentedOption } from '@/shared/ui/segmented-control';
-import { nearestIndex, PLOT_WIDTH, xAt } from '../lib/chart-scale';
+import { nearestIndex, PLOT_WIDTH, xAt } from '@/shared/lib/chart-scale';
 import { areaCeiling, areaLayers, type AreaLayer } from '../lib/evolution-paths';
 import { isEstimated, valuesByClass, type ClassSeries } from '../lib/evolution-series';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import { seriesColor, useSeriesNames } from '../lib/use-series-names';
 import type { AreaMode, ClassValue, EvolutionPoint } from '../types';
-import { ChartFrame, type AxisTick } from './chart-frame';
-import { ChartScrubber } from './chart-scrubber';
+import { ChartFrame, type AxisTick } from '@/shared/ui/chart-frame';
+import { ChartScrubber } from '@/shared/ui/chart-scrubber';
 import { EstimatedBadge } from './estimated-badge';
 import { EvolutionCard } from './evolution-card';
 import { ClassValuesTable } from './evolution-tables';

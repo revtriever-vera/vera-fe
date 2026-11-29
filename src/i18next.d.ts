@@ -18,6 +18,7 @@ import type ptBRPortfolioAgenda from './shared/lib/i18n/resources/pt-BR/portfoli
 import type ptBRPortfolioChanges from './shared/lib/i18n/resources/pt-BR/portfolioChanges.json';
 import type ptBRPortfolioReview from './shared/lib/i18n/resources/pt-BR/portfolioReview.json';
 import type ptBRPortfolioEvolution from './shared/lib/i18n/resources/pt-BR/portfolioEvolution.json';
+import type ptBRNetWorth from './shared/lib/i18n/resources/pt-BR/netWorth.json';
 import type ptBRSpendingRecurring from './shared/lib/i18n/resources/pt-BR/spendingRecurring.json';
 import type ptBROnboarding from './shared/lib/i18n/resources/pt-BR/onboarding.json';
 import type ptBRSpending from './shared/lib/i18n/resources/pt-BR/spending.json';
@@ -60,6 +61,7 @@ declare module 'i18next' {
             portfolioChanges: typeof ptBRPortfolioChanges;
             portfolioReview: typeof ptBRPortfolioReview;
             portfolioEvolution: typeof ptBRPortfolioEvolution;
+            netWorth: typeof ptBRNetWorth;
             spendingRecurring: typeof ptBRSpendingRecurring;
             onboarding: typeof ptBROnboarding;
             spending: typeof ptBRSpending;
