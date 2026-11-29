@@ -1,4 +1,4 @@
-import type { Sustain, SustainIncome } from '@/features/sustain/types';
+import type { Sustain, SustainIncome, SustainProjection } from '@/features/sustain/types';
 
 export function sustainIncome(overrides: Partial<SustainIncome> = {}): SustainIncome {
     return {
@@ -15,6 +15,25 @@ export function sustainIncome(overrides: Partial<SustainIncome> = {}): SustainIn
         sources: { operations: 12, ledger: 0 },
         ...overrides
     };
+}
+
+export function sustainProjection(overrides: Partial<SustainProjection> = {}): SustainProjection {
+    return {
+        state: 'ready',
+        year: 2055,
+        months: 341,
+        annualRateBps: 400,
+        horizonYears: 50,
+        startMonth: '2026-11',
+        contribution: { monthlyMinor: 150000, source: 'operations', months: 12 },
+        detected: { monthlyMinor: 150000, source: 'operations', months: 12, excludedCount: 0 },
+        informedMonthlyMinor: null,
+        ...overrides
+    };
+}
+
+export function unavailableProjection(): SustainProjection {
+    return sustainProjection({ state: 'unavailable', year: null, months: null, contribution: null, detected: null });
 }
 
 export function readySustain(overrides: Partial<Sustain> = {}): Sustain {
@@ -34,6 +53,7 @@ export function readySustain(overrides: Partial<Sustain> = {}): Sustain {
         coverage: { totalBps: 1797, fixedBps: 3100 },
         target: { totalMinor: 207000000, remainingMinor: 169800000 },
         income: sustainIncome(),
+        projection: unavailableProjection(),
         ...overrides
     };
 }
@@ -77,6 +97,7 @@ export function unsupportedSustain(): Sustain {
         spending: null,
         coverage: null,
         target: null,
-        income: null
+        income: null,
+        projection: unavailableProjection()
     };
 }

@@ -6,10 +6,13 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { useSustain } from '../api/use-sustain.query';
 import type { SustainableInput } from '../lib/explain-rows';
+import { readProjection } from '../lib/projection-view';
 import { hasSample, isSustainVisible } from '../lib/sustain-view';
-import type { Sustain, SustainScreen } from '../types';
+import { useProjectionDraft, type ProjectionDraft } from '../lib/use-projection-draft';
+import type { Sustain, SustainProjection, SustainScreen } from '../types';
 import { SustainExplanation } from './sustain-explanation';
 import { SustainPending } from './sustain-pending';
+import { ProjectionLine } from './projection-line';
 import { SustainReady } from './sustain-ready';
 
 export interface SustainCardProps {
@@ -36,7 +39,13 @@ function SustainBody({ sustain }: { readonly sustain: Sustain }): ReactElement {
     return <SustainPending sustain={sustain} />;
 }
 
-function ExplanationTrigger({ sustain, sustainable }: { readonly sustain: Sustain; readonly sustainable: SustainableInput }): ReactElement {
+interface ExplanationTriggerProps {
+    readonly sustain: Sustain;
+    readonly sustainable: SustainableInput;
+    readonly projection: SustainProjection | null;
+}
+
+function ExplanationTrigger({ sustain, sustainable, projection }: ExplanationTriggerProps): ReactElement {
     const { t }: UseTranslationResponse<'sustain', undefined> = useTranslation('sustain');
     const [open, setOpen] = useState<boolean>(false);
     return (
@@ -54,6 +63,7 @@ function ExplanationTrigger({ sustain, sustainable }: { readonly sustain: Sustai
                 <SustainExplanation
                     sustain={sustain}
                     sustainable={sustainable}
+                    projection={projection}
                     onClose={(): void => {
                         setOpen(false);
                     }}
@@ -73,11 +83,15 @@ function sustainableInput(sustain: Sustain): SustainableInput | null {
 export function SustainCardView({ sustain }: { readonly sustain: Sustain }): ReactElement {
     const titleId: string = useId();
     const sustainable: SustainableInput | null = sustainableInput(sustain);
+    const projection: ProjectionDraft | null = useProjectionDraft(sustain.state === 'ready' ? readProjection(sustain) : null);
     return (
         <section aria-labelledby={titleId} className="surface-card flex flex-col gap-3 p-5">
             <SustainHeader sample={hasSample(sustain)} titleId={titleId} />
             <SustainBody sustain={sustain} />
-            {sustainable === null ? null : <ExplanationTrigger sustain={sustain} sustainable={sustainable} />}
+            {projection === null ? null : <ProjectionLine draft={projection} currency={sustain.currency} />}
+            {sustainable === null ? null : (
+                <ExplanationTrigger sustain={sustain} sustainable={sustainable} projection={projection?.shown ?? null} />
+            )}
         </section>
     );
 }

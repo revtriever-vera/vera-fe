@@ -63,5 +63,50 @@
       "excluded_one": "{{count}} provento em outra moeda ficou fora do total.",
       "excluded_other": "{{count}} proventos em outra moeda ficaram fora do total."
     }
+  },
+  "projection": {
+    "ready": "No ritmo de {{amount}} por mês, cobrem 100% em {{year}}.",
+    "noContribution": "Sem aportes novos, cobrem 100% em {{year}}.",
+    "already": "Seus investimentos já pagam seus gastos, pela regra dos 4%.",
+    "beyond": "Nesse ritmo de {{amount}} por mês, só em mais de {{years}} anos.",
+    "beyondNoContribution": "Sem aportes novos, só em mais de {{years}} anos.",
+    "source": {
+      "simulated": "valor em teste, ainda não guardado",
+      "simulatedReadOnly": "valor em teste",
+      "informed": "valor que você informou",
+      "operations": "pelo seu histórico de compras",
+      "spending_transfers": "pelas saídas para investimento nos seus gastos",
+      "none": "sem aportes encontrados nos seus dados"
+    },
+    "disclaimer": "Estimativa em dinheiro de hoje, com 4% ao ano acima da inflação. Não é promessa de rendimento nem recomendação.",
+    "try": "Testar outro aporte",
+    "fieldLabel": "Aporte por mês",
+    "fieldQuestion": "Quanto você investe por mês?",
+    "tooHigh": "Use um valor até {{max}}.",
+    "failed": "Não consegui calcular esse valor agora. Tente de novo em instantes.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Aporte guardado.",
+    "backToDetected": "Voltar ao detectado: {{amount}}",
+    "backToNone": "Voltar ao detectado: sem aportes",
+    "cleared": "Voltei ao aporte detectado.",
+    "errorInvalid": "Use um valor entre zero e {{max}}.",
+    "errorForbidden": "Seu acesso é só de leitura: você pode testar valores, mas não guardar.",
+    "errorGeneric": "Não consegui guardar o aporte. Tente de novo em instantes."
+  },
+  "explainProjection": {
+    "heading": "Ano em que cobrem 100%",
+    "formula": "Patrimônio de hoje + aporte todo mês, rendendo {{rate}} ao ano acima da inflação, até chegar ao alvo",
+    "netWorth": "Patrimônio hoje",
+    "contribution": "Aporte por mês ({{source}})",
+    "target": "Alvo: 12 meses de gastos ÷ {{rate}}",
+    "rate": "Rendimento acima da inflação",
+    "rateValue": "{{rate}} ao ano",
+    "year": "Ano",
+    "already": "Já chegou",
+    "beyond": "Mais de {{years}} anos",
+    "start": "Contando a partir de {{month}}.",
+    "rounding": "O ano arredonda para cima, e a conta para em {{years}} anos.",
+    "today": "Tudo em dinheiro de hoje: os gastos ficam no padrão de vida de agora."
   }
 }
