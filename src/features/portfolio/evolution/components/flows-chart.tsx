@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { nearestSlot, PLOT_HEIGHT, PLOT_WIDTH, slotCenter } from '../lib/chart-scale';
+import { nearestSlot, PLOT_HEIGHT, PLOT_WIDTH, slotCenter } from '@/shared/lib/chart-scale';
 import { flowBars, flowScale, zeroLine, type FlowBar, type FlowScale } from '../lib/evolution-paths';
 import { windowEstimated } from '../lib/evolution-view-model';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import type { EvolutionPoint, EvolutionPeriod } from '../types';
-import { ChartFrame, type AxisTick } from './chart-frame';
-import { ChartScrubber } from './chart-scrubber';
+import { ChartFrame, type AxisTick } from '@/shared/ui/chart-frame';
+import { ChartScrubber } from '@/shared/ui/chart-scrubber';
 import { ContributionByClass, type ContributionByClassProps } from './contribution-by-class';
 import { EstimatedBadge } from './estimated-badge';
 import { EvolutionCard } from './evolution-card';

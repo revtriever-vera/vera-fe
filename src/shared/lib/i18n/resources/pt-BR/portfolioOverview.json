@@ -1,12 +1,12 @@
 {
-  "title": "Seu patrimônio",
+  "title": "Sua carteira",
   "subtitle": "Como a carteira está distribuída hoje, comparada com a distribuição que você definiu.",
   "loading": "Carregando a visão geral",
   "loadError": "Não foi possível carregar a visão geral.",
   "retry": "Tentar de novo",
   "total": {
     "evolutionLink": "Ver a evolução",
-    "label": "Patrimônio total",
+    "label": "Total investido",
     "dollarExposure": "Exposição ao dólar",
     "outside": "Fora da faixa",
     "outsideValue": "{{outside}} de {{total}}",
@@ -67,7 +67,7 @@
   },
   "empty": {
     "title": "Nenhum ativo cadastrado",
-    "description": "Cadastre seus ativos para ver como o patrimônio está distribuído em relação à sua meta.",
+    "description": "Cadastre seus ativos para ver como a carteira está distribuída em relação à sua meta.",
     "action": "Cadastrar meu primeiro ativo",
     "viewerTitle": "Nenhum ativo cadastrado",
     "viewerDescription": "Peça a quem edita a conta para cadastrar."

@@ -17,6 +17,10 @@ export type DeviationStatus = OverviewClass['status'];
 export type HoldingTypeGroup = HoldingView['typeGroup'];
 export type ValueSource = HoldingView['valueSource'];
 export type HoldingKind = HoldingView['kind'];
+export type ManualPricesResponse = paths['/manual-prices']['get']['responses']['200']['content']['application/json'];
+export type ManualPriceView = ManualPricesResponse['data'][number];
+export type SaveManualPriceBody = paths['/manual-prices/{assetId}']['put']['requestBody']['content']['application/json'];
+export type ManualPriceCurrency = SaveManualPriceBody['currency'];
 
 export const CLASS_COLOR_KEYS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'] as const;
 

@@ -1,16 +1,14 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
+import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import type { ApiError } from '@/shared/lib/api/api-error';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import type { NoticePreference, UpdateNoticeBody } from '../types';
-import { noticesKeys } from './notices-keys';
+import { useInvalidateNoticePreferences } from './use-invalidate-notice-preferences';
 
 export function useUpdateNoticePreference(): UseMutationResult<NoticePreference, ApiError, UpdateNoticeBody> {
-    const queryClient: QueryClient = useQueryClient();
+    const invalidate: () => Promise<void> = useInvalidateNoticePreferences();
     return useMutation({
         mutationFn: async (body: UpdateNoticeBody): Promise<NoticePreference> =>
             unwrap(await apiClient.PATCH('/notifications/preferences', { body })),
-        onSuccess: async (): Promise<void> => {
-            await queryClient.invalidateQueries({ queryKey: noticesKeys.preferences() });
-        }
+        onSuccess: invalidate
     });
 }

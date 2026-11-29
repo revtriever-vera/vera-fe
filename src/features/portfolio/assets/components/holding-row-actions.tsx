@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Tag, Trash2 } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
@@ -9,9 +9,33 @@ export interface HoldingRowActionsProps {
     readonly holding: HoldingView;
     readonly onEdit: (holding: HoldingView) => void;
     readonly onRemove: (holding: HoldingView) => void;
+    readonly onPrice?: (holding: HoldingView) => void;
+    readonly priced?: boolean;
 }
 
-export function HoldingRowActions({ holding, onEdit, onRemove }: HoldingRowActionsProps): ReactElement | null {
+function PriceButton({
+    holding,
+    onPrice
+}: {
+    readonly holding: HoldingView;
+    readonly onPrice: (holding: HoldingView) => void;
+}): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    return (
+        <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t('manualPrice.changeLabel', { symbol: holding.symbol })}
+            onClick={(): void => {
+                onPrice(holding);
+            }}
+        >
+            <Tag className="size-4" aria-hidden="true" />
+        </Button>
+    );
+}
+
+export function HoldingRowActions({ holding, onEdit, onRemove, onPrice, priced = false }: HoldingRowActionsProps): ReactElement | null {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const { canEdit } = useRole();
     if (!canEdit) {
@@ -19,6 +43,7 @@ export function HoldingRowActions({ holding, onEdit, onRemove }: HoldingRowActio
     }
     return (
         <div className="flex items-center justify-end gap-1">
+            {priced && onPrice !== undefined ? <PriceButton holding={holding} onPrice={onPrice} /> : null}
             {holding.kind === 'fixed_income' ? (
                 <Button
                     variant="ghost"

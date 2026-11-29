@@ -1,12 +1,16 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import { Flag, List, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { BookOpen, Flag, List, PieChart, Receipt, Repeat, Scale, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
 export type NavLabelKey = keyof typeof ptBRCommon;
 
 export type NavBadge = 'spendingUncategorized' | 'recurringReview';
+
+export type NavRequirement = 'studyLibrary';
+
+export type NavAvailability = Readonly<Record<NavRequirement, boolean>>;
 
 export interface NavItem {
     readonly id: string;
@@ -16,9 +20,11 @@ export interface NavItem {
     readonly group?: NavGroup;
     readonly badge?: NavBadge;
     readonly exact?: boolean;
+    readonly requires?: NavRequirement;
 }
 
 export const APP_NAV_ITEMS: readonly NavItem[] = [
+    { id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth', icon: Scale },
     { id: 'portfolio-overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, group: 'portfolio' },
     { id: 'portfolio-targets', to: '/portfolio/targets', labelKey: 'navPortfolioTargets', icon: Target, group: 'portfolio' },
     { id: 'portfolio-contribution', to: '/portfolio/contribution', labelKey: 'navPortfolioContribution', icon: Zap, group: 'portfolio' },
@@ -41,7 +47,8 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         group: 'spending',
         badge: 'recurringReview'
     },
-    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' }
+    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' },
+    { id: 'learn', to: '/learn', labelKey: 'navLearn', icon: BookOpen, requires: 'studyLibrary' }
 ];
 
 export function activeNavId(pathname: string, items: readonly NavItem[]): string | null {
@@ -52,6 +59,14 @@ export function activeNavId(pathname: string, items: readonly NavItem[]): string
     return best?.id ?? null;
 }
 
-export function navItemsFor(items: readonly NavItem[], modules: AccountModules): readonly NavItem[] {
-    return items.filter((item: NavItem): boolean => item.group === undefined || modules[item.group]);
+function moduleOn(item: NavItem, modules: AccountModules): boolean {
+    return item.group === undefined || modules[item.group];
+}
+
+function requirementMet(item: NavItem, availability: NavAvailability): boolean {
+    return item.requires === undefined || availability[item.requires];
+}
+
+export function navItemsFor(items: readonly NavItem[], modules: AccountModules, availability: NavAvailability): readonly NavItem[] {
+    return items.filter((item: NavItem): boolean => moduleOn(item, modules) && requirementMet(item, availability));
 }

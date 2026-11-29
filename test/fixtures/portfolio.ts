@@ -5,6 +5,7 @@ import type {
     DeviationStatus,
     HoldingView,
     HoldingsResponse,
+    ManualPriceView,
     Overview,
     OverviewClass,
     PortfolioSettings
@@ -97,6 +98,19 @@ export function holding(overrides: Partial<HoldingView> = {}): HoldingView {
         matured: false,
         missingRate: false,
         holder: null,
+        ...overrides
+    };
+}
+
+export function manualPrice(overrides: Partial<ManualPriceView> = {}): ManualPriceView {
+    return {
+        assetId: 'asset-aapl',
+        price: '230.10',
+        currency: 'USD',
+        priceDate: SAMPLE_PRICE_DATE,
+        stale: false,
+        conversion: null,
+        updatedAt: SAMPLE_AS_OF,
         ...overrides
     };
 }
@@ -386,7 +400,15 @@ export function emptyOverview(overrides: Partial<Overview> = {}): Overview {
         classes: defaultClasses().data.map((view: AssetClassView): OverviewClass => overviewClass(view, 0, 0, 0, SAMPLE_TOLERANCE_BPS)),
         outsideCount: 0,
         largestDeviation: null,
-        quality: { missingQuotes: 0, staleQuotes: 0, estimatedFixedIncome: 0, indexDataMissing: 0, missingRates: 0 },
+        quality: {
+            missingQuotes: 0,
+            staleQuotes: 0,
+            estimatedFixedIncome: 0,
+            indexDataMissing: 0,
+            missingRates: 0,
+            manualPrices: 0,
+            manualValueMinor: 0
+        },
         ...overrides
     };
 }
@@ -410,7 +432,15 @@ export function sampleOverview(): Overview {
         classes,
         outsideCount: classes.filter((item: OverviewClass): boolean => item.status !== 'within').length,
         largestDeviation: largestDeviation(classes),
-        quality: { missingQuotes: 0, staleQuotes: 0, estimatedFixedIncome: 3, indexDataMissing: 0, missingRates: 0 }
+        quality: {
+            missingQuotes: 0,
+            staleQuotes: 0,
+            estimatedFixedIncome: 3,
+            indexDataMissing: 0,
+            missingRates: 0,
+            manualPrices: 0,
+            manualValueMinor: 0
+        }
     });
 }
 
@@ -428,7 +458,10 @@ export function allWithinOverview(): Overview {
         status: 'within',
         gapMinor: 0
     }));
-    return { ...base, classes, outsideCount: 0, largestDeviation: null };
+    const first: OverviewClass | undefined = classes[0];
+    const largestDeviation: Overview['largestDeviation'] =
+        first === undefined ? null : { classId: first.classId, deviationBps: -12, gapMinor: 0, status: 'within' };
+    return { ...base, classes, outsideCount: 0, largestDeviation };
 }
 
 export function usdOverview(): Overview {

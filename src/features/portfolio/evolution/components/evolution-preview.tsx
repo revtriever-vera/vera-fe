@@ -11,7 +11,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { buttonVariants } from '@/shared/ui/button';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useEvolution } from '../api/use-evolution.query';
-import { PLOT_HEIGHT, PLOT_WIDTH } from '../lib/chart-scale';
+import { PLOT_HEIGHT, PLOT_WIDTH } from '@/shared/lib/chart-scale';
 import { lineRuns, valueCeiling } from '../lib/evolution-paths';
 import { previewView, type PreviewView } from '../lib/evolution-preview';
 import { windowEstimated } from '../lib/evolution-view-model';

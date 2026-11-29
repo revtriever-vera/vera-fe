@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evolutionPoints, readyEvolution } from '../../../../../test/fixtures/evolution';
 import type { EvolutionPoint } from '../types';
-import { PLOT_HEIGHT } from './chart-scale';
+import { PLOT_HEIGHT } from '@/shared/lib/chart-scale';
 import { areaCeiling, areaLayers, flowBars, flowScale, lineRuns, valueCeiling, zeroLine, type FlowBar } from './evolution-paths';
 import { classSeries } from './evolution-series';
 

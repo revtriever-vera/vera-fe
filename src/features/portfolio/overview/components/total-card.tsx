@@ -5,6 +5,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Money } from '@/shared/ui/money';
+import { ManualTotalLine } from '../../components/manual-total-line';
 import { formatShareBps } from '../../lib/format-bps';
 import type { Overview } from '../../types';
 import type { Callout } from '../lib/overview-view-model';
@@ -13,6 +14,7 @@ import { LargestDeviationCallout } from './largest-deviation-callout';
 export interface TotalCardProps {
     readonly overview: Overview;
     readonly callout: Callout | null;
+    readonly netWorthSlot?: ReactNode;
 }
 
 interface PillProps {
@@ -38,7 +40,11 @@ function UsdRatePill({ rate }: { readonly rate: NonNullable<Overview['usdRate']>
     return <Pill label={t('total.usdRate', { rate: formatted })} title={t('total.usdRateDate', { date })} />;
 }
 
-export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
+function manualValueMinor(quality: Partial<Pick<Overview['quality'], 'manualValueMinor'>>): number {
+    return quality.manualValueMinor ?? 0;
+}
+
+export function TotalCard({ overview, callout, netWorthSlot = null }: TotalCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const locale: SupportedLocale = useLocale();
     return (
@@ -53,6 +59,8 @@ export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
                     currency={overview.baseCurrency}
                     className="text-3xl font-extrabold tracking-tight"
                 />
+                <ManualTotalLine amountMinor={manualValueMinor(overview.quality)} currency={overview.baseCurrency} />
+                {netWorthSlot}
             </div>
             <div className="flex flex-wrap gap-2">
                 <Pill label={t('total.dollarExposure')} value={formatShareBps(overview.dollarExposure.shareBps, locale)} />

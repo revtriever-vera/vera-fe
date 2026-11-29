@@ -37,7 +37,7 @@ describe('Evolução: o patrimônio no tempo', () => {
         expect(within(tabs).getByRole('link', { name: 'Evolução' })).toHaveAttribute('aria-current', 'page');
         expect(asked[0]).toBeNull();
         expect(screen.getByRole('radio', { name: 'Desde o início' })).toHaveAttribute('aria-checked', 'true');
-        expect(screen.getByRole('heading', { name: 'Patrimônio mês a mês' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Carteira mês a mês' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Por classe' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Aportes e valorização' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Para onde foi o seu aporte' })).toBeInTheDocument();
@@ -52,11 +52,11 @@ describe('Evolução: o patrimônio no tempo', () => {
 
     it('o trecho estimado fica tracejado e o mês mostra o selo, a parte estimada e os ativos sem preço', async () => {
         await openReady();
-        const line: HTMLElement = screen.getByRole('img', { name: /^Patrimônio de R/ });
+        const line: HTMLElement = screen.getByRole('img', { name: /^Carteira de R/ });
         expect(line.querySelectorAll('path[data-estimated="true"]')).toHaveLength(1);
         expect(screen.getByText('Trecho com preço estimado')).toBeInTheDocument();
         const user: UserEvent = userEvent.setup();
-        const slider: HTMLElement = screen.getByRole('slider', { name: 'Mês do patrimônio' });
+        const slider: HTMLElement = screen.getByRole('slider', { name: 'Mês da carteira' });
         expect(slider.getAttribute('aria-valuetext')).toMatch(/^Hoje: R\$\s116\.000,00$/);
         slider.focus();
         await user.keyboard('{ArrowLeft}{ArrowLeft}');
@@ -68,7 +68,7 @@ describe('Evolução: o patrimônio no tempo', () => {
 
     it('o leitor de tela tem a tabela com os números de cada gráfico', async () => {
         await openReady();
-        const table: HTMLElement = screen.getByRole('table', { name: 'Patrimônio em cada data' });
+        const table: HTMLElement = screen.getByRole('table', { name: 'Carteira em cada data' });
         expect(within(table).getAllByRole('row')).toHaveLength(5);
         expect(within(table).getByRole('rowheader', { name: 'Hoje' })).toBeInTheDocument();
         expect(screen.getByRole('table', { name: 'Valor de cada classe em cada data' })).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('Evolução: o patrimônio no tempo', () => {
         expect(screen.getByRole('heading', { name: 'Mais cresceram' })).toBeInTheDocument();
         expect(screen.getByText('+R$ 20.000,00')).toBeInTheDocument();
         expect(screen.getByText('60% → 69%')).toBeInTheDocument();
-        expect(screen.getByText('de 60% para 69% do patrimônio')).toBeInTheDocument();
+        expect(screen.getByText('de 60% para 69% da carteira')).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Menos cresceram' })).toBeInTheDocument();
         expect(screen.getByText('−R$ 4.000,00')).toBeInTheDocument();
         expect(screen.getByText('40% → 31%')).toBeInTheDocument();

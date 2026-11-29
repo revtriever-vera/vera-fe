@@ -119,7 +119,7 @@ describe('/portfolio/assets: lista', () => {
 
         await user.click(screen.getByRole('button', { name: 'Remover ITUB4' }));
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover ITUB4 da carteira?' });
-        expect(dialog).toHaveTextContent('As metas ligadas a ele deixam de existir e o valor sai do patrimônio.');
+        expect(dialog).toHaveTextContent('As metas ligadas a ele deixam de existir e o valor sai da carteira.');
         expect(api.deleted).toEqual([]);
         await user.click(within(dialog).getByRole('button', { name: 'Remover' }));
 
@@ -201,7 +201,7 @@ describe('/portfolio/assets: sinalizações e estados', () => {
         renderRouterAt(PATH, { signedIn: true });
         await loaded('BBB1');
 
-        expect(screen.getByText('sem cotação ainda')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Informar preço de AAA1' })).toBeInTheDocument();
         expect(screen.getByText('cotação de 01/10/2026')).toBeInTheDocument();
         expect(screen.getByText('estimado')).toBeInTheDocument();
         expect(screen.getByText('vencido')).toBeInTheDocument();

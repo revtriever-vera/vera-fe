@@ -10,7 +10,18 @@ import { exposureKind, type ExposureKind } from '../lib/exposure-note';
 import type { CatalogAsset } from '../types';
 
 export type ResultPrice =
-    { readonly state: 'ready'; readonly text: string } | { readonly state: 'pending' } | { readonly state: 'unavailable' };
+    | { readonly state: 'ready'; readonly text: string }
+    | { readonly state: 'pending' }
+    | { readonly state: 'unavailable' }
+    | { readonly state: 'none' };
+
+type PriceTextKey = 'result.pricePending' | 'result.priceUnavailable' | 'result.priceNone';
+
+const PRICE_KEYS: Readonly<Record<'pending' | 'unavailable' | 'none', PriceTextKey>> = {
+    pending: 'result.pricePending',
+    unavailable: 'result.priceUnavailable',
+    none: 'result.priceNone'
+};
 
 export interface AssetResultItemProps {
     readonly asset: CatalogAsset;
@@ -27,7 +38,7 @@ function PriceText({ price }: { readonly price: ResultPrice }): ReactElement {
     if (price.state === 'ready') {
         return <span className="numeric">{price.text}</span>;
     }
-    return <span>{price.state === 'pending' ? t('result.pricePending') : t('result.priceUnavailable')}</span>;
+    return <span>{t(PRICE_KEYS[price.state])}</span>;
 }
 
 function ExposureLine({ kind }: { readonly kind: ExposureKind }): ReactElement {

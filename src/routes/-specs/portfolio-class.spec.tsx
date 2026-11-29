@@ -44,7 +44,7 @@ describe('classe: leitura', () => {
         await openScreen();
 
         expect(screen.getByRole('heading', { name: 'Ações Brasil' })).toBeInTheDocument();
-        expect(screen.getByText(/R\$\s220\.170,00 · 12,4% do patrimônio, meta de 15%\. Defina quanto cada ativo/)).toBeInTheDocument();
+        expect(screen.getByText(/R\$\s220\.170,00 · 12,4% da carteira, meta de 15%\. Defina quanto cada ativo/)).toBeInTheDocument();
         const rows: HTMLElement[] = within(screen.getByRole('list', { name: 'Ativos da classe' })).getAllByRole('listitem');
         expect(rows).toHaveLength(3);
         ['34,3%', '35,5%', '30,2%'].forEach((share: string, index: number): void => {
