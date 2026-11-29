@@ -1788,6 +1788,94 @@ export interface paths {
         patch: operations["GoalsController_update"];
         trace?: never;
     };
+    "/net-worth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the net worth: investments plus informed assets minus informed debts
+         * @description Sums the portfolio total (the same `totalMinor` of `GET /portfolio/overview` with the same holder, 0 when the investments module is off) with the value that counts today of each informed item: the last value informed up to today, none from `endedOn` on. Items are informed in BRL and converted to the base currency by the same dollar rate the portfolio uses. Lists every item of the holder filter, ended ones included, with its last value, date and whether it is stale.
+         */
+        get: operations["NetWorthController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/net-worth/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inform an asset or a debt
+         * @description Creates an item from its type and a value; the date defaults to today in the company time zone and the name is optional. The value is always positive, also for a debt: the side comes from the type. The company holds at most 50 active items.
+         */
+        post: operations["NetWorthController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/net-worth/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read an item with its history
+         * @description Returns the item and every informed value, oldest first.
+         */
+        get: operations["NetWorthController_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove an item
+         * @description Removes the item and its whole history (a wrong entry). To keep the history, end it with `endedOn` instead.
+         */
+        delete: operations["NetWorthController_remove"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit an item
+         * @description Changes the name, the holder and `endedOn` ("Não tenho mais"). An ended item stops counting from that date on and keeps its history; `endedOn: null` reopens it, within the limit of 50 active items.
+         */
+        patch: operations["NetWorthController_update"];
+        trace?: never;
+    };
+    "/net-worth/items/{id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inform a new value of an item
+         * @description Adds a dated value to the history ("Atualizar"); the date defaults to today. Informing a date that already has a value replaces the value of that day.
+         */
+        post: operations["NetWorthController_addValue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/spending/recurring": {
         parameters: {
             query?: never;
@@ -18459,6 +18547,936 @@ export interface operations {
                 };
             };
             /** @description The new date is not after today (goals.target_date_in_past) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_overview: {
+        parameters: {
+            query?: {
+                /** @description Holder filter: `any` (default) is everything, `all` is only what belongs to the whole account ("Conta toda"), or the id of a person to see only what is theirs */
+                holder?: ("any" | "all") | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Net worth and items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Base currency of the company; every `*Minor` total and `items[].valueMinor` are in it */
+                        baseCurrency: string;
+                        /** @description Today in the company time zone, YYYY-MM-DD */
+                        asOf: string;
+                        /** @description Net worth: `investments.valueMinor + assetsMinor - debtsMinor` */
+                        netMinor: number;
+                        /** @description Sum of the informed assets that count today (investments not included) */
+                        assetsMinor: number;
+                        /** @description Sum of the informed debts that count today, positive */
+                        debtsMinor: number;
+                        investments: {
+                            /** @description False when the investments module is off in the account; then the value is 0 */
+                            included: boolean;
+                            /** @description Total of the portfolio, the same `totalMinor` of `GET /portfolio/overview` with the same holder */
+                            valueMinor: number;
+                            /** @description Assets without a quote, left out of the portfolio total */
+                            missingQuotes: number;
+                        };
+                        /** @description True when the base currency is not BRL and there is no dollar rate: the items then count as 0 in the totals */
+                        missingRate: boolean;
+                        /** @description Informed items of the holder filter, active and ended, assets first in the order of the types */
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                             * @enum {string}
+                             */
+                            kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                            /**
+                             * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                             * @enum {string}
+                             */
+                            side: "asset" | "debt";
+                            /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                            name: string | null;
+                            /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                            valueMinor: number;
+                            /** @description Last informed value as typed, in BRL cents */
+                            nativeValueMinor: number;
+                            /** @description Date of the last informed value, YYYY-MM-DD */
+                            valueDate: string;
+                            /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
+                            stale: boolean;
+                            /** @description Date from which the item no longer counts ("Não tenho mais"), YYYY-MM-DD; null while active */
+                            endedOn: string | null;
+                            /**
+                             * Format: uuid
+                             * @description Holder of the item; null is the whole account
+                             */
+                            holderUserId: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                     * @enum {string}
+                     */
+                    kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                    /** @description Value informed by the person, in BRL cents. Always positive, also for a debt; zero or negative answers 422 */
+                    valueMinor: number;
+                    /** @description Date of the value, YYYY-MM-DD. Defaults to today in the company time zone; a date after today answers 422 */
+                    valueDate?: string;
+                    /** @description Optional name typed by the person, up to 60 characters; null shows the name of the type. Personal data */
+                    name?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description Holder of the item: id of an active person of the account; null is the whole account ("Conta toda")
+                     */
+                    holderUserId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Item created with its first value */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                         * @enum {string}
+                         */
+                        kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                        /**
+                         * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                         * @enum {string}
+                         */
+                        side: "asset" | "debt";
+                        /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                        name: string | null;
+                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        valueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents */
+                        nativeValueMinor: number;
+                        /** @description Date of the last informed value, YYYY-MM-DD */
+                        valueDate: string;
+                        /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
+                        stale: boolean;
+                        /** @description Date from which the item no longer counts ("Não tenho mais"), YYYY-MM-DD; null while active */
+                        endedOn: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the item; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /** @description Every informed value of the item, oldest first; one per date */
+                        values: {
+                            /** @description Date of the value, YYYY-MM-DD */
+                            valueDate: string;
+                            /** @description Value as informed, in BRL cents */
+                            valueMinor: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person is below editor (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field), the limit of active items was reached (net_worth.limit_reached, meta.limit) or the holder is not a person of the account (members.invalid_holder) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Net worth item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Item and history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                         * @enum {string}
+                         */
+                        kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                        /**
+                         * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                         * @enum {string}
+                         */
+                        side: "asset" | "debt";
+                        /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                        name: string | null;
+                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        valueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents */
+                        nativeValueMinor: number;
+                        /** @description Date of the last informed value, YYYY-MM-DD */
+                        valueDate: string;
+                        /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
+                        stale: boolean;
+                        /** @description Date from which the item no longer counts ("Não tenho mais"), YYYY-MM-DD; null while active */
+                        endedOn: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the item; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /** @description Every informed value of the item, oldest first; one per date */
+                        values: {
+                            /** @description Date of the value, YYYY-MM-DD */
+                            valueDate: string;
+                            /** @description Value as informed, in BRL cents */
+                            valueMinor: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item does not exist in this company (net_worth.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Net worth item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Item removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person is below editor (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item does not exist in this company (net_worth.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Net worth item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Optional name typed by the person, up to 60 characters; null shows the name of the type. Personal data */
+                    name?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description Holder of the item: id of an active person of the account; null is the whole account ("Conta toda")
+                     */
+                    holderUserId?: string | null;
+                    /** @description "Não tenho mais": from this date on (inclusive) the item no longer counts and stays in the history. Null reopens it. A date after today answers 422 */
+                    endedOn?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Item after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                         * @enum {string}
+                         */
+                        kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                        /**
+                         * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                         * @enum {string}
+                         */
+                        side: "asset" | "debt";
+                        /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                        name: string | null;
+                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        valueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents */
+                        nativeValueMinor: number;
+                        /** @description Date of the last informed value, YYYY-MM-DD */
+                        valueDate: string;
+                        /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
+                        stale: boolean;
+                        /** @description Date from which the item no longer counts ("Não tenho mais"), YYYY-MM-DD; null while active */
+                        endedOn: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the item; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /** @description Every informed value of the item, oldest first; one per date */
+                        values: {
+                            /** @description Date of the value, YYYY-MM-DD */
+                            valueDate: string;
+                            /** @description Value as informed, in BRL cents */
+                            valueMinor: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person is below editor (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item does not exist in this company (net_worth.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description `endedOn` is after today (net_worth.date_in_future), reopening passes the limit (net_worth.limit_reached) or the holder is not a person of the account (members.invalid_holder) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NetWorthController_addValue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Net worth item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Value informed by the person, in BRL cents. Always positive, also for a debt; zero or negative answers 422 */
+                    valueMinor: number;
+                    /** @description Date of the value, YYYY-MM-DD. Defaults to today in the company time zone; a date after today answers 422 */
+                    valueDate?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Item with the updated history */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description Type of the item. Assets: `fgts`, `pension_pgbl`, `pension_vgbl`, `real_estate`, `vehicle`, `other_asset`. Debts: `mortgage`, `vehicle_loan`, `personal_loan`, `card_installments`, `other_debt`. The side comes from the type
+                         * @enum {string}
+                         */
+                        kind: "fgts" | "real_estate" | "vehicle" | "pension_pgbl" | "pension_vgbl" | "other_asset" | "mortgage" | "vehicle_loan" | "personal_loan" | "card_installments" | "other_debt";
+                        /**
+                         * @description `asset` (what the person has) or `debt` (what the person owes), from the type
+                         * @enum {string}
+                         */
+                        side: "asset" | "debt";
+                        /** @description Name typed by the person; null when none was given (the screen shows the type) */
+                        name: string | null;
+                        /** @description Last informed value, converted to the base currency (cents). It counts in the totals only while the item has not ended */
+                        valueMinor: number;
+                        /** @description Last informed value as typed, in BRL cents */
+                        nativeValueMinor: number;
+                        /** @description Date of the last informed value, YYYY-MM-DD */
+                        valueDate: string;
+                        /** @description True when the last value is older than 90 days (`fgts`, `pension_*` and every debt) or 365 days (`real_estate`, `vehicle`, `other_asset`). Always false for an ended item */
+                        stale: boolean;
+                        /** @description Date from which the item no longer counts ("Não tenho mais"), YYYY-MM-DD; null while active */
+                        endedOn: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the item; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /** @description Every informed value of the item, oldest first; one per date */
+                        values: {
+                            /** @description Date of the value, YYYY-MM-DD */
+                            valueDate: string;
+                            /** @description Value as informed, in BRL cents */
+                            valueMinor: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person is below editor (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item does not exist in this company (net_worth.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The value is zero or negative (net_worth.value_not_positive) or the date is after today (net_worth.date_in_future, meta.field) */
             422: {
                 headers: {
                     [name: string]: unknown;

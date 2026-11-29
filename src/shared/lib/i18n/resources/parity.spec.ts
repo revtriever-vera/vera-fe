@@ -34,6 +34,8 @@ import ptBRPortfolioReview from './pt-BR/portfolioReview.json';
 import enPortfolioReview from './en/portfolioReview.json';
 import ptBRPortfolioEvolution from './pt-BR/portfolioEvolution.json';
 import enPortfolioEvolution from './en/portfolioEvolution.json';
+import ptBRNetWorth from './pt-BR/netWorth.json';
+import enNetWorth from './en/netWorth.json';
 import ptBRSpendingRecurring from './pt-BR/spendingRecurring.json';
 import enSpendingRecurring from './en/spendingRecurring.json';
 import enPortfolioContribution from './en/portfolioContribution.json';
@@ -105,6 +107,7 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'portfolioGoals', ptBR: ptBRPortfolioGoals, en: enPortfolioGoals },
     { name: 'portfolioReview', ptBR: ptBRPortfolioReview, en: enPortfolioReview },
     { name: 'portfolioEvolution', ptBR: ptBRPortfolioEvolution, en: enPortfolioEvolution },
+    { name: 'netWorth', ptBR: ptBRNetWorth, en: enNetWorth },
     { name: 'spendingRecurring', ptBR: ptBRSpendingRecurring, en: enSpendingRecurring },
     { name: 'onboarding', ptBR: ptBROnboarding, en: enOnboarding },
     { name: 'spending', ptBR: ptBRSpending, en: enSpending },
