@@ -99,6 +99,8 @@ export function noticesHandlers(options: NoticesApiOptions = {}): RequestHandler
         ...(options.legacy === true
             ? legacyHandlers(enabled)
             : [...legacyHandlers(enabled).slice(1), ...groupedHandlers(enabled, options)]),
-        http.post('*/notifications/unsubscribe/:token', () => HttpResponse.json({ type: 'recurring_week' }))
+        http.post('*/notifications/unsubscribe/:token', () => HttpResponse.json({ type: 'recurring_week' })),
+        http.get('*/notifications/feed', () => HttpResponse.json({ items: [], unseen: 0 })),
+        http.post('*/notifications/feed/seen', () => HttpResponse.json({ seen: 0 }))
     ];
 }
