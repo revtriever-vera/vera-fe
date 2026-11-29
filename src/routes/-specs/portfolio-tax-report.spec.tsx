@@ -80,6 +80,7 @@ describe('imposto de renda: bens e direitos', () => {
         expect(within(card).getByText('Situação em 31/12/2025')).toBeInTheDocument();
         expect(within(card).getByText('R$ 3.000,00')).toBeInTheDocument();
         expect(within(card).getByText('R$ 5.250,00')).toBeInTheDocument();
+        expect(within(card).queryByText('A conferir no informe')).toBeNull();
     });
 
     it('copia cada campo no formato da declaração e avisa que copiou', async () => {
@@ -112,7 +113,7 @@ describe('imposto de renda: bens e direitos', () => {
 
         await user.click(within(card).getByRole('button', { name: 'Copiar CNPJ de PETR4' }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para copiar. Selecione o texto e copie.');
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para copiar. Copie à mão este valor:33000167000101');
         expect(within(card).queryByText('Copiado: CNPJ de PETR4')).toBeNull();
     });
 
@@ -125,6 +126,7 @@ describe('imposto de renda: bens e direitos', () => {
         expect(within(card).getByText('Histórico incompleto: confira no informe')).toBeInTheDocument();
         expect(within(card).getByText('As operações importadas não chegam à posição de hoje.')).toBeInTheDocument();
         expect(within(card).getByText('Hoje: 150 un. · R$ 5.000,00')).toBeInTheDocument();
+        expect(within(card).getAllByText('A conferir no informe')).toHaveLength(3);
         expect(within(card).queryByText('Conferido pelo seu histórico')).toBeNull();
     });
 

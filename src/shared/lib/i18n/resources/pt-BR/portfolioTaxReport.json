@@ -33,7 +33,8 @@
   "fromStatement": "Pegue no informe",
   "copy": "Copiar {{field}} de {{symbol}}",
   "copied": "Copiado: {{field}} de {{symbol}}",
-  "copyFailed": "Não deu para copiar. Selecione o texto e copie.",
+  "copyFailed": "Não deu para copiar. Copie à mão este valor:",
+  "unverified": "A conferir no informe",
   "status": {
     "verified": "Conferido pelo seu histórico",
     "incomplete_history": "Histórico incompleto: confira no informe",

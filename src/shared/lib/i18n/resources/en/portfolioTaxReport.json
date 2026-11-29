@@ -33,7 +33,8 @@
   "fromStatement": "Get it from the statement",
   "copy": "Copy {{field}} of {{symbol}}",
   "copied": "Copied: {{field}} of {{symbol}}",
-  "copyFailed": "Unable to copy. Select the text and copy it.",
+  "copyFailed": "Unable to copy. Copy this value by hand:",
+  "unverified": "Check against the statement",
   "status": {
     "verified": "Checked against your history",
     "incomplete_history": "Incomplete history: check the statement",

@@ -30,7 +30,10 @@ function costValue(holding: TaxReportHolding | null): DeclarationValue | null {
     if (holding?.costMinor === null || holding?.costMinor === undefined) {
         return null;
     }
-    return { shown: <Money amountMinor={holding.costMinor} currency={REPORT_CURRENCY} />, copied: declarationAmount(holding.costMinor) };
+    return {
+        shown: <Money amountMinor={holding.costMinor} currency={REPORT_CURRENCY} className="whitespace-nowrap" />,
+        copied: declarationAmount(holding.costMinor)
+    };
 }
 
 function SituationFields({ asset, year, partial }: SituationProps): ReactElement {
@@ -38,6 +41,7 @@ function SituationFields({ asset, year, partial }: SituationProps): ReactElement
     const locale: SupportedLocale = useLocale();
     const quantityHint = (holding: TaxReportHolding | null): string | undefined =>
         holding === null ? undefined : t('quantity', { quantity: formatQuantity(holding.quantity, QUANTITY_DECIMALS, locale) });
+    const unverified: boolean = asset.status !== TAX_REPORT_STATUSES.verified;
     const currentLabel: string = partial ? t('field.today') : t('field.situation', { date: formatIsoDate(yearEnd(year), locale) });
     return (
         <>
@@ -46,12 +50,16 @@ function SituationFields({ asset, year, partial }: SituationProps): ReactElement
                 symbol={asset.symbol}
                 value={costValue(asset.previous)}
                 hint={quantityHint(asset.previous)}
+                stacked
+                unverified={unverified}
             />
             <DeclarationField
                 label={currentLabel}
                 symbol={asset.symbol}
                 value={costValue(asset.current)}
                 hint={quantityHint(asset.current)}
+                stacked
+                unverified={unverified}
             />
         </>
     );
@@ -66,7 +74,13 @@ function IdentityFields({ asset }: { readonly asset: TaxReportAsset }): ReactEle
             <DeclarationField label={t('field.group')} symbol={asset.symbol} value={textValue(asset.group)} />
             <DeclarationField label={t('field.code')} symbol={asset.symbol} value={textValue(asset.code)} />
             <DeclarationField label={t('field.cnpj')} symbol={asset.symbol} value={cnpj} wide />
-            <DeclarationField label={t('field.description')} symbol={asset.symbol} value={textValue(asset.description)} wide />
+            <DeclarationField
+                label={t('field.description')}
+                symbol={asset.symbol}
+                value={textValue(asset.description)}
+                wide
+                unverified={asset.status !== TAX_REPORT_STATUSES.verified}
+            />
         </>
     );
 }

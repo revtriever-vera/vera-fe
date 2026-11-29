@@ -27,7 +27,7 @@ export function useCopy(failedTitle: string): CopyState {
             await navigator.clipboard.writeText(value);
             setCopied(true);
         } catch {
-            toast.show({ tone: 'critical', title: failedTitle });
+            toast.show({ tone: 'critical', title: failedTitle, detail: value });
         }
     };
     return { copied, copy };

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
 import { useCopy, type CopyState } from '../lib/use-copy';
 
 export interface CopyButtonProps {
@@ -20,7 +21,12 @@ export function CopyButton({ value, field, symbol }: CopyButtonProps): ReactElem
                 onClick={(): void => {
                     void copy(value);
                 }}
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-content-muted transition-colors hover:bg-surface-muted hover:text-content"
+                className={cn(
+                    'inline-flex size-9 shrink-0 items-center justify-center rounded-control border transition-colors',
+                    copied
+                        ? 'border-positive bg-positive/10'
+                        : 'border-border bg-surface text-content-muted hover:bg-surface-muted hover:text-content'
+                )}
             >
                 {copied ? <Check className="size-4 text-positive" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
             </button>
