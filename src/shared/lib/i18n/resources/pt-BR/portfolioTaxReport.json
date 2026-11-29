@@ -1,0 +1,64 @@
+{
+  "title": "Imposto de Renda",
+  "disclaimer": "A Vera organiza os seus dados para ajudar na declaração. Ela não calcula imposto nem substitui o informe de rendimentos ou um contador. Confira cada valor antes de enviar.",
+  "year": {
+    "label": "Ano"
+  },
+  "partial": "{{year}} ainda não fechou. Os valores de hoje mudam até 31/12.",
+  "codesUnchecked": "Grupo e código conferidos no programa do IRPF {{exercise}}. Confira no programa de {{declarationExercise}}.",
+  "loading": "Carregando o Imposto de Renda",
+  "loadError": "Não foi possível carregar o Imposto de Renda.",
+  "retry": "Tentar de novo",
+  "unavailable": {
+    "title": "Ainda não disponível",
+    "description": "Esta página ainda não está pronta. Volte em breve."
+  },
+  "empty": {
+    "title": "Mande o Excel da B3 para a Vera montar a sua lista",
+    "description": "Com a Negociação da B3, cada bem aparece aqui pronto para copiar na declaração."
+  },
+  "holderAll": "Conta toda",
+  "assets": {
+    "title": "Bens e Direitos",
+    "none": "Nenhuma ação, FII, ETF ou BDR da B3 neste ano."
+  },
+  "field": {
+    "group": "Grupo",
+    "code": "Código",
+    "cnpj": "CNPJ",
+    "description": "Discriminação",
+    "situation": "Situação em {{date}}",
+    "today": "Hoje"
+  },
+  "fromStatement": "Pegue no informe",
+  "copy": "Copiar {{field}} de {{symbol}}",
+  "copied": "Copiado: {{field}} de {{symbol}}",
+  "copyFailed": "Não deu para copiar. Copie à mão este valor:",
+  "unverified": "A conferir no informe",
+  "status": {
+    "verified": "Conferido pelo seu histórico",
+    "incomplete_history": "Histórico incompleto: confira no informe",
+    "no_history": "A Vera só conhece a posição de hoje"
+  },
+  "operations_one": "1 operação, em {{first}}",
+  "operations_other": "{{count}} operações, de {{first}} a {{last}}",
+  "reason": {
+    "sell_exceeds_position": "Há uma venda maior que o saldo no histórico.",
+    "position_mismatch": "As operações importadas não chegam à posição de hoje.",
+    "unknown_cost": "Uma compra está sem preço, então o custo não fecha."
+  },
+  "todayPosition": "Hoje: {{quantity}} un. · {{cost}}",
+  "todayPositionNoCost": "Hoje: {{quantity}} un. · custo desconhecido",
+  "quantity": "{{quantity}} un.",
+  "statements": {
+    "title": "Pegue no informe",
+    "description": "A Vera não informa estes bens. Busque os valores no informe do banco ou da corretora.",
+    "reason": {
+      "fixed_income": "Renda fixa",
+      "treasury": "Tesouro Direto",
+      "fund": "Fundo de investimento",
+      "crypto": "Cripto",
+      "foreign": "Exterior"
+    }
+  }
+}
