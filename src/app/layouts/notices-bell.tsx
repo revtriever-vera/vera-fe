@@ -4,7 +4,7 @@ import { Bell } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { SetupNoticeItems } from '@/features/onboarding/components/setup-notice-items';
 import { useSetupNotices, type SetupNotices } from '@/features/onboarding/lib/use-setup-notices';
-import type { ConversationPending } from '@/features/onboarding/types';
+import type { ScriptPending } from '@/features/onboarding/types';
 
 const MAX_BADGE: number = 9;
 
@@ -37,56 +37,73 @@ interface PanelProps {
     readonly onClose: () => void;
 }
 
-function UndoLine({ hidden, onUndo }: { readonly hidden: ConversationPending | null; readonly onUndo: () => void }): ReactElement {
-    const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
-    const undoRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
+function useFocusWhenListShrinks(headingRef: RefObject<HTMLHeadingElement | null>, size: number): void {
+    const lastSize: RefObject<number> = useRef<number>(size);
     useEffect((): void => {
-        undoRef.current?.focus();
-    }, [hidden]);
+        const shrank: boolean = size < lastSize.current;
+        lastSize.current = size;
+        const panel: HTMLElement | null | undefined = headingRef.current?.parentElement;
+        if (shrank && panel !== null && panel !== undefined && !panel.contains(document.activeElement)) {
+            headingRef.current?.focus();
+        }
+    }, [headingRef, size]);
+}
+
+interface ResolveFeedbackProps {
+    readonly resolved: ScriptPending | null;
+    readonly failed: boolean;
+}
+
+function ResolveFeedback({ resolved, failed }: ResolveFeedbackProps): ReactElement {
+    const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     return (
-        <output className="block empty:hidden">
-            {hidden === null ? null : (
-                <p className="m-0 flex flex-wrap items-center justify-between gap-x-3 border-t border-border bg-surface-muted px-3 py-2 text-xs text-content-muted">
-                    {t('noticesHidden', { item: hidden.label })}
-                    <button
-                        ref={undoRef}
-                        type="button"
-                        onClick={onUndo}
-                        className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-strong underline-offset-2 hover:underline"
-                    >
-                        {t('noticesUndo')}
-                    </button>
-                </p>
-            )}
-        </output>
+        <>
+            <output className="block empty:hidden">
+                {resolved === null || failed ? null : (
+                    <p className="m-0 border-t border-border bg-surface-muted px-3 py-2.5 text-xs text-content-muted">
+                        {t('noticesResolved', { item: resolved.label })}
+                    </p>
+                )}
+            </output>
+            <div role="alert" className="empty:hidden">
+                {failed ? (
+                    <p className="m-0 border-t border-border bg-critical/10 px-3 py-2.5 text-xs text-content">
+                        {t('noticesResolveFailed')}
+                    </p>
+                ) : null}
+            </div>
+        </>
     );
 }
 
 function NoticesPanel({ notices, onClose }: PanelProps): ReactElement {
     const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     const headingId: string = useId();
-    const [hidden, setHidden] = useState<ConversationPending | null>(null);
+    const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
+    const [resolved, setResolved] = useState<ScriptPending | null>(null);
+    useFocusWhenListShrinks(headingRef, notices.pending.length);
+    const onResolved = (item: ScriptPending): void => {
+        setResolved(item);
+        headingRef.current?.focus();
+    };
     return (
         <Popover.Content align="end" sideOffset={6} collisionPadding={16} aria-labelledby={headingId} className={CONTENT}>
-            <h2 id={headingId} className="m-0 border-b border-border px-3 py-2.5 text-sm font-bold text-content">
+            <h2
+                ref={headingRef}
+                id={headingId}
+                tabIndex={-1}
+                className="m-0 border-b border-border px-3 py-2.5 text-sm font-bold text-content focus-visible:-outline-offset-2"
+            >
                 {t('notices')}
             </h2>
             {notices.count === 0 ? (
                 <p className="m-0 px-3 py-6 text-center text-sm text-content-muted">{t('noticesEmpty')}</p>
             ) : (
                 <ul className="m-0 list-none overflow-y-auto overscroll-contain p-0">
-                    <SetupNoticeItems notices={notices} onNavigate={onClose} onResolved={setHidden} />
+                    <SetupNoticeItems notices={notices} onNavigate={onClose} onResolved={onResolved} />
                 </ul>
             )}
-            <UndoLine
-                hidden={hidden}
-                onUndo={(): void => {
-                    if (hidden !== null) {
-                        notices.restore(hidden.key);
-                    }
-                    setHidden(null);
-                }}
-            />
+            <ResolveFeedback resolved={resolved} failed={notices.resolving.failed} />
         </Popover.Content>
     );
 }
@@ -96,7 +113,16 @@ export function NoticesBell(): ReactElement {
     const notices: SetupNotices = useSetupNotices();
     const [open, setOpen] = useState<boolean>(false);
     return (
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Root
+            open={open}
+            onOpenChange={(next: boolean): void => {
+                setOpen(next);
+                if (next) {
+                    notices.resolving.reset();
+                    notices.refresh();
+                }
+            }}
+        >
             <Popover.Trigger aria-label={triggerLabel(t, notices.count)} className={TRIGGER}>
                 <Bell className="size-5" aria-hidden="true" />
                 <CountBadge count={notices.count} />

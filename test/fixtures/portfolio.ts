@@ -458,7 +458,10 @@ export function allWithinOverview(): Overview {
         status: 'within',
         gapMinor: 0
     }));
-    return { ...base, classes, outsideCount: 0, largestDeviation: null };
+    const first: OverviewClass | undefined = classes[0];
+    const largestDeviation: Overview['largestDeviation'] =
+        first === undefined ? null : { classId: first.classId, deviationBps: -12, gapMinor: 0, status: 'within' };
+    return { ...base, classes, outsideCount: 0, largestDeviation };
 }
 
 export function usdOverview(): Overview {

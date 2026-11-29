@@ -26,7 +26,8 @@ export type PortfolioErrorKey =
     | 'errors.exchangeRateUnavailable'
     | 'errors.manualPriceMarket'
     | 'errors.manualPriceCurrency'
-    | 'errors.manualPriceRate';
+    | 'errors.manualPriceRate'
+    | 'errors.contributionValuesUnknown';
 
 export const PORTFOLIO_ERROR_KEYS: Readonly<Record<string, PortfolioErrorKey>> = {
     validation_failed: 'errors.validationFailed',
@@ -52,7 +53,8 @@ export const PORTFOLIO_ERROR_KEYS: Readonly<Record<string, PortfolioErrorKey>> =
     'market-data.exchange_rate_unavailable': 'errors.exchangeRateUnavailable',
     'manual-price.market_not_supported': 'errors.manualPriceMarket',
     'manual-price.currency_not_supported': 'errors.manualPriceCurrency',
-    'manual-price.exchange_rate_missing': 'errors.manualPriceRate'
+    'manual-price.exchange_rate_missing': 'errors.manualPriceRate',
+    'contribution.values_unknown': 'errors.contributionValuesUnknown'
 };
 
 export function portfolioErrorMessage(t: TFunction<'portfolio'>, error: Error | null): string {

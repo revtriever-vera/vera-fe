@@ -33,6 +33,15 @@ describe('/portfolio: visão geral', () => {
         expect(router.state.location.pathname).toBe('/portfolio/contribution');
     });
 
+    it('o total leva à evolução', async () => {
+        installOverviewApi();
+        const { router, user } = await openOverview();
+
+        await user.click(screen.getByRole('link', { name: 'Ver a evolução' }));
+
+        expect(router.state.location.pathname).toBe('/portfolio/evolution');
+    });
+
     it('clicar numa linha da tabela abre a classe', async () => {
         installOverviewApi();
         const { router, user } = await openOverview();

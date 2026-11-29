@@ -17,6 +17,7 @@ import type ptBRPortfolioGoals from './shared/lib/i18n/resources/pt-BR/portfolio
 import type ptBRPortfolioAgenda from './shared/lib/i18n/resources/pt-BR/portfolioAgenda.json';
 import type ptBRPortfolioChanges from './shared/lib/i18n/resources/pt-BR/portfolioChanges.json';
 import type ptBRPortfolioReview from './shared/lib/i18n/resources/pt-BR/portfolioReview.json';
+import type ptBRPortfolioEvolution from './shared/lib/i18n/resources/pt-BR/portfolioEvolution.json';
 import type ptBRSpendingRecurring from './shared/lib/i18n/resources/pt-BR/spendingRecurring.json';
 import type ptBROnboarding from './shared/lib/i18n/resources/pt-BR/onboarding.json';
 import type ptBRSpending from './shared/lib/i18n/resources/pt-BR/spending.json';
@@ -31,6 +32,8 @@ import type ptBRBilling from './shared/lib/i18n/resources/pt-BR/billing.json';
 import type ptBRSummaries from './shared/lib/i18n/resources/pt-BR/summaries.json';
 import type ptBRAdmin from './shared/lib/i18n/resources/pt-BR/admin.json';
 import type ptBRAssistant from './shared/lib/i18n/resources/pt-BR/assistant.json';
+import type ptBRStudy from './shared/lib/i18n/resources/pt-BR/study.json';
+import type ptBRSustain from './shared/lib/i18n/resources/pt-BR/sustain.json';
 
 declare module 'i18next' {
     interface CustomTypeOptions {
@@ -56,6 +59,7 @@ declare module 'i18next' {
             portfolioAgenda: typeof ptBRPortfolioAgenda;
             portfolioChanges: typeof ptBRPortfolioChanges;
             portfolioReview: typeof ptBRPortfolioReview;
+            portfolioEvolution: typeof ptBRPortfolioEvolution;
             spendingRecurring: typeof ptBRSpendingRecurring;
             onboarding: typeof ptBROnboarding;
             spending: typeof ptBRSpending;
@@ -70,6 +74,8 @@ declare module 'i18next' {
             summaries: typeof ptBRSummaries;
             admin: typeof ptBRAdmin;
             assistant: typeof ptBRAssistant;
+            study: typeof ptBRStudy;
+            sustain: typeof ptBRSustain;
         };
     }
 }

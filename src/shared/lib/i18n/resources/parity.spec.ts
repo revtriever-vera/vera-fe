@@ -32,6 +32,8 @@ import ptBRPortfolioGoals from './pt-BR/portfolioGoals.json';
 import enPortfolioGoals from './en/portfolioGoals.json';
 import ptBRPortfolioReview from './pt-BR/portfolioReview.json';
 import enPortfolioReview from './en/portfolioReview.json';
+import ptBRPortfolioEvolution from './pt-BR/portfolioEvolution.json';
+import enPortfolioEvolution from './en/portfolioEvolution.json';
 import ptBRSpendingRecurring from './pt-BR/spendingRecurring.json';
 import enSpendingRecurring from './en/spendingRecurring.json';
 import enPortfolioContribution from './en/portfolioContribution.json';
@@ -83,6 +85,10 @@ import ptBRAdmin from './pt-BR/admin.json';
 import enAdmin from './en/admin.json';
 import ptBRAssistant from './pt-BR/assistant.json';
 import enAssistant from './en/assistant.json';
+import ptBRStudy from './pt-BR/study.json';
+import enStudy from './en/study.json';
+import ptBRSustain from './pt-BR/sustain.json';
+import enSustain from './en/sustain.json';
 
 const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'common', ptBR: ptBRCommon, en: enCommon },
@@ -102,6 +108,7 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'portfolioContribution', ptBR: ptBRPortfolioContribution, en: enPortfolioContribution },
     { name: 'portfolioGoals', ptBR: ptBRPortfolioGoals, en: enPortfolioGoals },
     { name: 'portfolioReview', ptBR: ptBRPortfolioReview, en: enPortfolioReview },
+    { name: 'portfolioEvolution', ptBR: ptBRPortfolioEvolution, en: enPortfolioEvolution },
     { name: 'spendingRecurring', ptBR: ptBRSpendingRecurring, en: enSpendingRecurring },
     { name: 'onboarding', ptBR: ptBROnboarding, en: enOnboarding },
     { name: 'spending', ptBR: ptBRSpending, en: enSpending },
@@ -115,7 +122,9 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'billing', ptBR: ptBRBilling, en: enBilling },
     { name: 'summaries', ptBR: ptBRSummaries, en: enSummaries },
     { name: 'admin', ptBR: ptBRAdmin, en: enAdmin },
-    { name: 'assistant', ptBR: ptBRAssistant, en: enAssistant }
+    { name: 'assistant', ptBR: ptBRAssistant, en: enAssistant },
+    { name: 'study', ptBR: ptBRStudy, en: enStudy },
+    { name: 'sustain', ptBR: ptBRSustain, en: enSustain }
 ];
 
 describe('paridade de chaves entre os namespaces de tradução', () => {

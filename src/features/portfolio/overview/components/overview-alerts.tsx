@@ -5,6 +5,8 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { track } from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { formatIsoDate } from '@/shared/lib/format/date';
 import { useLocale } from '@/shared/lib/i18n';
@@ -14,6 +16,7 @@ import { useFgc } from '../../fixed-income/api/use-fgc.query';
 import { useMaturities } from '../../fixed-income/api/use-maturities.query';
 import { ReallocateButton } from '../../fixed-income/components/reallocate-button';
 import { useWhenLabel } from '../../fixed-income/lib/use-when-label';
+import { maturityClassKey } from '../../fixed-income/lib/maturity-class-key';
 import { overLimitGroups, type OverLimitGroup } from '../../fixed-income/lib/over-limit-groups';
 import type { FgcCoverage, MaturityItem } from '../../fixed-income/types';
 
@@ -38,7 +41,7 @@ function AlertLine({ icon, caution = false, text, action }: AlertLineProps): Rea
                 {icon}
                 <span>{text}</span>
             </span>
-            {action}
+            <span className="flex flex-wrap items-center gap-1">{action}</span>
         </li>
     );
 }
@@ -58,13 +61,16 @@ function MaturityAlert({ item }: { readonly item: MaturityItem }): ReactElement 
             icon={<CalendarClock className="size-4 shrink-0" aria-hidden="true" />}
             text={text}
             action={
-                <ReallocateButton
-                    item={item}
-                    primary
-                    onClick={(): void => {
-                        track('overview_alert_clicked', { kind: 'maturity' });
-                    }}
-                />
+                <>
+                    <Explain topic={{ trigger: 'maturity_soon', classKey: maturityClassKey(item) }} point={EXPLAIN_POINTS.maturityAlert} />
+                    <ReallocateButton
+                        item={item}
+                        primary
+                        onClick={(): void => {
+                            track('overview_alert_clicked', { kind: 'maturity' });
+                        }}
+                    />
+                </>
             }
         />
     );
@@ -84,16 +90,19 @@ function FgcAlert({ item }: { readonly item: OverLimitGroup }): ReactElement {
                     : t('alerts.fgcHolder', { amount, group: item.group.groupName, holder: item.holderName })
             }
             action={
-                <Link
-                    to="/portfolio/assets"
-                    search={{ tab: FIXED_INCOME_TAB }}
-                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                    onClick={(): void => {
-                        track('overview_alert_clicked', { kind: 'fgc' });
-                    }}
-                >
-                    {t('alerts.viewCoverage')}
-                </Link>
+                <>
+                    <Explain topic={{ trigger: 'fgc_over_limit', classKey: null }} point={EXPLAIN_POINTS.fgcAlert} tone="caution" />
+                    <Link
+                        to="/portfolio/assets"
+                        search={{ tab: FIXED_INCOME_TAB }}
+                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                        onClick={(): void => {
+                            track('overview_alert_clicked', { kind: 'fgc' });
+                        }}
+                    >
+                        {t('alerts.viewCoverage')}
+                    </Link>
+                </>
             }
         />
     );

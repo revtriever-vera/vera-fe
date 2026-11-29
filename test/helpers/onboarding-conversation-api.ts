@@ -96,7 +96,7 @@ function stateFor(current: OnboardingConversation): OnboardingState {
         status: current.status,
         step: current.step,
         remainingSteps: current.remainingSteps,
-        pending: current.pending
+        pending: current.pending.map((item: OnboardingConversation['pending'][number]) => ({ ...item, automatic: false }))
     };
     if (current.status === 'done') {
         return closedState({ dismissedAt: null, completedAt: '2026-11-28T12:00:00.000Z', script });

@@ -48,4 +48,10 @@ describe('portfolioKeys', () => {
         expect(portfolioKeys.holdingsOf('u-1').slice(0, 2)).toEqual(portfolioKeys.holdings());
         expect(portfolioKeys.classDetailOf('c-1', 'u-1').slice(0, 3)).toEqual(portfolioKeys.classDetail('c-1'));
     });
+
+    it('a evolução carrega o mês de início, sob o prefixo da família', () => {
+        expect(portfolioKeys.evolutionFrom(undefined)).toEqual(['portfolio', 'evolution', 'all']);
+        expect(portfolioKeys.evolutionFrom('2026-06')).toEqual(['portfolio', 'evolution', '2026-06']);
+        expect(portfolioKeys.evolutionFrom('2026-06').slice(0, 2)).toEqual(portfolioKeys.evolution());
+    });
 });

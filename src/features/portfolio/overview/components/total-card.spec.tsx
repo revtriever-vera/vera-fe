@@ -1,9 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import type { ReactElement, ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { overviewWithQuality, sampleOverview } from '../../../../../test/fixtures/portfolio';
 import { renderWithProviders } from '../../../../../test/render';
 import type { Overview } from '../../types';
 import { TotalCard } from './total-card';
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+    Link: ({ children }: { readonly children: ReactNode }): ReactElement => <a href="/portfolio/evolution">{children}</a>
+}));
 
 function legacyOverview(): Overview {
     const base: Overview = sampleOverview();

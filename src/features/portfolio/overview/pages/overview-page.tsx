@@ -119,10 +119,16 @@ function DistributionCard({ model, overview }: { readonly model: OverviewViewMod
     );
 }
 
-function OverviewContent({ overview, summarySlot }: { readonly overview: Overview; readonly summarySlot: ReactNode }): ReactElement {
+interface OverviewSlots {
+    readonly topSlot: ReactNode;
+    readonly summarySlot: ReactNode;
+}
+
+function OverviewContent({ overview, topSlot, summarySlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
     const model: OverviewViewModel = buildOverviewViewModel(overview);
     return (
         <div className="flex flex-col gap-4">
+            {topSlot}
             <div className="grid items-start gap-4 lg:grid-cols-2">
                 <TotalCard overview={overview} callout={model.callout} />
                 <ActualVsTargetCard model={model} currency={overview.baseCurrency} />
@@ -136,14 +142,14 @@ function OverviewContent({ overview, summarySlot }: { readonly overview: Overvie
     );
 }
 
-function OverviewBody({ summarySlot }: { readonly summarySlot: ReactNode }): ReactElement {
+function OverviewBody({ topSlot, summarySlot }: OverviewSlots): ReactElement {
     const holder: HolderParam = useHolderParam();
     const overview: UseQueryResult<Overview> = useOverview(holder);
     if (overview.data !== undefined) {
         return overview.data.empty ? (
             <OverviewEmpty holder={holder} />
         ) : (
-            <OverviewContent overview={overview.data} summarySlot={summarySlot} />
+            <OverviewContent overview={overview.data} topSlot={topSlot} summarySlot={summarySlot} />
         );
     }
     if (overview.error !== null) {
@@ -165,15 +171,16 @@ function OverviewSources(): ReactElement {
 }
 
 export interface OverviewPageProps {
+    readonly topSlot?: ReactNode;
     readonly summarySlot?: ReactNode;
 }
 
-export function OverviewPage({ summarySlot = null }: OverviewPageProps): ReactElement {
+export function OverviewPage({ topSlot = null, summarySlot = null }: OverviewPageProps): ReactElement {
     return (
         <section className="flex flex-col gap-4">
             <OverviewHeader />
             <OverviewAlerts />
-            <OverviewBody summarySlot={summarySlot} />
+            <OverviewBody topSlot={topSlot} summarySlot={summarySlot} />
             <OverviewSources />
         </section>
     );

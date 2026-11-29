@@ -4,6 +4,7 @@
     "tabsLabel": "Portfolio sections",
     "tabs": {
       "overview": "Overview",
+      "evolution": "Evolution",
       "targets": "Target portfolio",
       "contribution": "Where to invest",
       "goals": "Goals",
@@ -136,7 +137,8 @@
     "exchangeRateUnavailable": "Today's exchange rate is not available right now.",
     "manualPriceMarket": "This asset has an official price and does not take an entered price.",
     "manualPriceCurrency": "Enter the price of this asset in reais.",
-    "manualPriceRate": "There is no exchange rate for that date yet. Choose another date or enter it in US$."
+    "manualPriceRate": "There is no exchange rate for that date yet. Choose another date or enter it in US$.",
+    "contributionValuesUnknown": "Every class with a target has an asset without a quote or exchange rate, so a contribution can't be suggested yet."
   },
   "concentration": {
     "loading": "Loading portfolio concentration",

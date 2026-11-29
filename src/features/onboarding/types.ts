@@ -3,6 +3,7 @@ import type { paths } from '@/shared/lib/api/schema';
 export type OnboardingState = paths['/onboarding']['get']['responses']['200']['content']['application/json'];
 export type OnboardingStatus = OnboardingState['status'];
 export type OnboardingScript = NonNullable<OnboardingState['script']>;
+export type ScriptPending = OnboardingScript['pending'][number];
 
 export type OnboardingConversation = paths['/onboarding/conversation']['get']['responses']['200']['content']['application/json'];
 export type ConversationMessage = OnboardingConversation['messages'][number];
@@ -10,6 +11,7 @@ export type ConversationPayload = NonNullable<ConversationMessage['payload']>;
 export type ConversationChip = NonNullable<ConversationPayload['chips']>[number];
 export type ConversationCard = NonNullable<ConversationPayload['card']>;
 export type ConversationCardType = ConversationCard['type'];
+export type EvolutionPreviewCard = Extract<ConversationCard, { type: 'evolutionPreview' }>;
 export type ConversationModules = OnboardingConversation['modules'];
 export type ConversationPending = OnboardingConversation['pending'][number];
 export type ConversationAction = paths['/onboarding/conversation/actions']['post']['requestBody']['content']['application/json'];

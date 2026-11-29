@@ -4,6 +4,7 @@
     "tabsLabel": "Seções da carteira",
     "tabs": {
       "overview": "Visão geral",
+      "evolution": "Evolução",
       "targets": "Carteira-alvo",
       "contribution": "Onde aportar",
       "goals": "Objetivos",
@@ -136,7 +137,8 @@
     "exchangeRateUnavailable": "O câmbio do dia não está disponível agora.",
     "manualPriceMarket": "Este ativo já tem preço oficial e não aceita preço informado.",
     "manualPriceCurrency": "Informe o preço deste ativo em reais.",
-    "manualPriceRate": "Ainda não há câmbio para essa data. Escolha outra data ou informe em US$."
+    "manualPriceRate": "Ainda não há câmbio para essa data. Escolha outra data ou informe em US$.",
+    "contributionValuesUnknown": "Todas as classes com meta têm ativo sem cotação ou sem câmbio, então ainda não dá para sugerir o aporte."
   },
   "concentration": {
     "loading": "Carregando a concentração da carteira",

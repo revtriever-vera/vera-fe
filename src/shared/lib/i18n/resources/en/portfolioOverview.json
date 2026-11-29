@@ -5,6 +5,7 @@
   "loadError": "We could not load the overview.",
   "retry": "Try again",
   "total": {
+    "evolutionLink": "See the evolution",
     "label": "Total net worth",
     "dollarExposure": "Dollar exposure",
     "outside": "Out of range",

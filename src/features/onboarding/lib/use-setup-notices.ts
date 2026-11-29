@@ -1,9 +1,13 @@
-import { useState } from 'react';
-import { useSession } from '@/app/providers/session-provider';
+import { useEffect, useRef, type RefObject } from 'react';
+import { useRouterState } from '@tanstack/react-router';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useRole } from '@/app/providers/use-role';
+import type { ApiError } from '@/shared/lib/api/api-error';
 import { useOnboardingState } from '../api/use-onboarding-state.query';
-import { CONVERSATION_STATUS, type ConversationPending, type OnboardingScript, type OnboardingState } from '../types';
-import { readResolved, writeResolved } from './resolved-pending';
+import { useRefreshOnboardingState } from '../api/use-refresh-onboarding-state';
+import { useResolvePending } from '../api/use-resolve-pending.mutation';
+import { CONVERSATION_STATUS, type OnboardingScript, type OnboardingState, type ScriptPending } from '../types';
+import { clearLegacyPendingStorage } from './legacy-pending-storage';
 import { useResumeScript, type ResumeScript } from './use-resume-script';
 
 export interface SetupResumeNotice {
@@ -12,66 +16,110 @@ export interface SetupResumeNotice {
     readonly resume: () => void;
 }
 
+export interface SetupResolve {
+    readonly busyKey: string | null;
+    readonly failed: boolean;
+    readonly resolve: (item: ScriptPending, onResolved: () => void) => void;
+    readonly reset: () => void;
+}
+
 export interface SetupNotices {
     readonly count: number;
     readonly resume: SetupResumeNotice | null;
-    readonly pending: readonly ConversationPending[];
-    readonly resolve: (key: string) => void;
-    readonly restore: (key: string) => void;
+    readonly pending: readonly ScriptPending[];
+    readonly resolving: SetupResolve;
+    readonly refresh: () => void;
 }
 
-export function visiblePending(script: OnboardingScript | null, resolved: readonly string[]): readonly ConversationPending[] {
+export function canResolveByHand(item: { readonly automatic?: boolean }): boolean {
+    return item.automatic !== true;
+}
+
+export function visiblePending(script: OnboardingScript | null): readonly ScriptPending[] {
     if (script === null || script.status === CONVERSATION_STATUS.active) {
         return [];
     }
-    const hidden: ReadonlySet<string> = new Set<string>(resolved);
-    return script.pending.filter((item: ConversationPending): boolean => !hidden.has(item.key));
+    return script.pending;
 }
 
 function scriptOf(state: OnboardingState | undefined, canEdit: boolean): OnboardingScript | null {
     return canEdit ? (state?.script ?? null) : null;
 }
 
-interface ResolvedKeys {
-    readonly resolved: readonly string[];
-    readonly resolve: (key: string) => void;
-    readonly restore: (key: string) => void;
+function useSetupResolve(): SetupResolve {
+    const mutation: UseMutationResult<OnboardingState, ApiError, string> = useResolvePending();
+    return {
+        busyKey: mutation.isPending ? mutation.variables : null,
+        failed: mutation.isError,
+        resolve: (item: ScriptPending, onResolved: () => void): void => {
+            if (mutation.isPending) {
+                return;
+            }
+            mutation.mutate(item.key, { onSuccess: onResolved });
+        },
+        reset: mutation.reset
+    };
 }
 
-function useResolved(companyId: string): ResolvedKeys {
-    const [resolved, setResolved] = useState<readonly string[]>((): readonly string[] => readResolved(companyId));
-    const save = (next: readonly string[]): void => {
-        writeResolved(companyId, next);
-        setResolved(next);
-    };
-    const without = (key: string): readonly string[] => resolved.filter((item: string): boolean => item !== key);
+function isWatching(script: OnboardingScript | null): boolean {
+    return script !== null && (script.status !== CONVERSATION_STATUS.done || script.pending.length > 0);
+}
+
+function useRefreshOnNavigate(refresh: () => void, watching: boolean): void {
+    const pathname: string = useRouterState({ select: (state): string => state.location.pathname });
+    const lastPath: RefObject<string> = useRef<string>(pathname);
+    useEffect((): void => {
+        if (lastPath.current === pathname) {
+            return;
+        }
+        lastPath.current = pathname;
+        if (watching) {
+            refresh();
+        }
+    }, [pathname, refresh, watching]);
+}
+
+function useRefreshOnReturn(refresh: () => void, watching: boolean): void {
+    useRefreshOnNavigate(refresh, watching);
+    useEffect((): (() => void) | undefined => {
+        if (!watching) {
+            return undefined;
+        }
+        const onVisible = (): void => {
+            if (document.visibilityState === 'visible') {
+                refresh();
+            }
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        return (): void => {
+            document.removeEventListener('visibilitychange', onVisible);
+        };
+    }, [refresh, watching]);
+}
+
+function resumeOf(script: OnboardingScript | null, resumeScript: ResumeScript): SetupResumeNotice | null {
+    if (script === null || script.status === CONVERSATION_STATUS.done) {
+        return null;
+    }
     return {
-        resolved,
-        resolve: (key: string): void => {
-            save([...without(key), key]);
-        },
-        restore: (key: string): void => {
-            save(without(key));
+        remainingSteps: script.remainingSteps,
+        busy: resumeScript.busy,
+        resume: (): void => {
+            resumeScript.resume(script.status);
         }
     };
 }
 
 export function useSetupNotices(): SetupNotices {
     const { canEdit } = useRole();
-    const companyId: string = useSession().user?.companyId ?? '';
     const script: OnboardingScript | null = scriptOf(useOnboardingState().data, canEdit);
-    const { resolved, resolve, restore }: ResolvedKeys = useResolved(companyId);
-    const resumeScript: ResumeScript = useResumeScript();
-    const pending: readonly ConversationPending[] = visiblePending(script, resolved);
-    const resume: SetupResumeNotice | null =
-        script === null || script.status === CONVERSATION_STATUS.done
-            ? null
-            : {
-                  remainingSteps: script.remainingSteps,
-                  busy: resumeScript.busy,
-                  resume: (): void => {
-                      resumeScript.resume(script.status);
-                  }
-              };
-    return { count: pending.length + (resume === null ? 0 : 1), resume, pending, resolve, restore };
+    const refresh: () => void = useRefreshOnboardingState();
+    const resolving: SetupResolve = useSetupResolve();
+    const resume: SetupResumeNotice | null = resumeOf(script, useResumeScript());
+    const pending: readonly ScriptPending[] = visiblePending(script);
+    useEffect((): void => {
+        clearLegacyPendingStorage();
+    }, []);
+    useRefreshOnReturn(refresh, isWatching(script));
+    return { count: pending.length + (resume === null ? 0 : 1), resume, pending, resolving, refresh };
 }

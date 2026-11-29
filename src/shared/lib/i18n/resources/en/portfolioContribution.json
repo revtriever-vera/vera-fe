@@ -10,6 +10,30 @@
   "listLabel": "Suggestion by class",
   "announce": "Suggestion updated for {{amount}}",
   "classShare": "{{before}} → {{after}} (target {{target}})",
+  "trend": {
+    "fell": "{{name}} fell from {{from}} to {{to}} {{period}}. The target is {{target}}.",
+    "fellAboveTarget": "{{name}} fell from {{from}} to {{to}} {{period}}, above the {{target}} target.",
+    "rose": "{{name}} rose from {{from}} to {{to}} {{period}}. The target is {{target}}.",
+    "roseAboveTarget": "{{name}} rose from {{from}} to {{to}} {{period}}, above the {{target}} target.",
+    "stable": "{{name}} held steady at {{to}} {{period}}.",
+    "estimatedShare": "{{share}} (estimated)",
+    "within": {
+      "1": "in one month",
+      "2": "in two months",
+      "3": "in three months",
+      "4": "in four months",
+      "5": "in five months",
+      "6": "in six months"
+    },
+    "lastMonths": {
+      "1": "over the last month",
+      "2": "over the last two months",
+      "3": "over the last three months",
+      "4": "over the last four months",
+      "5": "over the last five months",
+      "6": "over the last six months"
+    }
+  },
   "assetsLabel": "Holdings in {{name}}",
   "units": {
     "shares_one": "≈ {{value}} share",
@@ -44,6 +68,14 @@
       "title": "The class targets do not add up to 100%",
       "detail": "The suggestion uses the targets as they are. Adjust your target portfolio so it reflects what you want.",
       "action": "Adjust targets"
+    },
+    "unknownClass": {
+      "missingRate": "{{name}} was left out of the contribution: the exchange rate is missing.",
+      "missingQuote_one": "{{name}} was left out of the contribution: {{count}} asset has no quote.",
+      "missingQuote_other": "{{name}} was left out of the contribution: {{count}} assets have no quote.",
+      "missingBoth_one": "{{name}} was left out of the contribution: {{count}} asset has no quote or exchange rate.",
+      "missingBoth_other": "{{name}} was left out of the contribution: {{count}} assets have no quote or exchange rate.",
+      "detail": "Without that value, the gap to the target is unknown. The contribution was split among the other classes."
     }
   },
   "error": {

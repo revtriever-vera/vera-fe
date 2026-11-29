@@ -8,6 +8,7 @@ const assetsSearchSchema = z.object({
     add: z.boolean().optional().catch(undefined),
     classId: z.string().optional().catch(undefined),
     holder: holderSearchSchema,
+    import: z.boolean().optional().catch(undefined),
     tab: z.enum(ASSETS_TABS).optional().catch(undefined)
 });
 

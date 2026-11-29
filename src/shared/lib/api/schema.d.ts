@@ -1273,7 +1273,7 @@ export interface paths {
         };
         /**
          * Current onboarding state
-         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume. `script` tells where the onboarding conversation stands (status, steps ahead and pending items) without opening the conversation.
+         * @description Creates the company onboarding row on the first call. `status` tells the front which screen to resume. `script` tells where the onboarding conversation stands (status, steps ahead and pending items) without opening the conversation. Each pending item is read against the account data on the call (target, assets, transactions, uncategorized count), so an item settled on any screen leaves the list with no extra action.
          */
         get: operations["OnboardingController_current"];
         put?: never;
@@ -1358,6 +1358,26 @@ export interface paths {
          * @description `step` is `assets` or `banks`. Clears a previous completion of the same step. Idempotent.
          */
         post: operations["OnboardingController_skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/pending/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settle a pending item by hand ("Já resolvi")
+         * @description Drops the item from `script.pending` for the whole account, so it stays gone in any browser. Meant for the items with `automatic: false`, which the API cannot check against the account data; an automatic item dropped this way does not come back either. A key that is not pending, or an account whose conversation was never opened, answers the state unchanged. Idempotent.
+         */
+        post: operations["OnboardingController_resolvePending"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2372,6 +2392,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portfolio/evolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Evolution of the net worth, month by month
+         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. Amounts are integers in minor units of the base currency; shares are basis points.
+         */
+        get: operations["PortfolioEvolutionController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portfolio/concentration": {
         parameters: {
             query?: never;
@@ -2390,6 +2430,46 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/sustain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How much of the expenses the investments already sustain
+         * @description Any role. Pure calculation, no language model and no AI usage. Withdrawal rule at rateBps (400 = 4% a year): sustainable.monthlyMinor = net worth × rate ÷ 12 (rounded down); coverage.totalBps = sustainable ÷ average expense × 10000 and coverage.fixedBps = sustainable ÷ average fixed expense × 10000 (both rounded down, above 10000 past 100%); target.totalMinor = average expense × 12 ÷ rate (rounded up, 300 times the monthly expense at 4%); target.remainingMinor = target − net worth, never negative. The net worth is the whole portfolio of every holder, emergency reserve and goal money included (same total as GET /portfolio/overview); holdings without a quote count as zero. The average expense is the one the emergency reserve uses in Goals: last 3 closed months with transactions, in the account time zone; the fixed average uses the same months and the expense categories marked as fixed. A module that is off is left out of the calculation even when it still has data. When the account has no base for the number, state says why and coverage is null; the blocks of the side that exists stay filled. Not cached: it changes with every statement. projection: year the investments cover 100% at the monthly contribution, in today money (constant expense, portfolio growing annualRateBps above inflation, compounded monthly: r = (1 + rate)^(1/12) − 1); months = ln((target + C/r) ÷ (netWorth + C/r)) ÷ ln(1 + r), rounded up, and year is the year of startMonth + months; past 50 years there is no year. The contribution C is, in this order: contributionMinor of the query (simulated, nothing saved), the saved value (informed), the imported operations of the last 12 closed months (operations), the net outflows to the Investments category (spending_transfers), or 0 (none).
+         */
+        get: operations["SustainController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sustain/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save or clear the monthly contribution of the projection
+         * @description Owner and Editor. Saves the monthly contribution the account informs, which replaces the detected one in GET /sustain (projection.contribution.source = informed); null clears it and the detected contribution is used again. Stored in the portfolio settings of the account, exported with the account and deleted with it.
+         */
+        patch: operations["SustainSettingsController_update"];
         trace?: never;
     };
     "/portfolio/contributions/suggest": {
@@ -3402,6 +3482,46 @@ export interface paths {
          * @description Public, no session: the signed token in the link is the proof. Turns the notice off for the person the link was sent to. Idempotent. Mail clients call it with the List-Unsubscribe-Post header; the web page calls it from its confirmation button.
          */
         post: operations["NotificationsController_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study library: public material with a short summary written by Vera
+         * @description Every material of the curated library (CVM Portal do Investidor, Banco Central Cidadania Financeira, Tesouro Direto and B3 Bora Investir), in catalog order, with the title and the summary in the account language, the official link, the theme and the account states it explains. Materials of a module turned off for the account (Investments or Spending) are left out. The library is static data shipped with the code: no model call and no account data are involved.
+         */
+        get: operations["StudyController_listMaterials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study material picked by the current state of the account
+         * @description Up to 3 materials of the library, each picked by a state the account shows right now (money above the FGC limit, a fixed income title maturing within 12 months, an asset class at 30% or more of net worth, an issuer group at 20% or more, the class furthest from the target portfolio, a spending category 10% or more above its average, savings goal that does not close, a goal behind schedule), with the reason in one sentence in the account language. The states are read when the request arrives, from the same readers the screens use; nothing is stored, scheduled or sent to a language model. A module turned off yields no suggestion, and a state that cannot be read (missing quote, no transactions) is skipped.
+         */
+        get: operations["StudyController_listSuggestions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13274,12 +13394,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13476,12 +13598,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13620,12 +13744,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13788,12 +13914,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -13849,6 +13977,181 @@ export interface operations {
             };
             /** @description Onboarding already closed (onboarding.already_closed) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OnboardingController_resolvePending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Key of the pending item the person settled by hand, as listed in `script.pending`, such as `portfolio.c6` */
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated onboarding state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Derived: `closed` once finished or dismissed, otherwise the first screen still open
+                         * @enum {string}
+                         */
+                        status: "welcome" | "assets" | "banks" | "summary" | "closed";
+                        /**
+                         * Format: date-time
+                         * @description When the person left the welcome screen, or null
+                         */
+                        startedAt: string | null;
+                        steps: {
+                            /** @description Assets step, optional */
+                            assets: {
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was completed, or null
+                                 */
+                                doneAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was skipped, or null
+                                 */
+                                skippedAt: string | null;
+                            };
+                            /** @description Banks and spending step, optional */
+                            banks: {
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was completed, or null
+                                 */
+                                doneAt: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the step was skipped, or null
+                                 */
+                                skippedAt: string | null;
+                            };
+                        };
+                        /**
+                         * Format: date-time
+                         * @description When the person went to the dashboard from the summary, or null
+                         */
+                        completedAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the person skipped the whole setup, or null
+                         */
+                        dismissedAt: string | null;
+                        sample: {
+                            /** @description True while sample data is loaded */
+                            active: boolean;
+                            /** @description True when a sample data provider is registered */
+                            available: boolean;
+                        };
+                        /** @description Where the onboarding conversation stands, read without opening it. Null while the conversation was never opened, such as an account that finished the onboarding with the old screens */
+                        script: {
+                            /**
+                             * @description `active` while the script runs, `paused` after "Continuar depois", `done` once concluded
+                             * @enum {string}
+                             */
+                            status: "active" | "paused" | "done";
+                            /** @description Current step of the script, such as `modules`, `explain` or `done` */
+                            step: string;
+                            /** @description Steps still ahead, for the "Continuar configuração" card */
+                            remainingSteps: number;
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
+                            pending: {
+                                /** @description Stable id of the pending item, such as `setup.sources` */
+                                key: string;
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
+                                label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewers cannot settle pending items (members.forbidden_role) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13954,12 +14257,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14096,12 +14401,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14238,12 +14545,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14428,12 +14737,14 @@ export interface operations {
                             step: string;
                             /** @description Steps still ahead, for the "Continuar configuração" card */
                             remainingSteps: number;
-                            /** @description What was left for later, one item per step that was not done */
+                            /** @description What is still left, one item per step that was not done. Read against the account data on every call: an item the account already settled (a target set, transactions brought, every transaction categorized) is not listed */
                             pending: {
                                 /** @description Stable id of the pending item, such as `setup.sources` */
                                 key: string;
-                                /** @description Name of the pending item, as shown on the dashboard card */
+                                /** @description Name of the pending item in the "Module: action" form, as shown on the notices bell. For `spending.uncategorized` the count is the current one */
                                 label: string;
+                                /** @description True when the API checks the item against the account data and drops it by itself once done; false when only POST /onboarding/pending/resolve ("Já resolvi") drops it */
+                                automatic: boolean;
                             }[];
                         } | null;
                     };
@@ -14650,6 +14961,33 @@ export interface operations {
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
+                                    /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
                                     /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
@@ -14932,6 +15270,33 @@ export interface operations {
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
+                                    /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
                                     /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
@@ -15248,6 +15613,33 @@ export interface operations {
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
                                 card?: {
+                                    /**
+                                     * @description The evolution preview, sent once, right after the B3 files of the script
+                                     * @enum {string}
+                                     */
+                                    type: "evolutionPreview";
+                                    /** @description Month of the first contribution (YYYY-MM), from the operations and titles, without prices */
+                                    firstMonth: string;
+                                    /** @description Operations recorded for the positions of the account */
+                                    operationCount: number;
+                                    /** @description Net contribution since `firstMonth`, in the minor unit of `currency`; exact, it does not depend on prices */
+                                    contributionMinor: number;
+                                    /**
+                                     * @description Base currency of the account, the currency of `contributionMinor`
+                                     * @enum {string}
+                                     */
+                                    currency: "BRL" | "USD";
+                                    /**
+                                     * @description Status of GET /portfolio/evolution at that moment: `building` while the months are being rebuilt
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "building" | "empty";
+                                    /**
+                                     * @description Screen opened by "Ver a evolução"
+                                     * @enum {string}
+                                     */
+                                    href: "/portfolio/evolution";
+                                } | {
                                     /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
@@ -24019,6 +24411,214 @@ export interface operations {
             };
         };
     };
+    PortfolioEvolutionController_read: {
+        parameters: {
+            query?: {
+                /** @description First month of the window, YYYY-MM. Absent: since the first month with history */
+                from?: string;
+                /** @description Last month of the window, YYYY-MM. Absent or the current month: the series ends with the point of today */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Evolution of the company net worth */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Currency of every amount
+                         * @enum {string}
+                         */
+                        baseCurrency: "BRL" | "USD";
+                        /**
+                         * @description `ready`; `building` while the past months are being rebuilt from the operations (read again later); `empty` when the account has no holding and no history (points is empty)
+                         * @enum {string}
+                         */
+                        status: "ready" | "building" | "empty";
+                        /** @description Classes of today, by sort order. A null classId in the series is the bucket without class */
+                        classes: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id
+                             */
+                            classId: string;
+                            /** @description Key of a default class; null for a user class */
+                            systemKey: string | null;
+                            /** @description Name chosen by the user; null when the default name of the key applies. Untrusted text */
+                            name: string | null;
+                            /** @description Name to show, resolved in the language of the request */
+                            displayName: string;
+                            /** @description Color token of the class */
+                            colorKey: string;
+                            /** @description Order of the class */
+                            sortOrder: number;
+                        }[];
+                        /** @description One point per monthly photo in the window, oldest first, then the point of today */
+                        points: {
+                            /**
+                             * @description `month`: the monthly photo (the portfolio at the opening of the month); `today`: the value of the overview now
+                             * @enum {string}
+                             */
+                            kind: "month" | "today";
+                            /** @description Key of the monthly photo, YYYY-MM; null for the point of today */
+                            month: string | null;
+                            /** @description Date the value refers to: the last day of the previous month for a photo, today for `today` */
+                            date: string;
+                            /** @description Net worth at the point, minor units of the base currency. The point of today equals the overview total */
+                            totalMinor: number;
+                            /** @description Value of every class, in the order of `classes`; the values add up to totalMinor */
+                            byClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Value of the class at the point, minor units of the base currency */
+                                valueMinor: number;
+                                /** @description Share of the class in the total of the point, basis points; the shares add up to 10000 when the total is positive */
+                                shareBps: number;
+                            }[];
+                            /** @description Net contribution since the previous point of the whole series (the first point of the account starts at zero) */
+                            contributionMinor: number;
+                            /** @description Net contribution since the previous point, by class, in the order of `classes` */
+                            contributionByClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Net contribution to the class (buys minus sells, fixed income applied), minor units of the base currency */
+                                contributionMinor: number;
+                            }[];
+                            /** @description Change of the total since the previous point minus the contribution; income paid in cash is inside it */
+                            appreciationMinor: number;
+                            /** @description Income (dividends, interest) paid since the previous point; informative, already inside appreciationMinor */
+                            incomeMinor: number;
+                            quality: {
+                                /** @description Share of the value priced by an estimate (own last trade, average price, projected curve), basis points */
+                                estimatedShareBps: number;
+                                /** @description Holdings without price at the point; they are out of the value and of the contribution */
+                                missingCount: number;
+                                /** @description Assets whose operations do not explain the quantity at the point */
+                                notClosingCount: number;
+                            };
+                        }[];
+                        /** @description Totals of the window; null when there is no point */
+                        period: {
+                            /** @description Date of the first point of the window */
+                            fromDate: string;
+                            /** @description Date of the last point of the window */
+                            toDate: string;
+                            /** @description Total of the first point of the window */
+                            startMinor: number;
+                            /** @description Total of the last point of the window; endMinor - startMinor = contributionMinor + appreciationMinor */
+                            endMinor: number;
+                            /** @description Net contribution of the points after the first one of the window */
+                            contributionMinor: number;
+                            /** @description Appreciation of the points after the first one of the window */
+                            appreciationMinor: number;
+                            /** @description Income of the points after the first one of the window; already inside appreciationMinor */
+                            incomeMinor: number;
+                            /** @description Where the contribution of the window went, in the order of `classes` */
+                            contributionByClass: {
+                                /**
+                                 * Format: uuid
+                                 * @description Asset class id (the class of today); null for holdings without class
+                                 */
+                                classId: string | null;
+                                /** @description Net contribution to the class (buys minus sells, fixed income applied), minor units of the base currency */
+                                contributionMinor: number;
+                            }[];
+                        } | null;
+                        /** @description Classes by variation in the window, largest first; classes with no value and no contribution in the window come last */
+                        ranking: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id (the class of today); null for holdings without class
+                             */
+                            classId: string | null;
+                            /** @description Value of the class at the first point of the window */
+                            startMinor: number;
+                            /** @description Value of the class at the last point of the window */
+                            endMinor: number;
+                            /** @description endMinor - startMinor; the ranking is ordered by it, descending */
+                            variationMinor: number;
+                            /** @description Net contribution to the class in the window */
+                            contributionMinor: number;
+                            /** @description variationMinor - contributionMinor */
+                            appreciationMinor: number;
+                            /** @description Share of the class at the first point, basis points */
+                            startShareBps: number;
+                            /** @description Share of the class at the last point, basis points */
+                            endShareBps: number;
+                        }[];
+                        /** @description Null when the account has no contribution */
+                        firstContribution: {
+                            /** @description Month of the first contribution, YYYY-MM */
+                            month: string;
+                            /** @description Net contributions since then, from the operations and the titles, without depending on any price */
+                            totalMinor: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Invalid query: a month outside YYYY-MM or `from` after `to` (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     ConcentrationController_get: {
         parameters: {
             query?: never;
@@ -24093,6 +24693,362 @@ export interface operations {
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SustainController_get: {
+        parameters: {
+            query?: {
+                /** @description Simulates the projection with this monthly contribution in BRL minor units (0 to 100000000), saving nothing. Out of range returns 422 sustain.invalid_contribution */
+                contributionMinor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sustain state and figures of the account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description First condition that holds, in this order: unsupported_currency (portfolio base currency is not BRL; every block is null), needs_spending_module (spending module off), needs_portfolio_module (investments module off), needs_portfolio_data (no holding), needs_spending_data (no transaction, only months older than the 3-month window, or no expense in the closed months), needs_closed_month (only the current month has transactions), ready. coverage is filled only when ready
+                         * @enum {string}
+                         */
+                        state: "unsupported_currency" | "needs_spending_module" | "needs_portfolio_module" | "needs_portfolio_data" | "needs_spending_data" | "needs_closed_month" | "ready";
+                        /** @description Annual withdrawal rate used, in basis points (400 = 4% a year) */
+                        rateBps: number;
+                        /**
+                         * @description Currency of every amount
+                         * @enum {string}
+                         */
+                        currency: "BRL";
+                        /** @description Portfolio side; null when the investments module is off or the currency is unsupported */
+                        portfolio: {
+                            /** @description Net worth used, in BRL minor units: every holder, every holding, emergency reserve and goal money included; the same total as GET /portfolio/overview. Holdings without a quote count as zero. 0 when the portfolio is empty */
+                            totalMinor: number;
+                            /** @description Reference date of the portfolio value, YYYY-MM-DD */
+                            asOf: string;
+                            /** @description Holdings without a quote, left out of the total (counted as zero) */
+                            missingQuotes: number;
+                            /** @description True when the portfolio has example (onboarding sample) holdings */
+                            hasSample: boolean;
+                        } | null;
+                        /** @description Income the portfolio sustains per month; null when the investments module is off or the portfolio is empty */
+                        sustainable: {
+                            /** @description Sustainable income per month = portfolio.totalMinor × rateBps ÷ 10000 ÷ 12, rounded down, in BRL minor units */
+                            monthlyMinor: number;
+                        } | null;
+                        /** @description Spending side; null when the spending module is off or the currency is unsupported */
+                        spending: {
+                            /** @description Monthly average expense (same as the emergency reserve in Goals), in BRL minor units; null without a closed month */
+                            averageMinor: number | null;
+                            /** @description Monthly average of the expense categories marked as fixed, same window, in BRL minor units; null without a closed month */
+                            fixedAverageMinor: number | null;
+                            /** @description Closed months used in both averages (up to the last 3 with transactions), oldest first */
+                            months: string[];
+                            /** @description True when the spending side has example (onboarding sample) accounts */
+                            hasSample: boolean;
+                            /** @description When only the current month has transactions: the first day of the next month (YYYY-MM-DD, account time zone), when the first month closes and the average appears; null otherwise */
+                            availableOn: string | null;
+                        } | null;
+                        /** @description Share of the expenses the portfolio sustains; filled only when state is ready */
+                        coverage: {
+                            /** @description sustainable.monthlyMinor × 10000 ÷ spending.averageMinor, rounded down; above 10000 when it covers more than 100% */
+                            totalBps: number;
+                            /** @description sustainable.monthlyMinor × 10000 ÷ spending.fixedAverageMinor, rounded down; null when there is no fixed expense */
+                            fixedBps: number | null;
+                        } | null;
+                        /** @description Net worth that covers 100% of the average expense; null without a usable spending average */
+                        target: {
+                            /** @description Net worth whose sustainable income pays the average expense = spending.averageMinor × 12 × 10000 ÷ rateBps, rounded up */
+                            totalMinor: number;
+                            /** @description target.totalMinor − portfolio.totalMinor, never negative; null when the investments module is off */
+                            remainingMinor: number | null;
+                        } | null;
+                        /** @description Income actually received in the last closed months; null when the investments module is off or the currency is unsupported */
+                        income: {
+                            /**
+                             * @description ready (6 to 12 closed months of history), short_history (1 to 5: only totalMinor, no average nor share), no_history (no closed month since the first imported operation or recorded income)
+                             * @enum {string}
+                             */
+                            state: "ready" | "short_history" | "no_history";
+                            /** @description Closed months counted, up to 12, from the first month with any imported operation or recorded income (account time zone) */
+                            months: number;
+                            /** @description Month, YYYY-MM */
+                            fromMonth: string | null;
+                            /** @description Month, YYYY-MM */
+                            toMonth: string | null;
+                            /** @description Income received in the window, in BRL minor units. Per month, the imported income operations net of withheld tax; in a month without any, the income estimated from the position on the ex-date (gross). Same rule as the monthly review. Null in no_history */
+                            totalMinor: number | null;
+                            /** @description totalMinor ÷ months, rounded down; null unless state is ready */
+                            monthlyAverageMinor: number | null;
+                            /** @description monthlyAverageMinor × 10000 ÷ spending.fixedAverageMinor, rounded down; null unless state is ready, without a fixed expense average or with the spending module off */
+                            fixedCoverageBps: number | null;
+                            /** @description Monthly average of the Groceries system category (same average as the month summary, same 3-month window as spending.months), in BRL minor units; null when it is zero, there is no closed month or the spending module is off */
+                            groceriesAverageMinor: number | null;
+                            /** @description totalMinor ÷ groceriesAverageMinor, rounded down; null unless state is ready or without groceriesAverageMinor */
+                            groceriesMonths: number | null;
+                            /** @description Income entries in another currency without a BRL amount, left out of totalMinor */
+                            excludedCount: number;
+                            /** @description Months with income, by source; a month without any income counts in neither */
+                            sources: {
+                                /** @description Months whose income came from imported operations */
+                                operations: number;
+                                /** @description Months whose income was estimated from the position on the ex-date */
+                                ledger: number;
+                            };
+                        } | null;
+                        /** @description Year the investments cover 100% of the average expense at the monthly contribution */
+                        projection: {
+                            /**
+                             * @description unavailable: the sustain state is not ready; already: coverage.totalBps is 10000 or more; beyond_horizon: the target takes more than horizonYears at this contribution; ready: year and months are filled
+                             * @enum {string}
+                             */
+                            state: "ready" | "already" | "beyond_horizon" | "unavailable";
+                            /** @description Calendar year of the month the target is reached (startMonth + months); filled only when ready */
+                            year: number | null;
+                            /** @description Months until portfolio.totalMinor reaches target.totalMinor, rounded up: n = ln((target + C/r) ÷ (netWorth + C/r)) ÷ ln(1 + r), with C the monthly contribution and r = (1 + annualRateBps/10000)^(1/12) − 1 (compound, not rate ÷ 12). Everything in today money: the expense stays constant and the portfolio grows at the rate above inflation. 0 when already, null when beyond_horizon or unavailable */
+                            months: number | null;
+                            /** @description Annual real growth rate above inflation, in basis points (400 = 4% a year) */
+                            annualRateBps: number;
+                            /** @description Projection horizon in years (50); past it there is no year */
+                            horizonYears: number;
+                            /** @description Month the projection starts from, YYYY-MM, in the account time zone */
+                            startMonth: string;
+                            /** @description Contribution the projection used; null when the projection is unavailable */
+                            contribution: {
+                                /** @description Monthly contribution used in the projection, in BRL minor units */
+                                monthlyMinor: number;
+                                /**
+                                 * @description First that applies: simulated (the contributionMinor query parameter, nothing saved), informed (saved with PATCH /sustain/settings), then the detected source (see detected.source)
+                                 * @enum {string}
+                                 */
+                                source: "simulated" | "informed" | "operations" | "spending_transfers" | "none";
+                                /** @description Months averaged by a detected source; null for simulated, informed and none */
+                                months: number | null;
+                            } | null;
+                            /** @description What the contribution would be without a simulated or informed value ("back to detected"); null when unavailable */
+                            detected: {
+                                /** @description Detected monthly contribution, in BRL minor units (0 with source none) */
+                                monthlyMinor: number;
+                                /**
+                                 * @description operations: imported history of the last 12 closed months, buys (gross + fees) minus sells (gross − fees) minus income received (net of withheld tax), divided by the closed months since the first operation of the account (up to 12, at least 3), rounded down, used when above zero; spending_transfers: net outflows to the system category Investments in the months of the spending average, divided by those months, rounded down, used when above zero; none: no new contributions (0)
+                                 * @enum {string}
+                                 */
+                                source: "operations" | "spending_transfers" | "none";
+                                /** @description Months averaged; null with source none */
+                                months: number | null;
+                                /** @description Operations in another currency without the BRL value, left out of the operations average */
+                                excludedCount: number;
+                            } | null;
+                            /** @description Monthly contribution saved by the account (PATCH /sustain/settings), in BRL minor units; null when not set */
+                            informedMonthlyMinor: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description contributionMinor is not an integer (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description contributionMinor below 0 or above 100000000 (sustain.invalid_contribution) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SustainSettingsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Monthly contribution in BRL minor units, from 0 to 100000000 (R$ 1.000.000,00); null clears it and the projection goes back to the detected contribution. Out of range returns 422 sustain.invalid_contribution */
+                    monthlyContributionMinor: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Monthly contribution after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Monthly contribution in BRL minor units, from 0 to 100000000 (R$ 1.000.000,00) */
+                        monthlyContributionMinor: number | null;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the person cannot change the account (identity.forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Contribution below 0 or above 100000000 (sustain.invalid_contribution) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -24200,7 +25156,7 @@ export interface operations {
                                 hint: "new_or_reinforce" | null;
                             };
                         }[];
-                        /** @description Only classes that receive money, by amount descending; the amounts add up to amountMinor minus goalsAmountMinor. The value and share before already count what the goals receive */
+                        /** @description Only classes that receive money, by amount descending; the amounts add up to amountMinor minus goalsAmountMinor. The value and share before already count what the goals receive. A class in unknownClasses never appears here */
                         classes: {
                             /**
                              * Format: uuid
@@ -24270,6 +25226,26 @@ export interface operations {
                                 targetInClassBps: number;
                             }[];
                         }[];
+                        /** @description Classes with a target left out of the suggestion because the value of some holding is unknown, so the gap to the target cannot be computed; empty when every value is known */
+                        unknownClasses: {
+                            /**
+                             * Format: uuid
+                             * @description Asset class id
+                             */
+                            classId: string;
+                            /** @description Key of a default class; null for a user class */
+                            systemKey: string | null;
+                            /** @description Name chosen by the user; null when the default name of the key applies */
+                            name: string | null;
+                            /** @description Color token of the class */
+                            colorKey: string;
+                            /** @description Target share of the class, in basis points */
+                            targetBps: number;
+                            /** @description Holdings of the class whose value is unknown */
+                            holdings: number;
+                            /** @description missing_quote: a holding has no quote; missing_rate: a holding has no exchange rate to the base currency */
+                            reasons: ("missing_quote" | "missing_rate")[];
+                        }[];
                     };
                 };
             };
@@ -24321,7 +25297,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Every class target is zero (contribution.targets_not_set) */
+            /** @description Every class target is zero (contribution.targets_not_set), or every class with a target has a holding without quote or exchange rate (contribution.values_unknown) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -32102,6 +33078,185 @@ export interface operations {
             };
             /** @description Too many calls from this IP (core.too_many_attempts) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StudyController_listMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Study library visible to the account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Study library visible to the account, in catalog order. Materials of a module turned off for the account are left out */
+                        items: {
+                            /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                            id: string;
+                            /**
+                             * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                             * @enum {string}
+                             */
+                            source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                            /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                            url: string;
+                            /**
+                             * @description page for a web page, pdf for a PDF file served by the source
+                             * @enum {string}
+                             */
+                            format: "page" | "pdf";
+                            /**
+                             * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                             * @enum {string}
+                             */
+                            contentLocale: "pt-BR";
+                            /**
+                             * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                             * @enum {string}
+                             */
+                            theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                            /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                            triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                            /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                            classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                            /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                            checkedAt: string;
+                            /** @description Title of the material in the account language (pt-BR or en) */
+                            title: string;
+                            /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                            summary: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StudyController_listSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestions for the account, possibly empty */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Up to 3 materials picked by the current state of the account, one per state and never the same material twice, most important state first. Empty when the account shows none of the states */
+                        items: {
+                            /**
+                             * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
+                             * @enum {string}
+                             */
+                            trigger: "fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind";
+                            /**
+                             * @description System asset class behind the state (the class of the maturing title, or the concentrated class); null for the other states
+                             * @enum {string|null}
+                             */
+                            classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
+                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                            reason: string;
+                            /** @description The library material picked for the state, same shape as GET /study/materials */
+                            material: {
+                                /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                                id: string;
+                                /**
+                                 * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                                 * @enum {string}
+                                 */
+                                source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                                /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                                url: string;
+                                /**
+                                 * @description page for a web page, pdf for a PDF file served by the source
+                                 * @enum {string}
+                                 */
+                                format: "page" | "pdf";
+                                /**
+                                 * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                                 * @enum {string}
+                                 */
+                                contentLocale: "pt-BR";
+                                /**
+                                 * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                                 * @enum {string}
+                                 */
+                                theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                                /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                                triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                                /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                                classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                                /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                                checkedAt: string;
+                                /** @description Title of the material in the account language (pt-BR or en) */
+                                title: string;
+                                /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                                summary: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

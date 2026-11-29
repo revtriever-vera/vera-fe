@@ -105,7 +105,6 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
             </div>
             {topSlot}
             <nav aria-label={t('navLabel')} className="flex flex-1 flex-col gap-5 overflow-y-auto">
-                {ungrouped.length > 0 ? <NavSection items={ungrouped} activeId={activeId} badgeCounts={badgeCounts} /> : null}
                 {GROUP_ORDER.map((group: NavGroup): ReactElement | null => {
                     const inGroup: readonly NavItem[] = byGroup.get(group) ?? [];
                     return inGroup.length === 0 ? null : (
@@ -118,6 +117,7 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
                         />
                     );
                 })}
+                {ungrouped.length > 0 ? <NavSection items={ungrouped} activeId={activeId} badgeCounts={badgeCounts} /> : null}
             </nav>
         </div>
     );

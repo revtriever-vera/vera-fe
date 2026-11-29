@@ -77,6 +77,7 @@
   "pendingCardResolveLabel": "Sort it out: {{item}}",
   "noticeResumeHint": "Reopens the conversation where you left off.",
   "noticePendingHint": "Left for later during setup.",
+  "noticePendingAutoHint": "Left for later during setup. It leaves the list once it is done.",
   "noticeMarkResolved": "Already done",
   "noticeMarkResolvedLabel": "Already done: {{item}}",
   "errorFileTooLarge": "This file is over 10 MB. Send a smaller one or split it by period.",
