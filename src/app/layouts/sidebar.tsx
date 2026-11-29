@@ -4,7 +4,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { activeNavId, type NavBadge, type NavGroup, type NavItem, type NavLabelKey } from './app-nav';
-import { useNavBadgeCount, useRecurringBadgeCount } from './use-nav-badge-count';
+import { useInboxBadgeCount, useNavBadgeCount, useRecurringBadgeCount } from './use-nav-badge-count';
 
 const GROUP_ORDER: readonly NavGroup[] = ['portfolio', 'spending'];
 
@@ -22,9 +22,10 @@ interface SectionProps {
 
 type BadgeCounts = Readonly<Record<NavBadge, number>>;
 
-const BADGE_LABEL: Readonly<Record<NavBadge, 'navSpendingUncategorizedCount' | 'navRecurringReviewCount'>> = {
+const BADGE_LABEL: Readonly<Record<NavBadge, 'navSpendingUncategorizedCount' | 'navRecurringReviewCount' | 'navSpendingInboxCount'>> = {
     spendingUncategorized: 'navSpendingUncategorizedCount',
-    recurringReview: 'navRecurringReviewCount'
+    recurringReview: 'navRecurringReviewCount',
+    spendingInbox: 'navSpendingInboxCount'
 };
 
 function CountBadge({ badge, count }: { readonly badge: NavBadge; readonly count: number }): ReactElement {
@@ -96,7 +97,11 @@ export function SidebarContent({ items, topSlot }: SidebarContentProps): ReactEl
     const activeId: string | null = activeNavId(pathname, items);
     const byGroup: ReadonlyMap<NavGroup | undefined, readonly NavItem[]> = groupItems(items);
     const ungrouped: readonly NavItem[] = byGroup.get(undefined) ?? [];
-    const badgeCounts: BadgeCounts = { spendingUncategorized: useNavBadgeCount(items), recurringReview: useRecurringBadgeCount(items) };
+    const badgeCounts: BadgeCounts = {
+        spendingUncategorized: useNavBadgeCount(items),
+        recurringReview: useRecurringBadgeCount(items),
+        spendingInbox: useInboxBadgeCount(items)
+    };
 
     return (
         <div className="flex h-full flex-col gap-5">

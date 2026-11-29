@@ -139,7 +139,8 @@
       "completed": "completed",
       "undone": "undone",
       "failed": "failed"
-    }
+    },
+    "channelEmail": "by e-mail"
   },
   "undo": {
     "button": "Undo",

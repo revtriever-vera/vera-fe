@@ -9,9 +9,10 @@ export interface CopyFieldProps {
     readonly value: string;
     readonly copyLabel: string;
     readonly className?: string;
+    readonly wrap?: boolean;
 }
 
-export function CopyField({ value, copyLabel, className }: CopyFieldProps): ReactElement {
+export function CopyField({ value, copyLabel, className, wrap = false }: CopyFieldProps): ReactElement {
     const t: UiText = useUiText();
     const [copied, setCopied] = useState<boolean>(false);
 
@@ -27,7 +28,12 @@ export function CopyField({ value, copyLabel, className }: CopyFieldProps): Reac
 
     return (
         <div className={cn('flex items-stretch gap-1.5', className)}>
-            <code className="block flex-1 overflow-x-auto rounded-control border border-border bg-surface-muted px-3 py-2 font-mono text-2xs text-content">
+            <code
+                className={cn(
+                    'block min-w-0 flex-1 rounded-control border border-border bg-surface-muted px-3 py-2 font-mono text-2xs text-content',
+                    wrap ? 'break-all' : 'overflow-x-auto'
+                )}
+            >
                 {value}
             </code>
             <button

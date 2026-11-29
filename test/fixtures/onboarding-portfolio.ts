@@ -1,7 +1,10 @@
 import type { ConversationCard, ConversationCardType, ConversationChip } from '@/features/onboarding/types';
 import { chip } from './onboarding';
 
-export function card(type: ConversationCardType, fields: Readonly<Record<string, unknown>> = {}): ConversationCard {
+export function card(
+    type: Exclude<ConversationCardType, 'evolutionPreview'>,
+    fields: Readonly<Record<string, unknown>> = {}
+): ConversationCard {
     return { ...fields, type };
 }
 

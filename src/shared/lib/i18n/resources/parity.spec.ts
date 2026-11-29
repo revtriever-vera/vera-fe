@@ -48,6 +48,8 @@ import ptBRSpendingCuts from './pt-BR/spendingCuts.json';
 import enSpendingCuts from './en/spendingCuts.json';
 import ptBRSpendingConnections from './pt-BR/spendingConnections.json';
 import enSpendingConnections from './en/spendingConnections.json';
+import ptBRSpendingInbox from './pt-BR/spendingInbox.json';
+import enSpendingInbox from './en/spendingInbox.json';
 import ptBRSpendingImports from './pt-BR/spendingImports.json';
 import enSpendingImports from './en/spendingImports.json';
 import ptBRSpendingRules from './pt-BR/spendingRules.json';
@@ -109,6 +111,7 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'spendingTransactions', ptBR: ptBRSpendingTransactions, en: enSpendingTransactions },
     { name: 'spendingCuts', ptBR: ptBRSpendingCuts, en: enSpendingCuts },
     { name: 'spendingConnections', ptBR: ptBRSpendingConnections, en: enSpendingConnections },
+    { name: 'spendingInbox', ptBR: ptBRSpendingInbox, en: enSpendingInbox },
     { name: 'spendingImports', ptBR: ptBRSpendingImports, en: enSpendingImports },
     { name: 'spendingRules', ptBR: ptBRSpendingRules, en: enSpendingRules },
     { name: 'settings', ptBR: ptBRSettings, en: enSettings },

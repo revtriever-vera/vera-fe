@@ -780,6 +780,7 @@ export function importView(overrides: Partial<ImportView> = {}): ImportView {
         accountId: accountId('nubank-card'),
         accountName: 'Nubank Cartão',
         format: 'ofx',
+        channel: 'upload',
         fileName: 'vera-qa-nubank-cartao.ofx',
         rows: 6,
         inserted: 4,

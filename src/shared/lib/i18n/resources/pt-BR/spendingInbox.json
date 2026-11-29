@@ -1,0 +1,200 @@
+{
+  "page": {
+    "title": "Extrato por e-mail",
+    "intro": "Encaminhe para a Vera o extrato ou a fatura que o banco mandou por e-mail. Você confere o que chegou antes de salvar nos gastos."
+  },
+  "address": {
+    "title": "Seu endereço da Vera",
+    "description": "Só esta conta recebe o que chegar neste endereço. A Vera lê só os anexos: nunca abre os links do e-mail.",
+    "loading": "Carregando o endereço",
+    "copy": "Copiar endereço",
+    "rotate": "Trocar endereço",
+    "rotateTitle": "Trocar o endereço?",
+    "rotateBody": "O endereço atual para de receber na hora. Se o Gmail, o Outlook ou o banco encaminham para ele, atualize o encaminhamento com o endereço novo.",
+    "rotated": "Endereço trocado. O antigo não recebe mais.",
+    "receiving": "Receber extratos por e-mail",
+    "receivingOn": "O que chegar neste endereço aparece na lista abaixo.",
+    "receivingOff": "Desligado: os e-mails para este endereço são recusados e voltam para quem mandou.",
+    "receivingSaved": "Recebimento ligado.",
+    "receivingStopped": "Recebimento desligado.",
+    "unavailableTitle": "O recebimento por e-mail ainda não está ligado nesta instalação.",
+    "unavailableDetail": "Enquanto isso, mande o arquivo do extrato em Gastos, pelo botão de importar.",
+    "loadError": "Não foi possível carregar o endereço.",
+    "retry": "Tentar de novo",
+    "viewerNote": "Só o Dono ou um Editor vê o endereço da conta e confere o que chegou."
+  },
+  "guide": {
+    "toggle": "Encaminhar automaticamente",
+    "intro": "Configure o seu e-mail uma vez e os próximos extratos chegam aqui sem você encaminhar.",
+    "providerLabel": "Seu e-mail",
+    "gmail": "Gmail",
+    "outlook": "Outlook",
+    "gmailSteps": {
+      "one": "No Gmail pelo computador, abra Configurações › Ver todas as configurações › Encaminhamento e POP/IMAP e escolha “Adicionar um endereço de encaminhamento”. Cole o seu endereço da Vera.",
+      "two": "O Gmail manda um código de confirmação para a Vera. Ele aparece na lista abaixo, com “Copiar código”. Cole o código no Gmail para concluir.",
+      "three": "Crie um filtro: na busca do Gmail, digite o e-mail do banco que manda o extrato, escolha “Criar filtro”, marque “Encaminhar para” e escolha o endereço da Vera.",
+      "four": "Quando o primeiro extrato chegar, toque em “Aceitar este remetente”. Os próximos já chegam prontos para conferir."
+    },
+    "outlookSteps": {
+      "one": "No Outlook na web, abra Configurações › E-mail › Regras e escolha “Adicionar nova regra”.",
+      "two": "Em “Adicionar uma condição”, escolha “De” e digite o e-mail do banco que manda o extrato.",
+      "three": "Em “Adicionar uma ação”, escolha “Encaminhar para”, cole o seu endereço da Vera e salve a regra.",
+      "four": "Quando o primeiro extrato chegar, toque em “Aceitar este remetente”. Os próximos já chegam prontos para conferir."
+    },
+    "stepsLabel": "Passo a passo no {{provider}}"
+  },
+  "permission": {
+    "title": "Leitura dos PDFs e das imagens",
+    "label": "Ler com a Vera os PDFs e as imagens",
+    "description": "A Vera lê com IA os PDFs e as imagens que chegam de remetentes conhecidos, assim que eles chegam. As descrições das transações vão para o modelo e podem conter nomes de lojas e de pessoas. Cada leitura entra no limite de IA do mês.",
+    "off": "Desligado: cada PDF ou imagem espera você tocar em “Ler este arquivo”. OFX e CSV são lidos sempre, sem IA.",
+    "on": "Ligado.",
+    "saved": "Leitura dos PDFs e das imagens ligada.",
+    "stopped": "Leitura dos PDFs e das imagens desligada.",
+    "loading": "Carregando a permissão",
+    "loadError": "Não foi possível carregar a permissão.",
+    "viewerNote": "Só o Dono ou um Editor muda esta permissão."
+  },
+  "list": {
+    "title": "O que chegou",
+    "loading": "Carregando o que chegou",
+    "loadError": "Não foi possível carregar o que chegou.",
+    "retry": "Tentar de novo",
+    "emptyTitle": "Nada chegou ainda",
+    "emptyDescription": "Encaminhe o e-mail do banco com o extrato ou a fatura anexado. Ele aparece aqui em poucos minutos.",
+    "viewerNote": "Você vê o que chegou, mas só o Dono ou um Editor salva, aceita ou descarta.",
+    "label": "E-mails recebidos"
+  },
+  "item": {
+    "noSubject": "(sem assunto)",
+    "receivedAt": "Chegou em {{date}}",
+    "expiresAt": "Fica aqui até {{date}}",
+    "discarded_one": "{{count}} anexo não foi guardado: só OFX, CSV, PDF e imagem de até 5 MB, no máximo 5 por e-mail.",
+    "discarded_other": "{{count}} anexos não foram guardados: só OFX, CSV, PDF e imagem de até 5 MB, no máximo 5 por e-mail.",
+    "status": {
+      "received": "Lendo",
+      "ready": "Pronto para conferir",
+      "needs_permission": "Precisa de permissão",
+      "cap_reached": "Limite de IA",
+      "unreadable": "Não deu para ler",
+      "new_sender": "Remetente novo",
+      "forwarding_confirmation": "Confirmação do Gmail",
+      "confirmed": "Salvo"
+    },
+    "reading": "A Vera está lendo os anexos. Isso leva alguns segundos.",
+    "newSender": "A Vera não leu nada deste e-mail, porque ele veio de um remetente novo. Se é o seu banco, aceite o remetente: a Vera lê este e-mail e os próximos dele.",
+    "forwarding": "É a confirmação de encaminhamento do Gmail. Copie o código e cole no Gmail para concluir.",
+    "forwardingNoCode": "É a confirmação de encaminhamento do Gmail, mas a Vera não achou o código. Abra o e-mail de confirmação no Gmail que encaminhou.",
+    "confirmed": "Salvo nos gastos."
+  },
+  "preview": {
+    "institutionUnknown": "Banco não identificado",
+    "transactions_one": "{{count}} transação",
+    "transactions_other": "{{count}} transações",
+    "period": "{{start}} a {{end}}",
+    "noPeriod": "Período não identificado",
+    "outflow": "Saídas",
+    "inflow": "Entradas",
+    "uncategorized": "Sem categoria",
+    "uncategorizedUnknown": "—",
+    "byModel": "Lido com IA. Confira os valores antes de salvar.",
+    "pagesNotRead_one": "{{count}} página ficou de fora da leitura.",
+    "pagesNotRead_other": "{{count}} páginas ficaram de fora da leitura.",
+    "alreadyImported": "Este arquivo já foi importado em {{date}}. Salvar de novo não duplica as transações.",
+    "attachmentUnreadable": "{{file}}: não deu para ler este anexo."
+  },
+  "reasons": {
+    "password_protected": "O PDF veio com senha. Abra, salve sem senha e mande de novo.",
+    "unsupported": "A Vera não lê esse tipo de arquivo. Mande o extrato em OFX, CSV, PDF ou imagem.",
+    "empty": "O e-mail chegou sem extrato anexado. Encaminhe o e-mail com o arquivo anexado.",
+    "no_transactions": "Não achei transações no arquivo. Confira se é o extrato ou a fatura e mande de novo.",
+    "unreadable": "Não consegui ler o arquivo. Mande de novo, ou baixe no banco em OFX ou CSV.",
+    "too_many_pages": "O arquivo tem páginas demais. Mande só as páginas do período que você quer salvar.",
+    "invalid_file": "O arquivo está corrompido. Baixe de novo no banco e mande.",
+    "model_unavailable": "A leitura com IA está fora do ar agora. Mande o arquivo de novo mais tarde.",
+    "attachments_permission_off": "Este anexo é PDF ou imagem e precisa ser lido com IA. Toque em “Ler este arquivo” para ler só este, ou ligue a leitura dos PDFs e das imagens acima.",
+    "ai_consent_missing": "A conta ainda não aceitou enviar dados ao modelo de IA. Toque em “Ler este arquivo” para ler só este.",
+    "hourly_limit": "A Vera já leu muitos arquivos com IA na última hora. Toque em “Ler agora” daqui a pouco.",
+    "monthly_cap": "O limite de IA do mês acabou.",
+    "monthlyCapPremium": "Ele volta em {{date}}. Depois disso, toque em “Ler agora”.",
+    "monthlyCapPremiumNoDate": "Ele volta na virada do mês. Depois disso, toque em “Ler agora”.",
+    "readCost": "A leitura entra no limite de IA do mês."
+  },
+  "actions": {
+    "save": "Salvar nos gastos",
+    "discard": "Descartar",
+    "accept": "Aceitar este remetente",
+    "read": "Ler este arquivo",
+    "readNow": "Ler agora",
+    "copyCode": "Copiar código"
+  },
+  "save": {
+    "title": "Salvar nos gastos",
+    "description": "As transações entram na conta que você escolher, categorizadas pelas suas regras.",
+    "existing": "Conta que já existe",
+    "new": "Conta nova",
+    "modeLabel": "Para onde vão as transações",
+    "accountLabel": "Conta",
+    "accountPlaceholder": "Escolha a conta",
+    "suggested": "Sugerida pela Vera",
+    "nameLabel": "Nome da conta nova",
+    "namePlaceholder": "Nubank Cartão",
+    "submit": "Salvar nos gastos",
+    "saving": "Salvando",
+    "errors": {
+      "accountRequired": "Escolha a conta.",
+      "nameRequired": "Dê um nome para a conta nova.",
+      "nameTooLong": "Use até 80 caracteres."
+    },
+    "resultTitle": "Salvo nos gastos",
+    "inserted_one": "{{count}} transação nova em {{account}}",
+    "inserted_other": "{{count}} transações novas em {{account}}",
+    "duplicates_one": "{{count}} já estava na Vera e ficou de fora.",
+    "duplicates_other": "{{count}} já estavam na Vera e ficaram de fora.",
+    "uncategorized_one": "{{count}} ficou sem categoria.",
+    "uncategorized_other": "{{count}} ficaram sem categoria.",
+    "undo": "Desfazer",
+    "undoFor": "Desfazer o que foi salvo em {{account}}",
+    "undone": "Desfeito. As transações saíram dos gastos.",
+    "close": "Fechar",
+    "loadingAccounts": "Carregando as contas"
+  },
+  "discard": {
+    "title": "Descartar este e-mail?",
+    "body": "O e-mail e os anexos são apagados da Vera agora. O que já foi salvo nos gastos continua.",
+    "confirm": "Descartar e-mail",
+    "done": "E-mail descartado."
+  },
+  "accepted": "Remetente aceito. A Vera está lendo o e-mail.",
+  "senders": {
+    "title": "Remetentes aceitos",
+    "description": "Os e-mails destes remetentes são lidos assim que chegam. Os e-mails de quem faz parte da conta já são conhecidos.",
+    "empty": "Nenhum remetente aceito ainda.",
+    "loadError": "Não foi possível carregar os remetentes.",
+    "remove": "Remover",
+    "removeFor": "Remover {{email}}",
+    "removed": "Remetente removido. O próximo e-mail dele chega como remetente novo.",
+    "acceptedAt": "Aceito em {{date}}"
+  },
+  "shortcut": {
+    "title": "Extrato por e-mail",
+    "description": "Sem Sincronização automática? Encaminhe o extrato ou a fatura do banco para o seu endereço da Vera.",
+    "open": "Abrir Extrato por e-mail"
+  },
+  "errors": {
+    "generic": "Não foi possível concluir. Tente de novo.",
+    "itemNotFound": "Este e-mail não está mais na lista. Ele pode ter sido descartado ou passado do prazo.",
+    "senderNotAccepted": "Aceite o remetente antes de ler este e-mail.",
+    "nothingToRead": "Não há mais nada para ler neste e-mail.",
+    "tooManyAttempts": "Muitas tentativas. Tente de novo daqui a pouco.",
+    "alreadyConfirmed": "Este e-mail já foi salvo nos gastos.",
+    "notReady": "Este e-mail ainda não está pronto para salvar.",
+    "currencyMismatch": "A moeda do extrato é diferente da moeda da conta. Escolha outra conta ou crie uma nova.",
+    "senderNotAcceptable": "Só dá para aceitar o remetente de um e-mail que veio de remetente novo.",
+    "senderNotFound": "Este remetente já não estava na lista.",
+    "accountNotFound": "Essa conta não existe mais. Escolha outra.",
+    "forbidden": "Só o Dono ou um Editor pode fazer isso.",
+    "unavailable": "O recebimento por e-mail não está ligado nesta instalação.",
+    "validationFailed": "Confira os campos e tente de novo."
+  }
+}

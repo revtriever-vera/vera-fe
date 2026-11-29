@@ -5,6 +5,7 @@
     "tabs": {
       "summary": "Resumo do mês",
       "transactions": "Transações",
+      "inbox": "Extrato por e-mail",
       "recurring": "Assinaturas e contas",
       "cuts": "Onde cortar",
       "rules": "Regras"

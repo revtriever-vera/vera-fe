@@ -22,6 +22,7 @@ import {
     validCredentials,
     emptyTransactions
 } from '../../fixtures/spending';
+import { inboxProblem, inboxSettings } from '../../fixtures/spending-inbox';
 
 function monthOf(request: Request): string {
     return new URL(request.url).searchParams.get('month') ?? CURRENT_MONTH;
@@ -55,6 +56,16 @@ function ruleHandlers(): RequestHandler[] {
         http.post('*/spending/rules', () => HttpResponse.json({ rule: ruleView(), recategorized: 0 }, { status: 201 })),
         http.patch('*/spending/rules/:id', () => HttpResponse.json({ rule: ruleView(), recategorized: 0 })),
         http.delete('*/spending/rules/:id', () => HttpResponse.json({ recategorized: 0 }))
+    ];
+}
+
+function inboxHandlers(): RequestHandler[] {
+    return [
+        http.get('*/spending/inbox/address', () => HttpResponse.json(inboxProblem('inbox.receiving_unavailable', 503), { status: 503 })),
+        http.get('*/spending/inbox/items/pending-count', () => HttpResponse.json({ count: 0 })),
+        http.get('*/spending/inbox/items', () => HttpResponse.json({ items: [] })),
+        http.get('*/spending/inbox/settings', () => HttpResponse.json(inboxSettings())),
+        http.get('*/spending/inbox/senders', () => HttpResponse.json({ senders: [] }))
     ];
 }
 
@@ -151,6 +162,7 @@ export function spendingHandlers(): RequestHandler[] {
         ...summaryHandlers(),
         ...connectionHandlers(),
         ...importHandlers(),
-        ...recurringHandlers()
+        ...recurringHandlers(),
+        ...inboxHandlers()
     ];
 }
