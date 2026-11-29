@@ -21,6 +21,14 @@
     "spendingAction": "Send statement",
     "closedMonth": "Your investments support {{income}} a month. Your first month of expenses still has to close: on {{month}} 1 I will show how much of your life that pays, or sooner if you send a statement from an earlier month."
   },
+  "module": {
+    "sustains": "Your investments support {{income}} a month.",
+    "spendingInvite": "Turn on Spending to see how much of your life that pays.",
+    "target": "For your investments to pay your expenses of {{expense}} a month, the target is {{target}}.",
+    "closedMonth": "Your first month of expenses still has to close: on {{month}} 1 I will show how much you need invested to pay your expenses.",
+    "portfolioInvite": "Turn on Investments to see how much of it you already have.",
+    "askOwner": "Ask whoever manages the account to turn it on."
+  },
   "explain": {
     "open": "See the math",
     "title": "How the numbers add up",

@@ -9,7 +9,7 @@ const FORBIDDEN_ROLE: string = 'members.forbidden_role';
 
 export interface ModuleToggle {
     readonly pendingModule: ModuleId | null;
-    readonly toggle: (module: ModuleId, enabled: boolean) => void;
+    readonly toggle: (module: ModuleId, enabled: boolean, onDone?: () => void) => void;
 }
 
 export function useModuleToggle(): ModuleToggle {
@@ -18,11 +18,12 @@ export function useModuleToggle(): ModuleToggle {
     const mutation: ReturnType<typeof useUpdateModules> = useUpdateModules();
     return {
         pendingModule: mutation.isPending ? mutation.variables.module : null,
-        toggle: (module: ModuleId, enabled: boolean): void => {
+        toggle: (module: ModuleId, enabled: boolean, onDone?: () => void): void => {
             const change: ModuleChange = { module, enabled };
             mutation.mutate(change, {
                 onSuccess: (): void => {
                     toast.show({ tone: 'positive', title: t(enabled ? `modules.${module}.on` : `modules.${module}.off`) });
+                    onDone?.();
                 },
                 onError: (error: ApiError): void => {
                     if (error instanceof ApiError && error.problem.type === FORBIDDEN_ROLE) {

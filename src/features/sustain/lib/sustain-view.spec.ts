@@ -10,7 +10,10 @@ describe('sustain-view', () => {
         ['needs_portfolio_data', 'spending', true],
         ['needs_spending_data', 'portfolio', true],
         ['needs_spending_data', 'spending', false],
-        ['needs_spending_module', 'portfolio', false],
+        ['needs_spending_module', 'portfolio', true],
+        ['needs_spending_module', 'spending', false],
+        ['needs_portfolio_module', 'spending', true],
+        ['needs_portfolio_module', 'portfolio', false],
         ['unsupported_currency', 'spending', false]
     ] as const)('%s em %s: %s', (state, screen, visible) => {
         expect(isSustainVisible(state, screen)).toBe(visible);
