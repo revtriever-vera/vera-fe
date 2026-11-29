@@ -39,6 +39,7 @@
   "viaProvider": "via {{provider}}",
   "providerGoogle": "Google",
   "providerFacebook": "Facebook",
+  "navNetWorth": "Net worth",
   "navGroupPortfolio": "Portfolio",
   "navGroupSpending": "Spending",
   "navPortfolioOverview": "Overview",

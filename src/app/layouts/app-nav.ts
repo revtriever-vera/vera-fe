@@ -1,6 +1,6 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import { Flag, List, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { Flag, List, PieChart, Receipt, Repeat, Scale, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
@@ -19,6 +19,7 @@ export interface NavItem {
 }
 
 export const APP_NAV_ITEMS: readonly NavItem[] = [
+    { id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth', icon: Scale },
     { id: 'portfolio-overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, group: 'portfolio' },
     { id: 'portfolio-targets', to: '/portfolio/targets', labelKey: 'navPortfolioTargets', icon: Target, group: 'portfolio' },
     { id: 'portfolio-contribution', to: '/portfolio/contribution', labelKey: 'navPortfolioContribution', icon: Zap, group: 'portfolio' },

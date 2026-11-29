@@ -20,6 +20,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthAppIndexRouteImport } from './routes/_auth/_app/index'
 import { Route as AuthAppAccountRouteImport } from './routes/_auth/_app/account'
+import { Route as AuthAppNetWorthRouteImport } from './routes/_auth/_app/net-worth'
 import { Route as AuthAppPlansRouteImport } from './routes/_auth/_app/plans'
 import { Route as AuthAppPortfolioRouteImport } from './routes/_auth/_app/portfolio'
 import { Route as AuthAppSettingsRouteImport } from './routes/_auth/_app/settings'
@@ -100,6 +101,11 @@ const AuthAppIndexRoute = AuthAppIndexRouteImport.update({
 const AuthAppAccountRoute = AuthAppAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AuthAppRoute,
+} as any)
+const AuthAppNetWorthRoute = AuthAppNetWorthRouteImport.update({
+  id: '/net-worth',
+  path: '/net-worth',
   getParentRoute: () => AuthAppRoute,
 } as any)
 const AuthAppPlansRoute = AuthAppPlansRouteImport.update({
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/settings': typeof AuthAppSettingsRouteWithChildren
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/admin/accounts': typeof PlatformAdminAccountsRoute
   '/admin/audit': typeof PlatformAdminAuditRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_auth/_app/account': typeof AuthAppAccountRoute
+  '/_auth/_app/net-worth': typeof AuthAppNetWorthRoute
   '/_auth/_app/plans': typeof AuthAppPlansRoute
   '/_auth/_app/portfolio': typeof AuthAppPortfolioRouteWithChildren
   '/_auth/_app/settings': typeof AuthAppSettingsRouteWithChildren
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/net-worth'
     | '/plans'
     | '/portfolio'
     | '/settings'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/net-worth'
     | '/plans'
     | '/admin/accounts'
     | '/admin/audit'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/_auth/_app/account'
+    | '/_auth/_app/net-worth'
     | '/_auth/_app/plans'
     | '/_auth/_app/portfolio'
     | '/_auth/_app/settings'
@@ -581,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthAppAccountRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
+    '/_auth/_app/net-worth': {
+      id: '/_auth/_app/net-worth'
+      path: '/net-worth'
+      fullPath: '/net-worth'
+      preLoaderRoute: typeof AuthAppNetWorthRouteImport
       parentRoute: typeof AuthAppRoute
     }
     '/_auth/_app/plans': {
@@ -858,6 +877,7 @@ const AuthAppSpendingRouteWithChildren = AuthAppSpendingRoute._addFileChildren(
 
 interface AuthAppRouteChildren {
   AuthAppAccountRoute: typeof AuthAppAccountRoute
+  AuthAppNetWorthRoute: typeof AuthAppNetWorthRoute
   AuthAppPlansRoute: typeof AuthAppPlansRoute
   AuthAppPortfolioRoute: typeof AuthAppPortfolioRouteWithChildren
   AuthAppSettingsRoute: typeof AuthAppSettingsRouteWithChildren
@@ -867,6 +887,7 @@ interface AuthAppRouteChildren {
 
 const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppAccountRoute: AuthAppAccountRoute,
+  AuthAppNetWorthRoute: AuthAppNetWorthRoute,
   AuthAppPlansRoute: AuthAppPlansRoute,
   AuthAppPortfolioRoute: AuthAppPortfolioRouteWithChildren,
   AuthAppSettingsRoute: AuthAppSettingsRouteWithChildren,

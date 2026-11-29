@@ -11,6 +11,7 @@ import { monthlyReviewHandlers } from './handlers/monthly-review.handlers';
 import { goalsHandlers } from './handlers/goals.handlers';
 import { integrationsHandlers } from './handlers/integrations.handlers';
 import { membersHandlers } from './handlers/members.handlers';
+import { netWorthHandlers } from './handlers/net-worth.handlers';
 import { noticesHandlers } from './handlers/notices.handlers';
 import { onboardingHandlers } from './handlers/onboarding.handlers';
 import { portfolioHandlers } from './handlers/portfolio.handlers';
@@ -35,6 +36,7 @@ export const handlers: RequestHandler[] = [
     ...changesHandlers(),
     ...monthlyReviewHandlers(),
     ...goalsHandlers(),
+    ...netWorthHandlers(),
     ...spendingHandlers(),
     ...whatsappHandlers,
     ...calendarHandlers

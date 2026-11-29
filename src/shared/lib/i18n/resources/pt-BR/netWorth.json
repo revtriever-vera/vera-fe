@@ -1,0 +1,125 @@
+{
+  "title": "Patrimônio",
+  "loading": "Carregando o patrimônio",
+  "loadError": "Não deu para carregar o patrimônio.",
+  "retry": "Tentar de novo",
+  "add": "Adicionar",
+  "summary": {
+    "net": "Patrimônio líquido",
+    "have": "Você tem <amount/>",
+    "owe": "Você deve <amount/>",
+    "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto."
+  },
+  "sections": {
+    "assets": "O que você tem",
+    "debts": "O que você deve",
+    "ended_one": "Encerrado ({{count}})",
+    "ended_other": "Encerrados ({{count}})"
+  },
+  "investments": {
+    "name": "Investimentos",
+    "link": "Ver carteira",
+    "missingQuotes_one": "{{count}} ativo sem cotação fica fora da soma.",
+    "missingQuotes_other": "{{count}} ativos sem cotação ficam fora da soma."
+  },
+  "row": {
+    "informedOn": "informado em {{date}}",
+    "stale_one": "atualizado há {{count}} mês",
+    "stale_other": "atualizado há {{count}} meses",
+    "endedOn": "encerrado em {{date}}",
+    "update": "Atualizar",
+    "updateNamed": "Atualizar {{name}}",
+    "menu": "Ações de {{name}}",
+    "wholeAccount": "Conta toda"
+  },
+  "menu": {
+    "update": "Atualizar valor",
+    "edit": "Editar",
+    "end": "Não tenho mais",
+    "reopen": "Voltar a somar",
+    "delete": "Excluir"
+  },
+  "kinds": {
+    "fgts": "FGTS",
+    "real_estate": "Imóvel",
+    "vehicle": "Carro",
+    "pension_pgbl": "Previdência PGBL",
+    "pension_vgbl": "Previdência VGBL",
+    "other_asset": "Outro bem",
+    "mortgage": "Financiamento do imóvel",
+    "vehicle_loan": "Financiamento do carro",
+    "personal_loan": "Empréstimo",
+    "card_installments": "Cartão parcelado",
+    "other_debt": "Outra dívida"
+  },
+  "hints": {
+    "fgts": "O saldo total na tela inicial do app FGTS.",
+    "real_estate": "Quanto ele venderia hoje, não quanto você pagou.",
+    "vehicle": "O preço na Tabela Fipe.",
+    "pension_pgbl": "O saldo acumulado no app ou no extrato da seguradora. Se você já cadastrou o fundo em Meus ativos, não informe aqui.",
+    "pension_vgbl": "O saldo acumulado no app ou no extrato da seguradora. Se você já cadastrou o fundo em Meus ativos, não informe aqui.",
+    "other_asset": "Quanto ele venderia hoje.",
+    "mortgage": "O saldo devedor no app do banco, não a soma das parcelas.",
+    "vehicle_loan": "O saldo devedor no app do banco, não a soma das parcelas.",
+    "personal_loan": "O saldo devedor no app do banco, não a soma das parcelas.",
+    "card_installments": "A soma das parcelas que ainda vão vencer.",
+    "other_debt": "O saldo devedor no app do banco, não a soma das parcelas."
+  },
+  "fipeLink": "Consultar a Tabela Fipe",
+  "empty": {
+    "title": "Seu patrimônio vai além dos investimentos",
+    "description": "Escolha o que você tem ou deve. Só o valor é obrigatório.",
+    "viewer": "Nenhum bem ou dívida informado ainda.",
+    "shortcuts": "Tipos para adicionar"
+  },
+  "followUp": {
+    "real_estate": "Imóvel salvo. Tem financiamento dele?",
+    "vehicle": "Carro salvo. Tem financiamento dele?",
+    "action": "Informar a dívida",
+    "dismiss": "Agora não"
+  },
+  "form": {
+    "pickTitle": "O que você quer informar?",
+    "pickLabel": "Tipo",
+    "value": "Valor",
+    "moreOptions": "Mais opções",
+    "name": "Nome",
+    "date": "Data do valor",
+    "holder": "De quem é",
+    "changeKind": "Trocar o tipo",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "updateTitle": "Atualizar {{name}}",
+    "updateValue": "Valor de hoje",
+    "updateHint": "Último valor: <amount/>, informado em {{date}}.",
+    "editTitle": "Editar {{name}}",
+    "endTitle": "Não tenho mais: {{name}}",
+    "endDate": "Desde quando",
+    "endHint": "O item sai da soma nesta data e fica em Encerrados, com o histórico.",
+    "endConfirm": "Tirar da soma",
+    "deleteTitle": "Excluir {{name}}?",
+    "deleteDescription": "O item e todo o histórico de valores somem e não dá para recuperar. Para guardar o histórico, use “Não tenho mais”.",
+    "deleteConfirm": "Excluir item",
+    "errors": {
+      "valueRequired": "Informe um valor maior que zero.",
+      "nameTooLong": "Use até {{max}} caracteres.",
+      "dateRequired": "Informe a data.",
+      "dateFuture": "Use a data de hoje ou uma anterior.",
+      "generic": "Não deu para salvar. Confira a conexão e tente de novo.",
+      "validationFailed": "Confira os campos e tente de novo.",
+      "valueNotPositive": "Informe um valor maior que zero.",
+      "limitReached": "A conta já tem o máximo de itens ativos. Encerre ou exclua um para adicionar outro.",
+      "itemNotFound": "Este item não existe mais. Atualize a página.",
+      "invalidHolder": "Esta pessoa não está mais na conta. Escolha outra."
+    }
+  },
+  "toasts": {
+    "created": "Item salvo.",
+    "updated": "Valor atualizado.",
+    "edited": "Alterações salvas.",
+    "ended": "Item tirado da soma.",
+    "reopened": "Item de volta na soma.",
+    "deleted": "Item excluído."
+  }
+}

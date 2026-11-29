@@ -1,0 +1,125 @@
+{
+  "title": "Net worth",
+  "loading": "Loading your net worth",
+  "loadError": "Unable to load your net worth.",
+  "retry": "Try again",
+  "add": "Add",
+  "summary": {
+    "net": "Net worth",
+    "have": "You have <amount/>",
+    "owe": "You owe <amount/>",
+    "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now."
+  },
+  "sections": {
+    "assets": "What you have",
+    "debts": "What you owe",
+    "ended_one": "Ended ({{count}})",
+    "ended_other": "Ended ({{count}})"
+  },
+  "investments": {
+    "name": "Investments",
+    "link": "View portfolio",
+    "missingQuotes_one": "{{count}} asset without a quote is left out of the sum.",
+    "missingQuotes_other": "{{count}} assets without a quote are left out of the sum."
+  },
+  "row": {
+    "informedOn": "as of {{date}}",
+    "stale_one": "updated {{count}} month ago",
+    "stale_other": "updated {{count}} months ago",
+    "endedOn": "ended on {{date}}",
+    "update": "Update",
+    "updateNamed": "Update {{name}}",
+    "menu": "Actions for {{name}}",
+    "wholeAccount": "Whole account"
+  },
+  "menu": {
+    "update": "Update value",
+    "edit": "Edit",
+    "end": "I no longer have it",
+    "reopen": "Count it again",
+    "delete": "Delete"
+  },
+  "kinds": {
+    "fgts": "FGTS",
+    "real_estate": "Property",
+    "vehicle": "Car",
+    "pension_pgbl": "PGBL pension",
+    "pension_vgbl": "VGBL pension",
+    "other_asset": "Other asset",
+    "mortgage": "Mortgage",
+    "vehicle_loan": "Car loan",
+    "personal_loan": "Loan",
+    "card_installments": "Card installments",
+    "other_debt": "Other debt"
+  },
+  "hints": {
+    "fgts": "The total balance on the home screen of the FGTS app.",
+    "real_estate": "What it would sell for today, not what you paid.",
+    "vehicle": "The price in the Fipe table.",
+    "pension_pgbl": "The accumulated balance in the insurer's app or statement. If you already added the fund in My assets, leave it out here.",
+    "pension_vgbl": "The accumulated balance in the insurer's app or statement. If you already added the fund in My assets, leave it out here.",
+    "other_asset": "What it would sell for today.",
+    "mortgage": "The outstanding balance in the bank's app, not the sum of the installments.",
+    "vehicle_loan": "The outstanding balance in the bank's app, not the sum of the installments.",
+    "personal_loan": "The outstanding balance in the bank's app, not the sum of the installments.",
+    "card_installments": "The sum of the installments still to come.",
+    "other_debt": "The outstanding balance in the bank's app, not the sum of the installments."
+  },
+  "fipeLink": "Check the Fipe table",
+  "empty": {
+    "title": "Your net worth goes beyond your investments",
+    "description": "Pick what you have or owe. Only the value is required.",
+    "viewer": "No assets or debts informed yet.",
+    "shortcuts": "Types to add"
+  },
+  "followUp": {
+    "real_estate": "Property saved. Is there a mortgage on it?",
+    "vehicle": "Car saved. Is there a loan on it?",
+    "action": "Add the debt",
+    "dismiss": "Not now"
+  },
+  "form": {
+    "pickTitle": "What do you want to add?",
+    "pickLabel": "Type",
+    "value": "Value",
+    "moreOptions": "More options",
+    "name": "Name",
+    "date": "Value date",
+    "holder": "Whose is it",
+    "changeKind": "Change the type",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "updateTitle": "Update {{name}}",
+    "updateValue": "Today's value",
+    "updateHint": "Last value: <amount/>, informed on {{date}}.",
+    "editTitle": "Edit {{name}}",
+    "endTitle": "No longer have it: {{name}}",
+    "endDate": "Since when",
+    "endHint": "The item leaves the sum on this date and moves to Ended, with its history.",
+    "endConfirm": "Remove from the sum",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "The item and its whole value history are deleted and cannot be recovered. To keep the history, use “I no longer have it”.",
+    "deleteConfirm": "Delete item",
+    "errors": {
+      "valueRequired": "Enter a value greater than zero.",
+      "nameTooLong": "Use up to {{max}} characters.",
+      "dateRequired": "Enter the date.",
+      "dateFuture": "Use today's date or an earlier one.",
+      "generic": "Unable to save. Check your connection and try again.",
+      "validationFailed": "Check the fields and try again.",
+      "valueNotPositive": "Enter a value greater than zero.",
+      "limitReached": "The account already has the maximum number of active items. End or delete one to add another.",
+      "itemNotFound": "This item no longer exists. Refresh the page.",
+      "invalidHolder": "This person is no longer in the account. Pick someone else."
+    }
+  },
+  "toasts": {
+    "created": "Item saved.",
+    "updated": "Value updated.",
+    "edited": "Changes saved.",
+    "ended": "Item removed from the sum.",
+    "reopened": "Item back in the sum.",
+    "deleted": "Item deleted."
+  }
+}
