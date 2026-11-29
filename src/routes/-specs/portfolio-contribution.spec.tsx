@@ -218,6 +218,39 @@ describe('aporte: avisos e estados', () => {
         expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
     });
 
+    it('422 de valores desconhecidos mostra a mensagem própria, sem o detalhe técnico', async () => {
+        installContributionApi({ failure: { type: 'contribution.values_unknown', status: 422 } });
+        renderRouterAt(PATH, { signedIn: true });
+
+        expect(await screen.findByText(/Todas as classes com meta têm ativo sem cotação ou sem câmbio/)).toBeInTheDocument();
+        expect(screen.queryByText('technical detail')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    });
+
+    it('classe fora do aporte por falta de câmbio mostra o aviso, ao lado do aviso das metas', async () => {
+        installContributionApi({
+            suggestion: sampleSuggestion({
+                unknownClasses: [
+                    {
+                        classId: 'class-cripto',
+                        systemKey: 'cripto',
+                        name: null,
+                        colorKey: 'c8',
+                        targetBps: 1000,
+                        holdings: 2,
+                        reasons: ['missing_rate']
+                    }
+                ],
+                warnings: ['class_targets_not_100']
+            })
+        });
+        renderRouterAt(PATH, { signedIn: true });
+
+        expect(await screen.findByText('Cripto ficou fora do aporte: falta o câmbio.')).toBeInTheDocument();
+        expect(screen.getByText('As metas das classes não somam 100%')).toBeInTheDocument();
+        expect(cards()).toHaveLength(4);
+    });
+
     it('erro genérico mostra o alerta de falha', async () => {
         installContributionApi({ failure: { type: 'internal', status: 500 } });
         renderRouterAt(PATH, { signedIn: true });
