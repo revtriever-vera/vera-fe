@@ -3404,8 +3404,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * E-mail notices of the signed-in person
-         * @description Lists every notice type the platform can send by e-mail and whether the signed-in person receives it. Every type is on until the person turns it off. The preference is personal and works for any role, including viewer.
+         * Notice preferences of the signed-in person
+         * @description Lists every notice type the platform can send and whether the signed-in person receives it, the same choice grouped in the six notice groups (a group is on when at least one of its types is on; only groups with a registered type are listed) and until when the person paused every notice, and the channel the notices go out by (WhatsApp for a Premium person with a linked number who did not choose e-mail, e-mail otherwise) with the channels the person can choose. Every type is on until the person turns it off. The preference is personal and works for any role, including viewer.
          */
         get: operations["NotificationsController_list"];
         put?: never;
@@ -3420,6 +3420,110 @@ export interface paths {
         patch: operations["NotificationsController_update"];
         trace?: never;
     };
+    "/notifications/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn a notice group on or off for the signed-in person
+         * @description Writes the same choice for every notice type of the group, for the signed-in person only. Any role, including viewer, can change their own preference.
+         */
+        patch: operations["NotificationsController_updateGroup"];
+        trace?: never;
+    };
+    "/notifications/channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Choose the channel the notices of the signed-in person go out by
+         * @description Switches the notices of the signed-in person between WhatsApp and e-mail. WhatsApp needs a Premium account and a number linked by the person; e-mail is always available. Changes only the signed-in person; any role, including viewer. When Premium ends the number is unlinked and the notices go back to e-mail by themselves.
+         */
+        patch: operations["NotificationsController_chooseChannel"];
+        trace?: never;
+    };
+    "/notifications/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause every notice of the signed-in person for 7 days
+         * @description From now until 7 days later nothing is pushed to the signed-in person: no notice center message, no monthly review and no other notice e-mail. Notices raised meanwhile stay only in the notice list. Calling it again restarts the 7 days. The pause ends by itself; any role, including viewer.
+         */
+        post: operations["NotificationsController_pause"];
+        /**
+         * Undo the pause of the signed-in person
+         * @description Notices go out again from the next delivery. Notices raised during the pause stay only in the list. Idempotent; any role, including viewer.
+         */
+        delete: operations["NotificationsController_resume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notices of the signed-in person in the last 30 days
+         * @description Lists the notices the notice center raised for the signed-in person in the last 30 days, newest first: the line already written in their language, the path in the app it points to, when it was raised, whether it went out in a message and whether the person already marked the list as seen. A notice that did not fit the daily or weekly limit is listed here with sent false.
+         */
+        get: operations["NotificationsController_listFeed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/feed/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark every notice of the signed-in person as seen
+         * @description Marks as seen every notice of the signed-in person that was not seen yet. Idempotent; any role, including viewer.
+         */
+        post: operations["NotificationsController_markFeedSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications/unsubscribe/{token}": {
         parameters: {
             query?: never;
@@ -3431,7 +3535,7 @@ export interface paths {
         put?: never;
         /**
          * Stop an e-mail notice in one click
-         * @description Public, no session: the signed token in the link is the proof. Turns the notice off for the person the link was sent to. Idempotent. Mail clients call it with the List-Unsubscribe-Post header; the web page calls it from its confirmation button.
+         * @description Public, no session: the signed token in the link is the proof. Turns off, for the person the link was sent to, every notice type of the group of each type in the link. Idempotent. Mail clients call it with the List-Unsubscribe-Post header; the web page calls it from its confirmation button.
          */
         post: operations["NotificationsController_unsubscribe"];
         delete?: never;
@@ -11112,15 +11216,21 @@ export interface operations {
                                 chave: string;
                                 /** @description Default label of a system class */
                                 rotulo_padrao?: string;
-                                /** @description Current share, formatted */
-                                atual: string;
+                                /** @description Current share, formatted; null when no holding of the class has a known value */
+                                atual: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
                                 /**
-                                 * @description Against the tolerance band
-                                 * @enum {string}
+                                 * @description Against the tolerance band; null when no holding of the class has a known value
+                                 * @enum {string|null}
                                  */
-                                situacao: "abaixo" | "dentro" | "acima";
+                                situacao: "abaixo" | "dentro" | "acima" | null;
+                                sem_valor?: {
+                                    /** @description Holdings whose value is unknown and left out of the sums */
+                                    ativos: number;
+                                    /** @description Why: no exchange rate, no quote */
+                                    motivos: ("sem_cambio" | "sem_cotacao")[];
+                                };
                             }[];
                             aporte_planejado?: {
                                 /** @description Planned contribution, formatted */
@@ -11131,6 +11241,12 @@ export interface operations {
                                     /** @description Amount, formatted */
                                     valor: string;
                                 }[];
+                            };
+                            sem_valor?: {
+                                /** @description Holdings whose value is unknown and left out of the sums */
+                                ativos: number;
+                                /** @description Why: no exchange rate, no quote */
+                                motivos: ("sem_cambio" | "sem_cotacao")[];
                             };
                         } | {
                             /** @description Month reviewed, YYYY-MM */
@@ -32234,7 +32350,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One entry per notice type */
+            /** @description One entry per notice type, one per notice group and the pause */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -32248,6 +32364,30 @@ export interface operations {
                             /** @description Whether the signed-in person receives this notice by e-mail; true until they turn it off */
                             enabled: boolean;
                         }[];
+                        /** @description One entry per notice group that has at least one registered type, in the fixed order of the groups */
+                        groups: {
+                            /** @description Notice group key, one of `weekly_summary`, `income_maturity`, `bills`, `goals`, `portfolio_events`, `monthly_review` */
+                            key: string;
+                            /** @description Whether the signed-in person receives this group: true when at least one type of the group is on */
+                            enabled: boolean;
+                            /** @description Notice type codes that belong to this group, sorted by type */
+                            types: string[];
+                        }[];
+                        /**
+                         * Format: date-time
+                         * @description Until when every notice of the signed-in person is paused (ISO 8601, UTC); null when not paused
+                         */
+                        pausedUntil: string | null;
+                        /** @description Channel the notices go out by and the channels the signed-in person can choose */
+                        channel: {
+                            /**
+                             * @description Channel the notices of the signed-in person go out by: `whatsapp` for a Premium person with a linked number who did not choose e-mail, `email` otherwise
+                             * @enum {string}
+                             */
+                            current: "whatsapp" | "email";
+                            /** @description Channels the signed-in person can choose: `whatsapp` and `email` with Premium and a linked number, only `email` otherwise */
+                            options: ("whatsapp" | "email")[];
+                        };
                     };
                 };
             };
@@ -32359,6 +32499,441 @@ export interface operations {
             };
             /** @description The notice type does not exist (notices.unknown_type) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_updateGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Notice group key, one of the groups returned by GET /notifications/preferences */
+                    key: string;
+                    /** @description true to receive every notice of the group, false to stop receiving all of them */
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The group after the change, with the types it changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Notice group key, one of `weekly_summary`, `income_maturity`, `bills`, `goals`, `portfolio_events`, `monthly_review` */
+                        key: string;
+                        /** @description Whether the signed-in person receives this group: true when at least one type of the group is on */
+                        enabled: boolean;
+                        /** @description Notice type codes that belong to this group, sorted by type */
+                        types: string[];
+                    };
+                };
+            };
+            /** @description The body is not valid (validation_failed) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The group does not exist or has no registered type (notices.unknown_group) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_chooseChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Channel to receive the notices by; `whatsapp` needs Premium and a linked number
+                     * @enum {string}
+                     */
+                    channel: "whatsapp" | "email";
+                };
+            };
+        };
+        responses: {
+            /** @description The channel after the change and the channels the person can choose */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Channel the notices of the signed-in person go out by: `whatsapp` for a Premium person with a linked number who did not choose e-mail, `email` otherwise
+                         * @enum {string}
+                         */
+                        current: "whatsapp" | "email";
+                        /** @description Channels the signed-in person can choose: `whatsapp` and `email` with Premium and a linked number, only `email` otherwise */
+                        options: ("whatsapp" | "email")[];
+                    };
+                };
+            };
+            /** @description The body is not valid (validation_failed) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description WhatsApp was asked without Premium or without a linked number (notices.channel_unavailable) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Until when the notices are paused */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: date-time
+                         * @description Until when every notice of the signed-in person is paused (ISO 8601, UTC); null after the pause is undone
+                         */
+                        pausedUntil: string | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pause is off */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: date-time
+                         * @description Until when every notice of the signed-in person is paused (ISO 8601, UTC); null after the pause is undone
+                         */
+                        pausedUntil: string | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_listFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The notices and how many were not seen yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Notices of the signed-in person raised in the last 30 days, newest first */
+                        items: {
+                            /**
+                             * Format: uuid
+                             * @description Notice id
+                             */
+                            id: string;
+                            /** @description Notice type code, for example `recurring_due` */
+                            type: string;
+                            /** @description The notice line, already written in the language of the signed-in person */
+                            text: string;
+                            /** @description Path inside the web app that the notice points to, always starting with `/` */
+                            path: string;
+                            /**
+                             * Format: date-time
+                             * @description When the notice was raised (ISO 8601, UTC)
+                             */
+                            createdAt: string;
+                            /** @description Whether the notice went out in a message (e-mail or WhatsApp); false when it stayed only in this list */
+                            sent: boolean;
+                            /** @description Whether the person already marked the list as seen after this notice was raised */
+                            seen: boolean;
+                        }[];
+                        /** @description How many of the listed notices were not seen yet */
+                        unseen: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_markFeedSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many notices changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description How many notices were marked as seen by this call */
+                        seen: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

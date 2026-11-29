@@ -1,7 +1,67 @@
 {
-  "title": "Avisos por e-mail",
+  "title": "Avisos",
   "description": "Escolha o que a Vera manda para o seu e-mail. A escolha vale só para você.",
   "loading": "Carregando seus avisos",
+  "rule": "A Vera escreve no máximo uma vez por dia, entre 9h e 21h, e manda um resumo na segunda.",
+  "groups": {
+    "weekly_summary": {
+      "title": "Resumo da semana",
+      "example": "Segunda de manhã: proventos, contas da semana e como foram os gastos."
+    },
+    "income_maturity": {
+      "title": "Proventos e vencimentos",
+      "example": "Hoje cai o provento de ITUB4: cerca de R$ 84,20."
+    },
+    "bills": {
+      "title": "Contas a pagar",
+      "example": "Amanhã vence Aluguel: R$ 1.800,00."
+    },
+    "goals": {
+      "title": "Objetivos",
+      "example": "Objetivo atrasado: Reserva. Faltam R$ 2.000,00."
+    },
+    "portfolio_events": {
+      "title": "Eventos da carteira",
+      "example": "Amanhã é a data-com de MXRF11."
+    },
+    "monthly_review": {
+      "title": "Raio-X do mês",
+      "example": "No dia 1º, o resumo do mês da sua carteira."
+    },
+    "other": {
+      "example": "Um aviso novo da Vera."
+    }
+  },
+  "pause": {
+    "action": "Pausar por 7 dias",
+    "until": "Avisos pausados até {{date}}",
+    "resume": "Voltar a avisar",
+    "paused": "Avisos pausados por 7 dias.",
+    "resumed": "A Vera voltou a avisar."
+  },
+  "channel": {
+    "label": "Onde você recebe",
+    "options": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "chosen": {
+      "whatsapp": "Os avisos vão chegar pelo WhatsApp.",
+      "email": "Os avisos vão chegar por e-mail."
+    },
+    "linkNumber": "Vincular o número no WhatsApp",
+    "freeHint": "No Premium, a Vera avisa pelo WhatsApp.",
+    "seePremium": "Ver o Premium"
+  },
+  "feed": {
+    "label": "Avisos da Vera",
+    "seeAll": "Ver todos ({{count}})",
+    "markSeen": "Marcar como vistos",
+    "marked": "Avisos marcados como vistos.",
+    "listTitle": "Avisos dos últimos 30 dias",
+    "dateUnseen": "{{date}} · não visto",
+    "settings": "Configurar os avisos"
+  },
   "types": {
     "goal_behind": {
       "title": "Objetivo atrasado",
@@ -46,7 +106,9 @@
   },
   "toast": {
     "on": "Você vai receber este aviso.",
-    "off": "Você não vai mais receber este aviso."
+    "off": "Você não vai mais receber este aviso.",
+    "groupOn": "Você vai receber estes avisos.",
+    "groupOff": "Você não vai mais receber estes avisos."
   },
   "unsubscribe": {
     "title": "Parar de receber este aviso?",
@@ -62,6 +124,8 @@
     "load": "Não foi possível carregar os avisos.",
     "invalidToken": "Este link não vale mais. Mude o aviso em Configurações, Preferências.",
     "rateLimited": "Muitas tentativas agora. Tente de novo em instantes.",
-    "unknownType": "Este aviso não existe mais."
+    "unknownType": "Este aviso não existe mais.",
+    "unknownGroup": "Este grupo de avisos não existe mais.",
+    "channelUnavailable": "O WhatsApp não está disponível para você agora. Os avisos seguem por e-mail."
   }
 }
