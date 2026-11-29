@@ -23,6 +23,7 @@ export type PortfolioErrorKey =
     | 'errors.targetsMustSum100'
     | 'errors.targetsIncomplete'
     | 'errors.contributionTargetsNotSet'
+    | 'errors.contributionValuesUnknown'
     | 'errors.exchangeRateUnavailable';
 
 export const PORTFOLIO_ERROR_KEYS: Readonly<Record<string, PortfolioErrorKey>> = {
@@ -46,6 +47,7 @@ export const PORTFOLIO_ERROR_KEYS: Readonly<Record<string, PortfolioErrorKey>> =
     'allocation.targets_must_sum_100': 'errors.targetsMustSum100',
     'allocation.targets_incomplete': 'errors.targetsIncomplete',
     'contribution.targets_not_set': 'errors.contributionTargetsNotSet',
+    'contribution.values_unknown': 'errors.contributionValuesUnknown',
     'market-data.exchange_rate_unavailable': 'errors.exchangeRateUnavailable'
 };
 

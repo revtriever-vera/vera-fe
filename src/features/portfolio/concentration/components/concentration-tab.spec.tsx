@@ -5,6 +5,8 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { i18n } from '@/shared/lib/i18n';
 import { emptyConcentration, sampleConcentration } from '../../../../../test/fixtures/portfolio';
 import { server } from '../../../../../test/msw/server';
+import { renderWithExplain } from '../../../../../test/explain';
+import { studyCatalog, studyMaterials } from '../../../../../test/fixtures/study';
 import { renderWithProviders } from '../../../../../test/render';
 import type { ConcentrationResponse } from '../types';
 import { ConcentrationTab } from './concentration-tab';
@@ -20,6 +22,17 @@ async function issuerCard(): Promise<HTMLElement> {
 
 afterEach(async () => {
     await i18n.changeLanguage('pt-BR');
+});
+
+describe('ConcentrationTab: Entenda', () => {
+    it('o cartão por emissor tem sempre o Entenda de diversificação', async () => {
+        mockConcentration(sampleConcentration());
+        server.use(http.get('*/study/materials', () => HttpResponse.json(studyMaterials(studyCatalog()))));
+        renderWithExplain(<ConcentrationTab />);
+
+        const card: HTMLElement = await issuerCard();
+        expect(await within(card).findByRole('button', { name: 'Entenda: Diversificar' })).toBeInTheDocument();
+    });
 });
 
 describe('ConcentrationTab', () => {

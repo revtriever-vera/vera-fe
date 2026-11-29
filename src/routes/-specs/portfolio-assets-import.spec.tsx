@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import type { AnyRouter } from '@tanstack/react-router';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { mockHoldingsApi } from '../../../test/helpers/holdings-api';
 import { sessionIdentity } from '../../../test/fixtures/auth';
@@ -20,6 +21,20 @@ describe('/portfolio/assets: importar operações', () => {
         expect(await screen.findByRole('dialog', { name: 'Importar operações' })).toBeInTheDocument();
         expect(screen.getByLabelText('Arquivo')).toBeInTheDocument();
         expect(await screen.findByText('Você ainda não importou nenhum relatório.')).toBeInTheDocument();
+    });
+
+    it('o link com import=true abre o envio direto e fechar limpa o parâmetro', async () => {
+        mockHoldingsApi();
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = renderRouterAt(`${PATH}?import=true`, { signedIn: true });
+
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Importar operações' });
+        await user.click(within(dialog).getAllByRole('button', { name: /Fechar|Cancelar/ })[0] as HTMLElement);
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog', { name: 'Importar operações' })).not.toBeInTheDocument();
+        });
+        expect(router.state.location.search).toEqual({});
     });
 
     it('quem só lê não vê o botão', async () => {
