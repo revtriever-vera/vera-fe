@@ -251,7 +251,7 @@
   },
   "remove": {
     "title": "Remove {{symbol}} from your portfolio?",
-    "description": "The targets linked to it are deleted and its value leaves your net worth.",
+    "description": "The targets linked to it are deleted and its value leaves your portfolio.",
     "confirm": "Remove"
   },
   "edit": {
@@ -268,7 +268,7 @@
     "taxExempt": "Exempt",
     "net": "Estimated net value",
     "estimatedAsOf": "estimated on {{date}}",
-    "note": "The net value is only a reference: your net worth always adds up the gross value."
+    "note": "The net value is only a reference: your portfolio always adds up the gross value."
   },
   "export": {
     "button": "Download spreadsheet",

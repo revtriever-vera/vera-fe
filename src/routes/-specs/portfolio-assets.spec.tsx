@@ -119,7 +119,7 @@ describe('/portfolio/assets: lista', () => {
 
         await user.click(screen.getByRole('button', { name: 'Remover ITUB4' }));
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover ITUB4 da carteira?' });
-        expect(dialog).toHaveTextContent('As metas ligadas a ele deixam de existir e o valor sai do patrimônio.');
+        expect(dialog).toHaveTextContent('As metas ligadas a ele deixam de existir e o valor sai da carteira.');
         expect(api.deleted).toEqual([]);
         await user.click(within(dialog).getByRole('button', { name: 'Remover' }));
 

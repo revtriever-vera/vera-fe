@@ -152,7 +152,7 @@
     },
     "issuer": {
       "title": "By issuer",
-      "description": "How much of your net worth depends on each company or bank. Fixed income and stocks of the same group add up.",
+      "description": "How much of your portfolio depends on each company or bank. Fixed income and stocks of the same group add up.",
       "note": "ETFs, real estate funds and crypto have no single issuer and appear grouped."
     },
     "sector": {

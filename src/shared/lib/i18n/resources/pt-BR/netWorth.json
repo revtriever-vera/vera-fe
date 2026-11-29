@@ -158,5 +158,13 @@
       "owe": "Você devia",
       "net": "Líquido"
     }
+  },
+  "overviewLine": {
+    "net": "Patrimônio líquido: {{value}}",
+    "view": "Ver",
+    "viewLabel": "Ver o patrimônio líquido",
+    "invite": "Imóvel, carro, FGTS e dívidas ainda não entram nesta conta.",
+    "inform": "Informar",
+    "informLabel": "Informar bens e dívidas"
   }
 }

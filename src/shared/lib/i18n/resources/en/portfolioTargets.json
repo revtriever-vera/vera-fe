@@ -1,6 +1,6 @@
 {
   "title": "Target portfolio",
-  "subtitle": "How much of your net worth you want in each class.",
+  "subtitle": "How much of your portfolio you want in each class.",
   "targets": {
     "title": "Targets by class",
     "description": "Adjust the percentages; the overview recalculates after you save.",
@@ -38,7 +38,7 @@
   },
   "classDetail": {
     "back": "Overview",
-    "subtitle": "{{value}} · {{share}} of your net worth, target of {{target}}. Set how much each asset should weigh inside the class.",
+    "subtitle": "{{value}} · {{share}} of your portfolio, target of {{target}}. Set how much each asset should weigh inside the class.",
     "loading": "Loading the class",
     "loadError": "Could not load the class.",
     "retry": "Try again",

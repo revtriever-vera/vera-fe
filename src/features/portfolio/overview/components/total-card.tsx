@@ -13,6 +13,7 @@ import { LargestDeviationCallout } from './largest-deviation-callout';
 export interface TotalCardProps {
     readonly overview: Overview;
     readonly callout: Callout | null;
+    readonly netWorthSlot?: ReactNode;
 }
 
 interface PillProps {
@@ -38,7 +39,7 @@ function UsdRatePill({ rate }: { readonly rate: NonNullable<Overview['usdRate']>
     return <Pill label={t('total.usdRate', { rate: formatted })} title={t('total.usdRateDate', { date })} />;
 }
 
-export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
+export function TotalCard({ overview, callout, netWorthSlot = null }: TotalCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const locale: SupportedLocale = useLocale();
     return (
@@ -53,6 +54,7 @@ export function TotalCard({ overview, callout }: TotalCardProps): ReactElement {
                     currency={overview.baseCurrency}
                     className="text-3xl font-extrabold tracking-tight"
                 />
+                {netWorthSlot}
             </div>
             <div className="flex flex-wrap gap-2">
                 <Pill label={t('total.dollarExposure')} value={formatShareBps(overview.dollarExposure.shareBps, locale)} />

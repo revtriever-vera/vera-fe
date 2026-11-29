@@ -55,7 +55,7 @@
   },
   "note": {
     "title": "How the math works",
-    "calculation": "The math: after the contribution, your net worth reaches {{total}}. Each class below its target receives the difference up to the target; if the money does not cover everything, it is split in proportion to what is missing. Inside a class, the same rule applies between holdings.",
+    "calculation": "The math: after the contribution, your portfolio reaches {{total}}. Each class below its target receives the difference up to the target; if the money does not cover everything, it is split in proportion to what is missing. Inside a class, the same rule applies between holdings.",
     "disclaimer": "This is a mathematical suggestion to bring your portfolio closer to its target, without selling anything. It is not investment advice."
   },
   "targetsNotSet": {
