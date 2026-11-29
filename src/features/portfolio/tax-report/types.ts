@@ -52,6 +52,18 @@ export const INCOME_REVIEW_REASONS = [
     'outside_b3'
 ] as const satisfies readonly IncomeReviewReason[];
 
+export const STOCK_SALES_REVIEW_LIMIT_MINOR: number = 2_000_000;
+
+export const REVAR_URL: string = 'https://www.gov.br/pt-br/servicos/apurar-imposto-sobre-renda-variavel';
+
+export const SALE_NOTES = {
+    stocks: 'stocks',
+    others: 'others',
+    unknown: 'unknown'
+} as const;
+
+export type SaleNote = (typeof SALE_NOTES)[keyof typeof SALE_NOTES];
+
 export const TAX_REPORT_YEAR_OUT_OF_RANGE: string = 'tax_report.year_out_of_range';
 
 export const REPORT_YEAR_BOUNDS = { min: 2000, max: 2100 } as const;

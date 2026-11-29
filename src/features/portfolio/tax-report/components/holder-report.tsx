@@ -5,6 +5,7 @@ import type { TaxReportAsset } from '../types';
 import { FromStatementsList } from './from-statements-list';
 import { HoldingCard } from './holding-card';
 import { IncomeSection } from './income-section';
+import { SaleMonthsSection } from './sale-months-section';
 import { deeper, SectionHeading, type HeadingLevel } from './section-heading';
 
 export interface HolderReportProps {
@@ -51,6 +52,7 @@ export function HolderReport({ group, year, partial }: HolderReportProps): React
             <AssetsSection group={group} year={year} partial={partial} level={level} />
             <FromStatementsList items={group.fromStatements} level={level} />
             <IncomeSection income={group.income} year={year} level={level} />
+            <SaleMonthsSection months={group.saleMonths} year={year} level={level} />
         </section>
     );
 }

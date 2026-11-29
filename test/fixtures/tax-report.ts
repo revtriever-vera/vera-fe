@@ -2,6 +2,7 @@ import type {
     FromStatementItem,
     IncomeGroup,
     IncomePayer,
+    SaleMonth,
     TaxReportAsset,
     TaxReportHolder,
     TaxReportIncome,
@@ -124,6 +125,18 @@ export function bdrPayer(overrides: Partial<IncomePayer> = {}): IncomePayer {
 
 export function taxIncome(groups: IncomeGroup[] = [dividendGroup(), jcpGroup(), fiiIncomeGroup(), bdrReviewGroup()]): TaxReportIncome {
     return { source: groups.length === 0 ? 'none' : 'statement', groups };
+}
+
+export function saleMonth(overrides: Partial<SaleMonth> = {}): SaleMonth {
+    return { month: '2025-03', stocksSoldMinor: 2200000, otherSoldMinor: 0, review: true, unknownAmount: false, ...overrides };
+}
+
+export function saleMonths(): SaleMonth[] {
+    return [
+        saleMonth(),
+        saleMonth({ month: '2025-08', stocksSoldMinor: 225000, review: false }),
+        saleMonth({ month: '2025-09', stocksSoldMinor: 0, otherSoldMinor: 105000 })
+    ];
 }
 
 export function taxHolder(overrides: Partial<TaxReportHolder> = {}): TaxReportHolder {

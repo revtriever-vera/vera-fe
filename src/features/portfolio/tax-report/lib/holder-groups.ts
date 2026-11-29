@@ -1,6 +1,7 @@
 import { personName, type PortfolioPerson } from '../../lib/holder-filter';
-import type { FromStatementItem, TaxReportAsset, TaxReportHolder, TaxReportIncome } from '../types';
+import type { FromStatementItem, SaleMonth, TaxReportAsset, TaxReportHolder, TaxReportIncome } from '../types';
 import { mergeIncome } from './merge-income';
+import { mergeSaleMonths } from './sale-months';
 
 const ACCOUNT_KEY: string = 'account';
 
@@ -10,6 +11,7 @@ export interface HolderGroup {
     readonly assets: readonly TaxReportAsset[];
     readonly fromStatements: readonly FromStatementItem[];
     readonly income: TaxReportIncome | undefined;
+    readonly saleMonths: readonly SaleMonth[] | undefined;
 }
 
 export interface HolderNames {
@@ -28,7 +30,8 @@ export function holderGroups(holders: readonly TaxReportHolder[], multi: boolean
             title: titleOf(holder, names),
             assets: holder.assets,
             fromStatements: holder.fromStatements,
-            income: holder.income
+            income: holder.income,
+            saleMonths: holder.saleMonths
         }));
     }
     return [
@@ -37,7 +40,8 @@ export function holderGroups(holders: readonly TaxReportHolder[], multi: boolean
             title: null,
             assets: holders.flatMap((holder: TaxReportHolder): readonly TaxReportAsset[] => holder.assets),
             fromStatements: holders.flatMap((holder: TaxReportHolder): readonly FromStatementItem[] => holder.fromStatements),
-            income: mergeIncome(holders.map((holder: TaxReportHolder): TaxReportIncome | undefined => holder.income))
+            income: mergeIncome(holders.map((holder: TaxReportHolder): TaxReportIncome | undefined => holder.income)),
+            saleMonths: mergeSaleMonths(holders.map((holder: TaxReportHolder): readonly SaleMonth[] | undefined => holder.saleMonths))
         }
     ];
 }
