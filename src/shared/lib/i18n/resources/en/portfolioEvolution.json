@@ -18,7 +18,7 @@
   },
   "point": {
     "today": "Today",
-    "value": "Total invested",
+    "value": "Portfolio value",
     "contribution": "Contribution",
     "appreciation": "Appreciation",
     "income": "of which {{income}} in income",
@@ -90,7 +90,7 @@
     "byClass": "Value of each class on each date",
     "flows": "Contribution and appreciation on each date",
     "date": "Date",
-    "value": "Total invested",
+    "value": "Portfolio value",
     "estimated": "Estimated share"
   },
   "unclassified": "No class"

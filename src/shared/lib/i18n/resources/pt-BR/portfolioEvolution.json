@@ -18,7 +18,7 @@
   },
   "point": {
     "today": "Hoje",
-    "value": "Total investido",
+    "value": "Valor da carteira",
     "contribution": "Aporte",
     "appreciation": "Valorização",
     "income": "dos quais {{income}} em proventos",
@@ -90,7 +90,7 @@
     "byClass": "Valor de cada classe em cada data",
     "flows": "Aporte e valorização em cada data",
     "date": "Data",
-    "value": "Total investido",
+    "value": "Valor da carteira",
     "estimated": "Parte estimada"
   },
   "unclassified": "Sem classe"
