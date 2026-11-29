@@ -2826,7 +2826,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete a transaction recorded by hand
+         * @description Soft deletes one transaction with `source = manual` (an expense recorded through the conversation). The month totals and the summary stop counting it, and the recurring detection runs again as after an ingestion. Transactions from a bank connection, a statement or the example data cannot be deleted one by one.
+         */
+        delete: operations["TransactionsController_remove"];
         options?: never;
         head?: never;
         /**
@@ -28827,7 +28831,7 @@ export interface operations {
                              * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "model" | "sample";
+                            source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -29074,7 +29078,7 @@ export interface operations {
                                  * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
                                  * @enum {string}
                                  */
-                                source: "pluggy" | "ofx" | "csv" | "model" | "sample";
+                                source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
                                 /** @description Installment of a purchase paid in parts; null otherwise */
                                 installment: {
                                     number: number;
@@ -29315,6 +29319,147 @@ export interface operations {
             };
         };
     };
+    TransactionsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Transaction id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Transaction deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the user cannot write (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The transaction does not exist in this company or was already deleted (transactions.transaction_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The transaction was not recorded by hand (transactions.transaction_not_manual) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     TransactionsController_recategorize: {
         parameters: {
             query?: never;
@@ -29394,7 +29539,7 @@ export interface operations {
                              * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "model" | "sample";
+                            source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -29572,7 +29717,7 @@ export interface operations {
                              * @description Kind of account
                              * @enum {string}
                              */
-                            kind: "checking" | "savings" | "credit_card" | "other";
+                            kind: "checking" | "savings" | "credit_card" | "other" | "cash";
                             /** @description Name of the bank or institution */
                             institutionName: string | null;
                             /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null for file and sample accounts, the client falls back to initials */
@@ -29752,7 +29897,7 @@ export interface operations {
                          * @description Kind of account
                          * @enum {string}
                          */
-                        kind: "checking" | "savings" | "credit_card" | "other";
+                        kind: "checking" | "savings" | "credit_card" | "other" | "cash";
                         /** @description Name of the bank or institution */
                         institutionName: string | null;
                         /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null for file and sample accounts, the client falls back to initials */
@@ -36804,6 +36949,8 @@ export interface operations {
                         lastUnlinkReason: "stale" | "premium_ended" | "member_removed" | "opt_out" | "user_chat" | "user_app" | "account_deleted" | null;
                         /** @description The account still has to allow sending aggregated figures to a language model */
                         consentRequired: boolean;
+                        /** @description Voice notes sent to Vera are transcribed and answered like text on this installation */
+                        audioEnabled: boolean;
                     };
                 };
             };

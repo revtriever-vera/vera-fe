@@ -57,7 +57,19 @@
   "row": {
     "installment": "{{number}}/{{total}}",
     "sample": "exemplo",
-    "changeCategory": "{{category}}: trocar a categoria de {{description}}"
+    "changeCategory": "{{category}}: trocar a categoria de {{description}}",
+    "manual": "à mão"
+  },
+  "delete": {
+    "button": "Apagar",
+    "action": "Apagar {{description}}",
+    "title": "Apagar este lançamento?",
+    "description": "{{amount}} · {{description}} · {{date}}. O lançamento sai da lista e dos totais do mês, e não dá para desfazer.",
+    "confirm": "Apagar lançamento",
+    "cancel": "Cancelar",
+    "toastDeleted": "Lançamento apagado.",
+    "toastFailed": "Não foi possível apagar este lançamento.",
+    "toastFailedDetail": "Atualize a página para ver a lista como está agora."
   },
   "empty": {
     "filteredTitle": "Nenhuma transação com esses filtros",

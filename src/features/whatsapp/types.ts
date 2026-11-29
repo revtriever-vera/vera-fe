@@ -1,6 +1,7 @@
 import type { paths } from '@/shared/lib/api/schema';
 
-export type LinkView = paths['/whatsapp/link']['get']['responses']['200']['content']['application/json'];
+type LinkResponse = paths['/whatsapp/link']['get']['responses']['200']['content']['application/json'];
+export type LinkView = Omit<LinkResponse, 'audioEnabled'> & Partial<Pick<LinkResponse, 'audioEnabled'>>;
 export type LinkStatus = LinkView['status'];
 export type UnlinkReason = NonNullable<LinkView['lastUnlinkReason']>;
 export type IssuedCode = paths['/whatsapp/link/code']['post']['responses']['200']['content']['application/json'];
@@ -21,4 +22,9 @@ export const LINK_STATUS = {
 
 export const EXAMPLE_KEYS = ['delivery', 'portfolio', 'meeting', 'meetings', 'reminder'] as const;
 
-export type ExampleKey = (typeof EXAMPLE_KEYS)[number];
+export const AUDIO_EXAMPLE_KEYS = {
+    withCalendar: ['expense', 'meeting', 'delivery', 'portfolio'],
+    withoutCalendar: ['expense', 'reminder', 'delivery', 'portfolio']
+} as const;
+
+export type ExampleKey = (typeof EXAMPLE_KEYS)[number] | (typeof AUDIO_EXAMPLE_KEYS)[keyof typeof AUDIO_EXAMPLE_KEYS][number];

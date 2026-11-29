@@ -31,6 +31,7 @@ export type TransactionsResponse = Json<ApiPaths['/spending/transactions']['get'
 export type TransactionView = TransactionsResponse['data'][number];
 export type TransactionsQuery = NonNullable<ApiPaths['/spending/transactions']['get']['parameters']['query']>;
 export type CategorySource = TransactionView['categorySource'];
+export type TransactionSource = TransactionView['source'];
 export type RecategorizeBody = NonNullable<ApiPaths['/spending/transactions/{id}']['patch']['requestBody']>['content']['application/json'];
 export type RecategorizeResult = Json<ApiPaths['/spending/transactions/{id}']['patch']>;
 export type UncategorizedCount = Json<ApiPaths['/spending/transactions/uncategorized-count']['get']>;
@@ -79,6 +80,10 @@ export const CATEGORY_KIND = {
 } as const;
 
 export const INCOME_MODES = ['transactions', 'declared'] as const satisfies readonly IncomeMode[];
+
+export const TRANSACTION_SOURCE = {
+    manual: 'manual'
+} as const satisfies Readonly<Record<string, TransactionSource>>;
 
 export const SPENDING_CURRENCY: string = 'BRL';
 
