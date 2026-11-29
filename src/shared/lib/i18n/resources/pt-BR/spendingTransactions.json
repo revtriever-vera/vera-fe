@@ -98,7 +98,8 @@
     "pickLabel": "Nova categoria",
     "save": "Salvar",
     "cancel": "Cancelar",
-    "revert": "Voltar ao automático"
+    "revert": "Voltar ao automático",
+    "onlyThis": "Só esta transação"
   },
   "toast": {
     "applied": "Categoria aplicada",

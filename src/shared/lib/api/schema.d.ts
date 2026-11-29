@@ -2765,11 +2765,51 @@ export interface paths {
         };
         /**
          * Count the outgoing transactions without category
-         * @description Counts all time, example data excluded. Feeds the counter of the menu.
+         * @description Counts all time, or only `month` when sent; example data excluded. Without `month` it feeds the counter of the menu.
          */
         get: operations["TransactionsController_uncategorizedCount"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/transactions/uncategorized-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Group the transactions without category by payee or description
+         * @description Groups by the key a rule would use: the payee when the transaction has one, otherwise the normalized description; one group per currency. Largest group first. Example data excluded. Without `month`, all time. With the default direction `out`, `count` equals `uncategorized-count` for the same month.
+         */
+        get: operations["TransactionsController_uncategorizedGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/transactions/uncategorized-groups/categorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Categorize a group of transactions without category
+         * @description Creates or updates the rule "always to this category" for the key of the group and applies it to the past, all in one database transaction, through the same path as a correction with `rule`. A transaction the user corrected by hand keeps its category. `recategorized` counts every transaction that changed, the group included.
+         */
+        post: operations["TransactionsController_categorizeGroup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3027,6 +3067,274 @@ export interface paths {
          * @description Removes the transactions this import created. A transaction that came from the bank connection stays: it only loses the link with the rows of the file it had absorbed. Undoing an import already undone removes nothing.
          */
         delete: operations["ImportsController_undo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The e-mail address of the account
+         * @description Returns the address the people of the account forward statements and invoices to, creating it on the first read. The code inside it is random; the database keeps only what derives it, never the code. Only Owner and Editor see it.
+         */
+        get: operations["InboxController_address"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn receiving by e-mail on or off
+         * @description While off, the Worker check answers disabled and the message is refused at SMTP. The address stays the same.
+         */
+        patch: operations["InboxController_update"];
+        trace?: never;
+    };
+    "/spending/inbox/address/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace the e-mail address of the account
+         * @description Draws a new code. The previous address stops receiving at once: the Worker check answers unknown_address for it.
+         */
+        post: operations["InboxController_rotate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Messages received by e-mail and still open
+         * @description Lists the items of the account that have not expired, newest first, with the sender, its status (known or new), the subject and the kept attachments, without their content.
+         */
+        get: operations["InboxController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How the account handles what arrives by e-mail
+         * @description Returns whether the PDFs and images that arrive by e-mail are read by the language model on arrival. Off by default.
+         */
+        get: operations["InboxController_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Let the language model read the PDFs and images that arrive by e-mail
+         * @description Turns the permanent permission of the account on or off. While on, a PDF or image from a known sender is read by the model when it arrives, if the account also accepted sending data to the model and has room in its monthly AI limit; the cost enters that limit. Transaction descriptions, which may hold names of shops and people, go to the model. Turning it on does not read items that are already waiting: those are read with POST /spending/inbox/items/:id/read.
+         */
+        patch: operations["InboxController_updateSettings"];
+        trace?: never;
+    };
+    "/spending/inbox/items/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the attachments of one item now
+         * @description The tap on "read this file": the person agrees to send this item to the model, so the account permission is not needed. Reads the attachments not read yet: OFX and CSV directly, PDF and image by the model, which shares the hourly limit of 30 model readings of the account with the statement upload and enters the monthly AI limit. A PDF with a password is never sent to the model. An item already ready with nothing left to read comes back as it is, without a new reading. Nothing is saved as transactions: the person confirms the item afterwards.
+         */
+        post: operations["InboxController_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/items/pending-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many items wait for the person
+         * @description Counts the open items that are ready to check, from a new sender or a Gmail forwarding confirmation, for the menu badge.
+         */
+        get: operations["InboxReviewController_pendingCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/items/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a ready item as transactions
+         * @description The "save to spending" tap: each attachment that was read becomes a statement import of the channel email, through the same service as the file upload, categorized by the rules; an OFX or CSV keeps its format and a PDF or image read by the model is saved with the format model. Send the suggested account, another account or the name of a new one; when the item has several attachments, all go to that account. The sealed attachments are deleted afterwards. Each import is undone with DELETE /spending/imports/:id. Saving twice writes nothing the second time.
+         */
+        post: operations["InboxReviewController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Discard an item
+         * @description Deletes the item and its sealed attachments at once. Transactions already saved from it stay.
+         */
+        delete: operations["InboxReviewController_discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/items/{id}/accept-sender": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the sender of an item from a new sender
+         * @description Makes the From address of the item a known sender of the account, so the next messages from it are read on arrival. This item and the other open ones from the same sender go back to received and are read by the queue right away, so the answer still shows received; list the items again to see them ready. A known sender still goes through the check before saving and the AI limit. Accepting an item whose sender is already known returns it as it is.
+         */
+        post: operations["InboxReviewController_acceptSender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Accepted senders of the account
+         * @description Lists the senders someone accepted, oldest first. The login e-mails of the members are known without being listed.
+         */
+        get: operations["InboxReviewController_senders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/inbox/senders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove an accepted sender
+         * @description The next messages from it arrive as a new sender again. Items already received stay as they are.
+         */
+        delete: operations["InboxReviewController_removeSender"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbound/email/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tell the e-mail Worker whether a recipient may receive a message
+         * @description Public route called by the Cloudflare e-mail Worker before it forwards a message. Signed over `<t>.<raw JSON body>`. Answers accept, or reject with the reason: unknown or rotated code, receiving turned off, message above the size ceiling, or the address already received its daily limit of messages. The answer never carries the address or the account.
+         */
+        post: operations["InboundEmailController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inbound/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive a raw e-mail message for the account of its recipient
+         * @description Public route called by the e-mail Worker with the raw RFC 822 message as the body and the envelope recipient in `X-Vera-Recipient`. Signed over `<t>.<recipient>\n<raw body>`. The checks of /inbound/email/check run again. The sender is the From header: a member login e-mail or an accepted sender is known, anyone else is new. Only OFX, CSV, PDF and image attachments up to 5 MB each, at most 5, are kept, sealed; the body, links and HTML are never stored or followed. The same Message-ID twice returns the stored item. An item nobody confirms is deleted with its attachments after 7 days.
+         */
+        post: operations["InboundEmailController_receive"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -28603,7 +28911,10 @@ export interface operations {
     };
     TransactionsController_uncategorizedCount: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Calendar month, YYYY-MM. Without it, all time (what the counter of the menu shows) */
+                month?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -28617,13 +28928,373 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Outgoing transactions without category, of all time, example data excluded */
+                        /** @description Outgoing transactions without category, of all time or of `month`, example data excluded */
                         count: number;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_uncategorizedGroups: {
+        parameters: {
+            query?: {
+                /** @description Calendar month, YYYY-MM. Without it, all time (what the counter of the menu shows) */
+                month?: string;
+                /** @description `out` (default) groups the money out, the same transactions `uncategorized-count` counts; `in` groups the money in */
+                direction?: "in" | "out";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups of uncategorized transactions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Month of the query, YYYY-MM; null for all time */
+                        month: string | null;
+                        /**
+                         * @description Direction of the query
+                         * @enum {string}
+                         */
+                        direction: "in" | "out";
+                        /** @description Sum of the counts of the groups; equals `uncategorized-count` for the same month when direction is `out` */
+                        count: number;
+                        /** @description Groups from the largest (most transactions) to the smallest */
+                        groups: {
+                            /**
+                             * @description `counterparty` when the transactions share a payee, `description` when they share the normalized description
+                             * @enum {string}
+                             */
+                            scope: "counterparty" | "description";
+                            /** @description What the rule matches: the payee key (never the document) or the normalized description. Send it back to categorize */
+                            key: string;
+                            /** @description Text to show for the group: the payee name, or the description as the bank reported it */
+                            label: string;
+                            /**
+                             * @description `out` for money out, `in` for money in
+                             * @enum {string}
+                             */
+                            direction: "in" | "out";
+                            /** @description Currency of the transactions of the group, ISO 4217 */
+                            currency: string;
+                            /** @description Transactions without category in the group */
+                            count: number;
+                            /** @description Signed sum of the group in the smallest unit of the currency; negative is money out */
+                            totalMinor: number;
+                            /** @description Up to three transactions of the group, newest first */
+                            examples: {
+                                /**
+                                 * Format: uuid
+                                 * @description Transaction id
+                                 */
+                                id: string;
+                                /**
+                                 * Format: uuid
+                                 * @description Financial account id
+                                 */
+                                accountId: string;
+                                /** @description Name of the financial account */
+                                accountName: string;
+                                /** @description Calendar date the bank reports, YYYY-MM-DD; has no time zone */
+                                date: string;
+                                /** @description Signed amount in the smallest unit of the currency; negative is money out */
+                                amountMinor: number;
+                                /** @description Currency of the account, ISO 4217 */
+                                currency: string;
+                                /** @description Description as the bank reported it */
+                                description: string;
+                                /** @description Payee or payer name when the source reports it; never the document */
+                                counterpartyName: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Category of the transaction; null when it has none
+                                 */
+                                categoryId: string | null;
+                                /**
+                                 * @description How the category was chosen; `user` is never overwritten by a sync or a rule
+                                 * @enum {string}
+                                 */
+                                categorySource: "user" | "rule" | "dictionary" | "provider" | "none";
+                                /**
+                                 * Format: uuid
+                                 * @description Rule that categorized the transaction, when categorySource is `rule`
+                                 */
+                                ruleId: string | null;
+                                /**
+                                 * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                                 * @enum {string}
+                                 */
+                                source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                                /** @description Installment of a purchase paid in parts; null otherwise */
+                                installment: {
+                                    number: number;
+                                    total: number;
+                                } | null;
+                                /** @description True for example data created during onboarding */
+                                isSample: boolean;
+                                /** @description True when the transaction is a charge of a confirmed recurring series (subscription or bill) */
+                                isRecurring: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_categorizeGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description `scope` of the group
+                     * @enum {string}
+                     */
+                    scope: "counterparty" | "description";
+                    /** @description `key` of the group; empty answers 422 categories.invalid_rule */
+                    key: string;
+                    /**
+                     * @description `direction` of the group
+                     * @enum {string}
+                     */
+                    direction: "in" | "out";
+                    /**
+                     * Format: uuid
+                     * @description Category for every transaction of the group, and from now on for the same payee or description
+                     */
+                    categoryId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Rule saved and transactions recategorized */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The rule "always to this category" created or updated for the group */
+                        rule: {
+                            /**
+                             * Format: uuid
+                             * @description Rule id
+                             */
+                            id: string;
+                            /**
+                             * @description Kind of match of the rule
+                             * @enum {string}
+                             */
+                            matchType: "counterparty" | "description" | "contains";
+                            /** @description Text shown to the user, e.g. the payee name; never the document */
+                            label: string;
+                            /**
+                             * @description Direction the rule applies to
+                             * @enum {string}
+                             */
+                            appliesTo: "out" | "in" | "any";
+                            /**
+                             * Format: uuid
+                             * @description Category the rule assigns
+                             */
+                            categoryId: string;
+                            /**
+                             * Format: date-time
+                             * @description Creation instant, ISO 8601 UTC
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Last change instant, ISO 8601 UTC
+                             */
+                            updatedAt: string;
+                        };
+                        /** @description Transactions whose category changed because of the rule, the group included */
+                        recategorized: number;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The category does not exist in this company (categories.category_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Empty key or no uncategorized transaction in the group (categories.invalid_rule), income category on an outgoing group (transactions.category_kind_mismatch) or the 500 rules limit (categories.limit_reached) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30515,6 +31186,11 @@ export interface operations {
                              * @enum {string}
                              */
                             format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
+                            /**
+                             * @description How the file reached the Vera: `upload` when sent on the screen or in the chat, `email` when it came by e-mail
+                             * @enum {string}
+                             */
+                            channel: "upload" | "email";
                             /** @description Base name of the uploaded file */
                             fileName: string;
                             /** @description Valid rows of the file */
@@ -30663,6 +31339,11 @@ export interface operations {
                          * @enum {string}
                          */
                         format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
+                        /**
+                         * @description How the file reached the Vera: `upload` when sent on the screen or in the chat, `email` when it came by e-mail
+                         * @enum {string}
+                         */
+                        channel: "upload" | "email";
                         /** @description Base name of the uploaded file */
                         fileName: string;
                         /** @description Valid rows of the file */
@@ -30903,6 +31584,11 @@ export interface operations {
                          * @enum {string}
                          */
                         format: "ofx" | "csv_nubank_card" | "csv_nubank_account" | "csv_generic" | "model";
+                        /**
+                         * @description How the file reached the Vera: `upload` when sent on the screen or in the chat, `email` when it came by e-mail
+                         * @enum {string}
+                         */
+                        channel: "upload" | "email";
                         /** @description Base name of the uploaded file */
                         fileName: string;
                         /** @description Valid rows of the file */
@@ -31136,6 +31822,2169 @@ export interface operations {
             };
             /** @description The import does not exist in this company (imports.import_not_found) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The e-mail address of the account; shown only here, never logged */
+                        address: string;
+                        /** @description Whether messages sent to the address are received */
+                        enabled: boolean;
+                        /**
+                         * Format: date-time
+                         * @description When the address of the account was first created
+                         */
+                        createdAt: string;
+                        /**
+                         * Format: date-time
+                         * @description When the address was last replaced, null when never
+                         */
+                        rotatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot see the address */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Receiving by e-mail is not configured (inbox.receiving_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description True to receive messages sent to the address, false to refuse them */
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The address with the new state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The e-mail address of the account; shown only here, never logged */
+                        address: string;
+                        /** @description Whether messages sent to the address are received */
+                        enabled: boolean;
+                        /**
+                         * Format: date-time
+                         * @description When the address of the account was first created
+                         */
+                        createdAt: string;
+                        /**
+                         * Format: date-time
+                         * @description When the address was last replaced, null when never
+                         */
+                        rotatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid body (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot change receiving */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Receiving by e-mail is not configured (inbox.receiving_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_rotate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The e-mail address of the account; shown only here, never logged */
+                        address: string;
+                        /** @description Whether messages sent to the address are received */
+                        enabled: boolean;
+                        /**
+                         * Format: date-time
+                         * @description When the address of the account was first created
+                         */
+                        createdAt: string;
+                        /**
+                         * Format: date-time
+                         * @description When the address was last replaced, null when never
+                         */
+                        rotatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot replace the address */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 10 replacements in an hour for the account (core.too_many_attempts) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Receiving by e-mail is not configured (inbox.receiving_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The items */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Open items, newest first */
+                        items: {
+                            /**
+                             * Format: uuid
+                             * @description Item id
+                             */
+                            id: string;
+                            /** @description Sender from the From header, lower case */
+                            from: string;
+                            /** @description Subject of the message, null when empty */
+                            subject: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Date header of the message, null when missing or invalid
+                             */
+                            sentAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the Vera received the message
+                             */
+                            receivedAt: string;
+                            /**
+                             * @description known: login e-mail of a member or an accepted sender; new: anyone else
+                             * @enum {string}
+                             */
+                            senderStatus: "known" | "new";
+                            /**
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @enum {string}
+                             */
+                            status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
+                            /**
+                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @enum {string|null}
+                             */
+                            statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                            /** @description In forwarding_confirmation, the code to paste in Gmail; no link of the message is kept. Null otherwise */
+                            forwardingCode: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the item was saved as transactions, null while it was not
+                             */
+                            confirmedAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the item and its attachments are deleted if nobody confirms it
+                             */
+                            expiresAt: string;
+                            /** @description Kept attachments, without their content */
+                            attachments: {
+                                /**
+                                 * Format: uuid
+                                 * @description Attachment id
+                                 */
+                                id: string;
+                                /** @description File name as sent, sanitized */
+                                fileName: string;
+                                /**
+                                 * @description Kind detected from the content
+                                 * @enum {string}
+                                 */
+                                kind: "ofx" | "csv" | "pdf" | "image";
+                                /** @description Size of the attachment in bytes */
+                                sizeBytes: number;
+                                /** @description Result of reading the attachment, null while it was not read */
+                                reading: {
+                                    /**
+                                     * @description ready: read, with the preview; unreadable: could not be read, see reason
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "unreadable";
+                                    /**
+                                     * @description Why the attachment could not be read: password_protected for a PDF with a password, unsupported for a file the Vera does not read, empty when it has no transaction; null when ready
+                                     * @enum {string|null}
+                                     */
+                                    reason: "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                                    /** @description What was read, null when unreadable */
+                                    preview: {
+                                        /**
+                                         * @description How the attachment was read: model by the language model (PDF or image), file directly (OFX or CSV)
+                                         * @enum {string}
+                                         */
+                                        origin: "model" | "file";
+                                        /** @description Transactions read from the attachment */
+                                        transactions: number;
+                                        /** @description First transaction date (YYYY-MM-DD), null when unknown */
+                                        periodStart: string | null;
+                                        /** @description Last transaction date (YYYY-MM-DD), null when unknown */
+                                        periodEnd: string | null;
+                                        /** @description ISO 4217 currency of the amounts */
+                                        currency: string;
+                                        /** @description Sum of the incoming amounts, in the minor unit of the currency */
+                                        inflowMinor: number;
+                                        /** @description Sum of the outgoing amounts, in the minor unit of the currency (positive) */
+                                        outflowMinor: number;
+                                        /** @description Pages left out because the reading reached its cost ceiling */
+                                        pagesNotRead: number;
+                                        /** @description Bank or card issuer the model found in the document, null when none */
+                                        institution: string | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description Financial account of the account that matches the document, null when none
+                                         */
+                                        suggestedAccountId: string | null;
+                                        /** @description When the same file was already imported, null when never */
+                                        alreadyImportedAt: string | null;
+                                        /** @description Outgoing transactions that the rules, the bank and the dictionary would leave without a category, null when unknown */
+                                        uncategorized: number | null;
+                                    } | null;
+                                } | null;
+                            }[];
+                            /** @description Attachments that were not kept (other kinds, too large or above the limit) */
+                            attachmentsDiscarded: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
+                        readAttachmentsWithModel: boolean;
+                        /**
+                         * Format: date-time
+                         * @description When the setting last changed, null when never
+                         */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description True to let the language model read the PDFs and images that arrive by e-mail; their transaction descriptions go to the model */
+                    readAttachmentsWithModel: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The settings with the new state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
+                        readAttachmentsWithModel: boolean;
+                        /**
+                         * Format: date-time
+                         * @description When the setting last changed, null when never
+                         */
+                        updatedAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid body (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot change the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Inbox item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item after the reading */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Item id
+                         */
+                        id: string;
+                        /** @description Sender from the From header, lower case */
+                        from: string;
+                        /** @description Subject of the message, null when empty */
+                        subject: string | null;
+                        /**
+                         * Format: date-time
+                         * @description Date header of the message, null when missing or invalid
+                         */
+                        sentAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the Vera received the message
+                         */
+                        receivedAt: string;
+                        /**
+                         * @description known: login e-mail of a member or an accepted sender; new: anyone else
+                         * @enum {string}
+                         */
+                        senderStatus: "known" | "new";
+                        /**
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @enum {string}
+                         */
+                        status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
+                        /**
+                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @enum {string|null}
+                         */
+                        statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                        /** @description In forwarding_confirmation, the code to paste in Gmail; no link of the message is kept. Null otherwise */
+                        forwardingCode: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the item was saved as transactions, null while it was not
+                         */
+                        confirmedAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the item and its attachments are deleted if nobody confirms it
+                         */
+                        expiresAt: string;
+                        /** @description Kept attachments, without their content */
+                        attachments: {
+                            /**
+                             * Format: uuid
+                             * @description Attachment id
+                             */
+                            id: string;
+                            /** @description File name as sent, sanitized */
+                            fileName: string;
+                            /**
+                             * @description Kind detected from the content
+                             * @enum {string}
+                             */
+                            kind: "ofx" | "csv" | "pdf" | "image";
+                            /** @description Size of the attachment in bytes */
+                            sizeBytes: number;
+                            /** @description Result of reading the attachment, null while it was not read */
+                            reading: {
+                                /**
+                                 * @description ready: read, with the preview; unreadable: could not be read, see reason
+                                 * @enum {string}
+                                 */
+                                status: "ready" | "unreadable";
+                                /**
+                                 * @description Why the attachment could not be read: password_protected for a PDF with a password, unsupported for a file the Vera does not read, empty when it has no transaction; null when ready
+                                 * @enum {string|null}
+                                 */
+                                reason: "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                                /** @description What was read, null when unreadable */
+                                preview: {
+                                    /**
+                                     * @description How the attachment was read: model by the language model (PDF or image), file directly (OFX or CSV)
+                                     * @enum {string}
+                                     */
+                                    origin: "model" | "file";
+                                    /** @description Transactions read from the attachment */
+                                    transactions: number;
+                                    /** @description First transaction date (YYYY-MM-DD), null when unknown */
+                                    periodStart: string | null;
+                                    /** @description Last transaction date (YYYY-MM-DD), null when unknown */
+                                    periodEnd: string | null;
+                                    /** @description ISO 4217 currency of the amounts */
+                                    currency: string;
+                                    /** @description Sum of the incoming amounts, in the minor unit of the currency */
+                                    inflowMinor: number;
+                                    /** @description Sum of the outgoing amounts, in the minor unit of the currency (positive) */
+                                    outflowMinor: number;
+                                    /** @description Pages left out because the reading reached its cost ceiling */
+                                    pagesNotRead: number;
+                                    /** @description Bank or card issuer the model found in the document, null when none */
+                                    institution: string | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description Financial account of the account that matches the document, null when none
+                                     */
+                                    suggestedAccountId: string | null;
+                                    /** @description When the same file was already imported, null when never */
+                                    alreadyImportedAt: string | null;
+                                    /** @description Outgoing transactions that the rules, the bank and the dictionary would leave without a category, null when unknown */
+                                    uncategorized: number | null;
+                                } | null;
+                            } | null;
+                        }[];
+                        /** @description Attachments that were not kept (other kinds, too large or above the limit) */
+                        attachmentsDiscarded: number;
+                    };
+                };
+            };
+            /** @description The id is not a uuid (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot read an item */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No open item with this id in the account (inbox.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item came from a new sender, which must be accepted first (inbox.sender_not_accepted) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item has nothing left to read, or was already saved (inbox.nothing_to_read) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The monthly AI limit of the account is reached (usage.cap_reached, with meta.plan) or the account read 30 files with the model in the last hour (core.too_many_attempts); the item stays cap_reached and nothing went to the model */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_pendingCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Open items that wait for the person: ready to check, from a new sender or a forwarding confirmation */
+                        count: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Inbox item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Financial account that receives the transactions; the suggested one or another
+                     */
+                    accountId?: string;
+                    /** @description Name of a new account to create for the transactions; exclusive with accountId */
+                    newAccountName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The confirmed item and its imports */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The item, now confirmed and without attachments */
+                        item: {
+                            /**
+                             * Format: uuid
+                             * @description Item id
+                             */
+                            id: string;
+                            /** @description Sender from the From header, lower case */
+                            from: string;
+                            /** @description Subject of the message, null when empty */
+                            subject: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Date header of the message, null when missing or invalid
+                             */
+                            sentAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the Vera received the message
+                             */
+                            receivedAt: string;
+                            /**
+                             * @description known: login e-mail of a member or an accepted sender; new: anyone else
+                             * @enum {string}
+                             */
+                            senderStatus: "known" | "new";
+                            /**
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @enum {string}
+                             */
+                            status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
+                            /**
+                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @enum {string|null}
+                             */
+                            statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                            /** @description In forwarding_confirmation, the code to paste in Gmail; no link of the message is kept. Null otherwise */
+                            forwardingCode: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the item was saved as transactions, null while it was not
+                             */
+                            confirmedAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the item and its attachments are deleted if nobody confirms it
+                             */
+                            expiresAt: string;
+                            /** @description Kept attachments, without their content */
+                            attachments: {
+                                /**
+                                 * Format: uuid
+                                 * @description Attachment id
+                                 */
+                                id: string;
+                                /** @description File name as sent, sanitized */
+                                fileName: string;
+                                /**
+                                 * @description Kind detected from the content
+                                 * @enum {string}
+                                 */
+                                kind: "ofx" | "csv" | "pdf" | "image";
+                                /** @description Size of the attachment in bytes */
+                                sizeBytes: number;
+                                /** @description Result of reading the attachment, null while it was not read */
+                                reading: {
+                                    /**
+                                     * @description ready: read, with the preview; unreadable: could not be read, see reason
+                                     * @enum {string}
+                                     */
+                                    status: "ready" | "unreadable";
+                                    /**
+                                     * @description Why the attachment could not be read: password_protected for a PDF with a password, unsupported for a file the Vera does not read, empty when it has no transaction; null when ready
+                                     * @enum {string|null}
+                                     */
+                                    reason: "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                                    /** @description What was read, null when unreadable */
+                                    preview: {
+                                        /**
+                                         * @description How the attachment was read: model by the language model (PDF or image), file directly (OFX or CSV)
+                                         * @enum {string}
+                                         */
+                                        origin: "model" | "file";
+                                        /** @description Transactions read from the attachment */
+                                        transactions: number;
+                                        /** @description First transaction date (YYYY-MM-DD), null when unknown */
+                                        periodStart: string | null;
+                                        /** @description Last transaction date (YYYY-MM-DD), null when unknown */
+                                        periodEnd: string | null;
+                                        /** @description ISO 4217 currency of the amounts */
+                                        currency: string;
+                                        /** @description Sum of the incoming amounts, in the minor unit of the currency */
+                                        inflowMinor: number;
+                                        /** @description Sum of the outgoing amounts, in the minor unit of the currency (positive) */
+                                        outflowMinor: number;
+                                        /** @description Pages left out because the reading reached its cost ceiling */
+                                        pagesNotRead: number;
+                                        /** @description Bank or card issuer the model found in the document, null when none */
+                                        institution: string | null;
+                                        /**
+                                         * Format: uuid
+                                         * @description Financial account of the account that matches the document, null when none
+                                         */
+                                        suggestedAccountId: string | null;
+                                        /** @description When the same file was already imported, null when never */
+                                        alreadyImportedAt: string | null;
+                                        /** @description Outgoing transactions that the rules, the bank and the dictionary would leave without a category, null when unknown */
+                                        uncategorized: number | null;
+                                    } | null;
+                                } | null;
+                            }[];
+                            /** @description Attachments that were not kept (other kinds, too large or above the limit) */
+                            attachmentsDiscarded: number;
+                        };
+                        /** @description One import per attachment that was ready */
+                        imports: {
+                            /**
+                             * Format: uuid
+                             * @description Statement import created; undo it with DELETE /spending/imports/:id
+                             */
+                            importId: string;
+                            /**
+                             * Format: uuid
+                             * @description Financial account that received the transactions
+                             */
+                            accountId: string;
+                            /** @description Name of that account */
+                            accountName: string;
+                            /** @description New transactions */
+                            inserted: number;
+                            /** @description Rows that were already there */
+                            duplicates: number;
+                            /** @description Outgoing transactions of the import left without a category */
+                            uncategorized: number;
+                            /** @description Oldest transaction date, YYYY-MM-DD */
+                            periodStart: string | null;
+                            /** @description Newest transaction date, YYYY-MM-DD */
+                            periodEnd: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid body or id (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot save an item */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No open item with this id (inbox.item_not_found), or the account does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item was already saved (inbox.item_already_confirmed) or is not ready to check (inbox.item_not_ready, with meta.status) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The currency of the statement differs from the one of the chosen account (imports.currency_mismatch) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Inbox item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The id is not a uuid (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot discard an item */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No open item with this id (inbox.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_acceptSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Inbox item id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item after the sender was accepted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Item id
+                         */
+                        id: string;
+                        /** @description Sender from the From header, lower case */
+                        from: string;
+                        /** @description Subject of the message, null when empty */
+                        subject: string | null;
+                        /**
+                         * Format: date-time
+                         * @description Date header of the message, null when missing or invalid
+                         */
+                        sentAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the Vera received the message
+                         */
+                        receivedAt: string;
+                        /**
+                         * @description known: login e-mail of a member or an accepted sender; new: anyone else
+                         * @enum {string}
+                         */
+                        senderStatus: "known" | "new";
+                        /**
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @enum {string}
+                         */
+                        status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
+                        /**
+                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @enum {string|null}
+                         */
+                        statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                        /** @description In forwarding_confirmation, the code to paste in Gmail; no link of the message is kept. Null otherwise */
+                        forwardingCode: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the item was saved as transactions, null while it was not
+                         */
+                        confirmedAt: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the item and its attachments are deleted if nobody confirms it
+                         */
+                        expiresAt: string;
+                        /** @description Kept attachments, without their content */
+                        attachments: {
+                            /**
+                             * Format: uuid
+                             * @description Attachment id
+                             */
+                            id: string;
+                            /** @description File name as sent, sanitized */
+                            fileName: string;
+                            /**
+                             * @description Kind detected from the content
+                             * @enum {string}
+                             */
+                            kind: "ofx" | "csv" | "pdf" | "image";
+                            /** @description Size of the attachment in bytes */
+                            sizeBytes: number;
+                            /** @description Result of reading the attachment, null while it was not read */
+                            reading: {
+                                /**
+                                 * @description ready: read, with the preview; unreadable: could not be read, see reason
+                                 * @enum {string}
+                                 */
+                                status: "ready" | "unreadable";
+                                /**
+                                 * @description Why the attachment could not be read: password_protected for a PDF with a password, unsupported for a file the Vera does not read, empty when it has no transaction; null when ready
+                                 * @enum {string|null}
+                                 */
+                                reason: "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
+                                /** @description What was read, null when unreadable */
+                                preview: {
+                                    /**
+                                     * @description How the attachment was read: model by the language model (PDF or image), file directly (OFX or CSV)
+                                     * @enum {string}
+                                     */
+                                    origin: "model" | "file";
+                                    /** @description Transactions read from the attachment */
+                                    transactions: number;
+                                    /** @description First transaction date (YYYY-MM-DD), null when unknown */
+                                    periodStart: string | null;
+                                    /** @description Last transaction date (YYYY-MM-DD), null when unknown */
+                                    periodEnd: string | null;
+                                    /** @description ISO 4217 currency of the amounts */
+                                    currency: string;
+                                    /** @description Sum of the incoming amounts, in the minor unit of the currency */
+                                    inflowMinor: number;
+                                    /** @description Sum of the outgoing amounts, in the minor unit of the currency (positive) */
+                                    outflowMinor: number;
+                                    /** @description Pages left out because the reading reached its cost ceiling */
+                                    pagesNotRead: number;
+                                    /** @description Bank or card issuer the model found in the document, null when none */
+                                    institution: string | null;
+                                    /**
+                                     * Format: uuid
+                                     * @description Financial account of the account that matches the document, null when none
+                                     */
+                                    suggestedAccountId: string | null;
+                                    /** @description When the same file was already imported, null when never */
+                                    alreadyImportedAt: string | null;
+                                    /** @description Outgoing transactions that the rules, the bank and the dictionary would leave without a category, null when unknown */
+                                    uncategorized: number | null;
+                                } | null;
+                            } | null;
+                        }[];
+                        /** @description Attachments that were not kept (other kinds, too large or above the limit) */
+                        attachmentsDiscarded: number;
+                    };
+                };
+            };
+            /** @description The id is not a uuid (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot accept a sender */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No open item with this id (inbox.item_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The item is not waiting as a new sender, for example a Gmail forwarding confirmation (inbox.sender_not_acceptable) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_senders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The accepted senders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Accepted senders, oldest first */
+                        senders: {
+                            /**
+                             * Format: uuid
+                             * @description Accepted sender id
+                             */
+                            id: string;
+                            /** @description E-mail of the sender, lower case */
+                            email: string;
+                            /**
+                             * Format: date-time
+                             * @description When the sender was accepted
+                             */
+                            acceptedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboxReviewController_removeSender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Accepted sender id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The id is not a uuid (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The Viewer role cannot remove a sender */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description No accepted sender with this id (inbox.sender_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboundEmailController_check: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description HMAC-SHA256 with the secret shared with the e-mail Worker, as `t=<unix seconds>,v1=<hex>`. More than five minutes away from the API clock is refused. */
+                "x-vera-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Envelope recipient the e-mail was sent to (extrato+<code>@<domain>) */
+                    to: string;
+                    /** @description Envelope sender; informative only, the From header decides the sender */
+                    from: string;
+                    /** @description Size in bytes of the raw message (RFC 822) */
+                    rawSize: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The decision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description accept: send the raw message to POST /inbound/email; reject: refuse it at SMTP
+                         * @enum {string}
+                         */
+                        decision: "accept" | "reject";
+                        /**
+                         * @description Why the recipient was refused; null when accepted
+                         * @enum {string|null}
+                         */
+                        reason: "unknown_address" | "disabled" | "too_large" | "daily_limit" | null;
+                    };
+                };
+            };
+            /** @description Invalid body (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, wrong or stale signature (inbox.invalid_signature) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The signing secret or the e-mail domain is not configured (inbox.receiving_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    InboundEmailController_receive: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Envelope recipient (extrato+<code>@<domain>) */
+                "x-vera-recipient": string;
+                /** @description HMAC-SHA256 with the secret shared with the e-mail Worker, as `t=<unix seconds>,v1=<hex>`. More than five minutes away from the API clock is refused. */
+                "x-vera-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The raw message */
+        requestBody: {
+            content: {
+                "message/rfc822": string;
+            };
+        };
+        responses: {
+            /** @description Stored, or already stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Id of the stored item
+                         */
+                        itemId: string;
+                        /** @description True when a message with the same Message-ID was already stored; nothing new was written */
+                        duplicate: boolean;
+                    };
+                };
+            };
+            /** @description Missing, wrong or stale signature (inbox.invalid_signature) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Content-Length or body above the message ceiling, refused before reading it all (inbox.message_too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Refused for the recipient (inbox.message_refused, meta.reason as in /inbound/email/check), or not a readable message with a From header, or no recipient header (inbox.invalid_message, meta.reason) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The signing secret or the e-mail domain is not configured, checked before reading the body (inbox.receiving_unavailable), or the deadline of the item could not be scheduled and nothing was written (inbox.receiving_failed) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

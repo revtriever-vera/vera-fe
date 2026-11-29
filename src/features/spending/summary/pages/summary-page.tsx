@@ -9,6 +9,7 @@ import { IncomeModeDialog } from '../../components/income-mode-dialog';
 import { SpendingEmptyState } from '../../components/spending-empty-state';
 import type { MonthlySummary } from '../../types';
 import { RecurringSummaryCard } from '../../recurring/components/recurring-summary-card';
+import { UncategorizedSpotlight } from '../../uncategorized/components/uncategorized-spotlight';
 import { useSummary } from '../api/use-summary.query';
 import { SpendingBars } from '../components/spending-bars';
 import { SummaryHeader } from '../components/summary-header';
@@ -63,6 +64,7 @@ function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary,
         <div className="flex flex-col gap-4">
             {topSlot}
             <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
+            <UncategorizedSpotlight summary={summary} />
             <SummaryKpis summary={summary} onChangeIncome={onChangeIncome} />
             {renderSummary?.(summary.month)}
             <RecurringSummaryCard />

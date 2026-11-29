@@ -2,6 +2,7 @@ import type {
     AccountView,
     AccountsResponse,
     CategoriesResponse,
+    CategorizeGroupResult,
     CategoryFlexibility,
     CategoryKind,
     CategorySource,
@@ -20,7 +21,9 @@ import type {
     SpendingSettings,
     SummaryCategoryRow,
     TransactionView,
-    TransactionsResponse
+    TransactionsResponse,
+    UncategorizedGroup,
+    UncategorizedGroups
 } from '@/features/spending/types';
 
 export const CANONICAL_MONTH: string = '2026-09';
@@ -412,6 +415,42 @@ export function canonicalTransactions(): TransactionsResponse {
     };
 }
 
+export function uncategorizedGroup(overrides: Partial<UncategorizedGroup> = {}): UncategorizedGroup {
+    return {
+        scope: 'description',
+        key: 'UBER TRIP',
+        label: 'UBER* TRIP',
+        direction: 'out',
+        currency: 'BRL',
+        count: 12,
+        totalMinor: -24830,
+        examples: [
+            transactionView({ id: 'tx-uber-1', description: 'UBER* TRIP', amountMinor: -2190, date: `${CANONICAL_MONTH}-20` }),
+            transactionView({ id: 'tx-uber-2', description: 'UBER* TRIP', amountMinor: -1840, date: `${CANONICAL_MONTH}-18` })
+        ],
+        ...overrides
+    };
+}
+
+export function uncategorizedGroups(
+    groups: readonly UncategorizedGroup[] = [],
+    month: string | null = CANONICAL_MONTH
+): UncategorizedGroups {
+    return {
+        month,
+        direction: 'out',
+        count: groups.reduce((sum: number, group: UncategorizedGroup): number => sum + group.count, 0),
+        groups: [...groups]
+    };
+}
+
+export function categorizeGroupResult(rule: Partial<RuleView> = {}, recategorized: number = 12): CategorizeGroupResult {
+    return {
+        rule: ruleView({ id: 'rule-uber', label: 'UBER* TRIP', categoryId: categoryId('transport'), ...rule }),
+        recategorized
+    };
+}
+
 interface SummarySeed {
     readonly key: string;
     readonly spentMinor: number;
@@ -760,6 +799,7 @@ export function importView(overrides: Partial<ImportView> = {}): ImportView {
         accountId: accountId('nubank-card'),
         accountName: 'Nubank Cartão',
         format: 'ofx',
+        channel: 'upload',
         fileName: 'vera-qa-nubank-cartao.ofx',
         rows: 6,
         inserted: 4,

@@ -5,6 +5,7 @@
     "tabs": {
       "summary": "Month summary",
       "transactions": "Transactions",
+      "inbox": "Statements by e-mail",
       "recurring": "Subscriptions and bills",
       "cuts": "Where to cut",
       "rules": "Rules"
@@ -164,5 +165,39 @@
   "institution": {
     "logoAlt": "Logo of {{name}}",
     "unknown": "the bank"
+  },
+  "uncategorized": {
+    "spotlightTitle_one": "{{count}} uncategorized transaction · {{amount}}",
+    "spotlightTitle_other": "{{count}} uncategorized transactions · {{amount}}",
+    "spotlightHint": "One choice applies to every matching transaction.",
+    "categorizeNow": "Categorize now",
+    "allDone": "All categorized this month",
+    "review": {
+      "title": "Categorize by group",
+      "remaining_one": "{{count}} transaction left",
+      "remaining_other": "{{count}} transactions left",
+      "groupMeta_one": "{{count}} transaction · {{amount}}",
+      "groupMeta_other": "{{count}} transactions · {{amount}}",
+      "examples": "Examples of {{label}}",
+      "pick": "Choose category…",
+      "pickLabel": "Category for {{label}}",
+      "hint": "Applies to all of them and to future matches.",
+      "skip": "Skip",
+      "close": "Close",
+      "applying": "Applying…",
+      "applied_one": "{{label}}: {{count}} transaction categorized.",
+      "applied_other": "{{label}}: {{count}} transactions categorized.",
+      "undo": "Undo",
+      "undone": "Undone. {{label}} is uncategorized again.",
+      "skippedTitle_one": "You skipped {{count}} group.",
+      "skippedTitle_other": "You skipped {{count}} groups.",
+      "reviewSkipped": "Review skipped",
+      "doneTitle": "All categorized this month",
+      "doneDetail": "Future matching transactions will arrive in the right category.",
+      "seeSummary": "See the summary",
+      "loading": "Loading groups",
+      "loadError": "Could not load the groups.",
+      "retry": "Try again"
+    }
   }
 }

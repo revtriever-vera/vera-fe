@@ -5,6 +5,7 @@ import {
     Flag,
     Landmark,
     List,
+    Mail,
     PieChart,
     Receipt,
     Repeat,
@@ -20,9 +21,9 @@ export type NavGroup = keyof AccountModules;
 
 export type NavLabelKey = keyof typeof ptBRCommon;
 
-export type NavBadge = 'spendingUncategorized' | 'recurringReview';
+export type NavBadge = 'spendingUncategorized' | 'recurringReview' | 'spendingInbox';
 
-export type NavRequirement = 'studyLibrary';
+export type NavRequirement = 'studyLibrary' | 'spendingInbox';
 
 export type NavAvailability = Readonly<Record<NavRequirement, boolean>>;
 
@@ -53,6 +54,15 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         icon: List,
         group: 'spending',
         badge: 'spendingUncategorized'
+    },
+    {
+        id: 'spending-inbox',
+        to: '/spending/inbox',
+        labelKey: 'navSpendingInbox',
+        icon: Mail,
+        group: 'spending',
+        badge: 'spendingInbox',
+        requires: 'spendingInbox'
     },
     {
         id: 'spending-recurring',

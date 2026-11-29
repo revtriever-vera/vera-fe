@@ -9,6 +9,8 @@ export const spendingKeys: {
     transactionLists: () => readonly ['spending', 'transactions'];
     transactions: (filters: TransactionsQuery) => readonly ['spending', 'transactions', TransactionsQuery];
     uncategorizedCount: () => readonly ['spending', 'uncategorized-count'];
+    uncategorizedGroupLists: () => readonly ['spending', 'uncategorized-groups'];
+    uncategorizedGroups: (month: string | null) => readonly ['spending', 'uncategorized-groups', string | null];
     summaries: () => readonly ['spending', 'summary'];
     summary: (month: string | null) => readonly ['spending', 'summary', string | null];
     settings: () => readonly ['spending', 'settings'];
@@ -29,6 +31,9 @@ export const spendingKeys: {
     transactions: (filters: TransactionsQuery): readonly ['spending', 'transactions', TransactionsQuery] =>
         [...spendingKeys.transactionLists(), filters] as const,
     uncategorizedCount: (): readonly ['spending', 'uncategorized-count'] => [...spendingKeys.all, 'uncategorized-count'] as const,
+    uncategorizedGroupLists: (): readonly ['spending', 'uncategorized-groups'] => [...spendingKeys.all, 'uncategorized-groups'] as const,
+    uncategorizedGroups: (month: string | null): readonly ['spending', 'uncategorized-groups', string | null] =>
+        [...spendingKeys.uncategorizedGroupLists(), month] as const,
     summaries: (): readonly ['spending', 'summary'] => [...spendingKeys.all, 'summary'] as const,
     summary: (month: string | null): readonly ['spending', 'summary', string | null] => [...spendingKeys.summaries(), month] as const,
     settings: (): readonly ['spending', 'settings'] => [...spendingKeys.all, 'settings'] as const,

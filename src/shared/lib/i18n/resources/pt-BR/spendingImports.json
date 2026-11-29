@@ -139,7 +139,8 @@
       "completed": "concluído",
       "undone": "desfeito",
       "failed": "falhou"
-    }
+    },
+    "channelEmail": "por e-mail"
   },
   "undo": {
     "button": "Desfazer",

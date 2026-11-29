@@ -35,6 +35,12 @@ export type TransactionSource = TransactionView['source'];
 export type RecategorizeBody = NonNullable<ApiPaths['/spending/transactions/{id}']['patch']['requestBody']>['content']['application/json'];
 export type RecategorizeResult = Json<ApiPaths['/spending/transactions/{id}']['patch']>;
 export type UncategorizedCount = Json<ApiPaths['/spending/transactions/uncategorized-count']['get']>;
+export type UncategorizedGroups = Json<ApiPaths['/spending/transactions/uncategorized-groups']['get']>;
+export type UncategorizedGroup = UncategorizedGroups['groups'][number];
+export type CategorizeGroupBody = NonNullable<
+    ApiPaths['/spending/transactions/uncategorized-groups/categorize']['post']['requestBody']
+>['content']['application/json'];
+export type CategorizeGroupResult = Json<ApiPaths['/spending/transactions/uncategorized-groups/categorize']['post']>;
 
 export type AccountsResponse = Json<ApiPaths['/spending/accounts']['get']>;
 export type AccountView = AccountsResponse['accounts'][number];

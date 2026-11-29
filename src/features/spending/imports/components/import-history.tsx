@@ -37,6 +37,7 @@ function HistoryItem({ item, onUndo }: HistoryItemProps): ReactElement {
                 <span className="truncate font-mono text-xs font-semibold">{item.fileName}</span>
                 <span className="text-xs">
                     {item.accountName} · {formatIsoDate(item.createdAt, locale)} · {historyCountsText(t, item)}
+                    {item.channel === 'email' ? ` · ${t('history.channelEmail')}` : null}
                 </span>
             </div>
             <div className="flex items-center gap-2">

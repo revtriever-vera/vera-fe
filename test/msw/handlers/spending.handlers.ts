@@ -4,6 +4,7 @@ import { emptyRecurring, recurringSeries } from '../../fixtures/recurring';
 import {
     CURRENT_MONTH,
     accountView,
+    categorizeGroupResult,
     categoryView,
     defaultCategories,
     emptyAccounts,
@@ -17,9 +18,11 @@ import {
     ruleView,
     spendingSettings,
     transactionView,
+    uncategorizedGroups,
     validCredentials,
     emptyTransactions
 } from '../../fixtures/spending';
+import { inboxProblem, inboxSettings } from '../../fixtures/spending-inbox';
 
 function monthOf(request: Request): string {
     return new URL(request.url).searchParams.get('month') ?? CURRENT_MONTH;
@@ -56,9 +59,21 @@ function ruleHandlers(): RequestHandler[] {
     ];
 }
 
+function inboxHandlers(): RequestHandler[] {
+    return [
+        http.get('*/spending/inbox/address', () => HttpResponse.json(inboxProblem('inbox.receiving_unavailable', 503), { status: 503 })),
+        http.get('*/spending/inbox/items/pending-count', () => HttpResponse.json({ count: 0 })),
+        http.get('*/spending/inbox/items', () => HttpResponse.json({ items: [] })),
+        http.get('*/spending/inbox/settings', () => HttpResponse.json(inboxSettings())),
+        http.get('*/spending/inbox/senders', () => HttpResponse.json({ senders: [] }))
+    ];
+}
+
 function transactionHandlers(): RequestHandler[] {
     return [
         http.get('*/spending/transactions/uncategorized-count', () => HttpResponse.json({ count: 0 })),
+        http.get('*/spending/transactions/uncategorized-groups', () => HttpResponse.json(uncategorizedGroups())),
+        http.post('*/spending/transactions/uncategorized-groups/categorize', () => HttpResponse.json(categorizeGroupResult())),
         http.get('*/spending/transactions', () => HttpResponse.json(emptyTransactions())),
         http.patch('*/spending/transactions/:id', () =>
             HttpResponse.json({ transaction: transactionView(), rule: null, recategorized: 0 })
@@ -147,6 +162,7 @@ export function spendingHandlers(): RequestHandler[] {
         ...summaryHandlers(),
         ...connectionHandlers(),
         ...importHandlers(),
-        ...recurringHandlers()
+        ...recurringHandlers(),
+        ...inboxHandlers()
     ];
 }

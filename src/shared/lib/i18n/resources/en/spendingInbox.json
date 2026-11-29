@@ -1,0 +1,200 @@
+{
+  "page": {
+    "title": "Statements by e-mail",
+    "intro": "Forward to Vera the statement or the invoice your bank sent by e-mail. You check what arrived before saving it to spending."
+  },
+  "address": {
+    "title": "Your Vera address",
+    "description": "Only this account receives what arrives at this address. Vera reads only the attachments: it never opens the links in the e-mail.",
+    "loading": "Loading the address",
+    "copy": "Copy address",
+    "rotate": "Change address",
+    "rotateTitle": "Change the address?",
+    "rotateBody": "The current address stops receiving right away. If Gmail, Outlook or your bank forwards to it, update the forwarding with the new address.",
+    "rotated": "Address changed. The old one no longer receives.",
+    "receiving": "Receive statements by e-mail",
+    "receivingOn": "What arrives at this address shows up in the list below.",
+    "receivingOff": "Off: e-mails to this address are refused and bounce back to the sender.",
+    "receivingSaved": "Receiving turned on.",
+    "receivingStopped": "Receiving turned off.",
+    "unavailableTitle": "Receiving by e-mail is not on in this installation yet.",
+    "unavailableDetail": "Meanwhile, send the statement file in Spending, with the import button.",
+    "loadError": "Unable to load the address.",
+    "retry": "Try again",
+    "viewerNote": "Only the Owner or an Editor sees the account address and checks what arrived."
+  },
+  "guide": {
+    "toggle": "Forward automatically",
+    "intro": "Set up your e-mail once and the next statements arrive here without you forwarding them.",
+    "providerLabel": "Your e-mail",
+    "gmail": "Gmail",
+    "outlook": "Outlook",
+    "gmailSteps": {
+      "one": "In Gmail on a computer, open Settings › See all settings › Forwarding and POP/IMAP and choose “Add a forwarding address”. Paste your Vera address.",
+      "two": "Gmail sends a confirmation code to Vera. It shows up in the list below, with “Copy code”. Paste the code in Gmail to finish.",
+      "three": "Create a filter: in the Gmail search, type the e-mail your bank sends the statement from, choose “Create filter”, check “Forward it to” and pick the Vera address.",
+      "four": "When the first statement arrives, tap “Accept this sender”. The next ones arrive ready to check."
+    },
+    "outlookSteps": {
+      "one": "In Outlook on the web, open Settings › Mail › Rules and choose “Add new rule”.",
+      "two": "In “Add a condition”, choose “From” and type the e-mail your bank sends the statement from.",
+      "three": "In “Add an action”, choose “Forward to”, paste your Vera address and save the rule.",
+      "four": "When the first statement arrives, tap “Accept this sender”. The next ones arrive ready to check."
+    },
+    "stepsLabel": "Steps in {{provider}}"
+  },
+  "permission": {
+    "title": "Reading PDFs and images",
+    "label": "Read PDFs and images with Vera",
+    "description": "Vera reads with AI the PDFs and images that arrive from known senders, as soon as they arrive. Transaction descriptions go to the model and may contain names of shops and people. Each reading counts toward the monthly AI limit.",
+    "off": "Off: each PDF or image waits for you to tap “Read this file”. OFX and CSV are always read, without AI.",
+    "on": "On.",
+    "saved": "Reading PDFs and images turned on.",
+    "stopped": "Reading PDFs and images turned off.",
+    "loading": "Loading the permission",
+    "loadError": "Unable to load the permission.",
+    "viewerNote": "Only the Owner or an Editor changes this permission."
+  },
+  "list": {
+    "title": "What arrived",
+    "loading": "Loading what arrived",
+    "loadError": "Unable to load what arrived.",
+    "retry": "Try again",
+    "emptyTitle": "Nothing arrived yet",
+    "emptyDescription": "Forward the bank e-mail with the statement or the invoice attached. It shows up here within a few minutes.",
+    "viewerNote": "You see what arrived, but only the Owner or an Editor saves, accepts or discards it.",
+    "label": "Received e-mails"
+  },
+  "item": {
+    "noSubject": "(no subject)",
+    "receivedAt": "Arrived on {{date}}",
+    "expiresAt": "Stays here until {{date}}",
+    "discarded_one": "{{count}} attachment was not kept: only OFX, CSV, PDF and images up to 5 MB, at most 5 per e-mail.",
+    "discarded_other": "{{count}} attachments were not kept: only OFX, CSV, PDF and images up to 5 MB, at most 5 per e-mail.",
+    "status": {
+      "received": "Reading",
+      "ready": "Ready to check",
+      "needs_permission": "Needs permission",
+      "cap_reached": "AI limit",
+      "unreadable": "Could not read",
+      "new_sender": "New sender",
+      "forwarding_confirmation": "Gmail confirmation",
+      "confirmed": "Saved"
+    },
+    "reading": "Vera is reading the attachments. This takes a few seconds.",
+    "newSender": "Vera read nothing of this e-mail, because it came from a new sender. If it is your bank, accept the sender: Vera reads this e-mail and the next ones from it.",
+    "forwarding": "This is the Gmail forwarding confirmation. Copy the code and paste it in Gmail to finish.",
+    "forwardingNoCode": "This is the Gmail forwarding confirmation, but Vera did not find the code. Open the confirmation e-mail in the Gmail that forwarded it.",
+    "confirmed": "Saved to spending."
+  },
+  "preview": {
+    "institutionUnknown": "Bank not identified",
+    "transactions_one": "{{count}} transaction",
+    "transactions_other": "{{count}} transactions",
+    "period": "{{start}} to {{end}}",
+    "noPeriod": "Period not identified",
+    "outflow": "Outflows",
+    "inflow": "Inflows",
+    "uncategorized": "Uncategorized",
+    "uncategorizedUnknown": "—",
+    "byModel": "Read with AI. Check the amounts before saving.",
+    "pagesNotRead_one": "{{count}} page was left out of the reading.",
+    "pagesNotRead_other": "{{count}} pages were left out of the reading.",
+    "alreadyImported": "This file was already imported on {{date}}. Saving again does not duplicate the transactions.",
+    "attachmentUnreadable": "{{file}}: this attachment could not be read."
+  },
+  "reasons": {
+    "password_protected": "The PDF has a password. Open it, save it without the password and send it again.",
+    "unsupported": "Vera does not read this kind of file. Send the statement as OFX, CSV, PDF or image.",
+    "empty": "The e-mail arrived without a statement attached. Forward the e-mail with the file attached.",
+    "no_transactions": "No transactions found in the file. Check that it is the statement or the invoice and send it again.",
+    "unreadable": "Unable to read the file. Send it again, or download it from your bank as OFX or CSV.",
+    "too_many_pages": "The file has too many pages. Send only the pages of the period you want to save.",
+    "invalid_file": "The file is corrupted. Download it from your bank again and send it.",
+    "model_unavailable": "Reading with AI is down right now. Send the file again later.",
+    "attachments_permission_off": "This attachment is a PDF or an image and needs to be read with AI. Tap “Read this file” to read only this one, or turn on reading PDFs and images above.",
+    "ai_consent_missing": "The account has not agreed to send data to the AI model yet. Accept it in Settings › Data and privacy and tap “Read this file”.",
+    "hourly_limit": "Vera has read many files with AI in the last hour. Tap “Read now” in a little while.",
+    "monthly_cap": "The monthly AI limit ran out.",
+    "monthlyCapPremium": "It comes back on {{date}}. After that, tap “Read now”.",
+    "monthlyCapPremiumNoDate": "It comes back when the month turns. After that, tap “Read now”.",
+    "readCost": "The reading counts toward the monthly AI limit."
+  },
+  "actions": {
+    "save": "Save to spending",
+    "discard": "Discard",
+    "accept": "Accept this sender",
+    "read": "Read this file",
+    "readNow": "Read now",
+    "copyCode": "Copy code"
+  },
+  "save": {
+    "title": "Save to spending",
+    "description": "The transactions go to the account you choose, categorized by your rules.",
+    "existing": "Existing account",
+    "new": "New account",
+    "modeLabel": "Where the transactions go",
+    "accountLabel": "Account",
+    "accountPlaceholder": "Choose the account",
+    "suggested": "Suggested by Vera",
+    "nameLabel": "Name of the new account",
+    "namePlaceholder": "Nubank Card",
+    "submit": "Save to spending",
+    "saving": "Saving",
+    "errors": {
+      "accountRequired": "Choose the account.",
+      "nameRequired": "Give the new account a name.",
+      "nameTooLong": "Use up to 80 characters."
+    },
+    "resultTitle": "Saved to spending",
+    "inserted_one": "{{count}} new transaction in {{account}}",
+    "inserted_other": "{{count}} new transactions in {{account}}",
+    "duplicates_one": "{{count}} was already in Vera and was left out.",
+    "duplicates_other": "{{count}} were already in Vera and were left out.",
+    "uncategorized_one": "{{count}} was left uncategorized.",
+    "uncategorized_other": "{{count}} were left uncategorized.",
+    "undo": "Undo",
+    "undoFor": "Undo what was saved in {{account}}",
+    "undone": "Undone. The transactions left spending.",
+    "close": "Close",
+    "loadingAccounts": "Loading the accounts"
+  },
+  "discard": {
+    "title": "Discard this e-mail?",
+    "body": "The e-mail and its attachments are deleted from Vera now. What was already saved to spending stays.",
+    "confirm": "Discard e-mail",
+    "done": "E-mail discarded."
+  },
+  "accepted": "Sender accepted. Vera is reading the e-mail.",
+  "senders": {
+    "title": "Accepted senders",
+    "description": "E-mails from these senders are read as soon as they arrive. The e-mails of the people in the account are already known.",
+    "empty": "No accepted sender yet.",
+    "loadError": "Unable to load the senders.",
+    "remove": "Remove",
+    "removeFor": "Remove {{email}}",
+    "removed": "Sender removed. Its next e-mail arrives as a new sender.",
+    "acceptedAt": "Accepted on {{date}}"
+  },
+  "shortcut": {
+    "title": "Statements by e-mail",
+    "description": "No automatic sync? Forward the bank statement or invoice to your Vera address.",
+    "open": "Open Statements by e-mail"
+  },
+  "errors": {
+    "generic": "Unable to finish. Try again.",
+    "itemNotFound": "This e-mail is no longer in the list. It may have been discarded or expired.",
+    "senderNotAccepted": "Accept the sender before reading this e-mail.",
+    "nothingToRead": "There is nothing left to read in this e-mail.",
+    "tooManyAttempts": "Too many attempts. Try again in a little while.",
+    "alreadyConfirmed": "This e-mail was already saved to spending.",
+    "notReady": "This e-mail is not ready to save yet.",
+    "currencyMismatch": "The statement currency differs from the account currency. Choose another account or create a new one.",
+    "senderNotAcceptable": "Only the sender of an e-mail from a new sender can be accepted.",
+    "senderNotFound": "This sender was no longer in the list.",
+    "accountNotFound": "This account no longer exists. Choose another one.",
+    "forbidden": "Only the Owner or an Editor can do this.",
+    "unavailable": "Receiving by e-mail is not on in this installation.",
+    "validationFailed": "Check the fields and try again."
+  }
+}
