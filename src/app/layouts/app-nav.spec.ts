@@ -56,7 +56,7 @@ describe('grupo Gastos', () => {
 });
 
 describe('grupo Carteira', () => {
-    it('tem os cinco itens, com Objetivos depois de Onde aportar', () => {
+    it('tem os seis itens, com Objetivos depois de Onde aportar e Imposto de Renda no fim', () => {
         const portfolio: readonly NavItem[] = APP_NAV_ITEMS.filter((item: NavItem): boolean => item.group === 'portfolio');
 
         expect(portfolio.map((item: NavItem): string => item.to)).toEqual([
@@ -64,7 +64,8 @@ describe('grupo Carteira', () => {
             '/portfolio/targets',
             '/portfolio/contribution',
             '/portfolio/goals',
-            '/portfolio/assets'
+            '/portfolio/assets',
+            '/portfolio/tax-report'
         ]);
     });
 
@@ -72,9 +73,13 @@ describe('grupo Carteira', () => {
         expect(activeNavId('/portfolio/goals', APP_NAV_ITEMS)).toBe('portfolio-goals');
     });
 
-    it('o menu tem só os dois grupos e nove itens', () => {
+    it('marca Imposto de Renda em /portfolio/tax-report', () => {
+        expect(activeNavId('/portfolio/tax-report', APP_NAV_ITEMS)).toBe('portfolio-tax-report');
+    });
+
+    it('o menu tem só os dois grupos e dez itens', () => {
         expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set(['portfolio', 'spending']));
-        expect(APP_NAV_ITEMS).toHaveLength(9);
+        expect(APP_NAV_ITEMS).toHaveLength(10);
     });
 });
 

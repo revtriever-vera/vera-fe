@@ -1,0 +1,63 @@
+{
+  "title": "Income tax",
+  "disclaimer": "Vera organizes your data to help with your tax return. It does not calculate tax and does not replace the income statement or an accountant. Check every value before you file.",
+  "year": {
+    "label": "Year"
+  },
+  "partial": "{{year}} is not over yet. Today's values change until 12/31.",
+  "codesUnchecked": "Group and code checked in the {{exercise}} IRPF program. Check them in the {{declarationExercise}} program.",
+  "loading": "Loading income tax",
+  "loadError": "Unable to load income tax.",
+  "retry": "Try again",
+  "unavailable": {
+    "title": "Not available yet",
+    "description": "This page is not ready yet. Come back soon."
+  },
+  "empty": {
+    "title": "Send the B3 Excel file so Vera can build your list",
+    "description": "With the B3 trading report, each asset shows up here ready to copy into your return."
+  },
+  "holderAll": "Whole account",
+  "assets": {
+    "title": "Assets and rights",
+    "none": "No B3 stock, FII, ETF or BDR in this year."
+  },
+  "field": {
+    "group": "Group",
+    "code": "Code",
+    "cnpj": "CNPJ",
+    "description": "Description",
+    "situation": "Position on {{date}}",
+    "today": "Today"
+  },
+  "fromStatement": "Get it from the statement",
+  "copy": "Copy {{field}} of {{symbol}}",
+  "copied": "Copied: {{field}} of {{symbol}}",
+  "copyFailed": "Unable to copy. Select the text and copy it.",
+  "status": {
+    "verified": "Checked against your history",
+    "incomplete_history": "Incomplete history: check the statement",
+    "no_history": "Vera only knows today's position"
+  },
+  "operations_one": "1 trade, on {{first}}",
+  "operations_other": "{{count}} trades, from {{first}} to {{last}}",
+  "reason": {
+    "sell_exceeds_position": "A sale in the history is larger than the balance.",
+    "position_mismatch": "The imported trades do not add up to today's position.",
+    "unknown_cost": "A purchase has no price, so the cost does not add up."
+  },
+  "todayPosition": "Today: {{quantity}} units · {{cost}}",
+  "todayPositionNoCost": "Today: {{quantity}} units · unknown cost",
+  "quantity": "{{quantity}} units",
+  "statements": {
+    "title": "Get it from the statement",
+    "description": "Vera does not report these assets. Get the values from your bank or broker statement.",
+    "reason": {
+      "fixed_income": "Fixed income",
+      "treasury": "Tesouro Direto",
+      "fund": "Investment fund",
+      "crypto": "Crypto",
+      "foreign": "Foreign"
+    }
+  }
+}

@@ -39,6 +39,7 @@ import { Route as AuthAppPortfolioGetStartedRouteImport } from './routes/_auth/_
 import { Route as AuthAppPortfolioGoalsRouteImport } from './routes/_auth/_app/portfolio.goals'
 import { Route as AuthAppPortfolioReviewRouteImport } from './routes/_auth/_app/portfolio.review'
 import { Route as AuthAppPortfolioTargetsRouteImport } from './routes/_auth/_app/portfolio.targets'
+import { Route as AuthAppPortfolioTaxReportRouteImport } from './routes/_auth/_app/portfolio.tax-report'
 import { Route as AuthAppSettingsIndexRouteImport } from './routes/_auth/_app/settings.index'
 import { Route as AuthAppSettingsTabRouteImport } from './routes/_auth/_app/settings.$tab'
 import { Route as AuthAppSpendingIndexRouteImport } from './routes/_auth/_app/spending.index'
@@ -198,6 +199,12 @@ const AuthAppPortfolioTargetsRoute = AuthAppPortfolioTargetsRouteImport.update({
   path: '/targets',
   getParentRoute: () => AuthAppPortfolioRoute,
 } as any)
+const AuthAppPortfolioTaxReportRoute =
+  AuthAppPortfolioTaxReportRouteImport.update({
+    id: '/tax-report',
+    path: '/tax-report',
+    getParentRoute: () => AuthAppPortfolioRoute,
+  } as any)
 const AuthAppSettingsIndexRoute = AuthAppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -275,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
   '/portfolio/targets': typeof AuthAppPortfolioTargetsRoute
+  '/portfolio/tax-report': typeof AuthAppPortfolioTaxReportRoute
   '/settings/$tab': typeof AuthAppSettingsTabRoute
   '/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/spending/cuts': typeof AuthAppSpendingCutsRoute
@@ -310,6 +318,7 @@ export interface FileRoutesByTo {
   '/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/portfolio/review': typeof AuthAppPortfolioReviewRoute
   '/portfolio/targets': typeof AuthAppPortfolioTargetsRoute
+  '/portfolio/tax-report': typeof AuthAppPortfolioTaxReportRoute
   '/settings/$tab': typeof AuthAppSettingsTabRoute
   '/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/spending/cuts': typeof AuthAppSpendingCutsRoute
@@ -352,6 +361,7 @@ export interface FileRoutesById {
   '/_auth/_app/portfolio/goals': typeof AuthAppPortfolioGoalsRoute
   '/_auth/_app/portfolio/review': typeof AuthAppPortfolioReviewRoute
   '/_auth/_app/portfolio/targets': typeof AuthAppPortfolioTargetsRoute
+  '/_auth/_app/portfolio/tax-report': typeof AuthAppPortfolioTaxReportRoute
   '/_auth/_app/settings/$tab': typeof AuthAppSettingsTabRoute
   '/_auth/_app/spending/connections': typeof AuthAppSpendingConnectionsRoute
   '/_auth/_app/spending/cuts': typeof AuthAppSpendingCutsRoute
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/portfolio/goals'
     | '/portfolio/review'
     | '/portfolio/targets'
+    | '/portfolio/tax-report'
     | '/settings/$tab'
     | '/spending/connections'
     | '/spending/cuts'
@@ -427,6 +438,7 @@ export interface FileRouteTypes {
     | '/portfolio/goals'
     | '/portfolio/review'
     | '/portfolio/targets'
+    | '/portfolio/tax-report'
     | '/settings/$tab'
     | '/spending/connections'
     | '/spending/cuts'
@@ -468,6 +480,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/portfolio/goals'
     | '/_auth/_app/portfolio/review'
     | '/_auth/_app/portfolio/targets'
+    | '/_auth/_app/portfolio/tax-report'
     | '/_auth/_app/settings/$tab'
     | '/_auth/_app/spending/connections'
     | '/_auth/_app/spending/cuts'
@@ -703,6 +716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppPortfolioTargetsRouteImport
       parentRoute: typeof AuthAppPortfolioRoute
     }
+    '/_auth/_app/portfolio/tax-report': {
+      id: '/_auth/_app/portfolio/tax-report'
+      path: '/tax-report'
+      fullPath: '/portfolio/tax-report'
+      preLoaderRoute: typeof AuthAppPortfolioTaxReportRouteImport
+      parentRoute: typeof AuthAppPortfolioRoute
+    }
     '/_auth/_app/settings/': {
       id: '/_auth/_app/settings/'
       path: '/'
@@ -778,6 +798,7 @@ interface AuthAppPortfolioRouteChildren {
   AuthAppPortfolioGoalsRoute: typeof AuthAppPortfolioGoalsRoute
   AuthAppPortfolioReviewRoute: typeof AuthAppPortfolioReviewRoute
   AuthAppPortfolioTargetsRoute: typeof AuthAppPortfolioTargetsRoute
+  AuthAppPortfolioTaxReportRoute: typeof AuthAppPortfolioTaxReportRoute
   AuthAppPortfolioIndexRoute: typeof AuthAppPortfolioIndexRoute
   AuthAppPortfolioClassesClassIdRoute: typeof AuthAppPortfolioClassesClassIdRoute
 }
@@ -791,6 +812,7 @@ const AuthAppPortfolioRouteChildren: AuthAppPortfolioRouteChildren = {
   AuthAppPortfolioGoalsRoute: AuthAppPortfolioGoalsRoute,
   AuthAppPortfolioReviewRoute: AuthAppPortfolioReviewRoute,
   AuthAppPortfolioTargetsRoute: AuthAppPortfolioTargetsRoute,
+  AuthAppPortfolioTaxReportRoute: AuthAppPortfolioTaxReportRoute,
   AuthAppPortfolioIndexRoute: AuthAppPortfolioIndexRoute,
   AuthAppPortfolioClassesClassIdRoute: AuthAppPortfolioClassesClassIdRoute,
 }
