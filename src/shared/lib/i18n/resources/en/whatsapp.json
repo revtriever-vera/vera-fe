@@ -54,7 +54,9 @@
   "examples": {
     "title": "What you can send",
     "open": "Open WhatsApp",
+    "audio": "You can send voice notes: Vera listens and answers as if you had typed.",
     "items": {
+      "expense": "I spent 80 at the supermarket",
       "delivery": "How much did I spend on delivery?",
       "portfolio": "How is my portfolio doing?",
       "meeting": "Book a meeting with the accountant on Friday at 3pm",
@@ -75,6 +77,7 @@
   },
   "toasts": {
     "linked": "WhatsApp linked",
+    "linkedAudio": "You can send voice notes too.",
     "unlinked": "WhatsApp unlinked",
     "reminderDeleted": "Reminder deleted"
   },

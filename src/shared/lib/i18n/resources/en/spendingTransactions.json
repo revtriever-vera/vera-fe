@@ -57,7 +57,19 @@
   "row": {
     "installment": "{{number}}/{{total}}",
     "sample": "example",
-    "changeCategory": "{{category}}: change the category of {{description}}"
+    "changeCategory": "{{category}}: change the category of {{description}}",
+    "manual": "manual"
+  },
+  "delete": {
+    "button": "Delete",
+    "action": "Delete {{description}}",
+    "title": "Delete this entry?",
+    "description": "{{amount}} · {{description}} · {{date}}. The entry leaves the list and the month totals, and this cannot be undone.",
+    "confirm": "Delete entry",
+    "cancel": "Cancel",
+    "toastDeleted": "Entry deleted.",
+    "toastFailed": "Could not delete this entry.",
+    "toastFailedDetail": "Refresh the page to see the list as it is now."
   },
   "empty": {
     "filteredTitle": "No transactions match these filters",

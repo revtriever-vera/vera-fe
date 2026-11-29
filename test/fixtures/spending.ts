@@ -368,6 +368,25 @@ export function transactionView(overrides: Partial<TransactionView> = {}): Trans
     };
 }
 
+export function cashAccount(overrides: Partial<AccountView> = {}): AccountView {
+    return accountView({ id: accountId('cash'), name: 'Dinheiro', kind: 'cash', source: 'file', transactionCount: 1, ...overrides });
+}
+
+export function manualTransaction(overrides: Partial<TransactionView> = {}): TransactionView {
+    return transactionView({
+        id: 'tx-manual',
+        accountId: accountId('cash'),
+        accountName: 'Dinheiro',
+        date: `${CANONICAL_MONTH}-27`,
+        amountMinor: -8000,
+        description: 'Feira de domingo',
+        categoryId: categoryId('groceries'),
+        categorySource: 'dictionary',
+        source: 'manual',
+        ...overrides
+    });
+}
+
 export function emptyTransactions(): TransactionsResponse {
     return {
         data: [],
