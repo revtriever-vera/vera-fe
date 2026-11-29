@@ -17,6 +17,13 @@ export function formatIsoDate(iso: string, locale: SupportedLocale): string {
     );
 }
 
+export function formatIsoDayMonth(iso: string, locale: SupportedLocale): string {
+    const [year, month, day]: number[] = iso.slice(0, 10).split('-').map(Number);
+    return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(
+        new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1))
+    );
+}
+
 const MONTH_PATTERN: RegExp = /^(\d{4})-(\d{2})$/;
 const RADIX: number = 10;
 

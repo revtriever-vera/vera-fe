@@ -30,7 +30,15 @@
     "update": "Atualizar",
     "updateNamed": "Atualizar {{name}}",
     "menu": "Ações de {{name}}",
-    "wholeAccount": "Conta toda"
+    "wholeAccount": "Conta toda",
+    "estimated": "estimado",
+    "paidSince_one": "{{count}} parcela paga desde {{date}} · faltam {{left}}",
+    "paidSince_other": "{{count}} parcelas pagas desde {{date}} · faltam {{left}}",
+    "confirm": "Confirmar saldo",
+    "confirmNamed": "Confirmar saldo de {{name}}",
+    "linkBroken": "A conta ligada não existe mais",
+    "pickOther": "Escolher outra",
+    "pickOtherNamed": "Escolher outra conta para {{name}}"
   },
   "menu": {
     "update": "Atualizar valor",
@@ -38,6 +46,23 @@
     "end": "Não tenho mais",
     "reopen": "Voltar a somar",
     "delete": "Excluir"
+  },
+  "suggestion": {
+    "question": "Achei nos seus gastos uma conta de <amount/> {{cadence}}: {{name}}. É a parcela desta dívida?",
+    "link": "Sim, ligar",
+    "linkNamed": "Sim, ligar {{series}} a {{name}}",
+    "dismiss": "Não",
+    "dismissNamed": "Não, {{series}} não é a parcela de {{name}}"
+  },
+  "cadence": {
+    "weekly": "toda semana",
+    "biweekly": "a cada duas semanas",
+    "monthly": "todo mês",
+    "bimonthly": "a cada dois meses",
+    "quarterly": "a cada três meses",
+    "semiannual": "a cada seis meses",
+    "annual": "todo ano",
+    "regular": "com frequência"
   },
   "kinds": {
     "fgts": "FGTS",
@@ -101,6 +126,16 @@
     "deleteTitle": "Excluir {{name}}?",
     "deleteDescription": "O item e todo o histórico de valores somem e não dá para recuperar. Para guardar o histórico, use “Não tenho mais”.",
     "deleteConfirm": "Excluir item",
+    "installmentMinor": "Valor da parcela",
+    "installmentsLeft": "Parcelas que faltam",
+    "series": "Conta que paga esta dívida",
+    "seriesNone": "Nenhuma",
+    "seriesOption": "{{name}}, {{amount}} {{cadence}}",
+    "seriesHint": "As contas de Assinaturas e contas. Com a conta ligada, a Vera estima o saldo a cada parcela paga.",
+    "seriesLoadError": "Não deu para carregar as contas de Assinaturas e contas.",
+    "confirmTitle": "Confirmar saldo de {{name}}",
+    "confirmValue": "Saldo devedor de hoje",
+    "confirmHint": "Estimado pelas parcelas pagas. Confirme o saldo no app do banco quando puder.",
     "errors": {
       "valueRequired": "Informe um valor maior que zero.",
       "nameTooLong": "Use até {{max}} caracteres.",
@@ -111,7 +146,13 @@
       "valueNotPositive": "Informe um valor maior que zero.",
       "limitReached": "A conta já tem o máximo de itens ativos. Encerre ou exclua um para adicionar outro.",
       "itemNotFound": "Este item não existe mais. Atualize a página.",
-      "invalidHolder": "Esta pessoa não está mais na conta. Escolha outra."
+      "invalidHolder": "Esta pessoa não está mais na conta. Escolha outra.",
+      "installmentPositive": "Informe um valor maior que zero ou deixe em branco.",
+      "installmentsLeftRange": "Use um número de {{min}} a {{max}}.",
+      "installmentsNotAllowed": "Este tipo não aceita parcelas nem conta ligada.",
+      "seriesNotFound": "Essa conta não existe mais em Assinaturas e contas. Escolha outra.",
+      "seriesEnded": "Essa conta foi dispensada ou encerrada em Assinaturas e contas. Escolha outra.",
+      "seriesAlreadyLinked": "Essa conta já paga outra dívida. Escolha outra."
     }
   },
   "toasts": {
@@ -120,7 +161,9 @@
     "edited": "Alterações salvas.",
     "ended": "Item tirado da soma.",
     "reopened": "Item de volta na soma.",
-    "deleted": "Item excluído."
+    "deleted": "Item excluído.",
+    "linked": "Conta ligada à dívida.",
+    "confirmed": "Saldo confirmado."
   },
   "evolution": {
     "title": "Evolução",

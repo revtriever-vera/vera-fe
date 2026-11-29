@@ -8,10 +8,11 @@ export interface RowShellProps {
     readonly meta: ReactNode;
     readonly value: ReactNode;
     readonly actions?: ReactNode;
+    readonly footer?: ReactNode;
     readonly muted?: boolean;
 }
 
-export function RowShell({ icon: Icon, name, meta, value, actions, muted = false }: RowShellProps): ReactElement {
+export function RowShell({ icon: Icon, name, meta, value, actions, footer, muted = false }: RowShellProps): ReactElement {
     return (
         <li className="flex items-center gap-3 py-3">
             <span
@@ -30,6 +31,7 @@ export function RowShell({ icon: Icon, name, meta, value, actions, muted = false
                     </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-content-muted">{meta}</div>
+                {footer}
             </div>
             {actions}
         </li>

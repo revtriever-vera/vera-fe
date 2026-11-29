@@ -25,6 +25,32 @@ interface CreateBody {
     readonly kind: NetWorthKind;
     readonly valueMinor: number;
     readonly name?: string | null;
+    readonly installmentMinor?: number;
+    readonly installmentsLeft?: number;
+}
+
+interface ValueBody {
+    readonly valueMinor: number;
+    readonly installmentsLeft?: number;
+}
+
+function informed(valueMinor: number, installmentsLeft: number | null): Partial<NetWorthItem> {
+    return {
+        valueMinor,
+        nativeValueMinor: valueMinor,
+        informedMinor: valueMinor,
+        estimatedMinor: null,
+        estimated: false,
+        paidInstallmentsSince: 0,
+        installmentsLeft,
+        installmentsLeftNow: installmentsLeft,
+        valueDate: NET_WORTH_AS_OF,
+        stale: false
+    };
+}
+
+function patched(body: Partial<NetWorthItem>): Partial<NetWorthItem> {
+    return body.recurringSeriesId === undefined ? body : { ...body, suggestedSeries: [], linkBroken: false };
 }
 
 function created(body: CreateBody, index: number): NetWorthItem {
@@ -33,9 +59,8 @@ function created(body: CreateBody, index: number): NetWorthItem {
         kind: body.kind,
         side: DEBT_KINDS.has(body.kind) ? 'debt' : 'asset',
         name: body.name ?? null,
-        valueMinor: body.valueMinor,
-        nativeValueMinor: body.valueMinor,
-        valueDate: NET_WORTH_AS_OF
+        ...informed(body.valueMinor, body.installmentsLeft ?? null),
+        installmentMinor: body.installmentMinor ?? null
     });
 }
 
@@ -62,18 +87,13 @@ export function fakeNetWorth(initial: readonly NetWorthItem[], investmentsMinor:
             return HttpResponse.json(itemDetail(item), { status: 201 });
         }),
         http.post('*/net-worth/items/:id/values', async ({ request, params }): Promise<Response> => {
-            const body: { valueMinor: number } = (await log(request)) as { valueMinor: number };
-            const change: Partial<NetWorthItem> = {
-                valueMinor: body.valueMinor,
-                nativeValueMinor: body.valueMinor,
-                valueDate: NET_WORTH_AS_OF,
-                stale: false
-            };
+            const body: ValueBody = (await log(request)) as ValueBody;
+            const change: Partial<NetWorthItem> = informed(body.valueMinor, body.installmentsLeft ?? null);
             return HttpResponse.json(itemDetail(patchItem(items, String(params['id']), change)), { status: 201 });
         }),
         http.patch('*/net-worth/items/:id', async ({ request, params }): Promise<Response> => {
             const body: Partial<NetWorthItem> = (await log(request)) as Partial<NetWorthItem>;
-            return HttpResponse.json(itemDetail(patchItem(items, String(params['id']), { ...body, stale: false })));
+            return HttpResponse.json(itemDetail(patchItem(items, String(params['id']), { ...patched(body), stale: false })));
         }),
         http.delete('*/net-worth/items/:id', async ({ request, params }): Promise<Response> => {
             await log(request);

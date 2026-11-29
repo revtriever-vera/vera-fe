@@ -5,15 +5,16 @@ import { DeleteItemDialog } from './delete-item-dialog';
 import { EditItemModal } from './edit-item-modal';
 import { EndItemModal } from './end-item-modal';
 import { ItemFormModal } from './item-form-modal';
-import { UpdateValueModal, type ItemModalProps } from './update-value-modal';
+import { ConfirmBalanceModal, UpdateValueModal, type ItemModalProps } from './update-value-modal';
 
 export interface NetWorthDialogHostProps {
     readonly dialogs: NetWorthDialogs;
     readonly today: string;
 }
 
-const ITEM_DIALOGS: Readonly<Record<'update' | 'edit' | 'delete', (props: ItemModalProps) => ReactElement>> = {
+const ITEM_DIALOGS: Readonly<Record<'update' | 'confirm' | 'edit' | 'delete', (props: ItemModalProps) => ReactElement>> = {
     update: UpdateValueModal,
+    confirm: ConfirmBalanceModal,
     edit: EditItemModal,
     delete: DeleteItemDialog
 };
