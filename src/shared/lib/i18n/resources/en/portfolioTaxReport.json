@@ -38,14 +38,16 @@
   "status": {
     "verified": "Checked against your history",
     "incomplete_history": "Incomplete history: check the statement",
-    "no_history": "Vera only knows today's position"
+    "no_history": "Vera only knows today's position",
+    "bonus_cost": "Cost to check: bonus shares"
   },
   "operations_one": "1 trade, on {{first}}",
   "operations_other": "{{count}} trades, from {{first}} to {{last}}",
   "reason": {
     "sell_exceeds_position": "A sale in the history is larger than the balance.",
     "position_mismatch": "The imported trades do not add up to today's position.",
-    "unknown_cost": "A purchase has no price, so the cost does not add up."
+    "unknown_cost": "A purchase has no price, so the cost does not add up.",
+    "bonus_cost": "The B3 statement does not bring the value of the bonus shares. The cost comes from the income statement or the company notice."
   },
   "todayPosition": "Today: {{quantity}} units · {{cost}}",
   "todayPositionNoCost": "Today: {{quantity}} units · unknown cost",

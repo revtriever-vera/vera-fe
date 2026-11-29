@@ -38,14 +38,16 @@
   "status": {
     "verified": "Conferido pelo seu histórico",
     "incomplete_history": "Histórico incompleto: confira no informe",
-    "no_history": "A Vera só conhece a posição de hoje"
+    "no_history": "A Vera só conhece a posição de hoje",
+    "bonus_cost": "Custo a conferir: bonificação"
   },
   "operations_one": "1 operação, em {{first}}",
   "operations_other": "{{count}} operações, de {{first}} a {{last}}",
   "reason": {
     "sell_exceeds_position": "Há uma venda maior que o saldo no histórico.",
     "position_mismatch": "As operações importadas não chegam à posição de hoje.",
-    "unknown_cost": "Uma compra está sem preço, então o custo não fecha."
+    "unknown_cost": "Uma compra está sem preço, então o custo não fecha.",
+    "bonus_cost": "A Movimentação não traz o valor das ações recebidas em bonificação. O custo vem do informe de rendimentos ou do comunicado da empresa."
   },
   "todayPosition": "Hoje: {{quantity}} un. · {{cost}}",
   "todayPositionNoCost": "Hoje: {{quantity}} un. · custo desconhecido",

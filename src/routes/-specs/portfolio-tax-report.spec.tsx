@@ -204,6 +204,28 @@ describe('imposto de renda: bens e direitos', () => {
         expect(within(card).getByText('Uma compra está sem preço, então o custo não fecha.')).toBeInTheDocument();
         expect(within(card).queryByRole('button', { name: 'Copiar Situação em 31/12/2025 de PETR4' })).toBeNull();
     });
+
+    it('bonificação sem valor vira Custo a conferir, sem o selo de conferido', async () => {
+        alone();
+        const asset: TaxReportAsset = taxAsset({
+            status: 'incomplete_history',
+            reason: 'bonus_cost',
+            current: { date: '2025-12-31', quantity: '170', costMinor: null }
+        });
+        serve(taxReport({ holders: [taxHolder({ assets: [asset] })] }));
+        renderRouterAt(PAGE, { signedIn: true });
+
+        const card: HTMLElement = await assetCard('PETR4');
+        expect(within(card).getByText('Custo a conferir: bonificação')).toBeInTheDocument();
+        expect(
+            within(card).getByText(
+                'A Movimentação não traz o valor das ações recebidas em bonificação. O custo vem do informe de rendimentos ou do comunicado da empresa.'
+            )
+        ).toBeInTheDocument();
+        expect(within(card).queryByText('Conferido pelo seu histórico')).toBeNull();
+        expect(within(card).queryByText('Histórico incompleto: confira no informe')).toBeNull();
+        expect(within(card).queryByRole('button', { name: 'Copiar Situação em 31/12/2025 de PETR4' })).toBeNull();
+    });
 });
 
 describe('imposto de renda: ano corrente, informe e titulares', () => {

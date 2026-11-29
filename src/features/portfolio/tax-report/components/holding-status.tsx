@@ -7,7 +7,14 @@ import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
 import { formatQuantity } from '../../assets/lib/format-quantity';
-import { QUANTITY_DECIMALS, REPORT_CURRENCY, TAX_REPORT_STATUSES, type TaxReportAsset, type TaxReportStatus } from '../types';
+import {
+    QUANTITY_DECIMALS,
+    REPORT_CURRENCY,
+    TAX_REPORT_REASONS,
+    TAX_REPORT_STATUSES,
+    type TaxReportAsset,
+    type TaxReportStatus
+} from '../types';
 
 type Translate = UseTranslationResponse<'portfolioTaxReport', undefined>['t'];
 
@@ -53,6 +60,13 @@ function detailLines(t: Translate, asset: TaxReportAsset, locale: SupportedLocal
     return [reason, todayText(t, asset, locale)].filter((line: string | null): line is string => line !== null);
 }
 
+function statusText(t: Translate, asset: TaxReportAsset): string {
+    if (asset.reason === TAX_REPORT_REASONS.bonusCost) {
+        return t('status.bonus_cost');
+    }
+    return t(`status.${asset.status}`);
+}
+
 export function HoldingStatus({ asset }: { readonly asset: TaxReportAsset }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTaxReport', undefined> = useTranslation('portfolioTaxReport');
     const locale: SupportedLocale = useLocale();
@@ -61,7 +75,7 @@ export function HoldingStatus({ asset }: { readonly asset: TaxReportAsset }): Re
         <div className="flex flex-col items-start gap-1">
             <Badge tone={TONES[asset.status]} className="whitespace-normal">
                 <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                {t(`status.${asset.status}`)}
+                {statusText(t, asset)}
             </Badge>
             {detailLines(t, asset, locale).map((line: string): ReactElement => (
                 <p key={line} className="text-xs text-content-muted">
