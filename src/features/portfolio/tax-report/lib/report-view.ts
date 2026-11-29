@@ -22,7 +22,7 @@ function failureView(error: Error): ReportView {
 }
 
 function hasContent(holder: TaxReportHolder): boolean {
-    return holder.assets.length > 0 || holder.fromStatements.length > 0;
+    return holder.assets.length > 0 || holder.fromStatements.length > 0 || (holder.income?.groups.length ?? 0) > 0;
 }
 
 export function reportViewOf(query: UseQueryResult<TaxReportResponse>): ReportView {

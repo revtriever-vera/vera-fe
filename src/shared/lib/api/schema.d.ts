@@ -2253,7 +2253,7 @@ export interface paths {
         };
         /**
          * Holdings at 31/12 by average cost, for the income tax return
-         * @description For one calendar year, grouped by holder: every stock, FII, ETF and BDR of B3 in BRL with the quantity and the acquisition cost (quantity x average price) at 31/12 of the year before and at 31/12 of the year (today for the current year). The numbers are rebuilt from every stored operation, including the ones imported as history only; the rebuild up to today is compared with the current position and the status says whether the numbers could be verified. Each asset carries the group, code, issuer CNPJ and description of the Bens e Direitos sheet, and each holder lists what to fetch from the statements (fixed income, Tesouro, funds, crypto, foreign). Read only: nothing is stored and no tax is computed. Example data is never included.
+         * @description For one calendar year, grouped by holder: every stock, FII, ETF and BDR of B3 in BRL with the quantity and the acquisition cost (quantity x average price) at 31/12 of the year before and at 31/12 of the year (today for the current year). The numbers are rebuilt from every stored operation, including the ones imported as history only; the rebuild up to today is compared with the current position and the status says whether the numbers could be verified. Each asset carries the group, code, issuer CNPJ and description of the Bens e Direitos sheet, and each holder lists what to fetch from the statements (fixed income, Tesouro, funds, crypto, foreign) and the income credited in the year, summed by paying source and split by sheet and code of the return (only what was credited, never the estimated agenda), and the months with a sale, with the gross value sold in stocks and in FII, ETF and BDR, marking the months the person should check on the ReVar of the Receita (stocks above R$ 20.000,00 in the month, any FII, ETF or BDR sale, or a sale without value). Read only: nothing is stored and no tax is computed. Example data is never included.
          */
         get: operations["TaxReportController_report"];
         put?: never;
@@ -22963,7 +22963,7 @@ export interface operations {
                             /** @description Exercise of the return for the year asked (year + 1); when it differs from exercise, the codes were not checked for it */
                             declarationExercise: number;
                         };
-                        /** @description One entry per holder with assets or items to fetch from statements, the whole account first */
+                        /** @description One entry per holder with assets, items to fetch from statements, income or sales in the year, the whole account first */
                         holders: {
                             /**
                              * Format: uuid
@@ -23047,6 +23047,62 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 reason: "fixed_income" | "treasury" | "fund" | "crypto" | "foreign";
+                            }[];
+                            /** @description What the holder received in the year, summed by paying source and split by sheet of the return */
+                            income: {
+                                /**
+                                 * @description statement: Vera has income credited in the year for this holder; none: it has none, and groups is empty
+                                 * @enum {string}
+                                 */
+                                source: "statement" | "none";
+                                /** @description Income credited in the year, by sheet and code: 09, 10, 99, then the review groups. Estimated income is never used */
+                                groups: {
+                                    /**
+                                     * @description Sheet of the return: exempt (Rendimentos Isentos e Não Tributáveis), exclusive (Tributação Exclusiva/Definitiva), review (no sheet Vera can state; check the statement)
+                                     * @enum {string}
+                                     */
+                                    sheet: "exempt" | "exclusive" | "review";
+                                    /** @description Code of the line in that sheet, two digits: 09 stock dividends, 10 JCP, 99 FII income. null for review */
+                                    code: string | null;
+                                    /**
+                                     * @description Why the group is review: BDR income, ETF income, a stock income that is neither dividend nor JCP, a FII income that is not "rendimento", interest or staking, or an asset outside B3. null outside review
+                                     * @enum {string|null}
+                                     */
+                                    reason: "bdr_income" | "etf_income" | "stock_other_income" | "fii_other_income" | "interest_or_staking" | "outside_b3" | null;
+                                    /** @description Name of the line in the return, in Portuguese as the Receita program shows it (for review, the reason to check the statement). The JCP line says the amount is as credited on B3 */
+                                    label: string;
+                                    /** @description One entry per paying asset, ordered by symbol */
+                                    payers: {
+                                        /**
+                                         * Format: uuid
+                                         * @description Catalog asset id of the payer
+                                         */
+                                        assetId: string;
+                                        /** @description Ticker of the asset that paid */
+                                        symbol: string;
+                                        /** @description Name of the asset in the catalog */
+                                        name: string;
+                                        /** @description CNPJ of the paying source, 14 digits without punctuation, from the same source as the asset; null when Vera does not know it */
+                                        issuerCnpj: string | null;
+                                        /** @description Sum of what was credited in the calendar year, by credit date, in the minor unit of BRL, as it came in the statement (the B3 "Valor da Operação"). Vera never derives a gross amount from a net one */
+                                        amountMinor: number;
+                                        /** @description True from the 2026 calendar year on when the dividends of this payer to this holder sum more than R$ 50.000,00 in a month (Lei 15.270/2025: 10% may have been withheld; use the statement of the company). Vera never applies the withholding */
+                                        withholdingLikely: boolean;
+                                    }[];
+                                }[];
+                            };
+                            /** @description Months of the year with a sale of a stock, FII, ETF or BDR of B3 by this holder, in order; empty without sales. No gain, loss, tax or rate is ever reported */
+                            saleMonths: {
+                                /** @description Month of the trade date of the sales, YYYY-MM */
+                                month: string;
+                                /** @description Gross value of the stock sales traded in the month, in the minor unit of BRL. Only what Vera knows: a sale without value is left out and unknownAmount is true */
+                                stocksSoldMinor: number;
+                                /** @description Gross value of the FII, ETF and BDR sales traded in the month, in the minor unit of BRL, on the same terms */
+                                otherSoldMinor: number;
+                                /** @description True when the month asks the person to check whether tax is due (Vera never computes it): stocksSoldMinor above R$ 20.000,00 (Lei 11.033/2004, art. 3º, I; exactly R$ 20.000,00 does not count), any FII, ETF or BDR sale, or a sale without value */
+                                review: boolean;
+                                /** @description True when a sale of the month has neither gross value nor price, so the totals are a floor and review is true */
+                                unknownAmount: boolean;
                             }[];
                         }[];
                     };
