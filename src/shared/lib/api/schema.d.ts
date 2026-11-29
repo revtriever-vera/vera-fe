@@ -24709,7 +24709,7 @@ export interface operations {
                             currency: string;
                             /** @description Date (YYYY-MM-DD) of the session the price refers to */
                             priceDate: string;
-                            /** @description Provider that answered: brapi, finnhub, twelvedata, alphavantage, coingecko, tesouro, cvm or mock */
+                            /** @description Provider that answered: brapi, finnhub, twelvedata, alphavantage, coingecko, mercadobitcoin, tesouro, cvm or mock */
                             source: string;
                             /** @description Whether the price is older than the freshness window; the value is still shown, with a warning */
                             stale: boolean;
@@ -24980,7 +24980,7 @@ export interface operations {
                              * @description Where the value comes from: the quote provider, the fixed income curve, or manual for a price entered by the account (used when there is no provider quote, or the provider quote is stale and older than the entered price)
                              * @enum {string}
                              */
-                            valueSource: "brapi" | "finnhub" | "twelvedata" | "alphavantage" | "coingecko" | "tesouro_direto" | "cvm" | "curve_cdi" | "curve_pre" | "curve_ipca" | "manual";
+                            valueSource: "brapi" | "finnhub" | "twelvedata" | "alphavantage" | "coingecko" | "mercadobitcoin" | "tesouro_direto" | "cvm" | "curve_cdi" | "curve_pre" | "curve_ipca" | "manual";
                             /** @description Date of the quote or of the price entered by the account, or the valuation date of the title (YYYY-MM-DD) */
                             priceDate: string | null;
                             /** @description True when the holding is quoted in USD or its asset has exposure to the dollar */
