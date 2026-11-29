@@ -11,7 +11,10 @@ export function LearnFocus({ material }: LearnFocusProps): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
     const headingId: string = useId();
     return (
-        <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-card border border-accent bg-accent/5 p-4 sm:p-5">
+        <section
+            aria-labelledby={headingId}
+            className="flex flex-col gap-3 rounded-card border border-accent bg-surface shadow-card p-4 sm:p-5"
+        >
             <h2 id={headingId} className="text-xs font-bold tracking-[0.05em] text-accent-strong uppercase">
                 {t('learn.focusTitle')}
             </h2>

@@ -5,6 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useStudyMaterials } from '../api/use-study-materials.query';
+import { useStudySuggestions } from '../api/use-study-suggestions.query';
 import { LearnFocus } from '../components/learn-focus';
 import { LearnLibrary } from '../components/learn-library';
 import { LearnSuggestions } from '../components/learn-suggestions';
@@ -50,6 +51,7 @@ function LearnContent({ items, materialId }: { readonly items: readonly StudyMat
 
 function LearnBody({ materialId }: { readonly materialId?: string }): ReactElement {
     const query: UseQueryResult<StudyMaterialsResponse> = useStudyMaterials();
+    useStudySuggestions();
     if (query.data !== undefined) {
         return <LearnContent items={query.data.items} materialId={materialId} />;
     }
@@ -79,7 +81,7 @@ export function LearnPage({ materialId }: LearnPageProps): ReactElement {
                 <p className="text-sm text-pretty text-content-muted">{t('learn.description')}</p>
             </header>
             <LearnBody materialId={materialId} />
-            <p className="border-t border-border pt-4 text-xs text-pretty text-content-muted">{t('learn.disclaimer')}</p>
+            <p className="border-t border-border pt-4 text-xs leading-normal text-pretty text-content-muted">{t('learn.disclaimer')}</p>
         </div>
     );
 }
