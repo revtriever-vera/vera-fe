@@ -1,3 +1,5 @@
+import type { ExplainPoint } from '@/shared/lib/explain/explain-topic.types';
+
 export type AuthProviderName = 'google' | 'facebook';
 export type MemberRoleName = 'owner' | 'editor' | 'viewer';
 export type AssetTypeName = 'fixed_income' | 'tesouro' | 'acoes_br' | 'fii' | 'acoes_eua' | 'reits' | 'cripto' | 'fundos';
@@ -67,6 +69,8 @@ export interface AnalyticsEventMap {
     holder_set: { kind: 'all' | 'person'; source: 'add' | 'edit' | 'inline' };
     maturity_reallocate_clicked: { daysBucket: MaturityDaysBucket };
     overview_alert_clicked: { kind: OverviewAlertKind };
+    study_explain_opened: { point: ExplainPoint; materialId: string };
+    study_source_opened: { point: ExplainPoint; materialId: string };
     spending_credentials_saved: undefined;
     spending_credentials_removed: undefined;
     spending_items_added: { connected: number; failed: number };

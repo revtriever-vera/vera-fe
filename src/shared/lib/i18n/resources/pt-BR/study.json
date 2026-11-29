@@ -1,0 +1,31 @@
+{
+  "explain": {
+    "action": "Entenda",
+    "label": "Entenda: {{title}}",
+    "panelLabel": "Material de estudo"
+  },
+  "material": {
+    "newTab": "{{label}} (abre em nova aba)",
+    "contentInPortuguese": "O conteúdo da fonte está em português."
+  },
+  "sources": {
+    "cvm": "CVM",
+    "bcb": "Banco Central",
+    "tesouro_direto": "Tesouro Direto",
+    "b3": "B3"
+  },
+  "read": {
+    "page": {
+      "cvm": "Ler no site da CVM",
+      "bcb": "Ler no site do Banco Central",
+      "tesouro_direto": "Ler no site do Tesouro Direto",
+      "b3": "Ler no site da B3"
+    },
+    "pdf": {
+      "cvm": "Ler o PDF da CVM",
+      "bcb": "Ler o PDF do Banco Central",
+      "tesouro_direto": "Ler o PDF do Tesouro Direto",
+      "b3": "Ler o PDF da B3"
+    }
+  }
+}

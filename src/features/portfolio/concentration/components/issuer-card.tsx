@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { assetsDetail, issuerLabel } from '../lib/bucket-label';
 import type { ConcentrationResponse, IssuerRow } from '../types';
 import { ConcentrationCard } from './concentration-card';
@@ -18,6 +20,7 @@ export function IssuerCard({ data }: IssuerCardProps): ReactElement {
             title={t('concentration.issuer.title')}
             description={t('concentration.issuer.description')}
             note={t('concentration.issuer.note')}
+            action={<Explain topic={{ trigger: 'issuer_concentration', classKey: null }} point={EXPLAIN_POINTS.issuerConcentration} />}
         >
             <ul className="flex flex-col">
                 {data.byIssuer.map((row: IssuerRow): ReactElement => (
