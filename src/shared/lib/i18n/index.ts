@@ -68,6 +68,8 @@ import ptBRAdmin from './resources/pt-BR/admin.json';
 import ptBRAssistant from './resources/pt-BR/assistant.json';
 import enAdmin from './resources/en/admin.json';
 import enAssistant from './resources/en/assistant.json';
+import ptBRStudy from './resources/pt-BR/study.json';
+import enStudy from './resources/en/study.json';
 import ptBRSustain from './resources/pt-BR/sustain.json';
 import enSustain from './resources/en/sustain.json';
 import { DEFAULT_LOCALE, resolveLocale, type SupportedLocale } from './resolve-locale';
@@ -110,6 +112,7 @@ type LocaleResources = {
     readonly summaries: typeof ptBRSummaries;
     readonly admin: typeof ptBRAdmin;
     readonly assistant: typeof ptBRAssistant;
+    readonly study: typeof ptBRStudy;
     readonly sustain: typeof ptBRSustain;
 };
 
@@ -149,6 +152,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         summaries: ptBRSummaries,
         admin: ptBRAdmin,
         assistant: ptBRAssistant,
+        study: ptBRStudy,
         sustain: ptBRSustain
     },
     en: {
@@ -186,6 +190,7 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         summaries: enSummaries,
         admin: enAdmin,
         assistant: enAssistant,
+        study: enStudy,
         sustain: enSustain
     }
 };
@@ -234,6 +239,7 @@ void i18next.use(initReactI18next).init({
         'summaries',
         'admin',
         'assistant',
+        'study',
         'sustain'
     ],
     defaultNS: 'common',

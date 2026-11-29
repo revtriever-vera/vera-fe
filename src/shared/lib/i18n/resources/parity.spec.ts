@@ -85,6 +85,8 @@ import ptBRAdmin from './pt-BR/admin.json';
 import enAdmin from './en/admin.json';
 import ptBRAssistant from './pt-BR/assistant.json';
 import enAssistant from './en/assistant.json';
+import ptBRStudy from './pt-BR/study.json';
+import enStudy from './en/study.json';
 import ptBRSustain from './pt-BR/sustain.json';
 import enSustain from './en/sustain.json';
 
@@ -121,6 +123,7 @@ const NAMESPACES: readonly NamespaceFixture[] = [
     { name: 'summaries', ptBR: ptBRSummaries, en: enSummaries },
     { name: 'admin', ptBR: ptBRAdmin, en: enAdmin },
     { name: 'assistant', ptBR: ptBRAssistant, en: enAssistant },
+    { name: 'study', ptBR: ptBRStudy, en: enStudy },
     { name: 'sustain', ptBR: ptBRSustain, en: enSustain }
 ];
 

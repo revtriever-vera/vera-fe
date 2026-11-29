@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import { Flag, House, Plane, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
@@ -8,7 +10,7 @@ import { IconTile } from '@/shared/ui/icon-tile';
 import { personName } from '../../lib/holder-filter';
 import { usePeople, type PeopleState } from '../../lib/people-context';
 import { progressPercent } from '../lib/goal-progress';
-import { GOAL_BASE_CURRENCY, GOAL_KIND, type GoalKind, type GoalView } from '../types';
+import { GOAL_BASE_CURRENCY, GOAL_KIND, GOAL_STATUS, type GoalKind, type GoalView } from '../types';
 import { EditGoalLink } from './edit-goal-link';
 import { GoalLinks, GoalMonthDelta } from './goal-card-details';
 import { GoalProgressBar } from './goal-progress-bar';
@@ -45,6 +47,9 @@ export function GoalCard({ goal }: { readonly goal: GoalView }): ReactElement {
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <GoalStatusBadge status={goal.status} />
+                    {goal.status === GOAL_STATUS.behind ? (
+                        <Explain topic={{ trigger: 'goal_behind', classKey: null }} point={EXPLAIN_POINTS.goalBehind} tone="caution" />
+                    ) : null}
                     <EditGoalLink goalId={goal.id} name={goal.name} />
                 </div>
             </div>

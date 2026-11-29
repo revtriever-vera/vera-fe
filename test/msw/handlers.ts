@@ -15,6 +15,7 @@ import { noticesHandlers } from './handlers/notices.handlers';
 import { onboardingHandlers } from './handlers/onboarding.handlers';
 import { portfolioHandlers } from './handlers/portfolio.handlers';
 import { spendingHandlers } from './handlers/spending.handlers';
+import { studyHandlers } from './handlers/study.handlers';
 import { summariesHandlers } from './handlers/summaries.handlers';
 import { sustainHandlers } from './handlers/sustain.handlers';
 import { whatsappHandlers } from './handlers/whatsapp.handlers';
@@ -39,5 +40,6 @@ export const handlers: RequestHandler[] = [
     ...spendingHandlers(),
     ...sustainHandlers(),
     ...whatsappHandlers,
-    ...calendarHandlers
+    ...calendarHandlers,
+    ...studyHandlers
 ];

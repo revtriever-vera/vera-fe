@@ -3440,6 +3440,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/study/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study library: public material with a short summary written by Vera
+         * @description Every material of the curated library (CVM Portal do Investidor, Banco Central Cidadania Financeira, Tesouro Direto and B3 Bora Investir), in catalog order, with the title and the summary in the account language, the official link, the theme and the account states it explains. Materials of a module turned off for the account (Investments or Spending) are left out. The library is static data shipped with the code: no model call and no account data are involved.
+         */
+        get: operations["StudyController_listMaterials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study material picked by the current state of the account
+         * @description Up to 3 materials of the library, each picked by a state the account shows right now (money above the FGC limit, a fixed income title maturing within 12 months, an asset class at 30% or more of net worth, an issuer group at 20% or more, the class furthest from the target portfolio, a spending category 10% or more above its average, savings goal that does not close, a goal behind schedule), with the reason in one sentence in the account language. The states are read when the request arrives, from the same readers the screens use; nothing is stored, scheduled or sent to a language model. A module turned off yields no suggestion, and a state that cannot be read (missing quote, no transactions) is skipped.
+         */
+        get: operations["StudyController_listSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -32393,6 +32433,185 @@ export interface operations {
             };
             /** @description Too many calls from this IP (core.too_many_attempts) */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StudyController_listMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Study library visible to the account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Study library visible to the account, in catalog order. Materials of a module turned off for the account are left out */
+                        items: {
+                            /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                            id: string;
+                            /**
+                             * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                             * @enum {string}
+                             */
+                            source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                            /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                            url: string;
+                            /**
+                             * @description page for a web page, pdf for a PDF file served by the source
+                             * @enum {string}
+                             */
+                            format: "page" | "pdf";
+                            /**
+                             * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                             * @enum {string}
+                             */
+                            contentLocale: "pt-BR";
+                            /**
+                             * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                             * @enum {string}
+                             */
+                            theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                            /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                            triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                            /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                            classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                            /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                            checkedAt: string;
+                            /** @description Title of the material in the account language (pt-BR or en) */
+                            title: string;
+                            /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                            summary: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StudyController_listSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestions for the account, possibly empty */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Up to 3 materials picked by the current state of the account, one per state and never the same material twice, most important state first. Empty when the account shows none of the states */
+                        items: {
+                            /**
+                             * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
+                             * @enum {string}
+                             */
+                            trigger: "fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind";
+                            /**
+                             * @description System asset class behind the state (the class of the maturing title, or the concentrated class); null for the other states
+                             * @enum {string|null}
+                             */
+                            classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
+                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                            reason: string;
+                            /** @description The library material picked for the state, same shape as GET /study/materials */
+                            material: {
+                                /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                                id: string;
+                                /**
+                                 * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                                 * @enum {string}
+                                 */
+                                source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                                /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                                url: string;
+                                /**
+                                 * @description page for a web page, pdf for a PDF file served by the source
+                                 * @enum {string}
+                                 */
+                                format: "page" | "pdf";
+                                /**
+                                 * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                                 * @enum {string}
+                                 */
+                                contentLocale: "pt-BR";
+                                /**
+                                 * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                                 * @enum {string}
+                                 */
+                                theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                                /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                                triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                                /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                                classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                                /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                                checkedAt: string;
+                                /** @description Title of the material in the account language (pt-BR or en) */
+                                title: string;
+                                /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                                summary: string;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

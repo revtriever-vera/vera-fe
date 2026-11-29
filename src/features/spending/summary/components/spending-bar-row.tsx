@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Explain } from '@/shared/lib/explain/explain';
+import { EXPLAIN_POINTS } from '@/shared/lib/explain/explain-topic.types';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
@@ -31,7 +33,16 @@ function RowBadges({ row }: { readonly row: SummaryCategoryRow }): ReactElement 
         return <Badge tone="neutral">{t('bars.new')}</Badge>;
     }
     if (row.deltaBps !== null && shouldHighlight(row)) {
-        return <Badge tone="caution">{t('bars.delta', { delta: formatDeltaBps(row.deltaBps, locale) })}</Badge>;
+        return (
+            <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
+                <Badge tone="caution">{t('bars.delta', { delta: formatDeltaBps(row.deltaBps, locale) })}</Badge>
+                <Explain
+                    topic={{ trigger: 'spending_above_average', classKey: null }}
+                    point={EXPLAIN_POINTS.spendingAboveAverage}
+                    tone="caution"
+                />
+            </span>
+        );
     }
     return null;
 }
