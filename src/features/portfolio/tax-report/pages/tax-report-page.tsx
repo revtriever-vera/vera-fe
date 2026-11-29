@@ -11,6 +11,8 @@ import { ReportNotes, TaxDisclaimer } from '../components/tax-report-notes';
 import { TaxReportEmpty, TaxReportFailure, TaxReportLoading, TaxReportUnavailable } from '../components/tax-report-states';
 import { holderGroups, type HolderGroup } from '../lib/holder-groups';
 import { reportViewOf, type ReportView } from '../lib/report-view';
+import { reportRangeOf } from '../lib/report-range';
+import { useOutOfRangeRedirect } from '../lib/use-out-of-range-redirect';
 import { useReportYear } from '../lib/use-report-year';
 import type { TaxReportResponse } from '../types';
 
@@ -28,9 +30,7 @@ function ReportContent({ report }: { readonly report: TaxReportResponse }): Reac
     );
 }
 
-function ReportBody({ year }: { readonly year: number }): ReactElement {
-    const holder: HolderParam = useHolderParam();
-    const query: UseQueryResult<TaxReportResponse> = useTaxReport(year, holder);
+function ReportBody({ query }: { readonly query: UseQueryResult<TaxReportResponse> }): ReactElement {
     const view: ReportView = reportViewOf(query);
     if (view.kind === 'content') {
         return <ReportContent report={view.report} />;
@@ -53,11 +53,14 @@ function ReportBody({ year }: { readonly year: number }): ReactElement {
 
 export function TaxReportPage(): ReactElement {
     const year: number = useReportYear();
+    const holder: HolderParam = useHolderParam();
+    const query: UseQueryResult<TaxReportResponse> = useTaxReport(year, holder);
+    useOutOfRangeRedirect(query, year);
     return (
         <section className="flex flex-col gap-4">
-            <TaxReportHeader year={year} />
+            <TaxReportHeader year={year} range={reportRangeOf(query)} />
             <TaxDisclaimer />
-            <ReportBody year={year} />
+            <ReportBody query={query} />
         </section>
     );
 }

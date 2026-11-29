@@ -4,12 +4,18 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { SelectMenu, type SelectChoice } from '@/shared/ui/select-menu';
 import { HolderFilter } from '../../components/holder-filter';
 import { reportYearChoices } from '../lib/report-year';
+import type { ReportYearRange } from '../types';
 
-function YearSelect({ year }: { readonly year: number }): ReactElement {
+interface YearProps {
+    readonly year: number;
+    readonly range: ReportYearRange | null;
+}
+
+function YearSelect({ year, range }: YearProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTaxReport', undefined> = useTranslation('portfolioTaxReport');
     const labelId: string = useId();
     const navigate: UseNavigateResult<string> = useNavigate();
-    const choices: readonly SelectChoice[] = reportYearChoices(new Date(), year).map((option: number): SelectChoice => ({
+    const choices: readonly SelectChoice[] = reportYearChoices(range, year).map((option: number): SelectChoice => ({
         value: String(option),
         label: String(option),
         warning: null
@@ -38,13 +44,13 @@ function YearSelect({ year }: { readonly year: number }): ReactElement {
     );
 }
 
-export function TaxReportHeader({ year }: { readonly year: number }): ReactElement {
+export function TaxReportHeader({ year, range }: YearProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTaxReport', undefined> = useTranslation('portfolioTaxReport');
     return (
         <div className="flex flex-col gap-3">
             <h2 className="text-xl font-extrabold">{t('title')}</h2>
             <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
-                <YearSelect year={year} />
+                <YearSelect year={year} range={range} />
                 <HolderFilter />
             </div>
         </div>

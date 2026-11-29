@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { ApiError } from '@/shared/lib/api/api-error';
+import { outOfRangeOf } from './report-range';
 import { TAX_REPORT_YEAR_OUT_OF_RANGE, type TaxReportHolder, type TaxReportResponse } from '../types';
 
 const NOT_FOUND: number = 404;
@@ -16,7 +17,7 @@ function failureView(error: Error): ReportView {
         return { kind: 'unavailable' };
     }
     if (error instanceof ApiError && error.problem.type === TAX_REPORT_YEAR_OUT_OF_RANGE) {
-        return { kind: 'empty' };
+        return outOfRangeOf(error) === null ? { kind: 'empty' } : { kind: 'loading' };
     }
     return { kind: 'failure', error };
 }

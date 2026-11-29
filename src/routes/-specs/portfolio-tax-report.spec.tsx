@@ -64,6 +64,43 @@ describe('imposto de renda: entrada e texto fixo', () => {
     });
 });
 
+describe('imposto de renda: seletor de ano', () => {
+    it('oferece só os anos que a API aceita para a conta', async () => {
+        const user: UserEvent = userEvent.setup();
+        alone();
+        serve(taxReport({ minYear: 2024, maxYear: 2026 }));
+        renderRouterAt(PAGE, { signedIn: true });
+        await assetCard('PETR4');
+
+        await user.click(screen.getByRole('combobox', { name: 'Ano' }));
+
+        const options: HTMLElement[] = await screen.findAllByRole('option');
+        expect(options.map((option: HTMLElement): string => option.textContent ?? '')).toEqual(['2026', '2025', '2024']);
+    });
+
+    it('ano antes da primeira operação leva ao primeiro ano aceito, sem cair no vazio', async () => {
+        alone();
+        const seen: URLSearchParams[] = [];
+        server.use(
+            http.get('*/tax-report', ({ request }): Response => {
+                const params: URLSearchParams = new URL(request.url).searchParams;
+                seen.push(params);
+                if (params.get('year') === '2024') {
+                    return HttpResponse.json(taxReport({ year: 2024 }));
+                }
+                const refused: Record<string, unknown> = problem('tax_report.year_out_of_range', 400);
+                return HttpResponse.json({ ...refused, meta: { year: 2021, minYear: 2024, maxYear: 2026 } }, { status: 400 });
+            })
+        );
+        renderRouterAt('/portfolio/tax-report?year=2021', { signedIn: true });
+
+        await assetCard('PETR4');
+        expect(seen.map((params: URLSearchParams): string | null => params.get('year'))).toEqual(['2021', '2024']);
+        expect(screen.getByRole('combobox', { name: 'Ano' })).toHaveTextContent('2024');
+        expect(screen.queryByText('Mande o Excel da B3 para a Vera montar a sua lista')).not.toBeInTheDocument();
+    });
+});
+
 describe('imposto de renda: bens e direitos', () => {
     it('bem conferido mostra os campos da ficha e o selo', async () => {
         alone();

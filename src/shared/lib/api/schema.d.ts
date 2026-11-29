@@ -11032,15 +11032,21 @@ export interface operations {
                                 chave: string;
                                 /** @description Default label of a system class */
                                 rotulo_padrao?: string;
-                                /** @description Current share, formatted */
-                                atual: string;
+                                /** @description Current share, formatted; null when no holding of the class has a known value */
+                                atual: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
                                 /**
-                                 * @description Against the tolerance band
-                                 * @enum {string}
+                                 * @description Against the tolerance band; null when no holding of the class has a known value
+                                 * @enum {string|null}
                                  */
-                                situacao: "abaixo" | "dentro" | "acima";
+                                situacao: "abaixo" | "dentro" | "acima" | null;
+                                sem_valor?: {
+                                    /** @description Holdings whose value is unknown and left out of the sums */
+                                    ativos: number;
+                                    /** @description Why: no exchange rate, no quote */
+                                    motivos: ("sem_cambio" | "sem_cotacao")[];
+                                };
                             }[];
                             aporte_planejado?: {
                                 /** @description Planned contribution, formatted */
@@ -11051,6 +11057,12 @@ export interface operations {
                                     /** @description Amount, formatted */
                                     valor: string;
                                 }[];
+                            };
+                            sem_valor?: {
+                                /** @description Holdings whose value is unknown and left out of the sums */
+                                ativos: number;
+                                /** @description Why: no exchange rate, no quote */
+                                motivos: ("sem_cambio" | "sem_cotacao")[];
                             };
                         } | {
                             /** @description Month reviewed, YYYY-MM */
@@ -22954,6 +22966,10 @@ export interface operations {
                         year: number;
                         /** @description True when the year is the current one and is not over yet */
                         partial: boolean;
+                        /** @description First year the report accepts for this account: the year of its first operation, whatever the holder filter, or the current year when it has none */
+                        minYear: number;
+                        /** @description Last year the report accepts: the current year in the time zone of the company */
+                        maxYear: number;
                         /** @description Where the group and code of each asset come from */
                         codesFrom: {
                             /** @description Exercise (year of the return) in which the group and code table was checked */

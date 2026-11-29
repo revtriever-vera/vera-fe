@@ -147,6 +147,8 @@ export function taxReport(overrides: Partial<TaxReportResponse> = {}): TaxReport
     return {
         year: 2025,
         partial: false,
+        minYear: 2024,
+        maxYear: 2026,
         codesFrom: { exercise: 2026, checkedOn: '2026-11-28', declarationExercise: 2026 },
         holders: [taxHolder()],
         ...overrides
@@ -157,6 +159,8 @@ export function emptyTaxReport(): TaxReportResponse {
     return taxReport({
         year: 2026,
         partial: true,
+        minYear: 2026,
+        maxYear: 2026,
         codesFrom: { exercise: 2026, checkedOn: '2026-11-28', declarationExercise: 2027 },
         holders: []
     });
