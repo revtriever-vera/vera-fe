@@ -41,7 +41,7 @@ export function NetWorthEmpty({ onPick }: NetWorthEmptyProps): ReactElement {
     const { canEdit } = useRole();
     return (
         <section className="surface-card flex flex-col gap-3 p-5">
-            <h3 className="text-base font-semibold text-content">{t('empty.title')}</h3>
+            <h2 className="text-base font-semibold text-content">{t('empty.title')}</h2>
             <p className="text-sm text-content-muted">{canEdit ? t('empty.description') : t('empty.viewer')}</p>
             {canEdit ? <Shortcuts onPick={onPick} /> : null}
         </section>

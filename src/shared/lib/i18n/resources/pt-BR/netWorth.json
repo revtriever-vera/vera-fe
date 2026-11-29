@@ -26,7 +26,7 @@
     "informedOn": "informado em {{date}}",
     "stale_one": "atualizado há {{count}} mês",
     "stale_other": "atualizado há {{count}} meses",
-    "endedOn": "fora da soma desde {{date}}",
+    "endedOn": "encerrado em {{date}}",
     "update": "Atualizar",
     "updateNamed": "Atualizar {{name}}",
     "menu": "Ações de {{name}}",
@@ -81,7 +81,6 @@
   "form": {
     "pickTitle": "O que você quer informar?",
     "pickLabel": "Tipo",
-    "addTitle": "Informar {{kind}}",
     "value": "Valor",
     "moreOptions": "Mais opções",
     "name": "Nome",
@@ -100,7 +99,7 @@
     "endHint": "O item sai da soma nesta data e fica em Encerrados, com o histórico.",
     "endConfirm": "Tirar da soma",
     "deleteTitle": "Excluir {{name}}?",
-    "deleteDescription": "O item e todo o histórico de valores somem e não dá para recuperar. Para guardar o histórico, use Não tenho mais.",
+    "deleteDescription": "O item e todo o histórico de valores somem e não dá para recuperar. Para guardar o histórico, use “Não tenho mais”.",
     "deleteConfirm": "Excluir item",
     "errors": {
       "valueRequired": "Informe um valor maior que zero.",
@@ -121,7 +120,6 @@
     "edited": "Alterações salvas.",
     "ended": "Item tirado da soma.",
     "reopened": "Item de volta na soma.",
-    "deleted": "Item excluído.",
-    "failed": "Não deu para salvar. Tente de novo."
+    "deleted": "Item excluído."
   }
 }

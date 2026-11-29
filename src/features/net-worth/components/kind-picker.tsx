@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { KIND_ICONS } from '../lib/kind-icons';
@@ -13,8 +13,12 @@ const OPTION: string =
 
 export function KindPicker({ onPick }: KindPickerProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
+    const listRef: RefObject<HTMLUListElement | null> = useRef<HTMLUListElement>(null);
+    useEffect((): void => {
+        listRef.current?.querySelector('button')?.focus();
+    }, []);
     return (
-        <ul aria-label={t('form.pickLabel')} className="flex flex-col">
+        <ul ref={listRef} aria-label={t('form.pickLabel')} className="flex flex-col">
             {NET_WORTH_KINDS.map((kind: NetWorthKind): ReactElement => {
                 const Icon: (typeof KIND_ICONS)[NetWorthKind] = KIND_ICONS[kind];
                 return (

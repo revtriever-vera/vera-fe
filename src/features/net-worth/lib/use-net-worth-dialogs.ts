@@ -16,7 +16,13 @@ export interface NetWorthDialogs {
     readonly dismissFollowUp: () => void;
 }
 
-export function useNetWorthDialogs(): NetWorthDialogs {
+function afterPaint(action: () => void): void {
+    window.requestAnimationFrame((): void => {
+        action();
+    });
+}
+
+export function useNetWorthDialogs(onFocusLost: () => void): NetWorthDialogs {
     const [dialog, setDialog] = useState<NetWorthDialog | null>(null);
     const [followUp, setFollowUp] = useState<NetWorthKind | null>(null);
     return {
@@ -31,13 +37,16 @@ export function useNetWorthDialogs(): NetWorthDialogs {
         },
         close: (): void => {
             setDialog(null);
+            afterPaint(onFocusLost);
         },
         created: (kind: NetWorthKind): void => {
             setDialog(null);
             setFollowUp(FINANCING_OF[kind] === undefined ? null : kind);
+            afterPaint(onFocusLost);
         },
         dismissFollowUp: (): void => {
             setFollowUp(null);
+            afterPaint(onFocusLost);
         }
     };
 }

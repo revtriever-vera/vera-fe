@@ -103,7 +103,7 @@ describe('patrimônio: conteúdo', () => {
         expect(screen.getByText('Casa antiga')).not.toBeVisible();
         await user.click(toggle);
         expect(screen.getByText('Casa antiga')).toBeVisible();
-        expect(screen.getByText('fora da soma desde 01/11/2026')).toBeInTheDocument();
+        expect(screen.getByText('encerrado em 01/11/2026')).toBeInTheDocument();
     });
 });
 

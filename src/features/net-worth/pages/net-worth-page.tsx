@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement, type RefObject } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -22,11 +22,18 @@ export interface NetWorthPageProps {
     readonly people: readonly NetWorthPerson[];
 }
 
-function Header({ onAdd }: { readonly onAdd: (() => void) | null }): ReactElement {
+interface HeaderProps {
+    readonly onAdd: (() => void) | null;
+    readonly headingRef?: RefObject<HTMLHeadingElement | null>;
+}
+
+function Header({ onAdd, headingRef }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-extrabold">{t('title')}</h2>
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold outline-none">
+                {t('title')}
+            </h1>
             {onAdd === null ? null : (
                 <Button onClick={onAdd}>
                     <Plus aria-hidden="true" className="size-4" />
@@ -47,27 +54,47 @@ function PageLoading(): ReactElement {
     );
 }
 
-function PageFailure({ error, onRetry }: { readonly error: Error; readonly onRetry: () => void }): ReactElement {
+function PageFailure({
+    error,
+    retrying,
+    onRetry
+}: {
+    readonly error: Error;
+    readonly retrying: boolean;
+    readonly onRetry: () => void;
+}): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     return (
         <div className="flex flex-col items-start gap-3">
             <FailureAlert error={error} title={t('loadError')} />
-            <Button variant="secondary" onClick={onRetry}>
+            <Button variant="secondary" loading={retrying} onClick={onRetry}>
                 {t('retry')}
             </Button>
         </div>
     );
 }
 
+function useHeadingFallback(): { readonly headingRef: RefObject<HTMLHeadingElement | null>; readonly refocus: () => void } {
+    const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
+    const refocus = (): void => {
+        if (document.activeElement === null || document.activeElement === document.body) {
+            headingRef.current?.focus();
+        }
+    };
+    return { headingRef, refocus };
+}
+
 function Content({ overview }: { readonly overview: NetWorthOverview }): ReactElement {
     const { canEdit } = useRole();
-    const dialogs: NetWorthDialogs = useNetWorthDialogs();
+    const { headingRef, refocus } = useHeadingFallback();
+    const dialogs: NetWorthDialogs = useNetWorthDialogs(refocus);
     const reopen: ReturnType<typeof useReopenItem> = useReopenItem();
     const groups: NetWorthGroups = groupItems(overview.items);
     const financing: NetWorthKind | undefined = dialogs.followUp === null ? undefined : FINANCING_OF[dialogs.followUp];
     return (
         <>
             <Header
+                headingRef={headingRef}
                 onAdd={
                     canEdit
                         ? (): void => {
@@ -84,7 +111,7 @@ function Content({ overview }: { readonly overview: NetWorthOverview }): ReactEl
                 }}
                 onDismiss={dialogs.dismissFollowUp}
             />
-            {overview.items.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
+            {groups.assets.length + groups.debts.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
             <NetWorthSections overview={overview} groups={groups} onAction={dialogs.openItem} onReopen={reopen} />
             <NetWorthDialogHost dialogs={dialogs} today={overview.asOf} />
         </>
@@ -102,7 +129,7 @@ function Body(): ReactElement {
             {netWorth.error === null ? (
                 <PageLoading />
             ) : (
-                <PageFailure error={netWorth.error} onRetry={(): void => void netWorth.refetch()} />
+                <PageFailure error={netWorth.error} retrying={netWorth.isFetching} onRetry={(): void => void netWorth.refetch()} />
             )}
         </>
     );

@@ -34,9 +34,9 @@ function Group({ title, children }: { readonly title: string; readonly children:
     const headingId: string = useId();
     return (
         <section aria-labelledby={headingId} className="surface-card flex flex-col px-4 pt-3 pb-1">
-            <h3 id={headingId} className="text-sm font-semibold text-content">
+            <h2 id={headingId} className="text-sm font-semibold text-content">
                 {title}
-            </h3>
+            </h2>
             <ul aria-labelledby={headingId} className="divide-y divide-border">
                 {children}
             </ul>
@@ -59,7 +59,10 @@ function EndedGroup({ items, ...handlers }: RowHandlers & { readonly items: read
                 }}
                 className="inline-flex min-h-9 items-center gap-1 self-start rounded-control px-1 text-sm font-semibold text-content-muted hover:text-content"
             >
-                <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', open && 'rotate-180')} />
+                <ChevronDown
+                    aria-hidden="true"
+                    className={cn('size-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+                />
                 {t('sections.ended', { count: items.length })}
             </button>
             <ul id={listId} hidden={!open} className="surface-card divide-y divide-border px-4">

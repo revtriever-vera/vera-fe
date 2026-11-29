@@ -24,7 +24,7 @@ function EndDateField({ form, today }: { readonly form: UseFormReturn<EndFormInp
                 <div className="flex flex-col gap-1.5">
                     <DateField label={t('form.endDate')} value={field.value} max={today} onChange={field.onChange} />
                     {form.formState.errors.endedOn?.message === undefined ? (
-                        <p className="text-2xs text-content-subtle">{t('form.endHint')}</p>
+                        <p className="text-2xs text-content-muted">{t('form.endHint')}</p>
                     ) : (
                         <p role="alert" className="text-2xs text-critical">
                             {form.formState.errors.endedOn.message}

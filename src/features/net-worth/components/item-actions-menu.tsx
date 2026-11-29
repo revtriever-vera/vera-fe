@@ -12,7 +12,7 @@ export interface ItemActionsMenuProps {
 }
 
 const TRIGGER: string =
-    'inline-flex size-9 shrink-0 items-center justify-center rounded-control text-content-muted transition-colors hover:bg-surface-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+    'inline-flex size-9 shrink-0 items-center justify-center rounded-control text-content-muted transition-colors hover:bg-surface-muted hover:text-content';
 
 function useMenuItems({ ended, onAction, onReopen }: Omit<ItemActionsMenuProps, 'name'>): readonly DropdownItem[] {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');

@@ -23,10 +23,10 @@
     "missingQuotes_other": "{{count}} assets without a quote are left out of the sum."
   },
   "row": {
-    "informedOn": "informed on {{date}}",
+    "informedOn": "as of {{date}}",
     "stale_one": "updated {{count}} month ago",
     "stale_other": "updated {{count}} months ago",
-    "endedOn": "out of the sum since {{date}}",
+    "endedOn": "ended on {{date}}",
     "update": "Update",
     "updateNamed": "Update {{name}}",
     "menu": "Actions for {{name}}",
@@ -81,7 +81,6 @@
   "form": {
     "pickTitle": "What do you want to add?",
     "pickLabel": "Type",
-    "addTitle": "Add {{kind}}",
     "value": "Value",
     "moreOptions": "More options",
     "name": "Name",
@@ -100,7 +99,7 @@
     "endHint": "The item leaves the sum on this date and moves to Ended, with its history.",
     "endConfirm": "Remove from the sum",
     "deleteTitle": "Delete {{name}}?",
-    "deleteDescription": "The item and its whole value history are deleted and cannot be recovered. To keep the history, use I no longer have it.",
+    "deleteDescription": "The item and its whole value history are deleted and cannot be recovered. To keep the history, use “I no longer have it”.",
     "deleteConfirm": "Delete item",
     "errors": {
       "valueRequired": "Enter a value greater than zero.",
@@ -121,7 +120,6 @@
     "edited": "Changes saved.",
     "ended": "Item removed from the sum.",
     "reopened": "Item back in the sum.",
-    "deleted": "Item deleted.",
-    "failed": "Unable to save. Try again."
+    "deleted": "Item deleted."
   }
 }

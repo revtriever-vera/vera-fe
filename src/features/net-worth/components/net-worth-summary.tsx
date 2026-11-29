@@ -34,9 +34,9 @@ export function NetWorthSummary({ overview }: NetWorthSummaryProps): ReactElemen
     return (
         <section aria-labelledby={labelId} className="surface-card flex flex-col gap-3 p-5">
             <div className="flex flex-col gap-1">
-                <h3 id={labelId} className="text-sm font-medium text-content-muted">
+                <h2 id={labelId} className="text-sm font-medium text-content-muted">
                     {t('summary.net')}
-                </h3>
+                </h2>
                 <Money
                     amountMinor={overview.netMinor}
                     currency={overview.baseCurrency}

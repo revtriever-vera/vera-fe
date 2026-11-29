@@ -77,7 +77,10 @@ function MoreOptions({ form, today }: { readonly form: FormApi; readonly today: 
                 }}
                 className="inline-flex min-h-9 items-center gap-1 self-start text-sm font-semibold text-content-muted hover:text-content"
             >
-                <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', open && 'rotate-180')} />
+                <ChevronDown
+                    aria-hidden="true"
+                    className={cn('size-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+                />
                 {t('form.moreOptions')}
             </button>
             <div id={panelId} hidden={!open} className="flex flex-col gap-4">
@@ -114,7 +117,7 @@ export function ItemForm({ state, kind }: { readonly state: ItemFormState; reado
                 onClick={(): void => {
                     state.pick(null);
                 }}
-                className="self-start text-sm font-semibold text-accent-strong underline-offset-4 hover:underline"
+                className="inline-flex min-h-9 items-center self-start text-sm font-semibold text-accent-strong underline-offset-4 hover:underline"
             >
                 {t('form.changeKind')}
             </button>

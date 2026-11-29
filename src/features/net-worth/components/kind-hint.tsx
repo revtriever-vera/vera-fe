@@ -14,7 +14,7 @@ export function KindHint({ kind }: { readonly kind: NetWorthKind }): ReactElemen
                     href={FIPE_PUBLIC_URL}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 self-start font-semibold text-accent-strong underline-offset-4 hover:underline"
+                    className="inline-flex min-h-6 items-center gap-1 self-start font-semibold text-accent-strong underline-offset-4 hover:underline"
                 >
                     {t('fipeLink')}
                     <ExternalLink aria-hidden="true" className="size-3" />
