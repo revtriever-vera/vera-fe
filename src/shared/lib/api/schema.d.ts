@@ -23033,10 +23033,10 @@ export interface operations {
                                  */
                                 status: "verified" | "incomplete_history" | "no_history";
                                 /**
-                                 * @description Why the status is incomplete_history: a sell larger than the balance, the rebuilt position differs from the current one, or a buy without price leaves the cost unknown. null otherwise
+                                 * @description Why the status is incomplete_history: a sell larger than the balance, the rebuilt position differs from the current one, a buy without price leaves the cost unknown, or a bonus without the value the company attributed per share (bonus_cost: the cost comes from the income statement or the company notice). null otherwise
                                  * @enum {string|null}
                                  */
-                                reason: "sell_exceeds_position" | "position_mismatch" | "unknown_cost" | null;
+                                reason: "sell_exceeds_position" | "position_mismatch" | "unknown_cost" | "bonus_cost" | null;
                                 /** @description Position operations (buy, sell, split, reverse split, bonus) traded up to current.date */
                                 operationsCount: number;
                                 /** @description Trade date of the first of those operations, YYYY-MM-DD; null without operations */
@@ -23049,7 +23049,7 @@ export interface operations {
                                 code: string | null;
                                 /** @description CNPJ of the issuer (company, FII or ETF), 14 digits without punctuation; null when Vera does not know it (always for BDR) */
                                 issuerCnpj: string | null;
-                                /** @description Text for the Discriminação field of the return, in Portuguese as the Receita program expects, built from the holding at current.date: quantity, name, symbol, CNPJ when known and average cost per unit when known; "Posição encerrada em <year>." when the quantity is zero. null when current is null */
+                                /** @description Text for the Discriminação field of the return, in Portuguese as the Receita program expects, built from the holding at current.date: quantity, name, symbol, CNPJ when known and average cost per unit when known; "Posição encerrada em <year>." when the quantity is zero and the asset was held at previous.date. null when current is null, or when the asset was bought and sold inside the year */
                                 description: string | null;
                             }[];
                             /** @description What the holder has today and this report does not inform, to fetch from the statements of the bank or broker: fixed income titles, Tesouro, funds, crypto and foreign assets, without any amount. Example data is never included */

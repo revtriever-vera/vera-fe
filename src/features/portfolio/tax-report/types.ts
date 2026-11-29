@@ -32,6 +32,10 @@ export const TAX_REPORT_STATUSES = {
     noHistory: 'no_history'
 } as const satisfies Record<string, TaxReportStatus>;
 
+export const TAX_REPORT_REASONS = {
+    bonusCost: 'bonus_cost'
+} as const satisfies Record<string, TaxReportReason>;
+
 export const INCOME_SHEETS = {
     exempt: 'exempt',
     exclusive: 'exclusive',
