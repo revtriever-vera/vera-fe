@@ -113,7 +113,7 @@
     "invalid_file": "O arquivo está corrompido. Baixe de novo no banco e mande.",
     "model_unavailable": "A leitura com IA está fora do ar agora. Mande o arquivo de novo mais tarde.",
     "attachments_permission_off": "Este anexo é PDF ou imagem e precisa ser lido com IA. Toque em “Ler este arquivo” para ler só este, ou ligue a leitura dos PDFs e das imagens acima.",
-    "ai_consent_missing": "A conta ainda não aceitou enviar dados ao modelo de IA. Toque em “Ler este arquivo” para ler só este.",
+    "ai_consent_missing": "A conta ainda não aceitou enviar dados ao modelo de IA. Aceite em Configurações › Dados e privacidade e toque em “Ler este arquivo”.",
     "hourly_limit": "A Vera já leu muitos arquivos com IA na última hora. Toque em “Ler agora” daqui a pouco.",
     "monthly_cap": "O limite de IA do mês acabou.",
     "monthlyCapPremium": "Ele volta em {{date}}. Depois disso, toque em “Ler agora”.",
