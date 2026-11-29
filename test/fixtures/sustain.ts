@@ -80,3 +80,25 @@ export function unsupportedSustain(): Sustain {
         income: null
     };
 }
+
+export function onlyPortfolioSustain(): Sustain {
+    return readySustain({
+        state: 'needs_spending_module',
+        spending: null,
+        coverage: null,
+        target: null,
+        income: sustainIncome({ fixedCoverageBps: null, groceriesAverageMinor: null, groceriesMonths: null })
+    });
+}
+
+export function onlySpendingSustain(overrides: Partial<Sustain> = {}): Sustain {
+    return readySustain({
+        state: 'needs_portfolio_module',
+        portfolio: null,
+        sustainable: null,
+        coverage: null,
+        target: { totalMinor: 207000000, remainingMinor: null },
+        income: null,
+        ...overrides
+    });
+}

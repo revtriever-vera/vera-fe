@@ -21,6 +21,14 @@
     "spendingAction": "Mandar extrato",
     "closedMonth": "Seus investimentos sustentam {{income}} por mês. Falta fechar o primeiro mês de gastos: em 1º de {{month}} eu mostro quanto disso paga da sua vida, ou antes, se você mandar o extrato de um mês anterior."
   },
+  "module": {
+    "sustains": "Seus investimentos sustentam {{income}} por mês.",
+    "spendingInvite": "Ligue os Gastos para ver quanto disso paga da sua vida.",
+    "target": "Para seus investimentos pagarem seus gastos de {{expense}} por mês, o alvo é {{target}}.",
+    "closedMonth": "Falta fechar o primeiro mês de gastos: em 1º de {{month}} eu mostro quanto seus investimentos precisam ter para pagar seus gastos.",
+    "portfolioInvite": "Ligue os Investimentos para ver quanto você já tem disso.",
+    "askOwner": "Peça a quem cuida da conta para ligar."
+  },
   "explain": {
     "open": "Ver a conta",
     "title": "A conta do sustento",

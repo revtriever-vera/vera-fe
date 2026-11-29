@@ -8,7 +8,9 @@ const SCREENS_BY_STATE: Readonly<Partial<Record<SustainState, readonly SustainSc
     ready: [SUSTAIN_SCREEN.portfolio, SUSTAIN_SCREEN.spending],
     needs_closed_month: [SUSTAIN_SCREEN.portfolio, SUSTAIN_SCREEN.spending],
     needs_portfolio_data: [SUSTAIN_SCREEN.spending],
-    needs_spending_data: [SUSTAIN_SCREEN.portfolio]
+    needs_spending_data: [SUSTAIN_SCREEN.portfolio],
+    needs_spending_module: [SUSTAIN_SCREEN.portfolio],
+    needs_portfolio_module: [SUSTAIN_SCREEN.spending]
 };
 
 export function isSustainVisible(state: SustainState, screen: SustainScreen): boolean {
