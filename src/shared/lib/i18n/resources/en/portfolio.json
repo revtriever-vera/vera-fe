@@ -4,6 +4,7 @@
     "tabsLabel": "Portfolio sections",
     "tabs": {
       "overview": "Overview",
+      "evolution": "Evolution",
       "targets": "Target portfolio",
       "contribution": "Where to invest",
       "goals": "Goals",
@@ -128,7 +129,8 @@
     "targetsMustSum100": "Targets must add up to exactly 100%.",
     "targetsIncomplete": "Enter a target for every asset in the class.",
     "contributionTargetsNotSet": "Set your target portfolio before simulating a contribution.",
-    "exchangeRateUnavailable": "Today's exchange rate is not available right now."
+    "exchangeRateUnavailable": "Today's exchange rate is not available right now.",
+    "contributionValuesUnknown": "Every class with a target has an asset without a quote or exchange rate, so a contribution can't be suggested yet."
   },
   "concentration": {
     "loading": "Loading portfolio concentration",

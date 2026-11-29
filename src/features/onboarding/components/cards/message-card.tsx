@@ -4,6 +4,7 @@ import type { MessageCardProps } from './card-props';
 import { ComingSoonCard } from './coming-soon-card';
 import { ConsentCard } from './consent-card';
 import { CredentialsCard } from './credentials-card';
+import { EvolutionPreviewCard } from './evolution-preview-card';
 import { FixedIncomeCard } from './fixed-income-card';
 import { PluggyConnectCard } from './pluggy-connect-card';
 import { ReviewCard } from './review-card';
@@ -21,7 +22,8 @@ export const MESSAGE_CARDS: Readonly<Partial<Record<ConversationCardType, CardCo
     fixedIncome: FixedIncomeCard,
     credentials: CredentialsCard,
     pluggyConnect: PluggyConnectCard,
-    summary: SummaryCard
+    summary: SummaryCard,
+    evolutionPreview: EvolutionPreviewCard
 };
 
 export function MessageCard(props: MessageCardProps): ReactElement {

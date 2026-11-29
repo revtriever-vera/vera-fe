@@ -16,7 +16,8 @@ const PORTFOLIO_KEYS: unknown[] = [
     portfolioKeys.overview(),
     portfolioKeys.concentration(),
     portfolioKeys.classes(),
-    portfolioKeys.classDetails()
+    portfolioKeys.classDetails(),
+    portfolioKeys.evolution()
 ];
 
 function invalidated(spy: MockInstance): unknown[] {

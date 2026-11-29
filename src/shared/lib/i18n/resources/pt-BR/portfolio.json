@@ -4,6 +4,7 @@
     "tabsLabel": "Seções da carteira",
     "tabs": {
       "overview": "Visão geral",
+      "evolution": "Evolução",
       "targets": "Carteira-alvo",
       "contribution": "Onde aportar",
       "goals": "Objetivos",
@@ -128,7 +129,8 @@
     "targetsMustSum100": "As metas precisam somar exatamente 100%.",
     "targetsIncomplete": "Informe a meta de todos os ativos da classe.",
     "contributionTargetsNotSet": "Defina a carteira-alvo antes de simular um aporte.",
-    "exchangeRateUnavailable": "O câmbio do dia não está disponível agora."
+    "exchangeRateUnavailable": "O câmbio do dia não está disponível agora.",
+    "contributionValuesUnknown": "Todas as classes com meta têm ativo sem cotação ou sem câmbio, então ainda não dá para sugerir o aporte."
   },
   "concentration": {
     "loading": "Carregando a concentração da carteira",
