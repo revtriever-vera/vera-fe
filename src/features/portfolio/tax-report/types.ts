@@ -68,7 +68,7 @@ export const TAX_REPORT_YEAR_OUT_OF_RANGE: string = 'tax_report.year_out_of_rang
 
 export const REPORT_YEAR_BOUNDS = { min: 2000, max: 2100 } as const;
 
-export const REPORT_YEARS_SHOWN: number = 6;
+export type ReportYearRange = Pick<GeneratedResponse, 'minYear' | 'maxYear'>;
 
 export const COPY_FIELDS = ['group', 'code', 'cnpj', 'description', 'previous', 'current'] as const;
 
