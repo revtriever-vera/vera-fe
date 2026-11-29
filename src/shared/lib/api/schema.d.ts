@@ -2529,11 +2529,51 @@ export interface paths {
         };
         /**
          * Count the outgoing transactions without category
-         * @description Counts all time, example data excluded. Feeds the counter of the menu.
+         * @description Counts all time, or only `month` when sent; example data excluded. Without `month` it feeds the counter of the menu.
          */
         get: operations["TransactionsController_uncategorizedCount"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/transactions/uncategorized-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Group the transactions without category by payee or description
+         * @description Groups by the key a rule would use: the payee when the transaction has one, otherwise the normalized description; one group per currency. Largest group first. Example data excluded. Without `month`, all time. With the default direction `out`, `count` equals `uncategorized-count` for the same month.
+         */
+        get: operations["TransactionsController_uncategorizedGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/transactions/uncategorized-groups/categorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Categorize a group of transactions without category
+         * @description Creates or updates the rule "always to this category" for the key of the group and applies it to the past, all in one database transaction, through the same path as a correction with `rule`. A transaction the user corrected by hand keeps its category. `recategorized` counts every transaction that changed, the group included.
+         */
+        post: operations["TransactionsController_categorizeGroup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25321,7 +25361,10 @@ export interface operations {
     };
     TransactionsController_uncategorizedCount: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Calendar month, YYYY-MM. Without it, all time (what the counter of the menu shows) */
+                month?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -25335,13 +25378,373 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Outgoing transactions without category, of all time, example data excluded */
+                        /** @description Outgoing transactions without category, of all time or of `month`, example data excluded */
                         count: number;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_uncategorizedGroups: {
+        parameters: {
+            query?: {
+                /** @description Calendar month, YYYY-MM. Without it, all time (what the counter of the menu shows) */
+                month?: string;
+                /** @description `out` (default) groups the money out, the same transactions `uncategorized-count` counts; `in` groups the money in */
+                direction?: "in" | "out";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups of uncategorized transactions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Month of the query, YYYY-MM; null for all time */
+                        month: string | null;
+                        /**
+                         * @description Direction of the query
+                         * @enum {string}
+                         */
+                        direction: "in" | "out";
+                        /** @description Sum of the counts of the groups; equals `uncategorized-count` for the same month when direction is `out` */
+                        count: number;
+                        /** @description Groups from the largest (most transactions) to the smallest */
+                        groups: {
+                            /**
+                             * @description `counterparty` when the transactions share a payee, `description` when they share the normalized description
+                             * @enum {string}
+                             */
+                            scope: "counterparty" | "description";
+                            /** @description What the rule matches: the payee key (never the document) or the normalized description. Send it back to categorize */
+                            key: string;
+                            /** @description Text to show for the group: the payee name, or the description as the bank reported it */
+                            label: string;
+                            /**
+                             * @description `out` for money out, `in` for money in
+                             * @enum {string}
+                             */
+                            direction: "in" | "out";
+                            /** @description Currency of the transactions of the group, ISO 4217 */
+                            currency: string;
+                            /** @description Transactions without category in the group */
+                            count: number;
+                            /** @description Signed sum of the group in the smallest unit of the currency; negative is money out */
+                            totalMinor: number;
+                            /** @description Up to three transactions of the group, newest first */
+                            examples: {
+                                /**
+                                 * Format: uuid
+                                 * @description Transaction id
+                                 */
+                                id: string;
+                                /**
+                                 * Format: uuid
+                                 * @description Financial account id
+                                 */
+                                accountId: string;
+                                /** @description Name of the financial account */
+                                accountName: string;
+                                /** @description Calendar date the bank reports, YYYY-MM-DD; has no time zone */
+                                date: string;
+                                /** @description Signed amount in the smallest unit of the currency; negative is money out */
+                                amountMinor: number;
+                                /** @description Currency of the account, ISO 4217 */
+                                currency: string;
+                                /** @description Description as the bank reported it */
+                                description: string;
+                                /** @description Payee or payer name when the source reports it; never the document */
+                                counterpartyName: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Category of the transaction; null when it has none
+                                 */
+                                categoryId: string | null;
+                                /**
+                                 * @description How the category was chosen; `user` is never overwritten by a sync or a rule
+                                 * @enum {string}
+                                 */
+                                categorySource: "user" | "rule" | "dictionary" | "provider" | "none";
+                                /**
+                                 * Format: uuid
+                                 * @description Rule that categorized the transaction, when categorySource is `rule`
+                                 */
+                                ruleId: string | null;
+                                /**
+                                 * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                                 * @enum {string}
+                                 */
+                                source: "pluggy" | "ofx" | "csv" | "model" | "sample";
+                                /** @description Installment of a purchase paid in parts; null otherwise */
+                                installment: {
+                                    number: number;
+                                    total: number;
+                                } | null;
+                                /** @description True for example data created during onboarding */
+                                isSample: boolean;
+                                /** @description True when the transaction is a charge of a confirmed recurring series (subscription or bill) */
+                                isRecurring: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_categorizeGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description `scope` of the group
+                     * @enum {string}
+                     */
+                    scope: "counterparty" | "description";
+                    /** @description `key` of the group; empty answers 422 categories.invalid_rule */
+                    key: string;
+                    /**
+                     * @description `direction` of the group
+                     * @enum {string}
+                     */
+                    direction: "in" | "out";
+                    /**
+                     * Format: uuid
+                     * @description Category for every transaction of the group, and from now on for the same payee or description
+                     */
+                    categoryId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Rule saved and transactions recategorized */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The rule "always to this category" created or updated for the group */
+                        rule: {
+                            /**
+                             * Format: uuid
+                             * @description Rule id
+                             */
+                            id: string;
+                            /**
+                             * @description Kind of match of the rule
+                             * @enum {string}
+                             */
+                            matchType: "counterparty" | "description" | "contains";
+                            /** @description Text shown to the user, e.g. the payee name; never the document */
+                            label: string;
+                            /**
+                             * @description Direction the rule applies to
+                             * @enum {string}
+                             */
+                            appliesTo: "out" | "in" | "any";
+                            /**
+                             * Format: uuid
+                             * @description Category the rule assigns
+                             */
+                            categoryId: string;
+                            /**
+                             * Format: date-time
+                             * @description Creation instant, ISO 8601 UTC
+                             */
+                            createdAt: string;
+                            /**
+                             * Format: date-time
+                             * @description Last change instant, ISO 8601 UTC
+                             */
+                            updatedAt: string;
+                        };
+                        /** @description Transactions whose category changed because of the rule, the group included */
+                        recategorized: number;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The category does not exist in this company (categories.category_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Empty key or no uncategorized transaction in the group (categories.invalid_rule), income category on an outgoing group (transactions.category_kind_mismatch) or the 500 rules limit (categories.limit_reached) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
