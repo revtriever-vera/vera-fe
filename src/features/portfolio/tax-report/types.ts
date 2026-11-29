@@ -2,8 +2,21 @@ import type { paths } from '@/shared/lib/api/schema';
 
 type TaxReportOperation = paths['/tax-report']['get'];
 
-export type TaxReportResponse = TaxReportOperation['responses']['200']['content']['application/json'];
-export type TaxReportHolder = TaxReportResponse['holders'][number];
+type GeneratedResponse = TaxReportOperation['responses']['200']['content']['application/json'];
+type GeneratedHolder = GeneratedResponse['holders'][number];
+
+export type TaxReportIncome = GeneratedHolder['income'];
+export type IncomeGroup = TaxReportIncome['groups'][number];
+export type IncomePayer = IncomeGroup['payers'][number];
+export type IncomeSheet = IncomeGroup['sheet'];
+export type IncomeReviewReason = NonNullable<IncomeGroup['reason']>;
+export type SaleMonth = GeneratedHolder['saleMonths'][number];
+
+export type TaxReportHolder = Omit<GeneratedHolder, 'income' | 'saleMonths'> & {
+    readonly income?: TaxReportIncome;
+    readonly saleMonths?: readonly SaleMonth[];
+};
+export type TaxReportResponse = Omit<GeneratedResponse, 'holders'> & { readonly holders: readonly TaxReportHolder[] };
 export type TaxReportAsset = TaxReportHolder['assets'][number];
 export type TaxReportHolding = NonNullable<TaxReportAsset['current']>;
 export type TaxReportToday = NonNullable<TaxReportAsset['today']>;
@@ -18,6 +31,26 @@ export const TAX_REPORT_STATUSES = {
     incompleteHistory: 'incomplete_history',
     noHistory: 'no_history'
 } as const satisfies Record<string, TaxReportStatus>;
+
+export const INCOME_SHEETS = {
+    exempt: 'exempt',
+    exclusive: 'exclusive',
+    review: 'review'
+} as const satisfies Record<string, IncomeSheet>;
+
+export const INCOME_SOURCES = {
+    statement: 'statement',
+    none: 'none'
+} as const satisfies Record<string, TaxReportIncome['source']>;
+
+export const INCOME_REVIEW_REASONS = [
+    'bdr_income',
+    'etf_income',
+    'stock_other_income',
+    'fii_other_income',
+    'interest_or_staking',
+    'outside_b3'
+] as const satisfies readonly IncomeReviewReason[];
 
 export const TAX_REPORT_YEAR_OUT_OF_RANGE: string = 'tax_report.year_out_of_range';
 

@@ -1,4 +1,12 @@
-import type { FromStatementItem, TaxReportAsset, TaxReportHolder, TaxReportResponse } from '@/features/portfolio/tax-report/types';
+import type {
+    FromStatementItem,
+    IncomeGroup,
+    IncomePayer,
+    TaxReportAsset,
+    TaxReportHolder,
+    TaxReportIncome,
+    TaxReportResponse
+} from '@/features/portfolio/tax-report/types';
 
 export function taxAsset(overrides: Partial<TaxReportAsset> = {}): TaxReportAsset {
     return {
@@ -62,6 +70,60 @@ export function manualAsset(overrides: Partial<TaxReportAsset> = {}): TaxReportA
 
 export function fromStatement(overrides: Partial<FromStatementItem> = {}): FromStatementItem {
     return { label: 'CDB Banco Exemplo 2027', institution: 'Banco Exemplo', reason: 'fixed_income', ...overrides };
+}
+
+export function incomePayer(overrides: Partial<IncomePayer> = {}): IncomePayer {
+    return {
+        assetId: '00000000-0000-4000-8000-0000000000a1',
+        symbol: 'PETR4',
+        name: 'Petrobras PN',
+        issuerCnpj: '33000167000101',
+        amountMinor: 15000,
+        withholdingLikely: false,
+        ...overrides
+    };
+}
+
+export function dividendGroup(payers: IncomePayer[] = [incomePayer()]): IncomeGroup {
+    return { sheet: 'exempt', code: '09', reason: null, label: 'Lucros e dividendos', payers };
+}
+
+export function jcpGroup(payers: IncomePayer[] = [incomePayer({ amountMinor: 8500 })]): IncomeGroup {
+    return { sheet: 'exclusive', code: '10', reason: null, label: 'Juros sobre capital próprio, como creditado na B3', payers };
+}
+
+export function fiiIncomeGroup(payers: IncomePayer[] = [fiiPayer()]): IncomeGroup {
+    return { sheet: 'exempt', code: '99', reason: null, label: 'Rendimentos de FII', payers };
+}
+
+export function fiiPayer(overrides: Partial<IncomePayer> = {}): IncomePayer {
+    return incomePayer({
+        assetId: '00000000-0000-4000-8000-0000000000b1',
+        symbol: 'HGLG11',
+        name: 'CSHG Logística',
+        issuerCnpj: '11728688000147',
+        amountMinor: 4200,
+        ...overrides
+    });
+}
+
+export function bdrReviewGroup(payers: IncomePayer[] = [bdrPayer()]): IncomeGroup {
+    return { sheet: 'review', code: null, reason: 'bdr_income', label: 'Rendimento de BDR não é isento. Confira com o informe.', payers };
+}
+
+export function bdrPayer(overrides: Partial<IncomePayer> = {}): IncomePayer {
+    return incomePayer({
+        assetId: '00000000-0000-4000-8000-0000000000c1',
+        symbol: 'AAPL34',
+        name: 'Apple DRN',
+        issuerCnpj: null,
+        amountMinor: 320,
+        ...overrides
+    });
+}
+
+export function taxIncome(groups: IncomeGroup[] = [dividendGroup(), jcpGroup(), fiiIncomeGroup(), bdrReviewGroup()]): TaxReportIncome {
+    return { source: groups.length === 0 ? 'none' : 'statement', groups };
 }
 
 export function taxHolder(overrides: Partial<TaxReportHolder> = {}): TaxReportHolder {

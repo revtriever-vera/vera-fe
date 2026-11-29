@@ -50,6 +50,29 @@
   "todayPosition": "Today: {{quantity}} units · {{cost}}",
   "todayPositionNoCost": "Today: {{quantity}} units · unknown cost",
   "quantity": "{{quantity}} units",
+  "income": {
+    "title": "What you received in {{year}}",
+    "none": "Vera does not have your {{year}} income yet. Send the B3 Movimentação report.",
+    "sheet": {
+      "exempt": "Rendimentos Isentos (exempt income)",
+      "exclusive": "Tributação Exclusiva (taxed at source)",
+      "review": "Check the statement"
+    },
+    "blockTitle": "{{sheet}} · code {{code}} · {{label}}",
+    "jcpNote": "Amount as credited on B3. Check it against the company's income statement.",
+    "withholding": "Above R$ 50 thousand in a month, 10% may have been withheld. Use the company's income statement.",
+    "amount": "Amount",
+    "codedContext": "{{symbol}}, code {{code}}",
+    "reviewContext": "{{symbol}}, to check",
+    "reason": {
+      "bdr_income": "BDR income is not exempt. Check the statement.",
+      "etf_income": "ETF income has no set sheet here. Check the statement.",
+      "stock_other_income": "Stock income that is neither a dividend nor JCP. Check the statement.",
+      "fii_other_income": "FII payment that is not regular income. Check the statement.",
+      "interest_or_staking": "Interest and staking have no sheet on this page. Check the statement.",
+      "outside_b3": "Income from an asset outside B3 is not on this page. Check the statement."
+    }
+  },
   "statements": {
     "title": "Get it from the statement",
     "description": "Vera does not report these assets. Get the values from your bank or broker statement.",

@@ -50,6 +50,29 @@
   "todayPosition": "Hoje: {{quantity}} un. · {{cost}}",
   "todayPositionNoCost": "Hoje: {{quantity}} un. · custo desconhecido",
   "quantity": "{{quantity}} un.",
+  "income": {
+    "title": "O que você recebeu em {{year}}",
+    "none": "A Vera ainda não tem os seus proventos de {{year}}. Mande a Movimentação da B3.",
+    "sheet": {
+      "exempt": "Rendimentos Isentos",
+      "exclusive": "Tributação Exclusiva",
+      "review": "Confira no informe"
+    },
+    "blockTitle": "{{sheet}} · código {{code}} · {{label}}",
+    "jcpNote": "Valor como creditado na B3. Confira com o informe da empresa.",
+    "withholding": "Acima de R$ 50 mil no mês pode ter havido retenção de 10%. Use o informe da empresa.",
+    "amount": "Valor",
+    "codedContext": "{{symbol}}, código {{code}}",
+    "reviewContext": "{{symbol}}, a conferir",
+    "reason": {
+      "bdr_income": "Rendimento de BDR não é isento. Confira com o informe.",
+      "etf_income": "Provento de ETF não tem ficha definida aqui. Confira com o informe.",
+      "stock_other_income": "Rendimento de ação que não é dividendo nem JCP. Confira com o informe.",
+      "fii_other_income": "Provento de FII que não é rendimento. Confira com o informe.",
+      "interest_or_staking": "Juros e staking não têm ficha nesta página. Confira com o informe.",
+      "outside_b3": "Provento de ativo fora da B3 não entra nesta página. Confira com o informe."
+    }
+  },
   "statements": {
     "title": "Pegue no informe",
     "description": "A Vera não informa estes bens. Busque os valores no informe do banco ou da corretora.",
