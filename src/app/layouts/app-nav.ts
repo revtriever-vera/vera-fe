@@ -1,6 +1,21 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import { Flag, List, Mail, PieChart, Receipt, Repeat, Scissors, Target, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import {
+    BookOpen,
+    Flag,
+    Landmark,
+    List,
+    Mail,
+    PieChart,
+    Receipt,
+    Repeat,
+    Scale,
+    Scissors,
+    Target,
+    Wallet,
+    Zap,
+    type LucideIcon
+} from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
@@ -8,7 +23,9 @@ export type NavLabelKey = keyof typeof ptBRCommon;
 
 export type NavBadge = 'spendingUncategorized' | 'recurringReview' | 'spendingInbox';
 
-export type NavAvailability = 'spendingInbox';
+export type NavRequirement = 'studyLibrary' | 'spendingInbox';
+
+export type NavAvailability = Readonly<Record<NavRequirement, boolean>>;
 
 export interface NavItem {
     readonly id: string;
@@ -18,15 +35,17 @@ export interface NavItem {
     readonly group?: NavGroup;
     readonly badge?: NavBadge;
     readonly exact?: boolean;
-    readonly availability?: NavAvailability;
+    readonly requires?: NavRequirement;
 }
 
 export const APP_NAV_ITEMS: readonly NavItem[] = [
+    { id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth', icon: Scale },
     { id: 'portfolio-overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, group: 'portfolio' },
     { id: 'portfolio-targets', to: '/portfolio/targets', labelKey: 'navPortfolioTargets', icon: Target, group: 'portfolio' },
     { id: 'portfolio-contribution', to: '/portfolio/contribution', labelKey: 'navPortfolioContribution', icon: Zap, group: 'portfolio' },
     { id: 'portfolio-goals', to: '/portfolio/goals', labelKey: 'navPortfolioGoals', icon: Flag, group: 'portfolio' },
     { id: 'portfolio-assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: Wallet, group: 'portfolio' },
+    { id: 'portfolio-tax-report', to: '/portfolio/tax-report', labelKey: 'navPortfolioTaxReport', icon: Landmark, group: 'portfolio' },
     { id: 'spending-summary', to: '/spending', labelKey: 'navSpendingSummary', icon: Receipt, group: 'spending', exact: true },
     {
         id: 'spending-transactions',
@@ -43,7 +62,7 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         icon: Mail,
         group: 'spending',
         badge: 'spendingInbox',
-        availability: 'spendingInbox'
+        requires: 'spendingInbox'
     },
     {
         id: 'spending-recurring',
@@ -53,7 +72,8 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         group: 'spending',
         badge: 'recurringReview'
     },
-    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' }
+    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' },
+    { id: 'learn', to: '/learn', labelKey: 'navLearn', icon: BookOpen, requires: 'studyLibrary' }
 ];
 
 export function activeNavId(pathname: string, items: readonly NavItem[]): string | null {
@@ -64,10 +84,14 @@ export function activeNavId(pathname: string, items: readonly NavItem[]): string
     return best?.id ?? null;
 }
 
-export function navItemsFor(items: readonly NavItem[], modules: AccountModules): readonly NavItem[] {
-    return items.filter((item: NavItem): boolean => item.group === undefined || modules[item.group]);
+function moduleOn(item: NavItem, modules: AccountModules): boolean {
+    return item.group === undefined || modules[item.group];
 }
 
-export function availableNavItems(items: readonly NavItem[], available: Readonly<Record<NavAvailability, boolean>>): readonly NavItem[] {
-    return items.filter((item: NavItem): boolean => item.availability === undefined || available[item.availability]);
+function requirementMet(item: NavItem, availability: NavAvailability): boolean {
+    return item.requires === undefined || availability[item.requires];
+}
+
+export function navItemsFor(items: readonly NavItem[], modules: AccountModules, availability: NavAvailability): readonly NavItem[] {
+    return items.filter((item: NavItem): boolean => moduleOn(item, modules) && requirementMet(item, availability));
 }

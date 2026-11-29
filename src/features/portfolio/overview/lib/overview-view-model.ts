@@ -1,5 +1,5 @@
 import { toClassColorKey } from '../../lib/class-color';
-import type { ClassColorKey, DeviationStatus, Overview, OverviewClass } from '../../types';
+import { DEVIATION_STATUS, type ClassColorKey, type DeviationStatus, type Overview, type OverviewClass } from '../../types';
 import { segmentWidths } from './segment-widths';
 
 export interface ClassSegment {
@@ -68,7 +68,7 @@ function toCallout(overview: Overview, rows: readonly ClassRow[]): Callout | nul
     const largest: Overview['largestDeviation'] = overview.largestDeviation;
     const row: ClassRow | undefined =
         largest === null ? undefined : rows.find((item: ClassRow): boolean => item.classId === largest.classId);
-    if (largest === null || row === undefined) {
+    if (largest === null || row === undefined || largest.status === DEVIATION_STATUS.within) {
         return null;
     }
     return { classId: row.classId, systemKey: row.systemKey, name: row.name, status: largest.status, deviationBps: largest.deviationBps };

@@ -34,10 +34,16 @@ import ptBRPortfolioGoals from './resources/pt-BR/portfolioGoals.json';
 import enPortfolioGoals from './resources/en/portfolioGoals.json';
 import ptBRPortfolioAgenda from './resources/pt-BR/portfolioAgenda.json';
 import enPortfolioAgenda from './resources/en/portfolioAgenda.json';
+import ptBRPortfolioTaxReport from './resources/pt-BR/portfolioTaxReport.json';
+import enPortfolioTaxReport from './resources/en/portfolioTaxReport.json';
 import ptBRPortfolioChanges from './resources/pt-BR/portfolioChanges.json';
 import ptBRPortfolioReview from './resources/pt-BR/portfolioReview.json';
 import enPortfolioChanges from './resources/en/portfolioChanges.json';
 import enPortfolioReview from './resources/en/portfolioReview.json';
+import ptBRPortfolioEvolution from './resources/pt-BR/portfolioEvolution.json';
+import enPortfolioEvolution from './resources/en/portfolioEvolution.json';
+import ptBRNetWorth from './resources/pt-BR/netWorth.json';
+import enNetWorth from './resources/en/netWorth.json';
 import ptBRSpendingRecurring from './resources/pt-BR/spendingRecurring.json';
 import enSpendingRecurring from './resources/en/spendingRecurring.json';
 import ptBROnboarding from './resources/pt-BR/onboarding.json';
@@ -68,6 +74,10 @@ import ptBRAdmin from './resources/pt-BR/admin.json';
 import ptBRAssistant from './resources/pt-BR/assistant.json';
 import enAdmin from './resources/en/admin.json';
 import enAssistant from './resources/en/assistant.json';
+import ptBRStudy from './resources/pt-BR/study.json';
+import enStudy from './resources/en/study.json';
+import ptBRSustain from './resources/pt-BR/sustain.json';
+import enSustain from './resources/en/sustain.json';
 import { DEFAULT_LOCALE, resolveLocale, type SupportedLocale } from './resolve-locale';
 
 type CommonResource = typeof ptBRCommon;
@@ -91,8 +101,11 @@ type LocaleResources = {
     readonly portfolioContribution: typeof ptBRPortfolioContribution;
     readonly portfolioGoals: typeof ptBRPortfolioGoals;
     readonly portfolioAgenda: typeof ptBRPortfolioAgenda;
+    readonly portfolioTaxReport: typeof ptBRPortfolioTaxReport;
     readonly portfolioChanges: typeof ptBRPortfolioChanges;
     readonly portfolioReview: typeof ptBRPortfolioReview;
+    readonly portfolioEvolution: typeof ptBRPortfolioEvolution;
+    readonly netWorth: typeof ptBRNetWorth;
     readonly spendingRecurring: typeof ptBRSpendingRecurring;
     readonly onboarding: typeof ptBROnboarding;
     readonly spending: typeof ptBRSpending;
@@ -108,6 +121,8 @@ type LocaleResources = {
     readonly summaries: typeof ptBRSummaries;
     readonly admin: typeof ptBRAdmin;
     readonly assistant: typeof ptBRAssistant;
+    readonly study: typeof ptBRStudy;
+    readonly sustain: typeof ptBRSustain;
 };
 
 const resources: Record<SupportedLocale, LocaleResources> = {
@@ -129,8 +144,11 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioContribution: ptBRPortfolioContribution,
         portfolioGoals: ptBRPortfolioGoals,
         portfolioAgenda: ptBRPortfolioAgenda,
+        portfolioTaxReport: ptBRPortfolioTaxReport,
         portfolioChanges: ptBRPortfolioChanges,
         portfolioReview: ptBRPortfolioReview,
+        portfolioEvolution: ptBRPortfolioEvolution,
+        netWorth: ptBRNetWorth,
         spendingRecurring: ptBRSpendingRecurring,
         onboarding: ptBROnboarding,
         spending: ptBRSpending,
@@ -145,7 +163,9 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         billing: ptBRBilling,
         summaries: ptBRSummaries,
         admin: ptBRAdmin,
-        assistant: ptBRAssistant
+        assistant: ptBRAssistant,
+        study: ptBRStudy,
+        sustain: ptBRSustain
     },
     en: {
         common: enCommon,
@@ -165,8 +185,11 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioContribution: enPortfolioContribution,
         portfolioGoals: enPortfolioGoals,
         portfolioAgenda: enPortfolioAgenda,
+        portfolioTaxReport: enPortfolioTaxReport,
         portfolioChanges: enPortfolioChanges,
         portfolioReview: enPortfolioReview,
+        portfolioEvolution: enPortfolioEvolution,
+        netWorth: enNetWorth,
         spendingRecurring: enSpendingRecurring,
         onboarding: enOnboarding,
         spending: enSpending,
@@ -181,7 +204,9 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         billing: enBilling,
         summaries: enSummaries,
         admin: enAdmin,
-        assistant: enAssistant
+        assistant: enAssistant,
+        study: enStudy,
+        sustain: enSustain
     }
 };
 
@@ -212,8 +237,11 @@ void i18next.use(initReactI18next).init({
         'portfolioContribution',
         'portfolioGoals',
         'portfolioAgenda',
+        'portfolioTaxReport',
         'portfolioChanges',
         'portfolioReview',
+        'portfolioEvolution',
+        'netWorth',
         'spendingRecurring',
         'onboarding',
         'spending',
@@ -228,7 +256,9 @@ void i18next.use(initReactI18next).init({
         'billing',
         'summaries',
         'admin',
-        'assistant'
+        'assistant',
+        'study',
+        'sustain'
     ],
     defaultNS: 'common',
     interpolation: { escapeValue: false },

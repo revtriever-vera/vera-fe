@@ -177,13 +177,15 @@ describe('objetivos: navegação', () => {
         const labels: string[] = Array.from(tabs.querySelectorAll('a')).map((link: HTMLElement): string => link.textContent ?? '');
         expect(labels).toEqual([
             'Visão geral',
+            'Evolução',
             'Carteira-alvo',
             'Onde aportar',
             'Objetivos',
             'Meus ativos',
             'Agenda',
             'O que mudou',
-            'Raio-X do mês'
+            'Raio-X do mês',
+            'Imposto de Renda'
         ]);
     });
 

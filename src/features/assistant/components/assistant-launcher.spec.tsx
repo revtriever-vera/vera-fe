@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi, type MockInstance } from 'vitest';
+import { requestAssistantAttachment } from '@/shared/lib/assistant-attachment-request';
 import { assistantMessage, assistantUsage, conversationWith, emptyConversation } from '../../../../test/fixtures/assistant';
 import { server } from '../../../../test/msw/server';
 import { renderSummaries, type SummariesRenderOptions } from '../../../../test/render-summaries';
@@ -27,6 +28,22 @@ describe('AssistantLauncher', () => {
         expect(screen.getByText(/enviada a um modelo de linguagem, por um serviço da Vercel/)).toBeInTheDocument();
         expect(await screen.findByRole('button', { name: 'O que a Vera faz?' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Por onde eu começo?' })).toBeInTheDocument();
+    });
+
+    it('o pedido de anexo abre o painel com o seletor de arquivo aberto', async () => {
+        const click: MockInstance<() => void> = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation((): void => undefined);
+        renderSummaries(<AssistantLauncher />);
+        await screen.findByRole('button', { name: 'Perguntar à Vera' });
+        act((): void => {
+            requestAssistantAttachment();
+        });
+
+        expect(await screen.findByRole('heading', { name: 'Perguntar à Vera' })).toBeInTheDocument();
+        const input: HTMLElement = await screen.findByLabelText('Arquivo para importar');
+        await waitFor((): void => {
+            expect(click.mock.contexts).toContain(input);
+        });
+        click.mockRestore();
     });
 
     it('Esc fecha o painel e devolve o foco ao botão', async () => {

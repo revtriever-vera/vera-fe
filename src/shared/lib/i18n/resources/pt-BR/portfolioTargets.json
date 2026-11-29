@@ -1,6 +1,6 @@
 {
   "title": "Carteira-alvo",
-  "subtitle": "Quanto do patrimônio você quer em cada classe.",
+  "subtitle": "Quanto da carteira você quer em cada classe.",
   "targets": {
     "title": "Metas por classe",
     "description": "Ajuste os percentuais; a visão geral recalcula depois que você salvar.",
@@ -38,7 +38,7 @@
   },
   "classDetail": {
     "back": "Visão geral",
-    "subtitle": "{{value}} · {{share}} do patrimônio, meta de {{target}}. Defina quanto cada ativo deve pesar dentro da classe.",
+    "subtitle": "{{value}} · {{share}} da carteira, meta de {{target}}. Defina quanto cada ativo deve pesar dentro da classe.",
     "loading": "Carregando a classe",
     "loadError": "Não foi possível carregar a classe.",
     "retry": "Tentar de novo",

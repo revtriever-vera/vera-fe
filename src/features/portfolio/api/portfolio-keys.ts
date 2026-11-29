@@ -30,7 +30,9 @@ export const portfolioKeys: {
     classDetails: () => readonly ['portfolio', 'class-detail'];
     classDetail: (classId: string) => readonly ['portfolio', 'class-detail', string];
     classDetailOf: (classId: string, holder: string | undefined) => readonly ['portfolio', 'class-detail', string, string];
+    catalogSearches: () => readonly ['portfolio', 'catalog-search'];
     catalogSearch: (params: CatalogSearchParams) => readonly ['portfolio', 'catalog-search', CatalogSearchParams];
+    catalogAsset: (id: string) => readonly ['portfolio', 'catalog-asset', string];
     quotes: (ids: readonly string[]) => readonly ['portfolio', 'quotes', readonly string[]];
     exchangeRate: (currency: string) => readonly ['portfolio', 'exchange-rate', string];
     fixedIncomePreview: (input: FixedIncomePreviewInput) => readonly ['portfolio', 'fixed-income-preview', FixedIncomePreviewInput];
@@ -44,6 +46,9 @@ export const portfolioKeys: {
     fgcOf: (holder: string | undefined) => readonly ['portfolio', 'fgc', string];
     maturities: () => readonly ['portfolio', 'maturities'];
     realRates: () => readonly ['portfolio', 'real-rates'];
+    manualPrices: () => readonly ['portfolio', 'manual-prices'];
+    evolution: () => readonly ['portfolio', 'evolution'];
+    evolutionFrom: (from: string | undefined) => readonly ['portfolio', 'evolution', string];
 } = {
     all: ['portfolio'] as const,
     settings: (): readonly ['portfolio', 'settings'] => [...portfolioKeys.all, 'settings'] as const,
@@ -59,8 +64,10 @@ export const portfolioKeys: {
     classDetail: (classId: string): readonly ['portfolio', 'class-detail', string] => [...portfolioKeys.classDetails(), classId] as const,
     classDetailOf: (classId: string, holder: string | undefined): readonly ['portfolio', 'class-detail', string, string] =>
         [...portfolioKeys.classDetail(classId), holder ?? ANY_HOLDER] as const,
+    catalogSearches: (): readonly ['portfolio', 'catalog-search'] => [...portfolioKeys.all, 'catalog-search'] as const,
     catalogSearch: (params: CatalogSearchParams): readonly ['portfolio', 'catalog-search', CatalogSearchParams] =>
-        [...portfolioKeys.all, 'catalog-search', params] as const,
+        [...portfolioKeys.catalogSearches(), params] as const,
+    catalogAsset: (id: string): readonly ['portfolio', 'catalog-asset', string] => [...portfolioKeys.all, 'catalog-asset', id] as const,
     quotes: (ids: readonly string[]): readonly ['portfolio', 'quotes', readonly string[]] => [...portfolioKeys.all, 'quotes', ids] as const,
     exchangeRate: (currency: string): readonly ['portfolio', 'exchange-rate', string] =>
         [...portfolioKeys.all, 'exchange-rate', currency] as const,
@@ -79,5 +86,9 @@ export const portfolioKeys: {
     fgc: (): readonly ['portfolio', 'fgc'] => [...portfolioKeys.all, 'fgc'] as const,
     fgcOf: (holder: string | undefined): readonly ['portfolio', 'fgc', string] => [...portfolioKeys.fgc(), holder ?? ANY_HOLDER] as const,
     maturities: (): readonly ['portfolio', 'maturities'] => [...portfolioKeys.all, 'maturities'] as const,
-    realRates: (): readonly ['portfolio', 'real-rates'] => [...portfolioKeys.all, 'real-rates'] as const
+    realRates: (): readonly ['portfolio', 'real-rates'] => [...portfolioKeys.all, 'real-rates'] as const,
+    manualPrices: (): readonly ['portfolio', 'manual-prices'] => [...portfolioKeys.all, 'manual-prices'] as const,
+    evolution: (): readonly ['portfolio', 'evolution'] => [...portfolioKeys.all, 'evolution'] as const,
+    evolutionFrom: (from: string | undefined): readonly ['portfolio', 'evolution', string] =>
+        [...portfolioKeys.evolution(), from ?? 'all'] as const
 };

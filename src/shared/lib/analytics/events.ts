@@ -1,3 +1,5 @@
+import type { ExplainPoint } from '@/shared/lib/explain/explain-topic.types';
+
 export type AuthProviderName = 'google' | 'facebook';
 export type MemberRoleName = 'owner' | 'editor' | 'viewer';
 export type AssetTypeName = 'fixed_income' | 'tesouro' | 'acoes_br' | 'fii' | 'acoes_eua' | 'reits' | 'cripto' | 'fundos';
@@ -8,6 +10,7 @@ export type ExportFormatName = 'csv' | 'xlsx';
 export type AssetsTabName = 'list' | 'fixed-income' | 'concentration';
 export type MaturityDaysBucket = 'up_to_60' | 'up_to_90' | 'over_90';
 export type OverviewAlertKind = 'maturity' | 'fgc';
+export type LearnPoint = 'learn_focus' | 'learn_suggestion' | 'learn_library';
 export type PaidFeatureName = 'ai' | 'whatsapp' | 'calendar' | 'portfolio_changes';
 export type PremiumGateStateName = 'premium_required' | 'paused' | 'disabled';
 export type BillingBannerKindName = 'past_due' | 'paused' | 'trial_ending' | 'warning';
@@ -67,6 +70,8 @@ export interface AnalyticsEventMap {
     holder_set: { kind: 'all' | 'person'; source: 'add' | 'edit' | 'inline' };
     maturity_reallocate_clicked: { daysBucket: MaturityDaysBucket };
     overview_alert_clicked: { kind: OverviewAlertKind };
+    study_explain_opened: { point: ExplainPoint; materialId: string };
+    study_source_opened: { point: ExplainPoint | LearnPoint; materialId: string };
     spending_credentials_saved: undefined;
     spending_credentials_removed: undefined;
     spending_items_added: { connected: number; failed: number };

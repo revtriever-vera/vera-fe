@@ -11,6 +11,7 @@ export type ConversationPayload = NonNullable<ConversationMessage['payload']>;
 export type ConversationChip = NonNullable<ConversationPayload['chips']>[number];
 export type ConversationCard = NonNullable<ConversationPayload['card']>;
 export type ConversationCardType = ConversationCard['type'];
+export type EvolutionPreviewCard = Extract<ConversationCard, { type: 'evolutionPreview' }>;
 export type ConversationModules = OnboardingConversation['modules'];
 export type ConversationPending = OnboardingConversation['pending'][number];
 export type ConversationAction = paths['/onboarding/conversation/actions']['post']['requestBody']['content']['application/json'];

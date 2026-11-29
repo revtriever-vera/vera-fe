@@ -4,7 +4,6 @@ import { apiClient, unwrap, unwrapEmpty } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import type { InboxConfirmBody, InboxConfirmResult, InboxItem } from '../types';
 import { inboxKeys } from './inbox-keys';
-import { idPathOptions } from './inbox-path-params';
 
 export interface ConfirmInboxItemInput {
     readonly id: string;
@@ -33,14 +32,14 @@ function useInboxItemMutation<Input, Output>(
 
 export function useReadInboxItem(): UseMutationResult<InboxItem, ApiError, string> {
     return useInboxItemMutation(async (id: string): Promise<InboxItem> =>
-        unwrap(await apiClient.POST('/spending/inbox/items/{id}/read', idPathOptions(id)))
+        unwrap(await apiClient.POST('/spending/inbox/items/{id}/read', { params: { path: { id } } }))
     );
 }
 
 export function useAcceptInboxSender(): UseMutationResult<InboxItem, ApiError, string> {
     return useInboxItemMutation(
         async (id: string): Promise<InboxItem> =>
-            unwrap(await apiClient.POST('/spending/inbox/items/{id}/accept-sender', idPathOptions(id))),
+            unwrap(await apiClient.POST('/spending/inbox/items/{id}/accept-sender', { params: { path: { id } } })),
         async (queryClient: QueryClient): Promise<void> => {
             await queryClient.invalidateQueries({ queryKey: inboxKeys.senders() });
         }
@@ -49,14 +48,14 @@ export function useAcceptInboxSender(): UseMutationResult<InboxItem, ApiError, s
 
 export function useDiscardInboxItem(): UseMutationResult<void, ApiError, string> {
     return useInboxItemMutation(async (id: string): Promise<void> => {
-        unwrapEmpty(await apiClient.DELETE('/spending/inbox/items/{id}', idPathOptions(id)));
+        unwrapEmpty(await apiClient.DELETE('/spending/inbox/items/{id}', { params: { path: { id } } }));
     });
 }
 
 export function useConfirmInboxItem(): UseMutationResult<InboxConfirmResult, ApiError, ConfirmInboxItemInput> {
     return useInboxItemMutation(
         async ({ id, body }: ConfirmInboxItemInput): Promise<InboxConfirmResult> =>
-            unwrap(await apiClient.POST('/spending/inbox/items/{id}/confirm', idPathOptions(id, body))),
+            unwrap(await apiClient.POST('/spending/inbox/items/{id}/confirm', { params: { path: { id } }, body })),
         invalidateSpending
     );
 }

@@ -75,6 +75,11 @@
     --color-class-10-soft: color-mix(in srgb, var(--color-class-10) 15%, var(--color-surface));
     --color-class-11-soft: color-mix(in srgb, var(--color-class-11) 15%, var(--color-surface));
     --color-class-12-soft: color-mix(in srgb, var(--color-class-12) 15%, var(--color-surface));
+    --color-chart-line: var(--color-accent);
+    --color-chart-grid: var(--color-border);
+    --color-chart-contribution: #00799e;
+    --color-chart-appreciation: #8f7a00;
+    --color-chart-unclassified: #9a8591;
 }
 
 @layer base {

@@ -31,6 +31,11 @@ describe('portfolioKeys', () => {
         expect(portfolioKeys.position('p-1')).toEqual(['portfolio', 'position', 'p-1']);
     });
 
+    it('o ativo do catálogo carrega o id e a busca fica sob o prefixo da família', () => {
+        expect(portfolioKeys.catalogAsset('a-1')).toEqual(['portfolio', 'catalog-asset', 'a-1']);
+        expect(portfolioKeys.catalogSearch({ group: 'cripto', q: 'x' }).slice(0, 2)).toEqual(portfolioKeys.catalogSearches());
+    });
+
     it('as chaves de detalhe e de aporte ficam sob o prefixo geral da família', () => {
         expect(portfolioKeys.classDetail('c-1').slice(0, 2)).toEqual(portfolioKeys.classDetails());
         expect(portfolioKeys.contribution(1).slice(0, 2)).toEqual(portfolioKeys.contributions());
@@ -42,5 +47,11 @@ describe('portfolioKeys', () => {
         expect(portfolioKeys.classDetailOf('c-1', 'u-1')).toEqual(['portfolio', 'class-detail', 'c-1', 'u-1']);
         expect(portfolioKeys.holdingsOf('u-1').slice(0, 2)).toEqual(portfolioKeys.holdings());
         expect(portfolioKeys.classDetailOf('c-1', 'u-1').slice(0, 3)).toEqual(portfolioKeys.classDetail('c-1'));
+    });
+
+    it('a evolução carrega o mês de início, sob o prefixo da família', () => {
+        expect(portfolioKeys.evolutionFrom(undefined)).toEqual(['portfolio', 'evolution', 'all']);
+        expect(portfolioKeys.evolutionFrom('2026-06')).toEqual(['portfolio', 'evolution', '2026-06']);
+        expect(portfolioKeys.evolutionFrom('2026-06').slice(0, 2)).toEqual(portfolioKeys.evolution());
     });
 });

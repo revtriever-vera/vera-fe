@@ -11,11 +11,15 @@ import { monthlyReviewHandlers } from './handlers/monthly-review.handlers';
 import { goalsHandlers } from './handlers/goals.handlers';
 import { integrationsHandlers } from './handlers/integrations.handlers';
 import { membersHandlers } from './handlers/members.handlers';
+import { netWorthHandlers } from './handlers/net-worth.handlers';
 import { noticesHandlers } from './handlers/notices.handlers';
 import { onboardingHandlers } from './handlers/onboarding.handlers';
 import { portfolioHandlers } from './handlers/portfolio.handlers';
 import { spendingHandlers } from './handlers/spending.handlers';
+import { studyHandlers } from './handlers/study.handlers';
 import { summariesHandlers } from './handlers/summaries.handlers';
+import { taxReportHandlers } from './handlers/tax-report.handlers';
+import { sustainHandlers } from './handlers/sustain.handlers';
 import { whatsappHandlers } from './handlers/whatsapp.handlers';
 
 export const handlers: RequestHandler[] = [
@@ -32,10 +36,14 @@ export const handlers: RequestHandler[] = [
     ...onboardingHandlers(),
     ...portfolioHandlers(),
     ...agendaHandlers(),
+    ...taxReportHandlers(),
     ...changesHandlers(),
     ...monthlyReviewHandlers(),
     ...goalsHandlers(),
+    ...netWorthHandlers(),
     ...spendingHandlers(),
+    ...sustainHandlers(),
     ...whatsappHandlers,
-    ...calendarHandlers
+    ...calendarHandlers,
+    ...studyHandlers
 ];

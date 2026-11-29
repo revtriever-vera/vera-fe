@@ -53,14 +53,16 @@ interface SummaryContentProps {
     readonly onMonthChange: (month: string) => void;
     readonly onChangeIncome: () => void;
     readonly renderSummary?: (month: string) => ReactNode;
+    readonly topSlot?: ReactNode;
 }
 
-function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary }: SummaryContentProps): ReactElement {
+function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary, topSlot }: SummaryContentProps): ReactElement {
     if (!summary.hasData) {
         return <SpendingEmptyState />;
     }
     return (
         <div className="flex flex-col gap-4">
+            {topSlot}
             <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
             <UncategorizedSpotlight summary={summary} />
             <SummaryKpis summary={summary} onChangeIncome={onChangeIncome} />
@@ -74,9 +76,10 @@ function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary 
 
 export interface SummaryPageProps {
     readonly renderSummary?: (month: string) => ReactNode;
+    readonly topSlot?: ReactNode;
 }
 
-export function SummaryPage({ renderSummary }: SummaryPageProps): ReactElement {
+export function SummaryPage({ renderSummary, topSlot }: SummaryPageProps): ReactElement {
     const search: { month?: string } = useSearch({ from: '/_auth/_app/spending/' });
     const navigate: UseNavigateResult<string> = useNavigate();
     const summary: UseQueryResult<MonthlySummary> = useSummary(search.month);
@@ -95,6 +98,7 @@ export function SummaryPage({ renderSummary }: SummaryPageProps): ReactElement {
                     onMonthChange={goToMonth}
                     onChangeIncome={openIncome}
                     renderSummary={renderSummary}
+                    topSlot={topSlot}
                 />
             )}
             {summary.data === undefined && summary.error === null ? <SummaryLoading /> : null}
