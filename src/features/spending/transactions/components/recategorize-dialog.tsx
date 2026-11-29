@@ -17,7 +17,7 @@ export interface RecategorizeDialogProps {
 export function RecategorizeDialog({ transaction, onClose }: RecategorizeDialogProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingTransactions', undefined> = useTranslation('spendingTransactions');
     const incoming: boolean = transaction.amountMinor > 0;
-    const form: RecategorizeForm = useRecategorizeForm({ transaction, initialAlways: false, onDone: onClose });
+    const form: RecategorizeForm = useRecategorizeForm({ transaction, initialAlways: true, onDone: onClose });
     const changed: boolean = form.categoryId !== null && form.categoryId !== transaction.categoryId;
     return (
         <Modal
@@ -49,6 +49,7 @@ export function RecategorizeDialog({ transaction, onClose }: RecategorizeDialogP
                 />
                 <FormProblemNote problem={form.problem} incoming={incoming} />
                 <AlwaysCheckbox checked={form.always} target={form.target.label} onChange={form.setAlways} />
+                {form.always ? null : <p className="text-xs text-content-muted">{t('dialog.onlyThis')}</p>}
             </div>
         </Modal>
     );

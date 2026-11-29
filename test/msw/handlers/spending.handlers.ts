@@ -4,6 +4,7 @@ import { emptyRecurring, recurringSeries } from '../../fixtures/recurring';
 import {
     CURRENT_MONTH,
     accountView,
+    categorizeGroupResult,
     categoryView,
     defaultCategories,
     emptyAccounts,
@@ -17,6 +18,7 @@ import {
     ruleView,
     spendingSettings,
     transactionView,
+    uncategorizedGroups,
     validCredentials,
     emptyTransactions
 } from '../../fixtures/spending';
@@ -59,6 +61,8 @@ function ruleHandlers(): RequestHandler[] {
 function transactionHandlers(): RequestHandler[] {
     return [
         http.get('*/spending/transactions/uncategorized-count', () => HttpResponse.json({ count: 0 })),
+        http.get('*/spending/transactions/uncategorized-groups', () => HttpResponse.json(uncategorizedGroups())),
+        http.post('*/spending/transactions/uncategorized-groups/categorize', () => HttpResponse.json(categorizeGroupResult())),
         http.get('*/spending/transactions', () => HttpResponse.json(emptyTransactions())),
         http.patch('*/spending/transactions/:id', () =>
             HttpResponse.json({ transaction: transactionView(), rule: null, recategorized: 0 })

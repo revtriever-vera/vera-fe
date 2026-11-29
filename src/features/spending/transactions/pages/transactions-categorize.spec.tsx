@@ -153,7 +153,7 @@ describe('correção na própria linha', () => {
 });
 
 describe('troca numa linha categorizada', () => {
-    it('abre o modal com "sempre" desmarcado e envia a nova categoria', async () => {
+    it('abre o modal com "sempre" marcado e cria a regra', async () => {
         const api: TransactionsApi = mockTransactionsApi();
         const user: UserEvent = userEvent.setup();
         renderRouterAt(PATH, { signedIn: true });
@@ -161,12 +161,12 @@ describe('troca numa linha categorizada', () => {
 
         await user.click(screen.getByRole('button', { name: 'Mercado: trocar a categoria de SUPERMERCADO BOM PRECO' }));
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Trocar categoria' });
-        expect(within(dialog).getByRole('checkbox', { name: 'sempre para SUPERMERCADO BOM PRECO' })).not.toBeChecked();
+        expect(within(dialog).getByRole('checkbox', { name: 'sempre para SUPERMERCADO BOM PRECO' })).toBeChecked();
+        expect(within(dialog).queryByText('Só esta transação')).toBeNull();
         expect(within(dialog).queryByRole('button', { name: 'Voltar ao automático' })).toBeNull();
         expect(within(dialog).getByRole('button', { name: 'Salvar' })).toBeDisabled();
         await user.click(within(dialog).getByRole('button', { name: /Nova categoria/ }));
         await user.click(await screen.findByRole('option', { name: /Lazer/ }));
-        await user.click(within(dialog).getByRole('checkbox'));
         await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
 
         expect(await screen.findByText(/Regra criada para SUPERMERCADO BOM PRECO/)).toBeInTheDocument();
@@ -174,6 +174,26 @@ describe('troca numa linha categorizada', () => {
         await waitFor(() => {
             expect(screen.queryByRole('dialog')).toBeNull();
         });
+    });
+
+    it('desmarcado, muda só esta transação e manda rule null', async () => {
+        const api: TransactionsApi = mockTransactionsApi();
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt(PATH, { signedIn: true });
+        await loaded();
+
+        await user.click(screen.getByRole('button', { name: 'Mercado: trocar a categoria de SUPERMERCADO BOM PRECO' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Trocar categoria' });
+        await user.click(within(dialog).getByRole('button', { name: /Nova categoria/ }));
+        await user.click(await screen.findByRole('option', { name: /Lazer/ }));
+        await user.click(within(dialog).getByRole('checkbox'));
+        expect(within(dialog).getByText('Só esta transação')).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+
+        await waitFor(() => {
+            expect(api.patches).toHaveLength(1);
+        });
+        expect(api.patches[0]?.body).toEqual({ categoryId: 'cat-leisure', rule: null });
     });
 
     it('"Voltar ao automático" só existe numa linha corrigida por você e manda categoryId null', async () => {

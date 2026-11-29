@@ -59,7 +59,7 @@ describe('useUpdateSpendingSettings', () => {
 });
 
 describe('invalidateSpending', () => {
-    it('invalida transações, contador, resumo, cortes, contas e importações', async () => {
+    it('invalida transações, contador, grupos sem categoria, resumo, cortes, contas e importações', async () => {
         const { client }: QueryWrapper = createQueryWrapper();
         const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
 
@@ -68,6 +68,7 @@ describe('invalidateSpending', () => {
         expect(invalidatedKeys(invalidate)).toEqual([
             spendingKeys.transactionLists(),
             spendingKeys.uncategorizedCount(),
+            spendingKeys.uncategorizedGroupLists(),
             spendingKeys.summaries(),
             spendingKeys.cutsList(),
             spendingKeys.accounts(),

@@ -164,5 +164,39 @@
   "institution": {
     "logoAlt": "Logo de {{name}}",
     "unknown": "banco"
+  },
+  "uncategorized": {
+    "spotlightTitle_one": "{{count}} transação sem categoria · {{amount}}",
+    "spotlightTitle_other": "{{count}} transações sem categoria · {{amount}}",
+    "spotlightHint": "Uma escolha vale para todas as transações iguais.",
+    "categorizeNow": "Categorizar agora",
+    "allDone": "Tudo categorizado neste mês",
+    "review": {
+      "title": "Categorizar por grupo",
+      "remaining_one": "Falta {{count}} transação",
+      "remaining_other": "Faltam {{count}} transações",
+      "groupMeta_one": "{{count}} transação · {{amount}}",
+      "groupMeta_other": "{{count}} transações · {{amount}}",
+      "examples": "Exemplos de {{label}}",
+      "pick": "Escolher categoria…",
+      "pickLabel": "Categoria de {{label}}",
+      "hint": "Vale para todas e para as próximas iguais.",
+      "skip": "Pular",
+      "close": "Fechar",
+      "applying": "Aplicando…",
+      "applied_one": "{{label}}: {{count}} transação categorizada.",
+      "applied_other": "{{label}}: {{count}} transações categorizadas.",
+      "undo": "Desfazer",
+      "undone": "Desfeito. {{label}} voltou para sem categoria.",
+      "skippedTitle_one": "Você pulou {{count}} grupo.",
+      "skippedTitle_other": "Você pulou {{count}} grupos.",
+      "reviewSkipped": "Rever os pulados",
+      "doneTitle": "Tudo categorizado neste mês",
+      "doneDetail": "As próximas transações iguais já chegam na categoria certa.",
+      "seeSummary": "Ver o resumo",
+      "loading": "Carregando os grupos",
+      "loadError": "Não foi possível carregar os grupos.",
+      "retry": "Tentar de novo"
+    }
   }
 }

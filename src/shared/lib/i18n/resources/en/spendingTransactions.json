@@ -86,7 +86,8 @@
     "pickLabel": "New category",
     "save": "Save",
     "cancel": "Cancel",
-    "revert": "Back to automatic"
+    "revert": "Back to automatic",
+    "onlyThis": "Only this transaction"
   },
   "toast": {
     "applied": "Category applied",
