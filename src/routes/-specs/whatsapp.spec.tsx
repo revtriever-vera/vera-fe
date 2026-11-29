@@ -7,6 +7,7 @@ import type { IssuedCode, LinkView } from '@/features/whatsapp/types';
 import * as analytics from '@/shared/lib/analytics';
 import { problem } from '../../../test/fixtures/auth';
 import { billingMe, billingUsage, freeBilling, selfHostedBilling } from '../../../test/fixtures/billing';
+import { activeConnection } from '../../../test/fixtures/calendar';
 import { activeLink, issuedCode, linkView, pendingLink, reminderItem, remindersView, WA_LINK } from '../../../test/fixtures/whatsapp';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
@@ -296,4 +297,52 @@ describe('aba WhatsApp: vinculado', () => {
         expect(await screen.findByText('Vincular seu WhatsApp')).toBeInTheDocument();
         expect(mock.unlinked).toBe(1);
     });
+});
+
+describe('aba WhatsApp: áudio', () => {
+    it('com o áudio ligado e a agenda conectada convida a falar, com o gasto e a reunião', async () => {
+        mockWhatsApp(activeLink({ audioEnabled: true }));
+        server.use(http.get('*/calendar/connection', (): Response => HttpResponse.json(activeConnection())));
+        await openTab();
+
+        expect(await screen.findByText('Pode mandar áudio: a Vera ouve e responde como se você tivesse escrito.')).toBeInTheDocument();
+        expect(screen.getByText('Gastei 80 reais no mercado')).toBeInTheDocument();
+        expect(await screen.findByText('Marca reunião com o contador sexta às 15h')).toBeInTheDocument();
+        expect(screen.queryByText('Me lembra de aportar todo dia 5')).not.toBeInTheDocument();
+    });
+
+    it('com o áudio ligado e sem a agenda mostra o lembrete no lugar da reunião', async () => {
+        mockWhatsApp(activeLink({ audioEnabled: true }));
+        await openTab();
+
+        expect(await screen.findByText('Gastei 80 reais no mercado')).toBeInTheDocument();
+        expect(screen.getByText('Me lembra de aportar todo dia 5')).toBeInTheDocument();
+        expect(screen.queryByText('Marca reunião com o contador sexta às 15h')).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['sem o campo, como a API de produção de hoje', activeLink()],
+        ['com o campo desligado', activeLink({ audioEnabled: false })]
+    ] as const)('%s a aba fica igual', async (_name: string, link: LinkView) => {
+        mockWhatsApp(link);
+        await openTab();
+
+        expect(await screen.findByText('Quais minhas reuniões?')).toBeInTheDocument();
+        expect(screen.getByText('Marca reunião com o contador sexta às 15h')).toBeInTheDocument();
+        expect(screen.getByText('Me lembra de aportar todo dia 5')).toBeInTheDocument();
+        expect(screen.queryByText(/Pode mandar áudio/)).not.toBeInTheDocument();
+        expect(screen.queryByText('Gastei 80 reais no mercado')).not.toBeInTheDocument();
+    });
+
+    it('o aviso de vínculo concluído repete a dica do áudio', async () => {
+        const user: UserEvent = userEvent.setup();
+        const mock: Mock = mockWhatsApp(linkView({ audioEnabled: true }));
+        await openTab();
+        await user.click(await screen.findByRole('button', { name: 'Gerar código' }));
+        await screen.findByText('Falta só a mensagem');
+        mock.link = activeLink({ audioEnabled: true });
+
+        expect(await screen.findByText('WhatsApp vinculado', undefined, { timeout: 8000 })).toBeInTheDocument();
+        expect(screen.getByText('Pode mandar áudio também.')).toBeInTheDocument();
+    }, 15_000);
 });

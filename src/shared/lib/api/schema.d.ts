@@ -31137,6 +31137,8 @@ export interface operations {
                         lastUnlinkReason: "stale" | "premium_ended" | "member_removed" | "opt_out" | "user_chat" | "user_app" | "account_deleted" | null;
                         /** @description The account still has to allow sending aggregated figures to a language model */
                         consentRequired: boolean;
+                        /** @description Voice notes sent to Vera are transcribed and answered like text on this installation */
+                        audioEnabled: boolean;
                     };
                 };
             };

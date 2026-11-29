@@ -54,7 +54,9 @@
   "examples": {
     "title": "O que você pode mandar",
     "open": "Abrir no WhatsApp",
+    "audio": "Pode mandar áudio: a Vera ouve e responde como se você tivesse escrito.",
     "items": {
+      "expense": "Gastei 80 reais no mercado",
       "delivery": "Quanto gastei com delivery?",
       "portfolio": "Como está minha carteira?",
       "meeting": "Marca reunião com o contador sexta às 15h",
@@ -75,6 +77,7 @@
   },
   "toasts": {
     "linked": "WhatsApp vinculado",
+    "linkedAudio": "Pode mandar áudio também.",
     "unlinked": "WhatsApp desvinculado",
     "reminderDeleted": "Lembrete apagado"
   },
