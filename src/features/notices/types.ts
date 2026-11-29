@@ -14,3 +14,6 @@ export type UpdateNoticeChannelBody = NonNullable<
 >['content']['application/json'];
 export type NoticePause = ApiPaths['/notifications/pause']['post']['responses']['200']['content']['application/json'];
 export type UnsubscribeResult = ApiPaths['/notifications/unsubscribe/{token}']['post']['responses']['200']['content']['application/json'];
+export type NoticeFeed = ApiPaths['/notifications/feed']['get']['responses']['200']['content']['application/json'];
+export type NoticeFeedItem = NoticeFeed['items'][number];
+export type NoticeFeedSeen = ApiPaths['/notifications/feed/seen']['post']['responses']['200']['content']['application/json'];

@@ -53,6 +53,15 @@
     "freeHint": "On Premium, Vera sends notices on WhatsApp.",
     "seePremium": "See Premium"
   },
+  "feed": {
+    "label": "Notices from Vera",
+    "seeAll": "See all ({{count}})",
+    "markSeen": "Mark as seen",
+    "marked": "Notices marked as seen.",
+    "listTitle": "Notices from the last 30 days",
+    "dateUnseen": "{{date}} · not seen",
+    "settings": "Set up notices"
+  },
   "types": {
     "goal_behind": {
       "title": "Goal behind",

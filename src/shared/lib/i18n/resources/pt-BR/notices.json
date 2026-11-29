@@ -53,6 +53,15 @@
     "freeHint": "No Premium, a Vera avisa pelo WhatsApp.",
     "seePremium": "Ver o Premium"
   },
+  "feed": {
+    "label": "Avisos da Vera",
+    "seeAll": "Ver todos ({{count}})",
+    "markSeen": "Marcar como vistos",
+    "marked": "Avisos marcados como vistos.",
+    "listTitle": "Avisos dos últimos 30 dias",
+    "dateUnseen": "{{date}} · não visto",
+    "settings": "Configurar os avisos"
+  },
   "types": {
     "goal_behind": {
       "title": "Objetivo atrasado",
