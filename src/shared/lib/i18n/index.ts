@@ -32,8 +32,6 @@ import ptBRPortfolioContribution from './resources/pt-BR/portfolioContribution.j
 import enPortfolioContribution from './resources/en/portfolioContribution.json';
 import ptBRPortfolioGoals from './resources/pt-BR/portfolioGoals.json';
 import enPortfolioGoals from './resources/en/portfolioGoals.json';
-import ptBRPortfolioTaxReport from './resources/pt-BR/portfolioTaxReport.json';
-import enPortfolioTaxReport from './resources/en/portfolioTaxReport.json';
 import ptBRPortfolioReview from './resources/pt-BR/portfolioReview.json';
 import enPortfolioReview from './resources/en/portfolioReview.json';
 import ptBRPortfolioEvolution from './resources/pt-BR/portfolioEvolution.json';
@@ -96,7 +94,6 @@ type LocaleResources = {
     readonly portfolioTargets: typeof ptBRPortfolioTargets;
     readonly portfolioContribution: typeof ptBRPortfolioContribution;
     readonly portfolioGoals: typeof ptBRPortfolioGoals;
-    readonly portfolioTaxReport: typeof ptBRPortfolioTaxReport;
     readonly portfolioReview: typeof ptBRPortfolioReview;
     readonly portfolioEvolution: typeof ptBRPortfolioEvolution;
     readonly netWorth: typeof ptBRNetWorth;
@@ -137,7 +134,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioTargets: ptBRPortfolioTargets,
         portfolioContribution: ptBRPortfolioContribution,
         portfolioGoals: ptBRPortfolioGoals,
-        portfolioTaxReport: ptBRPortfolioTaxReport,
         portfolioReview: ptBRPortfolioReview,
         portfolioEvolution: ptBRPortfolioEvolution,
         netWorth: ptBRNetWorth,
@@ -176,7 +172,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioTargets: enPortfolioTargets,
         portfolioContribution: enPortfolioContribution,
         portfolioGoals: enPortfolioGoals,
-        portfolioTaxReport: enPortfolioTaxReport,
         portfolioReview: enPortfolioReview,
         portfolioEvolution: enPortfolioEvolution,
         netWorth: enNetWorth,
@@ -226,7 +221,6 @@ void i18next.use(initReactI18next).init({
         'portfolioTargets',
         'portfolioContribution',
         'portfolioGoals',
-        'portfolioTaxReport',
         'portfolioReview',
         'portfolioEvolution',
         'netWorth',

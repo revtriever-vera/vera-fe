@@ -56,13 +56,7 @@ describe('APP_NAV_AREAS', () => {
     });
 
     it('Patrimônio reúne o patrimônio e as telas da carteira, sem Visão geral e Evolução, que viraram a própria tela Patrimônio, e com Carteira-alvo e Onde aportar numa só, Aportar', () => {
-        expect(paths('net-worth')).toEqual([
-            '/net-worth',
-            '/portfolio/contribution',
-            '/portfolio/goals',
-            '/portfolio/assets',
-            '/portfolio/tax-report'
-        ]);
+        expect(paths('net-worth')).toEqual(['/net-worth', '/portfolio/contribution', '/portfolio/goals', '/portfolio/assets']);
     });
 
     it('Gastos tem as cinco subpáginas, sem Regras (dentro de Transações) e sem Conexões', () => {
@@ -85,7 +79,7 @@ describe('APP_NAV_AREAS', () => {
         const carrying: readonly string[] = navAreaItems(APP_NAV_AREAS)
             .filter((item: NavItem): boolean => item.carrySearch?.includes('holder') === true)
             .map((item: NavItem): string => item.to);
-        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets', '/portfolio/tax-report']);
+        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets']);
     });
 
     it('has unique ids and paths', () => {

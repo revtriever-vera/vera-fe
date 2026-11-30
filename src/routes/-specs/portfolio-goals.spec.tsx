@@ -179,7 +179,7 @@ describe('objetivos: navegação', () => {
             .getAllByRole('link')
             .map((link: HTMLElement): string => link.textContent ?? '');
         expect(within(flyout).getByRole('link', { name: 'Objetivos' })).toHaveAttribute('aria-current', 'page');
-        expect(labels).toEqual(['Visão geral', 'Aportar', 'Objetivos', 'Meus ativos', 'Imposto de Renda']);
+        expect(labels).toEqual(['Visão geral', 'Aportar', 'Objetivos', 'Meus ativos']);
     });
 
     it('degrada um parâmetro create inválido sem lançar', async () => {

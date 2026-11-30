@@ -1,6 +1,6 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import { BookOpen, Flag, Landmark, List, Mail, Receipt, Repeat, Scale, Scissors, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { BookOpen, Flag, List, Mail, Receipt, Repeat, Scale, Scissors, Wallet, Zap, type LucideIcon } from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
@@ -60,8 +60,7 @@ const NET_WORTH_ITEMS: readonly NavItem[] = [
         alsoAt: ['/portfolio/targets', '/portfolio/classes/*']
     },
     portfolioItem('portfolio-goals', '/portfolio/goals', 'navPortfolioGoals', Flag, true),
-    portfolioItem('portfolio-assets', '/portfolio/assets', 'navPortfolioAssets', Wallet, true),
-    portfolioItem('portfolio-tax-report', '/portfolio/tax-report', 'navPortfolioTaxReport', Landmark, true)
+    portfolioItem('portfolio-assets', '/portfolio/assets', 'navPortfolioAssets', Wallet, true)
 ];
 
 const SPENDING_ITEMS: readonly NavItem[] = [
