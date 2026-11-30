@@ -16,6 +16,7 @@ import { inboxErrorMessage, isReceivingUnavailable } from '../lib/inbox-error-me
 import type { InboxAddress } from '../types';
 import { RoleNote } from './role-note';
 import { RotateAddressDialog } from './rotate-address-dialog';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function ReceivingSwitch({ address }: { readonly address: InboxAddress }): ReactElement {
     const { t }: UseTranslationResponse<'spendingInbox', undefined> = useTranslation('spendingInbox');
@@ -117,10 +118,13 @@ export function AddressCard(): ReactElement {
     const titleId: string = useId();
     return (
         <Card className="flex flex-col gap-3" role="region" aria-labelledby={titleId}>
-            <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
-                <Mail className="size-4 text-content-muted" aria-hidden="true" />
-                {t('address.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
+                    <Mail className="size-4 text-content-muted" aria-hidden="true" />
+                    {t('address.title')}
+                </h2>
+                <InfoHint title={t('address.title')} text={t('address.info')} />
+            </div>
             <p className="text-sm text-content-muted">{t('address.description')}</p>
             {canEdit ? <EditorAddress /> : <RoleNote text={t('address.viewerNote')} />}
         </Card>

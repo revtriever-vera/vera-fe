@@ -17,13 +17,19 @@ export function RecurringKpis({ totals }: { readonly totals: RecurringTotals }):
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <KpiTile
                     label={t('kpis.monthly')}
+                    info={t('kpis.monthlyInfo')}
                     value={money(totals.monthlyMinor)}
                     support={t('kpis.monthlySupport')}
                     icon={CalendarClock}
                 />
-                <KpiTile label={t('kpis.yearly')} value={money(totals.yearlyMinor)} icon={CalendarRange} />
-                <KpiTile label={t('kpis.subscriptions')} value={money(totals.byKind.subscription)} icon={Repeat} />
-                <KpiTile label={t('kpis.bills')} value={money(totals.byKind.bill)} icon={Receipt} />
+                <KpiTile label={t('kpis.yearly')} info={t('kpis.yearlyInfo')} value={money(totals.yearlyMinor)} icon={CalendarRange} />
+                <KpiTile
+                    label={t('kpis.subscriptions')}
+                    info={t('kpis.subscriptionsInfo')}
+                    value={money(totals.byKind.subscription)}
+                    icon={Repeat}
+                />
+                <KpiTile label={t('kpis.bills')} info={t('kpis.billsInfo')} value={money(totals.byKind.bill)} icon={Receipt} />
             </div>
             {suggestions.count > 0 ? (
                 <p className="text-sm text-content-muted">

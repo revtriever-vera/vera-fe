@@ -11,6 +11,7 @@ import { useInboxItems } from '../api/use-inbox-items.query';
 import type { InboxItem, InboxItemList as InboxItemListData } from '../types';
 import { InboxItemCard } from './inbox-item-card';
 import { RoleNote } from './role-note';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function ListFailure({ onRetry }: { readonly onRetry: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'spendingInbox', undefined> = useTranslation('spendingInbox');
@@ -65,9 +66,12 @@ export function InboxItemSection(): ReactElement {
     const titleId: string = useId();
     return (
         <section aria-labelledby={titleId} className="flex flex-col gap-3">
-            <h2 id={titleId} className="text-base font-semibold text-content">
-                {t('list.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={titleId} className="text-base font-semibold text-content">
+                    {t('list.title')}
+                </h2>
+                <InfoHint title={t('list.title')} text={t('list.info')} />
+            </div>
             {canEdit ? null : <RoleNote text={t('list.viewerNote')} />}
             <ListState canEdit={canEdit} />
         </section>

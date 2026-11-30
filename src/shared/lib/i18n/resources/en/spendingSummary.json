@@ -9,9 +9,13 @@
   "kpis": {
     "label": "Month indicators",
     "income": "Income",
+    "incomeInfo": "How much came in this month, from your incoming transactions or from a fixed amount you set. It is the base for the other figures on this screen.",
     "expenses": "Spending",
+    "expensesInfo": "Total that went out this month. Transfers between your accounts, card bill payments and investments do not count as spending.",
     "saved": "Saved",
+    "savedInfo": "What was left of your income after spending, and its share of income. It turns negative when you spend more than you earn.",
     "goal": "Goal",
+    "goalInfo": "How much you want to save this month: your savings goal percentage applied to your income. Change the goal in Where to cut.",
     "incomeFromTransactions": "from transactions",
     "incomeDeclared": "fixed amount",
     "incomeChange": "change",
@@ -19,6 +23,7 @@
   },
   "bars": {
     "title": "Where the money went",
+    "info": "Shows how much you spent in each category this month against your average. Use it to spot what went up and what you can adjust.",
     "hint": "The dark mark is your average over the last {{months}} months. Click \"fixed\" or \"flexible\" to change the type; only flexible categories count toward the cut suggestion.",
     "delta": "{{delta}} vs average",
     "new": "new",

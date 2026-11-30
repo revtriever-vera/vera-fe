@@ -15,6 +15,7 @@ import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { CutsResponse, SpendingSettings, UpdateSpendingSettings } from '../../types';
 import { formatWhole } from '../lib/format-reais';
 import type { GoalDraftControls } from '../lib/goal-draft';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ObjectivesCardProps {
     readonly cuts: CutsResponse;
@@ -101,9 +102,12 @@ export function ObjectivesCard({ cuts, draft }: ObjectivesCardProps): ReactEleme
     return (
         <section aria-labelledby="objectives-card-title" className="surface-card flex flex-col gap-3 p-5">
             <div className="flex flex-col gap-1">
-                <h2 id="objectives-card-title" className="text-lg font-bold">
-                    {t('objectives.title', { amount: needed })}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id="objectives-card-title" className="text-lg font-bold">
+                        {t('objectives.title', { amount: needed })}
+                    </h2>
+                    <InfoHint title={t('objectives.title', { amount: needed })} text={t('objectives.info')} />
+                </div>
                 <p className="text-sm text-content-muted">
                     {cuts.status === 'no_income'
                         ? t('objectives.noIncome')

@@ -38,12 +38,18 @@ export function SummaryKpis({ summary, onChangeIncome }: SummaryKpisProps): Reac
         <section aria-label={t('kpis.label')} className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4">
             <KpiTile
                 label={t('kpis.income')}
+                info={t('kpis.incomeInfo')}
                 value={money(summary.income.minor)}
                 support={<IncomeSupport mode={summary.income.mode} onChangeIncome={onChangeIncome} />}
             />
-            <KpiTile label={t('kpis.expenses')} value={money(summary.expensesMinor)} />
-            <KpiTile label={t('kpis.saved')} value={money(summary.savedMinor)} support={rate} focus />
-            <KpiTile label={t('kpis.goal')} value={money(summary.goal.minor)} support={formatRateBps(summary.goal.bps, locale)} />
+            <KpiTile label={t('kpis.expenses')} info={t('kpis.expensesInfo')} value={money(summary.expensesMinor)} />
+            <KpiTile label={t('kpis.saved')} info={t('kpis.savedInfo')} value={money(summary.savedMinor)} support={rate} focus />
+            <KpiTile
+                label={t('kpis.goal')}
+                info={t('kpis.goalInfo')}
+                value={money(summary.goal.minor)}
+                support={formatRateBps(summary.goal.bps, locale)}
+            />
         </section>
     );
 }

@@ -8,6 +8,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { buttonVariants } from '@/shared/ui/button';
 import { useRecurring } from '../api/use-recurring.query';
 import { RECURRING_CURRENCY, type RecurringOverview } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export function RecurringSummaryCard(): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
@@ -24,9 +25,12 @@ export function RecurringSummaryCard(): ReactElement | null {
     return (
         <section aria-labelledby="recurring-summary-title" className="surface-card flex flex-wrap items-center justify-between gap-3 p-5">
             <div className="flex flex-col gap-1">
-                <h2 id="recurring-summary-title" className="text-base font-bold">
-                    {t('touchpoints.summaryTitle')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id="recurring-summary-title" className="text-base font-bold">
+                        {t('touchpoints.summaryTitle')}
+                    </h2>
+                    <InfoHint title={t('touchpoints.summaryTitle')} text={t('touchpoints.summaryInfo')} />
+                </div>
                 <p className="text-sm text-content-muted">
                     {monthlyMinor > 0 ? t('touchpoints.summaryMonthly', { amount }) : t('touchpoints.summaryNoTotal')}
                     {suggestions.count > 0 ? ` · ${t('touchpoints.summaryReview', { count: suggestions.count })}` : ''}

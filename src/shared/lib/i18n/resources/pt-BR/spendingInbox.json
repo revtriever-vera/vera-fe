@@ -5,6 +5,7 @@
   },
   "address": {
     "title": "Seu endereço da Vera",
+    "info": "O e-mail exclusivo da sua conta. Encaminhe para ele o extrato ou a fatura do banco e a Vera lê os anexos.",
     "description": "Só esta conta recebe o que chegar neste endereço. A Vera lê só os anexos: nunca abre os links do e-mail.",
     "loading": "Carregando o endereço",
     "copy": "Copiar endereço",
@@ -45,6 +46,7 @@
   },
   "permission": {
     "title": "Leitura dos PDFs e das imagens",
+    "info": "Liga ou desliga a leitura automática dos PDFs e das imagens que chegam. Ela usa IA e conta no limite do mês.",
     "label": "Ler com a Vera os PDFs e as imagens",
     "description": "A Vera lê com IA os PDFs e as imagens que chegam de remetentes conhecidos, assim que eles chegam. As descrições das transações vão para o modelo e podem conter nomes de lojas e de pessoas. Cada leitura entra no limite de IA do mês.",
     "off": "Desligado: cada PDF ou imagem espera você tocar em “Ler este arquivo”. OFX e CSV são lidos sempre, sem IA.",
@@ -57,6 +59,7 @@
   },
   "list": {
     "title": "O que chegou",
+    "info": "Os e-mails e anexos que chegaram ao seu endereço. Salve o extrato na conta certa, aceite o remetente ou descarte o que não serve.",
     "loading": "Carregando o que chegou",
     "loadError": "Não foi possível carregar o que chegou.",
     "retry": "Tentar de novo",
@@ -168,6 +171,7 @@
   "accepted": "Remetente aceito. A Vera está lendo o e-mail.",
   "senders": {
     "title": "Remetentes aceitos",
+    "info": "Quem pode mandar e-mails para o seu endereço sem você aprovar de novo. Se remover um remetente, o próximo e-mail dele chega como novo.",
     "description": "Os e-mails destes remetentes são lidos assim que chegam. Os e-mails de quem faz parte da conta já são conhecidos.",
     "empty": "Nenhum remetente aceito ainda.",
     "loadError": "Não foi possível carregar os remetentes.",

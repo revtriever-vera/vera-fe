@@ -1,5 +1,6 @@
 {
   "title": "Does your money support you?",
+  "info": "Compares the monthly income your investments can pay with your average spending. Use it to see how much of your life they already cover.",
   "sample": "With sample data",
   "ready": {
     "headline": "Your investments already support {{percent}} of your expenses.",

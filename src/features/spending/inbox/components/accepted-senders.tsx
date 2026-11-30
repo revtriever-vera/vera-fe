@@ -14,6 +14,7 @@ import { useRemoveInboxSender } from '../api/use-remove-inbox-sender.mutation';
 import { formatDayOf } from '../lib/format-inbox-date';
 import { inboxErrorMessage } from '../lib/inbox-error-message';
 import type { InboxSender, InboxSenderList } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function SenderRow({ sender, canEdit }: { readonly sender: InboxSender; readonly canEdit: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'spendingInbox', undefined> = useTranslation('spendingInbox');
@@ -74,9 +75,12 @@ export function AcceptedSenders(): ReactElement {
     const senders: UseQueryResult<InboxSenderList> = useInboxSenders();
     return (
         <Card className="flex flex-col gap-2" role="region" aria-labelledby={titleId}>
-            <h2 id={titleId} className="text-base font-semibold text-content">
-                {t('senders.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={titleId} className="text-base font-semibold text-content">
+                    {t('senders.title')}
+                </h2>
+                <InfoHint title={t('senders.title')} text={t('senders.info')} />
+            </div>
             <p className="text-sm text-content-muted">{t('senders.description')}</p>
             {senders.isError ? <Alert title={t('senders.loadError')} /> : null}
             {senders.data === undefined ? null : <SenderList list={senders.data} canEdit={canEdit} />}

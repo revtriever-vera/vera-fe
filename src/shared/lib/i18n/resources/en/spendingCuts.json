@@ -5,6 +5,7 @@
   },
   "goal": {
     "title": "Your goal",
+    "info": "Set how much of your income you want to save each month. Moving the slider simulates the cuts; the goal only counts in the monthly summary once saved.",
     "sliderLabel": "Savings goal",
     "valueText": "{{percent}} of income",
     "goalPill": "Goal {{amount}}",
@@ -29,6 +30,7 @@
   },
   "table": {
     "title": "Suggested limits for {{month}}",
+    "info": "Suggests a limit for each flexible category so you can reach your savings goal. Fixed spending is left out.",
     "label": "Suggested limits by category",
     "support": "It starts with what rose above your average; it only goes beyond that if there is still a gap.",
     "partial": "The month has not closed yet; the numbers may change.",
@@ -56,6 +58,7 @@
   },
   "objectives": {
     "title": "Your goals ask for {{amount}} a month",
+    "info": "Adds up what you still need to save each month to reach your portfolio goals. Compare it with your savings goal and, if you want, use it as your goal.",
     "goalLine": "Your savings goal of {{rate}} of income gives {{amount}}.",
     "noIncome": "Set this month's income to compare with the savings goal.",
     "behind_one": "{{count}} goal is behind.",

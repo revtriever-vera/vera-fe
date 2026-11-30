@@ -10,6 +10,7 @@ import { sortByDate } from '../lib/calendar-groups';
 import { CALENDAR_DAYS, type CalendarEntry } from '../types';
 import { CalendarList } from './calendar-list';
 import { CalendarMonth } from './calendar-month';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 type CalendarView = 'list' | 'month';
 
@@ -69,7 +70,10 @@ export function CalendarSection({ onOpenSeries }: CalendarSectionProps): ReactEl
         <section className="flex flex-col gap-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h3 className="text-lg font-bold">{t('calendar.title')}</h3>
+                    <div className="flex items-center gap-1.5">
+                        <h3 className="text-lg font-bold">{t('calendar.title')}</h3>
+                        <InfoHint title={t('calendar.title')} text={t('calendar.info')} />
+                    </div>
                     <p className="text-sm text-content-muted">{t('calendar.description')}</p>
                 </div>
                 <SegmentedControl label={t('calendar.viewLabel')} options={options} value={view} onChange={setView} />

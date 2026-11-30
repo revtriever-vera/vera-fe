@@ -16,6 +16,7 @@ import type { CutsResponse, SpendingSettings, UpdateSpendingSettings } from '../
 import { formatWhole } from '../lib/format-reais';
 import type { GoalDraftControls } from '../lib/goal-draft';
 import { GoalSlider } from './goal-slider';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface GoalCardProps {
     readonly cuts: CutsResponse;
@@ -63,9 +64,12 @@ export function GoalCard({ cuts, draft }: GoalCardProps): ReactElement {
     return (
         <section aria-labelledby="goal-card-title" className="surface-card flex flex-col gap-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="goal-card-title" className="text-lg font-bold">
-                    {t('goal.title')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id="goal-card-title" className="text-lg font-bold">
+                        {t('goal.title')}
+                    </h2>
+                    <InfoHint title={t('goal.title')} text={t('goal.info')} />
+                </div>
                 <GoalPills cuts={cuts} />
             </div>
             <GoalSlider valueBps={draft.draftBps} onChange={draft.set} />

@@ -1,5 +1,6 @@
 {
   "title": "Seu dinheiro te sustenta?",
+  "info": "Compara a renda por mês que os seus investimentos conseguem pagar com a média dos seus gastos. Use para ver quanto da sua vida eles já cobrem.",
   "sample": "Com dados de exemplo",
   "ready": {
     "headline": "Seus investimentos já sustentam {{percent}} dos seus gastos.",

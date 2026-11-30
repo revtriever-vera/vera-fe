@@ -5,6 +5,7 @@
   },
   "goal": {
     "title": "Sua meta",
+    "info": "Defina quanto da renda você quer guardar por mês. Ao mexer no controle, a Vera simula os cortes; a meta só vale no resumo do mês depois de salvar.",
     "sliderLabel": "Meta de economia",
     "valueText": "{{percent}} da renda",
     "goalPill": "Meta {{amount}}",
@@ -29,6 +30,7 @@
   },
   "table": {
     "title": "Sugestão de limites para {{month}}",
+    "info": "Sugere um limite para cada categoria flexível, para você chegar à meta de economia. Os gastos fixos ficam de fora.",
     "label": "Sugestão de limites por categoria",
     "support": "Começa pelo que subiu acima da sua média; só passa disso se ainda faltar.",
     "partial": "O mês ainda não fechou; os números podem mudar.",
@@ -56,6 +58,7 @@
   },
   "objectives": {
     "title": "Seus objetivos pedem {{amount}} por mês",
+    "info": "Soma o que falta guardar por mês para chegar aos seus objetivos da carteira. Compare com a sua meta de economia e, se quiser, use esse valor como meta.",
     "goalLine": "Sua meta de {{rate}} da renda dá {{amount}}.",
     "noIncome": "Informe a renda do mês para comparar com a meta de economia.",
     "behind_one": "{{count}} objetivo atrasado.",

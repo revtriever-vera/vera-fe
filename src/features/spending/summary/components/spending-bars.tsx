@@ -14,6 +14,7 @@ import { BarsLegend } from './bars-legend';
 import { SpendingBarRow } from './spending-bar-row';
 import { FixedNote } from './summary-notes';
 import { UncategorizedRow } from './uncategorized-row';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface SpendingBarsProps {
     readonly summary: MonthlySummary;
@@ -85,7 +86,10 @@ export function SpendingBars({ summary }: SpendingBarsProps): ReactElement {
     return (
         <Card className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-                <h3 className="text-base font-semibold">{t('bars.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('bars.title')}</h3>
+                    <InfoHint title={t('bars.title')} text={t('bars.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('bars.hint', { months: AVERAGE_WINDOW_MONTHS })}</p>
             </div>
             <div className="flex flex-col gap-4">

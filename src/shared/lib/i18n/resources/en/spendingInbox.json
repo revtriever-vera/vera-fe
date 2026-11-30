@@ -5,6 +5,7 @@
   },
   "address": {
     "title": "Your Vera address",
+    "info": "Your account's own email address. Forward your bank statement or card bill to it and Vera reads the attachments.",
     "description": "Only this account receives what arrives at this address. Vera reads only the attachments: it never opens the links in the e-mail.",
     "loading": "Loading the address",
     "copy": "Copy address",
@@ -45,6 +46,7 @@
   },
   "permission": {
     "title": "Reading PDFs and images",
+    "info": "Turns automatic reading of incoming PDFs and images on or off. It uses AI and counts toward your monthly limit.",
     "label": "Read PDFs and images with Vera",
     "description": "Vera reads with AI the PDFs and images that arrive from known senders, as soon as they arrive. Transaction descriptions go to the model and may contain names of shops and people. Each reading counts toward the monthly AI limit.",
     "off": "Off: each PDF or image waits for you to tap “Read this file”. OFX and CSV are always read, without AI.",
@@ -57,6 +59,7 @@
   },
   "list": {
     "title": "What arrived",
+    "info": "The emails and attachments that reached your address. Save the statement to the right account, accept the sender or discard what you don't need.",
     "loading": "Loading what arrived",
     "loadError": "Unable to load what arrived.",
     "retry": "Try again",
@@ -168,6 +171,7 @@
   "accepted": "Sender accepted. Vera is reading the e-mail.",
   "senders": {
     "title": "Accepted senders",
+    "info": "Who can email your address without you approving again. If you remove a sender, their next email arrives as new.",
     "description": "E-mails from these senders are read as soon as they arrive. The e-mails of the people in the account are already known.",
     "empty": "No accepted sender yet.",
     "loadError": "Unable to load the senders.",

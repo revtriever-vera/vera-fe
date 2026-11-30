@@ -16,6 +16,7 @@ import { SustainOneModule } from './sustain-one-module';
 import { SustainPending } from './sustain-pending';
 import { ProjectionLine } from './projection-line';
 import { SustainReady } from './sustain-ready';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface SustainCardProps {
     readonly screen: SustainScreen;
@@ -26,10 +27,13 @@ function SustainHeader({ sample, titleId }: { readonly sample: boolean; readonly
     const { t }: UseTranslationResponse<'sustain', undefined> = useTranslation('sustain');
     return (
         <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id={titleId} className="flex items-center gap-2 text-sm font-medium text-content-muted">
-                <HandCoins aria-hidden="true" className="size-4" />
-                {t('title')}
-            </h3>
+            <div className="flex items-center gap-1.5">
+                <h3 id={titleId} className="flex items-center gap-2 text-sm font-medium text-content-muted">
+                    <HandCoins aria-hidden="true" className="size-4" />
+                    {t('title')}
+                </h3>
+                <InfoHint title={t('title')} text={t('info')} />
+            </div>
             {sample ? <Badge tone="accent">{t('sample')}</Badge> : null}
         </div>
     );

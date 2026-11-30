@@ -9,9 +9,13 @@
   "kpis": {
     "label": "Indicadores do mês",
     "income": "Renda",
+    "incomeInfo": "Quanto entrou no mês, pelas suas transações de entrada ou por um valor fixo que você informa. É a base das outras contas desta tela.",
     "expenses": "Gastos",
+    "expensesInfo": "Soma do que saiu no mês. Transferências entre as suas contas, pagamento de fatura e investimentos não contam como gasto.",
     "saved": "Guardado",
+    "savedInfo": "O que sobrou da renda depois dos gastos, e quanto isso é da renda. Fica negativo quando você gasta mais do que ganha.",
     "goal": "Meta",
+    "goalInfo": "Quanto você quer guardar neste mês: a porcentagem da sua meta de economia aplicada à renda. Mude a meta em Onde cortar.",
     "incomeFromTransactions": "das transações",
     "incomeDeclared": "valor fixo",
     "incomeChange": "alterar",
@@ -19,6 +23,7 @@
   },
   "bars": {
     "title": "Para onde foi o dinheiro",
+    "info": "Mostra quanto você gastou em cada categoria no mês, comparado com a sua média. Use para achar o que subiu e o que dá para ajustar.",
     "hint": "A marca escura é a sua média dos últimos {{months}} meses. Clique em \"fixo\" ou \"flexível\" para mudar o tipo; só os flexíveis entram na sugestão de corte.",
     "delta": "{{delta}} vs média",
     "new": "novo",

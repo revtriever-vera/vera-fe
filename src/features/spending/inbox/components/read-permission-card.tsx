@@ -13,6 +13,7 @@ import { useInboxSettings } from '../api/use-inbox-settings.query';
 import { inboxErrorMessage } from '../lib/inbox-error-message';
 import type { InboxSettings } from '../types';
 import { RoleNote } from './role-note';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function PermissionSwitch({ settings, canEdit }: { readonly settings: InboxSettings; readonly canEdit: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'spendingInbox', undefined> = useTranslation('spendingInbox');
@@ -72,10 +73,13 @@ export function ReadPermissionCard(): ReactElement {
     const titleId: string = useId();
     return (
         <Card className="flex flex-col gap-3" role="region" aria-labelledby={titleId}>
-            <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
-                <Sparkles className="size-4 text-content-muted" aria-hidden="true" />
-                {t('permission.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
+                    <Sparkles className="size-4 text-content-muted" aria-hidden="true" />
+                    {t('permission.title')}
+                </h2>
+                <InfoHint title={t('permission.title')} text={t('permission.info')} />
+            </div>
             <PermissionState canEdit={canEdit} />
             {canEdit ? null : <RoleNote text={t('permission.viewerNote')} />}
         </Card>
