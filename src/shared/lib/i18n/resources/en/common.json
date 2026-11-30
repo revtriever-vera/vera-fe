@@ -67,5 +67,6 @@
   "sampleConfirmBody": "The data you added yourself is not affected.",
   "sampleLoaded": "Sample data loaded",
   "sampleCleared": "Sample data removed",
-  "roleChanged": "Your role in this account changed. Refresh the page."
+  "roleChanged": "Your role in this account changed. Refresh the page.",
+  "infoHintLabel": "About: {{title}}"
 }

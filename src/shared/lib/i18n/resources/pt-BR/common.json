@@ -67,5 +67,6 @@
   "sampleConfirmBody": "Os dados que você cadastrou não são afetados.",
   "sampleLoaded": "Dados de exemplo carregados",
   "sampleCleared": "Dados de exemplo removidos",
-  "roleChanged": "Seu papel nesta conta mudou. Atualize a página."
+  "roleChanged": "Seu papel nesta conta mudou. Atualize a página.",
+  "infoHintLabel": "Sobre: {{title}}"
 }
