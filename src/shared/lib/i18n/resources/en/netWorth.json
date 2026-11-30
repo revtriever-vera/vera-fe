@@ -176,6 +176,7 @@
   "evolution": {
     "title": "Over time",
     "info": "Shows your net worth month by month and marks the months when an item came in or went out. Use it to see whether it grows over time.",
+    "infoByClass": "Shows how much you had in each investment class, month by month, in value. Hover the chart or use the arrow keys on it to see each month's values.",
     "loading": "Loading the history",
     "loadError": "Unable to load the history.",
     "waiting": "The history starts showing next month.",
@@ -209,13 +210,7 @@
       "have": "You had",
       "owe": "You owed",
       "net": "Net"
-    },
-    "view": {
-      "label": "Show",
-      "netWorth": "Net worth",
-      "byClass": "By class"
-    },
-    "showTable": "View as table"
+    }
   },
   "overviewLine": {
     "net": "Net worth: {{value}}",

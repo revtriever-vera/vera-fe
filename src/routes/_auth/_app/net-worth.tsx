@@ -13,7 +13,6 @@ import { BaseCurrencySwitch } from '@/features/portfolio/components/base-currenc
 import { HolderFilter } from '@/features/portfolio/components/holder-filter';
 import { PeopleProvider } from '@/features/portfolio/components/people-provider';
 import { EvolutionByClass } from '@/features/portfolio/evolution/components/evolution-by-class';
-import { EvolutionPeriodSlot } from '@/features/portfolio/evolution/components/evolution-period-line';
 import { RangeSelect } from '@/features/portfolio/evolution/components/range-select';
 import { rangeFromMonth } from '@/features/portfolio/evolution/lib/evolution-range';
 import { evolutionRangeSchema } from '@/features/portfolio/evolution/schemas/evolution-range.schema';
@@ -39,8 +38,7 @@ function evolutionSlots(range: EvolutionRange, portfolio: boolean): NetWorthEvol
     return {
         fromMonth: rangeFromMonth(range, new Date()),
         rangeControl: <RangeSelect value={range} />,
-        byClassSlot: portfolio ? <EvolutionByClass range={range} /> : null,
-        periodSlot: portfolio ? <EvolutionPeriodSlot range={range} /> : null
+        byClassSlot: portfolio ? <EvolutionByClass range={range} /> : null
     };
 }
 

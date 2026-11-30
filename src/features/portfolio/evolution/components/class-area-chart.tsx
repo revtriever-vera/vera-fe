@@ -1,16 +1,17 @@
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { SegmentedControl, type SegmentedOption } from '@/shared/ui/segmented-control';
 import { nearestIndex, PLOT_WIDTH, xAt } from '@/shared/lib/chart-scale';
+import { useLocale } from '@/shared/lib/i18n';
+import type { SupportedLocale } from '@/shared/lib/locale';
+import { ChartFrame } from '@/shared/ui/chart-frame';
+import { ChartScrubber } from '@/shared/ui/chart-scrubber';
 import { areaCeiling, areaLayers, type AreaLayer } from '../lib/evolution-paths';
 import { isEstimated, valuesByClass, type ClassSeries } from '../lib/evolution-series';
+import { monthTicks } from '../lib/month-ticks';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import { seriesColor, useSeriesNames } from '../lib/use-series-names';
-import type { AreaMode, ClassValue, EvolutionPoint } from '../types';
-import { ChartFrame, type AxisTick } from '@/shared/ui/chart-frame';
-import { ChartScrubber } from '@/shared/ui/chart-scrubber';
+import { POINT_KIND, type ClassValue, type EvolutionPoint } from '../types';
 import { EstimatedBadge } from './estimated-badge';
-import { EvolutionCard } from './evolution-card';
 import { ClassValuesTable } from './evolution-tables';
 import { valueTicks } from './net-worth-chart';
 
@@ -21,6 +22,8 @@ export interface ClassAreaChartProps {
     readonly onSelect: (index: number) => void;
     readonly format: EvolutionFormat;
 }
+
+const HALF: number = 0.5;
 
 function Layers({ layers, series }: { readonly layers: readonly AreaLayer[]; readonly series: readonly ClassSeries[] }): ReactElement {
     return (
@@ -38,79 +41,116 @@ function Layers({ layers, series }: { readonly layers: readonly AreaLayer[]; rea
     );
 }
 
-interface LegendProps {
+function useMonthLabels(points: readonly EvolutionPoint[]): readonly string[] {
+    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
+    const locale: SupportedLocale = useLocale();
+    const month: Intl.DateTimeFormat = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+    const withYear: Intl.DateTimeFormat = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    return points.map((point: EvolutionPoint, index: number): string => {
+        if (point.kind === POINT_KIND.today) {
+            return t('point.today');
+        }
+        const date: Date = new Date(`${point.date.slice(0, 10)}T00:00:00Z`);
+        return index === 0 || date.getUTCMonth() === 0 ? withYear.format(date) : month.format(date);
+    });
+}
+
+interface TipProps {
     readonly point: EvolutionPoint;
+    readonly ratio: number;
     readonly series: readonly ClassSeries[];
     readonly names: ReadonlyMap<string, string>;
     readonly format: EvolutionFormat;
 }
 
-function Legend({ point, series, names, format }: LegendProps): ReactElement {
+function MonthTip({ point, ratio, series, names, format }: TipProps): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const values: ReadonlyMap<string, ClassValue> = valuesByClass(point);
+    const flip: boolean = ratio > HALF;
     return (
-        <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
-            {series.map((item: ClassSeries): ReactElement => {
-                const value: ClassValue | undefined = values.get(item.key);
-                return (
-                    <li key={item.key} className="flex min-w-0 items-center gap-2 text-sm">
-                        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: seriesColor(item) }} />
-                        <span className="min-w-0 flex-1 text-content-muted">{names.get(item.key)}</span>
-                        <span className="numeric font-semibold text-content">{format.money(value?.valueMinor ?? 0)}</span>
-                        <span className="numeric w-10 text-end text-xs text-content-muted">{format.share(value?.shareBps ?? 0)}</span>
-                    </li>
-                );
-            })}
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2 z-10 hidden w-56 group-hover/plot:flex group-focus-within/plot:flex flex-col gap-1 rounded-card border border-border bg-surface px-3 py-2.5 text-xs shadow-card"
+            style={{ left: `calc(${String(ratio * 100)}% ${flip ? '- 14.75rem' : '+ 0.75rem'})` }}
+        >
+            <span className="flex flex-wrap items-center gap-1.5 font-semibold text-content">
+                {format.pointLabel(point)}
+                {isEstimated(point) ? <EstimatedBadge shareBps={point.quality.estimatedShareBps} /> : null}
+            </span>
+            {[...series].reverse().map((item: ClassSeries): ReactElement => (
+                <span key={item.key} className="flex items-center gap-2">
+                    <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: seriesColor(item) }} />
+                    <span className="min-w-0 flex-1 truncate text-content-muted">{names.get(item.key)}</span>
+                    <span className="numeric text-content">{format.money(values.get(item.key)?.valueMinor ?? 0)}</span>
+                </span>
+            ))}
+            <span className="mt-0.5 flex justify-between gap-2 border-t border-border pt-1.5 font-semibold text-content">
+                <span>{t('byClass.total')}</span>
+                <span className="numeric">{format.money(point.totalMinor)}</span>
+            </span>
+        </div>
+    );
+}
+
+function Legend({ series, names }: { readonly series: readonly ClassSeries[]; readonly names: ReadonlyMap<string, string> }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
+    return (
+        <ul
+            aria-label={t('byClass.legend')}
+            className="flex flex-wrap gap-x-4 gap-y-1.5 lg:w-44 lg:shrink-0 lg:flex-col lg:flex-nowrap lg:pt-1"
+        >
+            {[...series].reverse().map((item: ClassSeries): ReactElement => (
+                <li key={item.key} className="flex min-w-0 items-center gap-2 text-xs text-content-muted">
+                    <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: seriesColor(item) }} />
+                    <span className="min-w-0 truncate">{names.get(item.key)}</span>
+                </li>
+            ))}
         </ul>
     );
 }
 
-function ModeSwitch({ mode, onChange }: { readonly mode: AreaMode; readonly onChange: (mode: AreaMode) => void }): ReactElement {
+function Plot({ points, series, selected, onSelect, format }: ClassAreaChartProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
-    const options: readonly SegmentedOption<AreaMode>[] = [
-        { value: 'value', label: t('byClass.value') },
-        { value: 'share', label: t('byClass.share') }
-    ];
-    return <SegmentedControl label={t('byClass.modeLabel')} options={options} value={mode} onChange={onChange} />;
-}
-
-function shareTicks(format: EvolutionFormat): readonly AxisTick[] {
-    return [0, 0.5, 1].map((ratio: number): AxisTick => ({ ratio, label: format.share(ratio * 10000) }));
-}
-
-export function ClassAreaChart({ points, series, selected, onSelect, format }: ClassAreaChartProps): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
-    const [mode, setMode] = useState<AreaMode>('value');
     const names: ReadonlyMap<string, string> = useSeriesNames(series);
+    const labels: readonly string[] = useMonthLabels(points);
     const first: EvolutionPoint = points[0] as EvolutionPoint;
     const last: EvolutionPoint = points.at(-1) as EvolutionPoint;
     const point: EvolutionPoint = points[selected] ?? last;
+    const ratio: number = xAt(selected, points.length) / PLOT_WIDTH;
     return (
-        <EvolutionCard title={t('byClass.title')} info={t('byClass.info')} aside={<ModeSwitch mode={mode} onChange={setMode} />}>
-            <ChartFrame
-                title={t('byClass.chartTitle', { from: format.pointLabel(first), to: format.pointLabel(last) })}
-                ticks={mode === 'share' ? shareTicks(format) : valueTicks(areaCeiling(points, mode), format)}
-                startLabel={format.monthYear(first.date)}
-                endLabel={format.pointLabel(last)}
-                crosshair={xAt(selected, points.length) / PLOT_WIDTH}
-                scrubber={
-                    <ChartScrubber
-                        label={t('byClass.scrubber')}
-                        count={points.length}
-                        index={selected}
-                        valueText={t('byClass.valueText', { date: format.pointLabel(point), value: format.money(point.totalMinor) })}
-                        toIndex={(ratio: number): number => nearestIndex(ratio, points.length)}
-                        onChange={onSelect}
-                    />
-                }
-            >
-                <Layers layers={areaLayers(points, series, mode)} series={series} />
-            </ChartFrame>
-            <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xs font-semibold text-content">{format.pointLabel(point)}</p>
-                {isEstimated(point) ? <EstimatedBadge shareBps={point.quality.estimatedShareBps} /> : null}
+        <ChartFrame
+            title={t('byClass.chartTitle', { from: format.pointLabel(first), to: format.pointLabel(last) })}
+            ticks={valueTicks(areaCeiling(points, 'value'), format)}
+            startLabel={format.monthYear(first.date)}
+            endLabel={format.pointLabel(last)}
+            xTicks={monthTicks(labels)}
+            crosshair={ratio}
+            overlay={<MonthTip point={point} ratio={ratio} series={series} names={names} format={format} />}
+            scrubber={
+                <ChartScrubber
+                    label={t('byClass.scrubber')}
+                    count={points.length}
+                    index={selected}
+                    valueText={t('byClass.valueText', { date: format.pointLabel(point), value: format.money(point.totalMinor) })}
+                    toIndex={(value: number): number => nearestIndex(value, points.length)}
+                    onChange={onSelect}
+                />
+            }
+        >
+            <Layers layers={areaLayers(points, series, 'value')} series={series} />
+        </ChartFrame>
+    );
+}
+
+export function ClassAreaChart(props: ClassAreaChartProps): ReactElement {
+    const names: ReadonlyMap<string, string> = useSeriesNames(props.series);
+    return (
+        <div className="surface-card flex min-w-0 flex-col gap-4 p-5 sm:p-6 lg:flex-row">
+            <div className="group/plot min-w-0 flex-1">
+                <Plot {...props} />
             </div>
-            <Legend point={point} series={series} names={names} format={format} />
-            <ClassValuesTable points={points} series={series} names={names} format={format} />
-        </EvolutionCard>
+            <Legend series={props.series} names={names} />
+            <ClassValuesTable points={props.points} series={props.series} names={names} format={props.format} />
+        </div>
     );
 }

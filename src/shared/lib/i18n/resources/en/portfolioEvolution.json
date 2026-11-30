@@ -38,10 +38,9 @@
     "info": "Shows what each class was worth each month, in value or as a % of the portfolio. Use it to see which classes gained or lost weight.",
     "chartTitle": "Portfolio by class, from {{from}} to {{to}}",
     "scrubber": "Month of the evolution by class",
-    "modeLabel": "Show as",
-    "value": "Value",
-    "share": "%",
-    "valueText": "{{date}}: {{value}}"
+    "valueText": "{{date}}: {{value}}",
+    "total": "Total",
+    "legend": "Classes"
   },
   "flows": {
     "title": "Contributions and appreciation",
@@ -97,6 +96,5 @@
     "value": "Portfolio value",
     "estimated": "Estimated share"
   },
-  "unclassified": "No class",
-  "periodLine": "In the portfolio, over the period: {{contribution}} came from contributions and {{appreciation}} from appreciation, income included."
+  "unclassified": "No class"
 }

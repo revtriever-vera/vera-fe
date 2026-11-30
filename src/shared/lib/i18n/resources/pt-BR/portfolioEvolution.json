@@ -38,10 +38,9 @@
     "info": "Mostra quanto cada classe valia a cada mês, em valor ou em % da carteira. Use para ver quais classes ganharam ou perderam peso.",
     "chartTitle": "Carteira por classe, de {{from}} a {{to}}",
     "scrubber": "Mês da evolução por classe",
-    "modeLabel": "Mostrar em",
-    "value": "Valor",
-    "share": "%",
-    "valueText": "{{date}}: {{value}}"
+    "valueText": "{{date}}: {{value}}",
+    "total": "Total",
+    "legend": "Classes"
   },
   "flows": {
     "title": "Aportes e valorização",
@@ -97,6 +96,5 @@
     "value": "Valor da carteira",
     "estimated": "Parte estimada"
   },
-  "unclassified": "Sem classe",
-  "periodLine": "Na carteira, no período: {{contribution}} vieram de aportes e {{appreciation}} de valorização, proventos incluídos."
+  "unclassified": "Sem classe"
 }

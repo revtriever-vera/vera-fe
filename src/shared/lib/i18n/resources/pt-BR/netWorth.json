@@ -176,6 +176,7 @@
   "evolution": {
     "title": "Evolução",
     "info": "Mostra o seu patrimônio líquido mês a mês e marca os meses em que um item entrou ou saiu. Use para ver se ele está crescendo ao longo do tempo.",
+    "infoByClass": "Mostra quanto você tinha em cada classe de investimento, mês a mês, em valor. Passe o mouse no gráfico ou use as setas do teclado nele para ver os valores de cada mês.",
     "loading": "Carregando a evolução",
     "loadError": "Não deu para carregar a evolução.",
     "waiting": "A evolução aparece a partir do mês que vem.",
@@ -209,13 +210,7 @@
       "have": "Você tinha",
       "owe": "Você devia",
       "net": "Líquido"
-    },
-    "view": {
-      "label": "Mostrar",
-      "netWorth": "Patrimônio líquido",
-      "byClass": "Por classe"
-    },
-    "showTable": "Ver em tabela"
+    }
   },
   "overviewLine": {
     "net": "Patrimônio líquido: {{value}}",

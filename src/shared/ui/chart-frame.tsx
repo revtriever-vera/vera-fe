@@ -6,6 +6,13 @@ export interface AxisTick {
     readonly ratio: number;
 }
 
+export interface XTick {
+    readonly key: string;
+    readonly label: string;
+    readonly ratio: number;
+    readonly narrowHidden: boolean;
+}
+
 export interface ChartFrameProps {
     readonly title: string;
     readonly ticks: readonly AxisTick[];
@@ -15,6 +22,7 @@ export interface ChartFrameProps {
     readonly children: ReactNode;
     readonly overlay?: ReactNode;
     readonly scrubber: ReactNode;
+    readonly xTicks?: readonly XTick[];
 }
 
 function Gridlines({ ticks }: { readonly ticks: readonly AxisTick[] }): ReactElement {
@@ -58,7 +66,45 @@ function Crosshair({ ratio }: { readonly ratio: number }): ReactElement {
     );
 }
 
-export function ChartFrame({ title, ticks, startLabel, endLabel, crosshair, children, overlay, scrubber }: ChartFrameProps): ReactElement {
+function XLabels({ ticks }: { readonly ticks: readonly XTick[] }): ReactElement {
+    return (
+        <div aria-hidden="true" className="relative ms-18 h-4">
+            {ticks.map((tick: XTick): ReactElement => (
+                <span
+                    key={tick.key}
+                    className={`numeric absolute -translate-x-1/2 text-2xs whitespace-nowrap text-content-muted ${tick.narrowHidden ? 'max-sm:hidden' : ''}`}
+                    style={{ left: `${String(tick.ratio * 100)}%` }}
+                >
+                    {tick.label}
+                </span>
+            ))}
+        </div>
+    );
+}
+
+function XAxis({ xTicks, startLabel, endLabel }: Pick<ChartFrameProps, 'xTicks' | 'startLabel' | 'endLabel'>): ReactElement {
+    if (xTicks !== undefined) {
+        return <XLabels ticks={xTicks} />;
+    }
+    return (
+        <div aria-hidden="true" className="numeric flex justify-between ps-18 text-2xs text-content-muted">
+            <span>{startLabel}</span>
+            <span>{endLabel}</span>
+        </div>
+    );
+}
+
+export function ChartFrame({
+    title,
+    ticks,
+    startLabel,
+    endLabel,
+    crosshair,
+    children,
+    overlay,
+    scrubber,
+    xTicks
+}: ChartFrameProps): ReactElement {
     return (
         <div className="flex flex-col gap-1">
             <div className="flex gap-2">
@@ -80,10 +126,7 @@ export function ChartFrame({ title, ticks, startLabel, endLabel, crosshair, chil
                     {scrubber}
                 </div>
             </div>
-            <div aria-hidden="true" className="numeric flex justify-between ps-18 text-2xs text-content-muted">
-                <span>{startLabel}</span>
-                <span>{endLabel}</span>
-            </div>
+            <XAxis xTicks={xTicks} startLabel={startLabel} endLabel={endLabel} />
         </div>
     );
 }

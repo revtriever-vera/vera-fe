@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, waitFor } from '@testing-library/react';
-import userEvent, { type UserEvent } from '@testing-library/user-event';
+import userEvent from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { rangeFromMonth } from '@/features/portfolio/evolution/lib/evolution-range';
 import type { Evolution } from '@/features/portfolio/evolution/types';
@@ -11,7 +11,7 @@ import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
 
-const PERIOD: string = 'Na carteira, no período: R$ 6.000,00 vieram de aportes e R$ 10.000,00 de valorização, proventos incluídos.';
+const CHART: string = 'Valor de cada classe em cada data';
 
 function serve(...responses: readonly Evolution[]): (string | null)[] {
     const asked: (string | null)[] = [];
@@ -24,11 +24,8 @@ function serve(...responses: readonly Evolution[]): (string | null)[] {
     return asked;
 }
 
-async function openByClass(path: string = '/net-worth'): Promise<UserEvent> {
+function openByClass(path: string = '/net-worth'): void {
     renderRouterAt(path, { signedIn: true });
-    const user: UserEvent = userEvent.setup();
-    await user.click(await screen.findByRole('radio', { name: 'Por classe' }));
-    return user;
 }
 
 describe('Evolução dentro do Patrimônio', () => {
@@ -44,42 +41,25 @@ describe('Evolução dentro do Patrimônio', () => {
         expect(await screen.findByRole('radio', { name: '1 ano', checked: true })).toBeInTheDocument();
     });
 
-    it('abre no patrimônio, com a linha de aportes e valorização da carteira no período', async () => {
+    it('abre direto no gráfico por classe, em valor, sem troca de visão nem a frase do período', async () => {
         const asked: (string | null)[] = serve(readyEvolution());
         renderRouterAt('/net-worth', { signedIn: true });
 
-        expect(await screen.findByText(PERIOD)).toBeInTheDocument();
+        expect(await screen.findByRole('table', { name: CHART })).toBeInTheDocument();
         expect(asked[0]).toBeNull();
-        expect(screen.getByRole('radio', { name: 'Patrimônio líquido', checked: true })).toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Por classe' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: '%' })).not.toBeInTheDocument();
+        expect(screen.queryByText(/Na carteira, no período/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Ver em tabela' })).not.toBeInTheDocument();
         expect(screen.getByRole('radio', { name: 'Desde o início', checked: true })).toBeInTheDocument();
-    });
-
-    it('Por classe mostra só a área por classe, sem ranking nem o gráfico de aportes', async () => {
-        serve(readyEvolution());
-        await openByClass();
-
-        expect(await screen.findByRole('heading', { name: 'Por classe' })).toBeInTheDocument();
-        expect(screen.getByText(PERIOD)).toBeInTheDocument();
-        expect(screen.getByRole('table', { name: 'Valor de cada classe em cada data' })).toBeInTheDocument();
         expect(screen.getByText('Exterior e cripto ainda não entram no histórico.')).toBeInTheDocument();
-        expect(screen.queryByRole('heading', { name: 'Classes que mais e menos cresceram' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('heading', { name: 'Aportes e valorização' })).not.toBeInTheDocument();
-    });
-
-    it('a área alterna entre valor e participação', async () => {
-        serve(readyEvolution());
-        const user: UserEvent = await openByClass();
-        await screen.findByRole('heading', { name: 'Por classe' });
-
-        expect(screen.queryByText('100%')).not.toBeInTheDocument();
-        await user.click(screen.getByRole('radio', { name: '%' }));
-        expect(screen.getByText('100%')).toBeInTheDocument();
+        expect(screen.getByRole('list', { name: 'Classes' })).toBeInTheDocument();
     });
 
     it('trocar o período pede a janela nova pelo from', async () => {
         const asked: (string | null)[] = serve(readyEvolution());
         renderRouterAt('/net-worth', { signedIn: true });
-        await screen.findByText(PERIOD);
+        await screen.findByRole('table', { name: CHART });
 
         await userEvent.setup().click(screen.getByRole('radio', { name: '6 meses' }));
 
@@ -91,29 +71,29 @@ describe('Evolução dentro do Patrimônio', () => {
 });
 
 describe('Evolução dentro do Patrimônio: estados', () => {
-    it('enquanto monta, mostra o total de aportes e passa sozinha para a linha do período', async () => {
+    it('enquanto monta, mostra o total de aportes e passa sozinha para o gráfico', async () => {
         serve(buildingEvolution(), readyEvolution());
         renderRouterAt('/net-worth', { signedIn: true });
 
         expect(await screen.findByText('Montando sua evolução a partir das suas operações…')).toBeInTheDocument();
         expect(screen.getByText('Desde novembro de 2019, você aportou R$ 90.000,00.')).toBeInTheDocument();
-        expect(await screen.findByText(PERIOD, undefined, { timeout: 8000 })).toBeInTheDocument();
+        expect(await screen.findByRole('table', { name: CHART }, { timeout: 8000 })).toBeInTheDocument();
     });
 
-    it('sem nada, Por classe convida a importar a B3', async () => {
-        await openByClass();
+    it('sem nada, convida a importar a B3', async () => {
+        openByClass();
 
         expect(await screen.findByText('Sua evolução começa nas suas operações')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Importar operações' })).toBeInTheDocument();
     });
 
-    it('a falha em Por classe mostra o erro e deixa tentar de novo', async () => {
+    it('a falha mostra o erro e deixa tentar de novo', async () => {
         server.use(
             http.get('*/portfolio/evolution', (): Response =>
                 HttpResponse.json({ type: 'internal', title: 'Error', status: 500, detail: 'boom', requestId: 'r-1' }, { status: 500 })
             )
         );
-        await openByClass();
+        openByClass();
 
         expect(await screen.findByText('Não foi possível carregar a evolução.', undefined, { timeout: 8000 })).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: 'Tentar de novo' }).length).toBeGreaterThan(0);
@@ -137,7 +117,6 @@ describe('Evolução dentro do Patrimônio: estados', () => {
             ...signedInHandlers()
         );
         renderRouterAt('/net-worth');
-        await userEvent.setup().click(await screen.findByRole('radio', { name: 'Por classe' }));
 
         expect(
             await screen.findByText('Quando alguém que edita a carteira importar as operações da B3, a evolução aparece aqui.')

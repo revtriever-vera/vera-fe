@@ -46,9 +46,7 @@ function valueText(slider: HTMLElement): string {
 }
 
 async function table(): Promise<HTMLElement> {
-    const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver em tabela' });
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    await userEvent.setup().click(toggle);
+    expect(screen.queryByRole('button', { name: 'Ver em tabela' })).not.toBeInTheDocument();
     return screen.findByRole('table', { name: 'Patrimônio líquido mês a mês' });
 }
 
@@ -159,24 +157,14 @@ describe('evolução do patrimônio: período e carteira', () => {
         expect(rows).toHaveLength(3);
     });
 
-    it('alterna entre o patrimônio e a carteira por classe, com a linha do período no patrimônio', async () => {
-        const user: UserEvent = userEvent.setup();
+    it('com a carteira, mostra só o gráfico por classe, sem troca de visão', async () => {
         serve(threeMonths());
-        renderWithProviders(
-            <NetWorthEvolution
-                rangeControl={<span>período</span>}
-                byClassSlot={<p>gráfico por classe</p>}
-                periodSlot={<p>linha do período</p>}
-            />
-        );
+        renderWithProviders(<NetWorthEvolution rangeControl={<span>período</span>} byClassSlot={<p>gráfico por classe</p>} />);
 
-        expect(await screen.findByRole('slider', { name: 'Mês do gráfico' })).toBeInTheDocument();
-        expect(screen.getByText('linha do período')).toBeInTheDocument();
+        expect(await screen.findByText('gráfico por classe')).toBeInTheDocument();
         expect(screen.getByText('período')).toBeInTheDocument();
-        await user.click(screen.getByRole('radio', { name: 'Por classe' }));
-        expect(screen.getByText('gráfico por classe')).toBeInTheDocument();
         expect(screen.queryByRole('slider', { name: 'Mês do gráfico' })).not.toBeInTheDocument();
-        expect(screen.queryByText('linha do período')).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Por classe' })).not.toBeInTheDocument();
     });
 
     it('sem a carteira, não oferece a troca de visão', async () => {

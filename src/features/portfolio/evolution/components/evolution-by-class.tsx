@@ -12,7 +12,6 @@ import { useEvolutionFormat, type EvolutionFormat } from '../lib/use-evolution-f
 import { EVOLUTION_STATUS, type Evolution, type EvolutionRange } from '../types';
 import { ClassAreaChart } from './class-area-chart';
 import { EvolutionBuilding, EvolutionEmpty } from './evolution-states';
-import { EvolutionPeriodLine } from './evolution-period-line';
 import { HistoryQualityNote } from './history-quality-note';
 
 export interface EvolutionByClassProps {
@@ -38,7 +37,7 @@ function Pending({ query }: { readonly query: UseQueryResult<Evolution> }): Reac
     );
 }
 
-function Chart({ evolution, range }: { readonly evolution: Evolution; readonly range: EvolutionRange }): ReactElement {
+function Chart({ evolution }: { readonly evolution: Evolution }): ReactElement {
     const [chosen, setChosen] = useState<number | null>(null);
     const format: EvolutionFormat = useEvolutionFormat(evolution.baseCurrency);
     const series: readonly ClassSeries[] = classSeries(evolution);
@@ -51,13 +50,12 @@ function Chart({ evolution, range }: { readonly evolution: Evolution; readonly r
                 onSelect={setChosen}
                 format={format}
             />
-            <EvolutionPeriodLine range={range} />
             <HistoryQualityNote quality={historyQuality(evolution.points)} />
         </div>
     );
 }
 
-function Ready({ evolution, range }: { readonly evolution: Evolution; readonly range: EvolutionRange }): ReactElement {
+function Ready({ evolution }: { readonly evolution: Evolution }): ReactElement {
     const format: EvolutionFormat = useEvolutionFormat(evolution.baseCurrency);
     if (evolution.status === EVOLUTION_STATUS.building) {
         return <EvolutionBuilding firstContribution={evolution.firstContribution} format={format} />;
@@ -65,7 +63,7 @@ function Ready({ evolution, range }: { readonly evolution: Evolution; readonly r
     if (evolution.status === EVOLUTION_STATUS.empty || evolution.period === null || evolution.points.length === 0) {
         return <EvolutionEmpty />;
     }
-    return <Chart key={evolution.period.fromDate} evolution={evolution} range={range} />;
+    return <Chart key={evolution.period.fromDate} evolution={evolution} />;
 }
 
 export function EvolutionByClass({ range }: EvolutionByClassProps): ReactElement {
@@ -73,5 +71,5 @@ export function EvolutionByClass({ range }: EvolutionByClassProps): ReactElement
     if (query.data === undefined) {
         return <Pending query={query} />;
     }
-    return <Ready evolution={query.data} range={range} />;
+    return <Ready evolution={query.data} />;
 }
