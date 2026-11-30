@@ -134,7 +134,7 @@ export function SimulationChart({ evolution, simulation }: SimulationChartProps)
             <div className="group/plot min-w-0">
                 <Plot simulation={simulation} stops={stops} series={series} names={names} format={format} />
             </div>
-            <SimulationNotes />
+            <SimulationNotes simulation={simulation} format={format} />
             <SimulationTable stops={stops} format={format} />
         </div>
     );

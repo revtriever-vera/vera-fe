@@ -8,9 +8,9 @@ import { useEvolution } from '../api/use-evolution.query';
 import { rangeFromMonth } from '../lib/evolution-range';
 import { classSeries, type ClassSeries } from '../lib/evolution-series';
 import { clampIndex, historyQuality } from '../lib/evolution-view-model';
-import { readySimulation } from '../lib/simulation';
+import { readySimulation, simulationOf } from '../lib/simulation';
 import { useEvolutionFormat, type EvolutionFormat } from '../lib/use-evolution-format';
-import { EVOLUTION_STATUS, type Evolution, type EvolutionRange, type Simulation } from '../types';
+import { EVOLUTION_STATUS, SIMULATION_STATUS, type Evolution, type EvolutionRange, type Simulation } from '../types';
 import { ClassAreaChart } from './class-area-chart';
 import { EvolutionBuilding, EvolutionEmpty } from './evolution-states';
 import { HistoryQualityNote } from './history-quality-note';
@@ -53,8 +53,17 @@ function Chart({ evolution }: { readonly evolution: Evolution }): ReactElement {
                 format={format}
             />
             <HistoryQualityNote quality={historyQuality(evolution.points)} />
+            <SimulationWaiting evolution={evolution} />
         </div>
     );
+}
+
+function SimulationWaiting({ evolution }: { readonly evolution: Evolution }): ReactElement | null {
+    const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
+    if (simulationOf(evolution)?.status !== SIMULATION_STATUS.building) {
+        return null;
+    }
+    return <output className="block text-xs text-content-muted">{t('simulation.building')}</output>;
 }
 
 function Ready({ evolution }: { readonly evolution: Evolution }): ReactElement {

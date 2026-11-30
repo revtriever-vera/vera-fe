@@ -42,11 +42,21 @@ export function SimulationLegend({ dash }: { readonly dash: string }): ReactElem
     );
 }
 
-export function SimulationNotes(): ReactElement {
+export function SimulationNotes({
+    simulation,
+    format
+}: {
+    readonly simulation: Simulation;
+    readonly format: EvolutionFormat;
+}): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
+    const coverage: boolean = isPartial(simulation) && simulation.excluded.length > 0;
     return (
         <footer className="flex flex-col gap-1 text-xs text-content-muted">
             <p>{t('simulation.explanation')}</p>
+            {coverage ? (
+                <p>{t('simulation.coverage', { share: format.share(simulation.coverageBps), count: simulation.excluded.length })}</p>
+            ) : null}
         </footer>
     );
 }

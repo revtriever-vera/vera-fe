@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { Evolution } from '@/features/portfolio/evolution/types';
-import { excludedHolding, readyEvolution, simulatedEvolution } from '../../../test/fixtures/evolution';
+import { excludedHolding, partialSimulationEvolution, readyEvolution, simulatedEvolution } from '../../../test/fixtures/evolution';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
 
@@ -103,5 +103,38 @@ describe('Evolução semanal simulada: o tooltip', () => {
 
         expect(text(screen.getByText(/^Real:/))).toBe('Real: R$ 116.000,00');
         expect(screen.queryByText(/^Simulação \(só a cesta\):/)).not.toBeInTheDocument();
+    });
+});
+
+describe('Evolução semanal simulada: cobertura e espera', () => {
+    it('com 75% e 1 ativo de fora, diz quanto cobre no singular', async () => {
+        await openWeekly(partialSimulationEvolution(1));
+
+        expect(screen.getByText(/A simulação cobre 75% da carteira de hoje\. Fica de fora 1 ativo sem preço/)).toBeInTheDocument();
+    });
+
+    it('com 2 ativos de fora, no plural', async () => {
+        await openWeekly(partialSimulationEvolution(2));
+
+        expect(screen.getByText(/Ficam de fora 2 ativos sem preço/)).toBeInTheDocument();
+    });
+
+    it('com cobertura total, não fala de cobertura', async () => {
+        await openWeekly(simulatedEvolution());
+
+        expect(screen.queryByText(/A simulação cobre/)).not.toBeInTheDocument();
+    });
+
+    it('enquanto a simulação monta, mostra o gráfico real e troca sozinha pela linha quando fica pronta', async () => {
+        let current: Evolution = simulatedEvolution({ status: 'building' });
+        server.use(http.get('*/portfolio/evolution', (): Response => HttpResponse.json(current)));
+        renderRouterAt('/net-worth', { signedIn: true });
+
+        expect(await screen.findByText(/Preparando a simulação das últimas 12 semanas/)).toBeInTheDocument();
+        expect(screen.getByRole('table', { name: BY_CLASS })).toBeInTheDocument();
+        current = simulatedEvolution();
+
+        expect(await screen.findByRole('img', { name: SIMULATED }, { timeout: 8000 })).toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Desde o início' })).not.toBeInTheDocument();
     });
 });
