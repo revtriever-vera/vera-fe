@@ -77,13 +77,20 @@ function MonthTip({ point, ratio, series, names, format }: TipProps): ReactEleme
                 {format.pointLabel(point)}
                 {isEstimated(point) ? <EstimatedBadge shareBps={point.quality.estimatedShareBps} /> : null}
             </span>
-            {[...series].reverse().map((item: ClassSeries): ReactElement => (
-                <span key={item.key} className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: seriesColor(item) }} />
-                    <span className="min-w-0 flex-1 truncate text-content-muted">{names.get(item.key)}</span>
-                    <span className="numeric text-content">{format.money(values.get(item.key)?.valueMinor ?? 0)}</span>
-                </span>
-            ))}
+            {[...series]
+                .reverse()
+                .filter((item: ClassSeries): boolean => (values.get(item.key)?.valueMinor ?? 0) !== 0)
+                .map((item: ClassSeries): ReactElement => (
+                    <span key={item.key} className="flex items-center gap-2">
+                        <span
+                            aria-hidden="true"
+                            className="h-0.5 w-3 shrink-0 rounded-full"
+                            style={{ backgroundColor: seriesColor(item) }}
+                        />
+                        <span className="min-w-0 flex-1 truncate text-content-muted">{names.get(item.key)}</span>
+                        <span className="numeric text-content">{format.money(values.get(item.key)?.valueMinor ?? 0)}</span>
+                    </span>
+                ))}
             <span className="mt-0.5 flex justify-between gap-2 border-t border-border pt-1.5 font-semibold text-content">
                 <span>{t('byClass.total')}</span>
                 <span className="numeric">{format.money(point.totalMinor)}</span>
