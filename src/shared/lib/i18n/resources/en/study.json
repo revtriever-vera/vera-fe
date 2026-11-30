@@ -66,6 +66,15 @@
       "searchTitle": "Nothing found for “{{q}}”",
       "searchDescription": "Try the ticker, the asset name or another topic.",
       "clearSearch": "Clear search"
+    },
+    "search": {
+      "label": "Search the feed",
+      "placeholder": "Asset, ticker or topic"
+    },
+    "filters": {
+      "label": "Filter the feed",
+      "assets": "Your assets",
+      "study": "Study"
     }
   },
   "themes": {

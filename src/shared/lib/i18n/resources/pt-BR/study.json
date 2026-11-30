@@ -66,6 +66,15 @@
       "searchTitle": "Nada encontrado para “{{q}}”",
       "searchDescription": "Tente o ticker, o nome do ativo ou outro assunto.",
       "clearSearch": "Limpar busca"
+    },
+    "search": {
+      "label": "Buscar no feed",
+      "placeholder": "Ativo, ticker ou assunto"
+    },
+    "filters": {
+      "label": "Filtrar o feed",
+      "assets": "Seus ativos",
+      "study": "Estudo"
     }
   },
   "themes": {

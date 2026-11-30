@@ -34,3 +34,4 @@ export interface LearnFeedSearch {
 
 export const LEARN_FEED_PAGE_SIZE = 20;
 export const LEARN_SEARCH_MIN = 2;
+export const LEARN_SEARCH_MAX = 80;
