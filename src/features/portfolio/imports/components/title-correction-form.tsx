@@ -29,6 +29,7 @@ export function TitleCorrectionForm({ title, classes, holder, onSave, onCancel, 
                 today={state.today}
                 formId={formId}
                 alertMessage={null}
+                showLiquidity={false}
                 onIndexerChange={state.changeIndexer}
                 onKindChange={state.changeKind}
                 onIssuerChange={state.changeIssuer}

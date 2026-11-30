@@ -3,7 +3,9 @@ import { Link } from '@tanstack/react-router';
 import { Pencil } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
+import { cn } from '@/shared/lib/cn';
 import { buttonVariants } from '@/shared/ui/button';
+import { Balloon } from '@/shared/ui/tooltip';
 
 export function EditGoalLink({ goalId, name }: { readonly goalId: string; readonly name: string }): ReactElement | null {
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
@@ -12,14 +14,15 @@ export function EditGoalLink({ goalId, name }: { readonly goalId: string; readon
         return null;
     }
     return (
-        <Link
-            to="/portfolio/goals"
-            search={(previous: Record<string, unknown>): Record<string, unknown> => ({ ...previous, edit: goalId })}
-            aria-label={t('card.edit', { name })}
-            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-        >
-            <Pencil aria-hidden="true" className="size-4" />
-            {t('card.editLabel')}
-        </Link>
+        <Balloon text={t('card.editLabel')}>
+            <Link
+                to="/portfolio/goals"
+                search={(previous: Record<string, unknown>): Record<string, unknown> => ({ ...previous, edit: goalId })}
+                aria-label={t('card.edit', { name })}
+                className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), '-my-1.5 size-9 px-0')}
+            >
+                <Pencil aria-hidden="true" className="size-4" />
+            </Link>
+        </Balloon>
     );
 }

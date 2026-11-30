@@ -37,7 +37,8 @@ export function titleDefaults(
         appliedAt: title.appliedAt,
         maturityDate: title.maturityDate,
         classId: defaultClassId(classes, indexerClassKey(indexer), undefined),
-        holder
+        holder,
+        liquidity: null
     };
 }
 

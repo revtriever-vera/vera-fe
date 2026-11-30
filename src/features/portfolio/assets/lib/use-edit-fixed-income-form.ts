@@ -34,7 +34,8 @@ export function titleFormValues(title: TitleDetail, locale: SupportedLocale): Fi
         appliedAt: title.appliedAt,
         maturityDate: title.maturityDate,
         classId: title.classId,
-        holder: holderValueOf(title.holderUserId)
+        holder: holderValueOf(title.holderUserId),
+        liquidity: title.liquidity
     };
 }
 
@@ -42,7 +43,13 @@ export function toUpdateBody(input: FixedIncomeFormInput, multi: boolean): Updat
     const terms: ReturnType<typeof toPreviewBody> = toPreviewBody(input);
     return terms === null
         ? null
-        : { ...terms, name: input.name.trim(), issuerId: input.issuer?.id ?? null, ...holderBody(input.holder, multi) };
+        : {
+              ...terms,
+              name: input.name.trim(),
+              issuerId: input.issuer?.id ?? null,
+              liquidity: input.liquidity,
+              ...holderBody(input.holder, multi)
+          };
 }
 
 export interface EditFixedIncomeParams {

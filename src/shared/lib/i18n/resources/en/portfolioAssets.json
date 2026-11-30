@@ -204,6 +204,13 @@
     "currency": "Currency",
     "appliedAt": "Investment date",
     "maturityDate": "Maturity",
+    "liquidity": "Liquidity",
+    "liquidities": {
+      "daily": "Daily",
+      "at_maturity": "At maturity",
+      "unknown": "Not sure"
+    },
+    "liquidityHint": "Daily means you can withdraw on any day. Only daily liquidity counts toward the emergency reserve.",
     "class": "Class",
     "classPlaceholder": "Choose the class",
     "submitHint": "To add it, fill in {{fields}}.",

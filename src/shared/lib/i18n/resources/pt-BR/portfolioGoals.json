@@ -1,6 +1,5 @@
 {
   "title": "Objetivos",
-  "subtitle": "Quanto falta para cada objetivo e quanto guardar por mês.",
   "loading": "Carregando os objetivos",
   "loadError": "Não foi possível carregar os objetivos",
   "retry": "Tentar de novo",
@@ -10,16 +9,21 @@
     "reserve": "Criar reserva de emergência",
     "other": "Criar outro objetivo"
   },
-  "kpis": {
-    "monthly": "Guardar por mês",
-    "monthlyInfo": "Soma o que você precisa guardar por mês para chegar a todos os objetivos no prazo. Use como referência para o seu aporte mensal.",
-    "monthlySupport": "A conta não inclui rendimento futuro.",
-    "onTrack": "Em dia",
-    "onTrackInfo": "Conta os objetivos que estão em dia para chegar ao valor no prazo. Os já concluídos aparecem à parte.",
-    "doneSupport_one": "{{count}} concluído",
-    "doneSupport_other": "{{count}} concluídos",
-    "behind": "Atrasados",
-    "behindInfo": "Conta os objetivos que estão atrasados para chegar ao valor no prazo. Use para saber onde reforçar o aporte."
+  "summary": {
+    "monthly": "Guardar <b>{{amount}}</b> por mês",
+    "nothingMonthly": "Nada a guardar por mês",
+    "onTrack_one": "<b>{{count}}</b> em dia",
+    "onTrack_other": "<b>{{count}}</b> em dia",
+    "behind_one": "<b>{{count}}</b> atrasado",
+    "behind_other": "<b>{{count}}</b> atrasados",
+    "overdue_one": "<b>{{count}}</b> com prazo vencido",
+    "overdue_other": "<b>{{count}}</b> com prazo vencido",
+    "done_one": "<b>{{count}}</b> concluído",
+    "done_other": "<b>{{count}}</b> concluídos",
+    "noDate_one": "<b>{{count}}</b> sem prazo",
+    "noDate_other": "<b>{{count}}</b> sem prazo",
+    "infoTitle": "Guardar por mês",
+    "info": "Guardar por mês soma quanto você precisa guardar por mês para chegar a todos os objetivos no prazo. A conta não inclui rendimento futuro. Em dia e atrasado comparam o que você já tem com o plano até o prazo de cada objetivo."
   },
   "empty": {
     "title": "Nenhum objetivo criado",
@@ -32,26 +36,49 @@
     "done": "Concluído",
     "on_track": "Em dia",
     "behind": "Atrasado",
-    "overdue": "Prazo vencido"
+    "overdue": "Prazo vencido",
+    "no_date": "Sem prazo"
   },
   "card": {
     "progress": "Progresso de {{name}}",
     "saved": "{{balance}} de {{target}}",
+    "until": "até {{date}}",
+    "noDate": "sem prazo",
+    "details": "Ver detalhes de {{name}}",
     "done": "Objetivo atingido.",
-    "remaining": "Faltam {{remaining}}. {{monthly}} por mês até {{date}}.",
+    "tipMonthly": "{{monthly}} por mês até {{date}}",
+    "tipNoDate": "Faltam {{remaining}}, sem prazo.",
     "overdue": "Faltam {{remaining}}. O prazo era {{date}}.",
-    "behindShift": "Eram {{plan}} por mês; agora são {{monthly}}.",
-    "monthGain": "+{{amount}} neste mês",
-    "monthLoss": "−{{amount}} neste mês",
-    "holdingsLabel": "Ativos vinculados a {{name}}",
+    "tipPlan": "No plano eram {{plan}} por mês.",
+    "tipWhere": "Onde está: {{where}}",
+    "tipNone": "Nenhum ativo escolhido.",
+    "tipOpen": "Abra para ver os detalhes.",
+    "whereManual": "fora da carteira {{amount}}",
     "holdingShare": "{{name}} {{share}}",
-    "manual": "Fora da carteira: {{amount}}",
-    "removed_one": "{{count}} ativo vinculado foi removido",
-    "removed_other": "{{count}} ativos vinculados foram removidos",
-    "holder": "Titular: {{holder}}",
     "holderAll": "Conta toda",
     "edit": "Editar {{name}}",
     "editLabel": "Editar"
+  },
+  "details": {
+    "status": "Situação",
+    "done": "Objetivo atingido.",
+    "monthly": "Guardar por mês",
+    "monthlyValue": "{{monthly}} até {{date}}",
+    "plan": "No plano eram {{plan}} por mês.",
+    "remaining": "Falta",
+    "remainingOverdue": "{{remaining}} · o prazo era {{date}}",
+    "noDateMonthly": "Sem prazo, sem valor por mês. Dê um prazo para a Vera calcular.",
+    "where": "Onde está o dinheiro",
+    "whereManual": "Fora da carteira",
+    "none": "Nenhum ativo escolhido. Edite para dizer de onde vem o dinheiro.",
+    "removed_one": "{{count}} ativo foi removido da carteira",
+    "removed_other": "{{count}} ativos foram removidos da carteira",
+    "ignored_one": "{{count}} ativo não conta: a reserva só usa renda fixa com liquidez diária",
+    "ignored_other": "{{count}} ativos não contam: a reserva só usa renda fixa com liquidez diária",
+    "month": "Neste mês",
+    "monthGain": "+{{amount}}",
+    "monthLoss": "−{{amount}}",
+    "holder": "Titular"
   },
   "errors": {
     "generic": "Não foi possível salvar o objetivo. Tente de novo.",
@@ -62,14 +89,15 @@
     "targetDateInPast": "Escolha uma data depois de hoje.",
     "limitReached": "A conta chegou ao limite de 20 objetivos. Remova um para criar outro.",
     "goalNotFound": "Este objetivo não existe mais.",
-    "reserveMonthsNotAllowed": "Os meses de gastos valem só para a reserva de emergência."
+    "reserveMonthsNotAllowed": "Os meses de gastos valem só para a reserva de emergência.",
+    "reserveHoldingNotDaily": "A reserva só aceita renda fixa com liquidez diária. Tire os outros ativos e tente de novo.",
+    "targetDateRequired": "Diga até quando. Só a reserva de emergência pode ficar sem prazo."
   },
   "form": {
     "createTitle": "Novo objetivo",
     "editTitle": "Editar {{name}}",
-    "description": "Diga quanto e até quando. A conta não inclui rendimento futuro.",
+    "description": "O que é, quanto e até quando. O resto a Vera calcula.",
     "loadFailed": "Não foi possível abrir o objetivo",
-    "model": "Modelo",
     "models": {
       "emergency_reserve": {
         "label": "Reserva de emergência",
@@ -79,9 +107,13 @@
         "label": "Viagem",
         "name": "Viagem"
       },
+      "car": {
+        "label": "Carro",
+        "name": "Carro"
+      },
       "home_down_payment": {
-        "label": "Entrada do imóvel",
-        "name": "Entrada do imóvel"
+        "label": "Casa",
+        "name": "Casa"
       },
       "other": {
         "label": "Outro",
@@ -90,28 +122,19 @@
     },
     "name": "Nome",
     "namePlaceholder": "Ex.: Troca do carro",
-    "target": "Valor do objetivo",
-    "date": "Data",
+    "target": "Quanto",
+    "date": "Até quando",
     "manual": "Fora da carteira",
     "manualHint": "Dinheiro guardado que não está cadastrado, como poupança ou conta corrente.",
     "reserve": {
-      "monthsLabel": "Meses de gastos cobertos",
-      "monthsOption": "{{months}} meses",
-      "monthsHint": "3 meses: renda estável e reserva de outras fontes. 12 meses: autônomo ou renda variável.",
-      "suggestionRange": "Sugestão: {{suggested}}. São {{months}} meses da sua média de gastos de {{from}} a {{to}} ({{average}}).",
-      "suggestionOne": "Sugestão: {{suggested}}. São {{months}} meses da sua média de gastos de {{from}} ({{average}}).",
-      "use": "Usar {{suggested}}",
-      "spendLabel": "Quanto você gasta por mês?",
-      "spendHint": "Ainda não há gastos importados. A Vera multiplica este valor pelos meses escolhidos.",
-      "connect": "Ligar a sincronização automática",
-      "loadError": "Não foi possível calcular a sugestão. Informe o valor do objetivo.",
       "changed": "Sua média de gastos mudou para {{average}}. Reserva sugerida: {{suggested}}.",
-      "update": "Atualizar o valor"
+      "update": "Atualizar o valor",
+      "useSix": "Usar {{suggested}} (6 meses dos seus gastos)",
+      "useSixInfoRange": "Sua média de gastos de {{from}} a {{to}} foi {{average}} por mês. Seis meses disso, arredondado para R$ 100, dá {{suggested}}.",
+      "useSixInfoOne": "Sua média de gastos em {{from}} foi {{average}} por mês. Seis meses disso, arredondado para R$ 100, dá {{suggested}}."
     },
     "holdings": {
-      "title": "Onde está o dinheiro",
       "hint": "Informe a parte de cada ativo que conta para este objetivo. Deixe em branco o que não conta.",
-      "reserveHint": "Para a reserva, prefira ativos de liquidez diária, como o Tesouro Selic. Deixe em branco o que não conta.",
       "rowLabel": "{{name}} (parte em %)",
       "sharePlaceholder": "Ex.: 40%",
       "free": "Livre: {{free}} deste ativo",
@@ -122,18 +145,44 @@
     "errors": {
       "nameRequired": "Dê um nome ao objetivo",
       "nameTooLong": "Use até {{max}} caracteres",
-      "targetRequired": "Informe o valor do objetivo",
-      "dateRequired": "Escolha a data",
-      "datePast": "Escolha uma data depois de hoje",
+      "targetRequired": "Diga quanto",
+      "dateRequired": "Diga até quando",
+      "datePast": "Escolha um mês depois deste",
       "shareInvalid": "Informe uma parte entre 0,01% e 100%",
-      "shareOverFree": "A parte passa do que está livre neste ativo"
+      "shareOverFree": "A parte passa do que está livre neste ativo",
+      "datePartial": "Escolha o mês e o ano"
     },
     "cancel": "Cancelar",
     "create": "Criar objetivo",
     "save": "Salvar",
     "saving": "Salvando",
     "created": "Objetivo criado.",
-    "saved": "Objetivo salvo."
+    "saved": "Objetivo salvo.",
+    "kindLabel": "Tipo de objetivo",
+    "dateOptional": "(opcional)",
+    "month": "Mês",
+    "year": "Ano",
+    "clearDate": "Tirar o prazo",
+    "manualOptional": "Fora da carteira (opcional)",
+    "manualOptionalHint": "Poupança ou conta corrente que não está cadastrada.",
+    "reserveExists": "Você já tem uma reserva de emergência.",
+    "editExisting": "Editar a que existe",
+    "source": {
+      "title": "Onde está o dinheiro",
+      "why": "Reserva precisa de dinheiro que você saca no mesmo dia: só renda fixa com liquidez diária conta.",
+      "adjust": "Ajustar",
+      "auto": "Deixar a Vera escolher",
+      "noDaily": "Você ainda não tem renda fixa com liquidez diária na carteira. A reserva começa do que você informar fora da carteira.",
+      "leadFull": "A Vera separa {{target}} da sua renda fixa de liquidez diária:",
+      "leadPartial": "Você tem {{total}} em renda fixa de liquidez diária livre; o resto entra como meta a guardar:",
+      "leadEmpty": "Você tem {{available}} livres em renda fixa de liquidez diária. Diga quanto e a Vera separa daí.",
+      "take": "{{amount}} · {{share}} dele",
+      "notNeeded": "não precisa · {{free}} livres",
+      "manualExtra": "Mais {{amount}} fora da carteira.",
+      "dailyLegend": "Parte de cada ativo de liquidez diária",
+      "optional": "Escolher de onde vem o dinheiro",
+      "optionalTag": "(opcional)"
+    }
   },
   "overviewCard": {
     "title": "Objetivos",

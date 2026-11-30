@@ -9,7 +9,8 @@ import {
     type AssetCurrency,
     type FixedIncomeIndexer,
     type FixedIncomeKind,
-    type TitleIssuer
+    type TitleIssuer,
+    type TitleLiquidity
 } from '../types';
 
 const NAME_MAX_LENGTH: number = 80;
@@ -27,6 +28,7 @@ export interface FixedIncomeFormInput {
     maturityDate: string | null;
     classId: string;
     holder: string;
+    liquidity: TitleLiquidity | null;
 }
 
 function rateIsValid(input: FixedIncomeFormInput): boolean {
@@ -103,7 +105,8 @@ export function createFixedIncomeSchema(
             appliedAt: z.string().nullable(),
             maturityDate: z.string().nullable(),
             classId: z.string().min(1, t('fixedIncome.errors.classRequired')),
-            holder: z.string()
+            holder: z.string(),
+            liquidity: z.enum(['daily', 'at_maturity']).nullable()
         })
         .superRefine((input: FixedIncomeFormInput, ctx: z.RefinementCtx): void => {
             checkDates(input, today, t, ctx);

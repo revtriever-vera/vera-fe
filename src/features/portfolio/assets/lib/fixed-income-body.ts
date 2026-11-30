@@ -24,6 +24,12 @@ export function toTitleBody(input: FixedIncomeFormInput, multi: boolean): Create
     if (preview === null) {
         return null;
     }
-    const base: CreateTitleBody = { ...preview, name: input.name.trim(), classId: input.classId, ...holderBody(input.holder, multi) };
+    const base: CreateTitleBody = {
+        ...preview,
+        name: input.name.trim(),
+        classId: input.classId,
+        ...holderBody(input.holder, multi),
+        ...(input.liquidity === null ? {} : { liquidity: input.liquidity })
+    };
     return input.issuer === null ? base : { ...base, issuerId: input.issuer.id };
 }

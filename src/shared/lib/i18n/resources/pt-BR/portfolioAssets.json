@@ -204,6 +204,13 @@
     "currency": "Moeda",
     "appliedAt": "Data da aplicação",
     "maturityDate": "Vencimento",
+    "liquidity": "Liquidez",
+    "liquidities": {
+      "daily": "Diária",
+      "at_maturity": "No vencimento",
+      "unknown": "Não sei"
+    },
+    "liquidityHint": "Diária é quando você pode sacar em qualquer dia. Só a de liquidez diária conta para a reserva de emergência.",
     "class": "Classe",
     "classPlaceholder": "Escolha a classe",
     "submitHint": "Para adicionar, preencha {{fields}}.",

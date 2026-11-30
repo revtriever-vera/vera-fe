@@ -15,7 +15,8 @@ const VALID: FixedIncomeFormInput = {
     appliedAt: '2025-03-10',
     maturityDate: '2028-03-10',
     classId: '',
-    holder: 'all'
+    holder: 'all',
+    liquidity: null
 };
 
 describe('termsAreValid', () => {

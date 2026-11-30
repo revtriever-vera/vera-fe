@@ -14,10 +14,13 @@ import {
     ASSET_CURRENCIES,
     FIXED_INCOME_INDEXERS,
     FIXED_INCOME_KINDS,
+    TITLE_LIQUIDITY_CHOICES,
     type AssetCurrency,
     type FixedIncomeIndexer,
     type FixedIncomeKind,
-    type TitleIssuer
+    type TitleIssuer,
+    type TitleLiquidity,
+    type TitleLiquidityChoice
 } from '../types';
 import { ClassSelect } from './class-select';
 import { HolderField } from './holder-field';
@@ -33,6 +36,7 @@ export interface FixedIncomeFormProps {
     readonly formId: string;
     readonly alertMessage: string | null;
     readonly showClass?: boolean;
+    readonly showLiquidity?: boolean;
     readonly issuerAutoFocus?: boolean;
     readonly issuerPicker?: IssuerPickerKind;
     readonly indexerHint?: string;
@@ -258,6 +262,38 @@ function MaturityField({ form }: { readonly form: UseFormReturn<FixedIncomeFormI
     );
 }
 
+const UNKNOWN_LIQUIDITY: TitleLiquidityChoice = 'unknown';
+
+function liquidityOf(choice: TitleLiquidityChoice): TitleLiquidity | null {
+    return choice === 'daily' || choice === 'at_maturity' ? choice : null;
+}
+
+function LiquidityField({ form }: { readonly form: UseFormReturn<FixedIncomeFormInput> }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const liquidity: TitleLiquidity | null = useWatch({ control: form.control, name: 'liquidity' });
+    const options: readonly SegmentedOption<TitleLiquidityChoice>[] = TITLE_LIQUIDITY_CHOICES.map(
+        (item: TitleLiquidityChoice): SegmentedOption<TitleLiquidityChoice> => ({
+            value: item,
+            label: t(`fixedIncome.liquidities.${item}`)
+        })
+    );
+    return (
+        <div className="flex flex-col gap-1.5 @sm:col-span-2">
+            <span className="text-sm font-medium text-content">{t('fixedIncome.liquidity')}</span>
+            <SegmentedControl
+                label={t('fixedIncome.liquidity')}
+                options={options}
+                value={liquidity ?? UNKNOWN_LIQUIDITY}
+                className="self-start"
+                onChange={(next: TitleLiquidityChoice): void => {
+                    form.setValue('liquidity', liquidityOf(next), { shouldDirty: true });
+                }}
+            />
+            <p className="text-2xs text-content-subtle">{t('fixedIncome.liquidityHint')}</p>
+        </div>
+    );
+}
+
 function ClassField({
     form,
     classes
@@ -327,6 +363,7 @@ export function FixedIncomeForm({
     formId,
     alertMessage,
     showClass = true,
+    showLiquidity = true,
     issuerAutoFocus = false,
     issuerPicker = 'search',
     indexerHint,
@@ -353,6 +390,7 @@ export function FixedIncomeForm({
                 <AppliedAmount form={form} />
                 <AppliedAtField form={form} today={today} />
                 <MaturityField form={form} />
+                {showLiquidity ? <LiquidityField form={form} /> : null}
             </div>
             <ClassAndHolder form={form} classes={classes} showClass={showClass} />
         </form>

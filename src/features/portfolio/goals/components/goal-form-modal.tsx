@@ -8,7 +8,7 @@ import { GOAL_FORM_ID, GoalForm } from './goal-form';
 
 export interface GoalFormModalProps {
     readonly goal: GoalView | null;
-    readonly kind: GoalKind;
+    readonly kind: GoalKind | null;
     readonly goals: readonly GoalView[];
     readonly onClose: () => void;
 }
@@ -38,7 +38,8 @@ function FormFooter({
 
 export function GoalFormModal({ goal, kind, goals, onClose }: GoalFormModalProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
-    const state: GoalFormState = useGoalForm({ goal, kind, goals, initialName: t(`form.models.${kind}.name`), onSaved: onClose });
+    const initialName: string = kind === null ? '' : t(`form.models.${kind}.name`);
+    const state: GoalFormState = useGoalForm({ goal, kind, goals, initialName, onSaved: onClose });
     return (
         <Modal
             title={goal === null ? t('form.createTitle') : t('form.editTitle', { name: goal.name })}
@@ -47,7 +48,7 @@ export function GoalFormModal({ goal, kind, goals, onClose }: GoalFormModalProps
             onClose={onClose}
             footer={<FormFooter state={state} editing={goal !== null} onClose={onClose} />}
         >
-            <GoalForm state={state} goal={goal} />
+            <GoalForm state={state} goal={goal} goals={goals} />
         </Modal>
     );
 }

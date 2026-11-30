@@ -13,30 +13,25 @@ import {
     type GoalView,
     type UpdateGoalBody
 } from '../types';
-import { bodyHoldings, sameHoldings, sharesFromHoldings } from './goal-holdings';
+import { bodyHoldings, holdingKey, sameHoldings, sharesFromHoldings } from './goal-holdings';
+import { NO_MONTH, targetDateOf, yearMonthOf } from './goal-month';
 
-const RESERVE_DEFAULT_MONTHS_AHEAD: number = 12;
-
-export function addMonthsIso(today: string, months: number): string {
-    const [year, month, day]: number[] = today.split('-').map(Number);
-    const target: Date = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1 + months, 1));
-    const lastDay: number = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-    const text = (value: number): string => String(value).padStart(2, '0');
-    return `${String(target.getUTCFullYear())}-${text(target.getUTCMonth() + 1)}-${text(Math.min(day ?? 1, lastDay))}`;
-}
-
-export function emptyFormValues(kind: GoalKind, today: string, name: string): GoalFormInput {
+export function emptyFormValues(kind: GoalKind | null, name: string): GoalFormInput {
     return {
         kind,
         name,
         targetMinor: null,
-        targetDate: kind === GOAL_KIND.emergencyReserve ? addMonthsIso(today, RESERVE_DEFAULT_MONTHS_AHEAD) : null,
+        ...NO_MONTH,
         manualMinor: null,
         holder: HOLDER_ALL,
         reserveMonths: DEFAULT_RESERVE_MONTHS,
-        monthlySpend: null,
+        autoSource: true,
         shares: {}
     };
+}
+
+function counted(holdings: readonly GoalHoldingView[]): readonly GoalHoldingView[] {
+    return holdings.filter((item: GoalHoldingView): boolean => !item.removed && !item.ignored);
 }
 
 export function formValuesOf(goal: GoalView, locale: SupportedLocale): GoalFormInput {
@@ -44,35 +39,58 @@ export function formValuesOf(goal: GoalView, locale: SupportedLocale): GoalFormI
         kind: goal.kind,
         name: goal.name,
         targetMinor: goal.targetMinor,
-        targetDate: goal.targetDate,
+        ...yearMonthOf(goal.targetDate),
         manualMinor: goal.manualMinor === 0 ? null : goal.manualMinor,
         holder: holderValueOf(goal.holderUserId),
         reserveMonths: goal.reserve?.months ?? DEFAULT_RESERVE_MONTHS,
-        monthlySpend: null,
-        shares: sharesFromHoldings(goal.holdings, (bps: number): string => bpsToInput(bps, locale))
+        autoSource: false,
+        shares: sharesFromHoldings(counted(goal.holdings), (bps: number): string => bpsToInput(bps, locale))
     };
 }
 
-export function createBody(values: GoalFormInput, people: PeopleState, locale: SupportedLocale): CreateGoalBody {
+export function isReserve(values: Pick<GoalFormInput, 'kind'>): boolean {
+    return values.kind === GOAL_KIND.emergencyReserve;
+}
+
+export interface ReserveSource {
+    readonly auto: readonly GoalHoldingBody[];
+    readonly dailyKeys: ReadonlySet<string>;
+}
+
+export function holdingsOf(values: GoalFormInput, locale: SupportedLocale, source: ReserveSource): GoalHoldingBody[] {
+    if (!isReserve(values)) {
+        return bodyHoldings(values.shares, locale);
+    }
+    if (values.autoSource) {
+        return [...source.auto];
+    }
+    return bodyHoldings(values.shares, locale).filter((item: GoalHoldingBody): boolean =>
+        source.dailyKeys.has(holdingKey(item.kind, item.holdingId))
+    );
+}
+
+export function createBody(values: GoalFormInput, people: PeopleState, locale: SupportedLocale, source: ReserveSource): CreateGoalBody {
+    const kind: GoalKind = values.kind ?? GOAL_KIND.other;
     return {
-        kind: values.kind,
+        kind,
         name: values.name.trim(),
         targetMinor: values.targetMinor ?? 0,
-        targetDate: values.targetDate ?? '',
+        targetDate: targetDateOf(values, null),
         manualMinor: values.manualMinor ?? 0,
         ...holderBody(values.holder, people.multi),
-        ...(values.kind === GOAL_KIND.emergencyReserve ? { reserveMonths: values.reserveMonths } : {}),
-        holdings: bodyHoldings(values.shares, locale)
+        ...(kind === GOAL_KIND.emergencyReserve ? { reserveMonths: values.reserveMonths } : {}),
+        holdings: holdingsOf(values, locale, source)
     };
 }
 
 function scalarChanges(goal: GoalView, values: GoalFormInput): UpdateGoalBody {
     const name: string = values.name.trim();
     const manual: number = values.manualMinor ?? 0;
+    const targetDate: string | null = targetDateOf(values, goal.targetDate);
     return {
         ...(name === goal.name ? {} : { name }),
         ...(values.targetMinor === goal.targetMinor ? {} : { targetMinor: values.targetMinor ?? 0 }),
-        ...(values.targetDate === goal.targetDate ? {} : { targetDate: values.targetDate ?? '' }),
+        ...(targetDate === goal.targetDate ? {} : { targetDate }),
         ...(manual === goal.manualMinor ? {} : { manualMinor: manual })
     };
 }
@@ -81,12 +99,13 @@ function holderChange(goal: GoalView, values: GoalFormInput, people: PeopleState
     return people.multi && values.holder !== holderValueOf(goal.holderUserId) ? holderBody(values.holder, people.multi) : {};
 }
 
-function holdingsChange(goal: GoalView, values: GoalFormInput, locale: SupportedLocale): UpdateGoalBody {
-    const next: GoalHoldingBody[] = bodyHoldings(values.shares, locale);
-    const current: GoalHoldingBody[] = goal.holdings
-        .filter((item: GoalHoldingView): boolean => !item.removed)
-        .map((item: GoalHoldingView): GoalHoldingBody => ({ kind: item.kind, holdingId: item.holdingId, shareBps: item.shareBps }));
-    return sameHoldings(next, current) ? {} : { holdings: next };
+function holdingsChange(goal: GoalView, next: readonly GoalHoldingBody[]): UpdateGoalBody {
+    const current: GoalHoldingBody[] = counted(goal.holdings).map((item: GoalHoldingView): GoalHoldingBody => ({
+        kind: item.kind,
+        holdingId: item.holdingId,
+        shareBps: item.shareBps
+    }));
+    return sameHoldings(next, current) ? {} : { holdings: [...next] };
 }
 
 function reserveChange(goal: GoalView, values: GoalFormInput): UpdateGoalBody {
@@ -97,18 +116,17 @@ function reserveChange(goal: GoalView, values: GoalFormInput): UpdateGoalBody {
     return moved ? { reserveMonths: values.reserveMonths } : {};
 }
 
-export function updateBody(goal: GoalView, values: GoalFormInput, people: PeopleState, locale: SupportedLocale): UpdateGoalBody {
+export function updateBody(
+    goal: GoalView,
+    values: GoalFormInput,
+    people: PeopleState,
+    locale: SupportedLocale,
+    source: ReserveSource
+): UpdateGoalBody {
     return {
         ...scalarChanges(goal, values),
         ...holderChange(goal, values, people),
-        ...holdingsChange(goal, values, locale),
+        ...holdingsChange(goal, holdingsOf(values, locale, source)),
         ...reserveChange(goal, values)
     };
-}
-
-export function nextDayIso(today: string): string {
-    const [year, month, day]: number[] = today.split('-').map(Number);
-    const next: Date = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + 1));
-    const text = (value: number): string => String(value).padStart(2, '0');
-    return `${String(next.getUTCFullYear())}-${text(next.getUTCMonth() + 1)}-${text(next.getUTCDate())}`;
 }

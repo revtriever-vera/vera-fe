@@ -20,6 +20,7 @@ function input(overrides: Partial<FixedIncomeFormInput> = {}): FixedIncomeFormIn
         maturityDate: '2028-03-10',
         classId: 'class-rf',
         holder: 'all',
+        liquidity: null,
         ...overrides
     };
 }

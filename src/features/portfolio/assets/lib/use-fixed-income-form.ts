@@ -61,7 +61,8 @@ export function fixedIncomeDefaults(
         appliedAt: null,
         maturityDate: null,
         classId: defaultClassId(classes, indexerClassKey('cdi_percent'), initialClassId),
-        holder: HOLDER_ALL
+        holder: HOLDER_ALL,
+        liquidity: null
     };
 }
 

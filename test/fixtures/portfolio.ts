@@ -89,6 +89,7 @@ export function holding(overrides: Partial<HoldingView> = {}): HoldingView {
         valueSource: 'brapi',
         priceDate: SAMPLE_PRICE_DATE,
         dollarExposure: false,
+        dailyLiquidity: false,
         sector: null,
         issuerGroupId: null,
         issuerId: null,

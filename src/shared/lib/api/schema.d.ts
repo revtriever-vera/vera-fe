@@ -7468,8 +7468,8 @@ export interface operations {
                                     name: string;
                                     /** @description Target amount, in cents (minor units) */
                                     targetMinor: number;
-                                    /** @description Target date, `YYYY-MM-DD` */
-                                    targetDate: string;
+                                    /** @description Target date, `YYYY-MM-DD`; null for an emergency reserve without a date */
+                                    targetDate: string | null;
                                     /** Format: uuid */
                                     holderUserId: string | null;
                                     /** @description Amount saved by hand, in cents (minor units) */
@@ -17056,6 +17056,11 @@ export interface operations {
                      * @description Holder of the security: id of an active person of the account; null is the whole account ("Conta toda")
                      */
                     holderUserId?: string | null;
+                    /**
+                     * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                     * @enum {string|null}
+                     */
+                    liquidity?: "daily" | "at_maturity" | null;
                 };
             };
         };
@@ -17107,6 +17112,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -17328,6 +17338,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -17556,6 +17571,11 @@ export interface operations {
                      * @description Holder of the security: id of an active person of the account; null is the whole account ("Conta toda")
                      */
                     holderUserId?: string | null;
+                    /**
+                     * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                     * @enum {string|null}
+                     */
+                    liquidity?: "daily" | "at_maturity" | null;
                 };
             };
         };
@@ -17607,6 +17627,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -18519,12 +18544,12 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                            kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                             name: string;
                             /** @description Amount to reach, BRL cents */
                             targetMinor: number;
-                            /** @description Target date, YYYY-MM-DD */
-                            targetDate: string;
+                            /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                            targetDate: string | null;
                             /**
                              * Format: uuid
                              * @description Holder of the goal; null is the whole account
@@ -18541,15 +18566,15 @@ export interface operations {
                             balanceMinor: number;
                             /** @description What is missing to reach the target, never negative */
                             remainingMinor: number;
-                            /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                            /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                             monthlyMinor: number;
-                            /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                            /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                             monthsRemaining: number;
                             /**
-                             * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                             * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                              * @enum {string}
                              */
-                            status: "done" | "overdue" | "behind" | "on_track";
+                            status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                             /** @description Balance the reference plan expects for the current month */
                             expectedMinor: number;
                             /** @description Monthly amount of the reference plan */
@@ -18558,6 +18583,8 @@ export interface operations {
                             monthDeltaMinor: number | null;
                             /** @description How many linked holdings were removed from the portfolio */
                             removedHoldings: number;
+                            /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                            ignoredHoldings: number;
                             /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                             reserve: {
                                 /** @description Months the target was built on */
@@ -18582,6 +18609,8 @@ export interface operations {
                                 shareBps: number;
                                 /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                                 removed: boolean;
+                                /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                                ignored: boolean;
                                 /** @description Symbol of the asset; null for fixed income or a removed holding */
                                 symbol: string | null;
                                 /** @description Name of the holding; null when it was removed */
@@ -18596,7 +18625,7 @@ export interface operations {
                         }[];
                         totals: {
                             count: number;
-                            /** @description Sum of the monthly amount of the goals not yet done, BRL cents */
+                            /** @description Sum of the monthly amount of the goals not yet done, BRL cents; a goal without a date adds nothing */
                             monthlyNeededMinor: number;
                             onTrackCount: number;
                             /** @description Goals `behind` or `overdue` */
@@ -18643,16 +18672,16 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description Template of the goal
+                     * @description Template of the goal: emergency_reserve, travel, car, home_down_payment or other
                      * @enum {string}
                      */
-                    kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                    kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                     /** @description Name of the goal, up to 60 characters */
                     name: string;
                     /** @description Amount to reach, in BRL cents (positive integer) */
                     targetMinor: number;
                     /** @description Target date, YYYY-MM-DD, a calendar date without time zone. Must be after today in the company time zone */
-                    targetDate: string;
+                    targetDate?: string | null;
                     /**
                      * Format: uuid
                      * @description Holder of the goal: id of an active person of the account; null is the whole account ("Conta toda")
@@ -18662,7 +18691,7 @@ export interface operations {
                     manualMinor?: number;
                     /** @description Months of spending the emergency reserve covers (3, 6 or 12). Only for `emergency_reserve`; remembers the spending base of the target */
                     reserveMonths?: number;
-                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps */
+                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps. An `emergency_reserve` only takes fixed income with daily liquidity (`dailyLiquidity` in GET /portfolio/holdings); any other holding fails with `goals.reserve_holding_not_daily_liquidity` */
                     holdings: {
                         /**
                          * @description `position` (asset of the portfolio) or `fixed_income` (fixed income title)
@@ -18691,12 +18720,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -18713,15 +18742,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -18730,6 +18759,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -18754,6 +18785,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -18992,12 +19025,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -19014,15 +19047,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -19031,6 +19064,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -19055,6 +19090,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -19206,7 +19243,7 @@ export interface operations {
                     /** @description Amount to reach, in BRL cents (positive integer) */
                     targetMinor?: number;
                     /** @description Target date, YYYY-MM-DD, a calendar date without time zone. Must be after today in the company time zone */
-                    targetDate?: string;
+                    targetDate?: string | null;
                     /**
                      * Format: uuid
                      * @description Holder of the goal: id of an active person of the account; null is the whole account ("Conta toda")
@@ -19216,7 +19253,7 @@ export interface operations {
                     manualMinor?: number;
                     /** @description Months of spending the emergency reserve covers (3, 6 or 12). Only for `emergency_reserve`; remembers the spending base of the target */
                     reserveMonths?: number;
-                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps */
+                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps. An `emergency_reserve` only takes fixed income with daily liquidity (`dailyLiquidity` in GET /portfolio/holdings); any other holding fails with `goals.reserve_holding_not_daily_liquidity` */
                     holdings?: {
                         /**
                          * @description `position` (asset of the portfolio) or `fixed_income` (fixed income title)
@@ -19245,12 +19282,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -19267,15 +19304,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -19284,6 +19321,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -19308,6 +19347,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -25511,6 +25552,8 @@ export interface operations {
                             priceDate: string | null;
                             /** @description True when the holding is quoted in USD or its asset has exposure to the dollar */
                             dollarExposure: boolean;
+                            /** @description True for fixed income the person can redeem on any day: a title registered with daily liquidity, or Tesouro Selic. Only these count for an emergency reserve goal */
+                            dailyLiquidity: boolean;
                             /** @description Sector key from the curated profile of the asset; null for fixed income or an asset without profile */
                             sector: string | null;
                             /** @description Slug of the issuer group: the asset group from the curated profile, or the conglomerate of the title issuer; null when unknown */
@@ -27556,7 +27599,7 @@ export interface operations {
                              * @description Kind of the goal
                              * @enum {string}
                              */
-                            kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                            kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                             /** @description Name of the goal */
                             name: string;
                             /** @description Target date of the goal, YYYY-MM-DD */
