@@ -10,7 +10,7 @@ export type ExportFormatName = 'csv' | 'xlsx';
 export type AssetsTabName = 'list' | 'fixed-income' | 'concentration';
 export type MaturityDaysBucket = 'up_to_60' | 'up_to_90' | 'over_90';
 export type OverviewAlertKind = 'maturity' | 'fgc';
-export type LearnPoint = 'learn_focus' | 'learn_suggestion' | 'learn_library';
+export type LearnPoint = 'learn_focus';
 export type PaidFeatureName = 'ai' | 'whatsapp' | 'calendar' | 'portfolio_changes';
 export type PremiumGateStateName = 'premium_required' | 'paused' | 'disabled';
 export type BillingBannerKindName = 'past_due' | 'paused' | 'trial_ending' | 'warning';
@@ -59,7 +59,6 @@ export interface AnalyticsEventMap {
     portfolio_asset_removed: undefined;
     portfolio_asset_reclassified: undefined;
     portfolio_targets_saved: undefined;
-    portfolio_tolerance_changed: undefined;
     portfolio_asset_targets_saved: { assetCount: number };
     portfolio_contribution_registered: { leftover: boolean };
     portfolio_onboarding_assets_step: { count: number };
@@ -116,7 +115,6 @@ export interface AnalyticsEventMap {
     summary_viewed: { kind: SummaryKindName; state: SummaryCardStateName };
     summary_consent_granted: { source: SummaryConsentSourceName };
     summary_consent_revoked: undefined;
-    summary_regenerated: { kind: SummaryKindName };
     summary_payload_viewed: { kind: SummaryKindName };
     whatsapp_link_code_issued: undefined;
     whatsapp_link_opened: { via: WhatsAppLinkVia };

@@ -39,10 +39,10 @@ const AREAS: readonly NavArea[] = [
     {
         id: 'portfolio',
         to: '/portfolio',
-        labelKey: 'navGroupPortfolio',
+        labelKey: 'navNetWorth',
         icon: PieChart,
         items: [
-            { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, carrySearch: ['holder'] },
+            { id: 'overview', to: '/portfolio', labelKey: 'navNetWorthOverview', icon: PieChart, carrySearch: ['holder'] },
             { id: 'assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: Wallet, carrySearch: ['holder'] }
         ]
     },
@@ -97,10 +97,10 @@ describe('AppShell', () => {
             within(nav)
                 .getAllByRole('link')
                 .map((link: HTMLElement) => link.textContent)
-        ).toEqual(['Carteira', 'Onde cortar']);
-        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+        ).toEqual(['Patrimônio', 'Onde cortar']);
+        expect(screen.queryByRole('region', { name: 'Patrimônio' })).not.toBeInTheDocument();
 
-        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        const flyout: HTMLElement = await hoverArea(user, 'Patrimônio');
         expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
         expect(within(flyout).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
     });
@@ -109,7 +109,7 @@ describe('AppShell', () => {
         const user: UserEvent = userEvent.setup();
         renderShell(AREAS, '/portfolio/assets/42');
 
-        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        const flyout: HTMLElement = await hoverArea(user, 'Patrimônio');
         expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
         expect(within(flyout).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
     });
@@ -118,27 +118,27 @@ describe('AppShell', () => {
         const user: UserEvent = userEvent.setup();
         renderShell(AREAS, '/portfolio');
 
-        await hoverArea(user, 'Carteira');
+        await hoverArea(user, 'Patrimônio');
         await user.unhover(screen.getByRole('navigation', { name: 'Navegação principal' }));
-        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Patrimônio' })).not.toBeInTheDocument();
 
-        await hoverArea(user, 'Carteira');
+        await hoverArea(user, 'Patrimônio');
         await user.keyboard('{Escape}');
-        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Patrimônio' })).not.toBeInTheDocument();
     });
 
     it('navigates from the sub-pages and closes them', async () => {
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderShell(AREAS, '/portfolio');
 
-        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        const flyout: HTMLElement = await hoverArea(user, 'Patrimônio');
         act(() => {
             within(flyout).getByRole('link', { name: 'Meus ativos' }).focus();
         });
         await user.keyboard('{Enter}');
 
         expect(router.state.location.pathname).toBe(ASSETS_PATH);
-        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Patrimônio' })).not.toBeInTheDocument();
     });
 
     it('opens the sub-pages from the keyboard', async () => {
@@ -148,12 +148,12 @@ describe('AppShell', () => {
 
         act(() => {
             within(screen.getByRole('navigation', { name: 'Navegação principal' }))
-                .getByRole('link', { name: 'Carteira' })
+                .getByRole('link', { name: 'Patrimônio' })
                 .focus();
         });
-        expect(screen.getByRole('region', { name: 'Carteira' })).toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Patrimônio' })).toBeInTheDocument();
         await user.tab();
-        expect(within(screen.getByRole('region', { name: 'Carteira' })).getByRole('link', { name: 'Visão geral' })).toHaveFocus();
+        expect(within(screen.getByRole('region', { name: 'Patrimônio' })).getByRole('link', { name: 'Visão geral' })).toHaveFocus();
     });
 
     it('puts Copiloto on top of the rail, linking to its page and not marked elsewhere', async () => {
@@ -168,7 +168,7 @@ describe('AppShell', () => {
         const user: UserEvent = userEvent.setup();
         renderShell(AREAS, '/portfolio?holder=all');
 
-        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        const flyout: HTMLElement = await hoverArea(user, 'Patrimônio');
         expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('href', '/portfolio/assets?holder=all');
     });
 

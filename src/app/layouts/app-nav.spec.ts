@@ -16,7 +16,7 @@ const STUDY_OFF: NavAvailability = { studyLibrary: false, spendingInbox: true };
 const ALL_MODULES: { portfolio: boolean; spending: boolean } = { portfolio: true, spending: true };
 
 const ITEMS: readonly NavItem[] = [
-    { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart },
+    { id: 'overview', to: '/portfolio', labelKey: 'navNetWorthOverview', icon: PieChart },
     { id: 'assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: PieChart }
 ];
 
