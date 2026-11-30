@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { sessionIdentity } from '../../../test/fixtures/auth';
 import { installCutsApi } from '../../../test/helpers/cuts-api';
-import { installContributionApi } from '../../../test/helpers/contribution-api';
 import { mockHoldingsApi } from '../../../test/helpers/holdings-api';
 import { installTargetsApi } from '../../../test/helpers/targets-api';
 import { mockTransactionsApi } from '../../../test/helpers/transactions-api';
@@ -43,24 +41,14 @@ describe('viewer sees no editing in the portfolio', () => {
         expect(screen.getByRole('button', { name: 'Adicionar ativo' })).toBeInTheDocument();
     });
 
-    it('shows the targets as text, with no steppers, save or manage classes', async () => {
+    it('opens no targets or contribution window, even from the old links', async () => {
         installTargetsApi();
         openAs('viewer', '/portfolio/targets');
-        await screen.findByRole('list', { name: 'Metas por classe' });
+        const block: HTMLElement = await screen.findByRole('region', { name: 'Sua carteira × meta' });
 
-        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Salvar metas' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Gerenciar classes/ })).not.toBeInTheDocument();
-    });
-
-    it('still calculates where to contribute', async () => {
-        const user: UserEvent = userEvent.setup();
-        installContributionApi();
-        openAs('viewer', '/portfolio/contribution?amount=10000');
-
-        const list: HTMLElement = await screen.findByRole('list', { name: 'Sugestão por classe' });
-        expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0);
-        expect(user).toBeDefined();
+        expect(within(block).queryByRole('button', { name: 'Ajustar metas' })).not.toBeInTheDocument();
+        expect(within(block).queryByRole('button', { name: 'Aportar' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 });
 
@@ -99,7 +87,6 @@ describe('owner keeps every control', () => {
         installTargetsApi();
         openAs('owner', '/portfolio/targets');
         expect(await screen.findByRole('button', { name: 'Salvar metas' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Gerenciar/ })).toBeInTheDocument();
     });
 
     it('shows recategorize and import in Transações', async () => {

@@ -181,7 +181,11 @@
       "loading": "Buscando…",
       "failed": "Não foi possível buscar agora. Tente de novo.",
       "empty": "Nenhum emissor com esse nome. Confira a grafia ou peça a inclusão no repositório.",
-      "listLink": "Ver a lista de emissores"
+      "listLink": "Ver a lista de emissores",
+      "choose": "Escolha o emissor",
+      "search": "Buscar emissor",
+      "count_one": "{{count}} emissor",
+      "count_other": "{{count}} emissores"
     },
     "name": "Nome do título",
     "namePlaceholder": "Ex.: CDB Banco XP",

@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { TOAST_TONES, type Toast, type ToastTone } from './toast.types';
+import { TOAST_TONES, type Toast, type ToastAction, type ToastTone } from './toast.types';
 import { type UiText, useUiText } from './ui-text';
 
 const EXIT_MS: number = 140;
@@ -103,6 +103,21 @@ function LifeBar({ tone, durationMs }: { readonly tone: ToastTone; readonly dura
     );
 }
 
+function ActionButton({ action, onDone }: { readonly action: ToastAction; readonly onDone: () => void }): ReactElement {
+    return (
+        <button
+            type="button"
+            onClick={(): void => {
+                action.onAction();
+                onDone();
+            }}
+            className="self-start rounded-control text-start text-xs font-semibold text-accent-strong underline underline-offset-2 hover:text-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+            {action.label}
+        </button>
+    );
+}
+
 export interface ToastCardProps {
     readonly toast: Toast;
     readonly onDismiss: (id: string) => void;
@@ -132,7 +147,7 @@ export function ToastCard({ toast, onDismiss }: ToastCardProps): ReactElement {
     useExitTimer(leaving, onDismiss, toast.id);
 
     return (
-        // eslint-disable-next-line sonar/S6819, sonar/S6848 -- role depends on tone (alert or status); hover and focus only pause the dismiss timer, no action is bound
+        // eslint-disable-next-line sonar/S6819, sonar/S6848 -- role depends on tone (alert or status); hover and focus only pause the dismiss timer; the optional action is its own button
         <div
             role={toast.tone === TOAST_TONES.critical ? 'alert' : 'status'}
             onMouseEnter={hold}
@@ -149,6 +164,7 @@ export function ToastCard({ toast, onDismiss }: ToastCardProps): ReactElement {
             <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-content">{toast.title}</span>
                 {toast.detail ? <span className="text-xs text-content-muted">{toast.detail}</span> : null}
+                {toast.action === undefined ? null : <ActionButton action={toast.action} onDone={leave} />}
             </div>
             <DismissButton onClick={leave} />
             <LifeBar tone={toast.tone} durationMs={toast.durationMs} />

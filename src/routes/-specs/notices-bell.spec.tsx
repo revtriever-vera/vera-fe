@@ -94,7 +94,7 @@ describe.each([
         await user.click(within(list).getByRole('link', { name: 'Resolver: Investimentos: definir a carteira-alvo' }));
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio/targets');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(screen.queryByRole('dialog', { name: 'Avisos' })).not.toBeInTheDocument();
         expect(calls.conversationCalls).toBe(0);

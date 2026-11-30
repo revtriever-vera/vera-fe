@@ -18,7 +18,10 @@
     "label": "Largest deviation",
     "above": "Largest deviation: {{name}}, {{pp}} above target.",
     "below": "Largest deviation: {{name}}, {{pp}} below target.",
-    "action": "Invest"
+    "action": "Invest",
+    "onTarget": "The portfolio is on target.",
+    "noTargets": "Set how much you want in each class to see the distance to the target.",
+    "targets": "Adjust targets"
   },
   "chart": {
     "title": "Current × target",
@@ -77,7 +80,7 @@
   },
   "block": {
     "title": "Your portfolio × target",
-    "info": "Compares each class's share of the portfolio today with the target you set and highlights the one furthest off. Use it to decide where to invest.",
+    "info": "Compares each class's share of the portfolio today with the target you set and highlights the one furthest off. Invest records your next contribution, starting with the class furthest from its target; Adjust targets changes the targets.",
     "sources": "Where the data comes from:",
     "barsLabel": "Portfolio classes: current and target",
     "totals": "Total invested: {{total}}. Dollar exposure: {{exposure}}.",

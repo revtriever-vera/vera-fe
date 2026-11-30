@@ -18,7 +18,10 @@
     "label": "Maior desvio",
     "above": "Maior desvio: {{name}}, {{pp}} acima da meta.",
     "below": "Maior desvio: {{name}}, {{pp}} abaixo da meta.",
-    "action": "Aportar"
+    "action": "Aportar",
+    "onTarget": "A carteira está na meta.",
+    "noTargets": "Defina quanto você quer em cada classe para ver a distância até a meta.",
+    "targets": "Ajustar metas"
   },
   "chart": {
     "title": "Atual × meta",
@@ -77,7 +80,7 @@
   },
   "block": {
     "title": "Sua carteira × meta",
-    "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Use para decidir onde aportar.",
+    "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Aportar registra o próximo aporte, começando pela classe mais longe da meta; Ajustar metas muda as metas.",
     "sources": "De onde vêm os dados:",
     "barsLabel": "Classes da carteira: atual e meta",
     "totals": "Total investido: {{total}}. Exposição ao dólar: {{exposure}}.",

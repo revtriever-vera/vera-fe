@@ -70,28 +70,30 @@ describe('carteira × meta: conteúdo', () => {
         expect(within(block).queryByText('Exposição ao dólar')).not.toBeInTheDocument();
     });
 
-    it('destaca a classe mais distante numa linha com o botão Aportar', async () => {
+    it('destaca a classe mais distante no topo, com Ajustar metas e Aportar na mesma linha', async () => {
         installOverviewApi();
         const block: HTMLElement = await openBlock();
 
         expect(within(block).getByText('Maior desvio: Cripto, 6,7 pp acima da meta.')).toBeInTheDocument();
-        expect(within(block).getByRole('link', { name: 'Aportar' })).toHaveAttribute('href', '/portfolio/contribution');
+        expect(within(block).getByRole('button', { name: 'Ajustar metas' })).toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Aportar' })).toBeInTheDocument();
     });
 
-    it('sem distância nenhuma, mostra só o botão Aportar', async () => {
+    it('sem distância nenhuma, diz que a carteira está na meta e mantém os botões', async () => {
         installOverviewApi({ overview: withClasses((): Partial<OverviewClass> => ({ deviationBps: 0, gapMinor: 0 })) });
         const block: HTMLElement = await openBlock();
 
         expect(within(block).queryByText(/Maior desvio/)).not.toBeInTheDocument();
-        expect(within(block).getByRole('link', { name: 'Aportar' })).toHaveAttribute('href', '/portfolio/contribution');
+        expect(within(block).getByText('A carteira está na meta.')).toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Aportar' })).toBeInTheDocument();
     });
 
-    it('sem meta definida, leva para definir a meta', async () => {
+    it('sem meta definida, oferece definir a meta e ainda não oferece Aportar', async () => {
         installOverviewApi({ overview: withClasses((): Partial<OverviewClass> => ({ targetBps: 0 })) });
         const block: HTMLElement = await openBlock();
 
-        expect(within(block).getByRole('link', { name: 'Definir a meta da carteira' })).toHaveAttribute('href', '/portfolio/contribution');
-        expect(within(block).queryByRole('link', { name: 'Aportar' })).not.toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Definir a meta da carteira' })).toBeInTheDocument();
+        expect(within(block).queryByRole('button', { name: 'Aportar' })).not.toBeInTheDocument();
     });
 
     it('a tabela para leitor de tela traz a meta e a distância de cada classe', async () => {
@@ -166,7 +168,7 @@ describe('carteira × meta: estados', () => {
         const block: HTMLElement = await screen.findByRole('region', { name: 'Your portfolio × target' });
 
         expect(await within(block).findByText('Largest deviation: Crypto, 6.7 pp above target.')).toBeInTheDocument();
-        expect(within(block).getByRole('link', { name: 'Invest' })).toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Invest' })).toBeInTheDocument();
     });
 });
 

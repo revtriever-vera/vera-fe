@@ -23,6 +23,7 @@ import { ClassSelect } from './class-select';
 import { HolderField } from './holder-field';
 import { ErrorLine } from './error-line';
 import { IssuerField } from './issuer-field';
+import { IssuerPicker } from './issuer-picker';
 import { LabeledSelect } from './labeled-select';
 
 export interface FixedIncomeFormProps {
@@ -33,6 +34,8 @@ export interface FixedIncomeFormProps {
     readonly alertMessage: string | null;
     readonly showClass?: boolean;
     readonly issuerAutoFocus?: boolean;
+    readonly issuerPicker?: IssuerPickerKind;
+    readonly indexerHint?: string;
     readonly onSubmit: () => void;
     readonly onIndexerChange: (indexer: FixedIncomeIndexer) => void;
     readonly onKindChange: (kind: FixedIncomeKind) => void;
@@ -40,9 +43,12 @@ export interface FixedIncomeFormProps {
     readonly onNameEdit: () => void;
 }
 
+export type IssuerPickerKind = 'search' | 'dropdown';
+
 interface TitleFieldsProps {
     readonly form: UseFormReturn<FixedIncomeFormInput>;
     readonly issuerAutoFocus: boolean;
+    readonly issuerPicker: IssuerPickerKind;
     readonly onKindChange: (kind: FixedIncomeKind) => void;
     readonly onIssuerChange: (issuer: TitleIssuer | null) => void;
     readonly onNameEdit: () => void;
@@ -74,19 +80,32 @@ function KindField({ form, onKindChange }: Pick<TitleFieldsProps, 'form' | 'onKi
     );
 }
 
-function IssuerAndName({ form, issuerAutoFocus, onIssuerChange, onNameEdit }: Omit<TitleFieldsProps, 'onKindChange'>): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+function IssuerInput({
+    form,
+    issuerAutoFocus,
+    issuerPicker,
+    onIssuerChange
+}: Pick<TitleFieldsProps, 'form' | 'issuerAutoFocus' | 'issuerPicker' | 'onIssuerChange'>): ReactElement {
     const kind: FixedIncomeKind = useWatch({ control: form.control, name: 'kind' });
     const issuer: TitleIssuer | null = useWatch({ control: form.control, name: 'issuer' });
+    const error: string | undefined = form.formState.errors.issuer?.message;
+    if (issuerPicker === 'dropdown') {
+        return <IssuerPicker kind={kind} value={issuer} error={error} onChange={onIssuerChange} />;
+    }
+    return <IssuerField kind={kind} value={issuer} error={error} focusOnMount={issuerAutoFocus} onChange={onIssuerChange} />;
+}
+
+function IssuerAndName({
+    form,
+    issuerAutoFocus,
+    issuerPicker,
+    onIssuerChange,
+    onNameEdit
+}: Omit<TitleFieldsProps, 'onKindChange'>): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     return (
         <>
-            <IssuerField
-                kind={kind}
-                value={issuer}
-                error={form.formState.errors.issuer?.message}
-                focusOnMount={issuerAutoFocus}
-                onChange={onIssuerChange}
-            />
+            <IssuerInput form={form} issuerAutoFocus={issuerAutoFocus} issuerPicker={issuerPicker} onIssuerChange={onIssuerChange} />
             <Field
                 label={t('fixedIncome.name')}
                 placeholder={t('fixedIncome.namePlaceholder')}
@@ -100,9 +119,11 @@ function IssuerAndName({ form, issuerAutoFocus, onIssuerChange, onNameEdit }: Om
 
 function IndexerAndRate({
     form,
+    hint,
     onIndexerChange
 }: {
     readonly form: UseFormReturn<FixedIncomeFormInput>;
+    readonly hint: string | undefined;
     readonly onIndexerChange: (indexer: FixedIncomeIndexer) => void;
 }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
@@ -120,6 +141,7 @@ function IndexerAndRate({
                 value={indexer}
                 choices={choices}
                 error={form.formState.errors.currency?.message}
+                hint={hint}
                 onChange={(value: string): void => {
                     onIndexerChange(value as FixedIncomeIndexer);
                 }}
@@ -283,6 +305,21 @@ function ClassAndHolder({
     );
 }
 
+function TitleFields({ fields }: { readonly fields: TitleFieldsProps }): ReactElement {
+    return (
+        <div className="flex flex-col gap-3 @sm:col-span-2">
+            <KindField form={fields.form} onKindChange={fields.onKindChange} />
+            <IssuerAndName
+                form={fields.form}
+                issuerAutoFocus={fields.issuerAutoFocus}
+                issuerPicker={fields.issuerPicker}
+                onIssuerChange={fields.onIssuerChange}
+                onNameEdit={fields.onNameEdit}
+            />
+        </div>
+    );
+}
+
 export function FixedIncomeForm({
     form,
     classes,
@@ -291,6 +328,8 @@ export function FixedIncomeForm({
     alertMessage,
     showClass = true,
     issuerAutoFocus = false,
+    issuerPicker = 'search',
+    indexerHint,
     onSubmit,
     onIndexerChange,
     onKindChange,
@@ -309,11 +348,8 @@ export function FixedIncomeForm({
         >
             {alertMessage === null ? null : <Alert title={alertMessage} />}
             <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-                <div className="flex flex-col gap-3 @sm:col-span-2">
-                    <KindField form={form} onKindChange={onKindChange} />
-                    <IssuerAndName form={form} issuerAutoFocus={issuerAutoFocus} onIssuerChange={onIssuerChange} onNameEdit={onNameEdit} />
-                </div>
-                <IndexerAndRate form={form} onIndexerChange={onIndexerChange} />
+                <TitleFields fields={{ form, issuerAutoFocus, issuerPicker, onKindChange, onIssuerChange, onNameEdit }} />
+                <IndexerAndRate form={form} hint={indexerHint} onIndexerChange={onIndexerChange} />
                 <AppliedAmount form={form} />
                 <AppliedAtField form={form} today={today} />
                 <MaturityField form={form} />

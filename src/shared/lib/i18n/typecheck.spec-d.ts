@@ -15,8 +15,8 @@ describe('tipagem das chaves de tradução', () => {
         expectTypeOf<'dataSources.b3'>().toExtend<ParseKeys<'portfolio'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioOverview'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioAssets'>>();
-        expectTypeOf<'targets.title'>().toExtend<ParseKeys<'portfolioTargets'>>();
-        expectTypeOf<'myTargets.title'>().toExtend<ParseKeys<'portfolioContribution'>>();
+        expectTypeOf<'modal.title'>().toExtend<ParseKeys<'portfolioTargets'>>();
+        expectTypeOf<'modal.title'>().toExtend<ParseKeys<'portfolioContribution'>>();
     });
 
     it('rejeita uma chave inexistente do namespace portfolio', () => {

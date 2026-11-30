@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { type UiText, useUiText } from './ui-text';
 
@@ -17,6 +17,8 @@ interface ModalProps {
     readonly leading?: ReactNode;
     readonly fullOnMobile?: boolean;
     readonly placement?: ModalPlacement;
+    readonly eyebrow?: string;
+    readonly titleRef?: Ref<HTMLHeadingElement>;
 }
 
 const FOCUSABLE: string =
@@ -58,27 +60,31 @@ function useInitialFocus(dialog: RefObject<HTMLDivElement | null>): void {
 
 const WIDTH: Readonly<Record<ModalSize, string>> = { default: 'max-w-lg', mid: 'max-w-3xl', wide: 'max-w-4xl' };
 
-function ModalHeader({
-    titleId,
-    title,
-    description,
-    leading,
-    closeLabel,
-    onClose
-}: {
+type ModalHeading = Pick<ModalProps, 'title' | 'description' | 'leading' | 'eyebrow' | 'titleRef'>;
+
+type ModalFrame = Omit<ModalProps, keyof ModalHeading>;
+
+interface ModalHeaderProps {
     readonly titleId: string;
-    readonly title: string;
-    readonly leading: ReactNode;
-    readonly description: string | undefined;
+    readonly heading: ModalHeading;
     readonly closeLabel: string;
     readonly onClose: () => void;
-}): ReactElement {
+}
+
+function ModalHeader({ titleId, heading, closeLabel, onClose }: ModalHeaderProps): ReactElement {
+    const { title, description, leading, eyebrow, titleRef }: ModalHeading = heading;
     return (
         <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-2">
             <div className="flex min-w-0 items-center gap-3">
                 {leading}
-                <div className="flex flex-col gap-1">
-                    <h2 id={titleId} className="text-lg font-semibold tracking-tight text-content">
+                <div className="flex min-w-0 flex-col gap-1">
+                    {eyebrow === undefined ? null : <span className="text-xs font-medium text-content-muted">{eyebrow}</span>}
+                    <h2
+                        id={titleId}
+                        ref={titleRef}
+                        tabIndex={titleRef === undefined ? undefined : -1}
+                        className="text-lg font-semibold tracking-tight text-content focus-visible:outline-none"
+                    >
                         {title}
                     </h2>
                     {description ? <p className="text-sm text-content-muted">{description}</p> : null}
@@ -173,17 +179,8 @@ function useDialogBehavior(onClose: () => void): RefObject<HTMLDivElement | null
     return dialog;
 }
 
-export function Modal({
-    title,
-    description,
-    onClose,
-    children,
-    footer,
-    size = 'default',
-    leading,
-    fullOnMobile = false,
-    placement = 'center'
-}: ModalProps): ReactElement {
+export function Modal({ title, description, leading, eyebrow, titleRef, ...rest }: ModalProps): ReactElement {
+    const { onClose, children, footer, size = 'default', fullOnMobile = false, placement = 'center' }: ModalFrame = rest;
     const t: UiText = useUiText();
     const titleId: string = useId();
     const dialog: RefObject<HTMLDivElement | null> = useDialogBehavior(onClose);
@@ -202,9 +199,7 @@ export function Modal({
             >
                 <ModalHeader
                     titleId={titleId}
-                    title={title}
-                    description={description}
-                    leading={leading}
+                    heading={{ title, description, leading, eyebrow, titleRef }}
                     closeLabel={t.close}
                     onClose={onClose}
                 />

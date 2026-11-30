@@ -181,7 +181,11 @@
       "loading": "Searching…",
       "failed": "We could not search right now. Try again.",
       "empty": "No issuer with that name. Check the spelling or ask for it to be added to the repository.",
-      "listLink": "See the list of issuers"
+      "listLink": "See the list of issuers",
+      "choose": "Choose the issuer",
+      "search": "Search issuer",
+      "count_one": "{{count}} issuer",
+      "count_other": "{{count}} issuers"
     },
     "name": "Security name",
     "namePlaceholder": "E.g. CDB Banco XP",

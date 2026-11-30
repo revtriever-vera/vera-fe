@@ -59,11 +59,9 @@ export interface AnalyticsEventMap {
     portfolio_asset_removed: undefined;
     portfolio_asset_reclassified: undefined;
     portfolio_targets_saved: undefined;
-    portfolio_targets_reset: undefined;
     portfolio_tolerance_changed: undefined;
     portfolio_asset_targets_saved: { assetCount: number };
-    portfolio_contribution_calculated: { classesFunded: number; currency: CurrencyCode };
-    portfolio_contribution_goals_toggled: { on: boolean };
+    portfolio_contribution_registered: { leftover: boolean };
     portfolio_onboarding_assets_step: { count: number };
     assets_tab_viewed: { tab: AssetsTabName };
     holder_filter_changed: { kind: 'any' | 'all' | 'person' };

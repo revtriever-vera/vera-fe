@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { FgcHolderBlock } from '@/features/portfolio/fixed-income/types';
@@ -135,15 +135,16 @@ describe('/portfolio/assets: renda fixa, vencimentos', () => {
         expect(await screen.findByRole('tooltip')).toHaveTextContent('Estimado com o CDI de 08/10/2026');
     });
 
-    it('Realocar leva ao Onde aportar com o valor e registra o evento', async () => {
+    it('Realocar leva ao Aportar da Visão geral e registra o evento', async () => {
         useData();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(PATH, { signedIn: true });
 
         await user.click(await screen.findByRole('button', { name: 'Realocar o valor de CDB Banco Alfa' }));
 
-        expect(router.state.location.pathname).toBe('/portfolio/contribution');
-        expect(router.state.location.search).toEqual({ amount: 12300 });
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/net-worth');
+        });
         expect(track).toHaveBeenCalledWith('maturity_reallocate_clicked', { daysBucket: 'up_to_60' });
     });
 

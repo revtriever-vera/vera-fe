@@ -20,11 +20,14 @@ import { evolutionRangeSchema } from '@/features/portfolio/evolution/schemas/evo
 import { DEFAULT_RANGE, type EvolutionRange } from '@/features/portfolio/evolution/types';
 import { PortfolioTargetBlock } from '@/features/portfolio/overview/components/portfolio-target-block';
 import { useInvestmentsComposition } from '@/features/portfolio/overview/components/use-investments-composition';
+import { contributionAmountSchema, netWorthDialogSchema } from '@/features/portfolio/overview/schemas/card-dialog.schema';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
 const netWorthSearchSchema = z.object({
     holder: holderSearchSchema,
-    range: evolutionRangeSchema
+    range: evolutionRangeSchema,
+    open: netWorthDialogSchema,
+    amount: contributionAmountSchema
 });
 
 function usePeople(): readonly NetWorthPerson[] {

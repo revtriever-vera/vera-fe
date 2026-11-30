@@ -2,12 +2,10 @@ import { describe, expect, it, vi, type MockInstance } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/shared/lib/api/api-error';
-import { problem } from '../../../../../test/helpers/classes-api';
 import { installTargetsApi, type TargetsApi } from '../../../../../test/helpers/targets-api';
 import { server } from '../../../../../test/msw/server';
 import { createQueryWrapper, type QueryWrapper } from '../../../../../test/render';
 import { portfolioKeys } from '../../api/portfolio-keys';
-import { useResetTargets } from './use-reset-targets.mutation';
 import { useSaveClassTargets } from './use-save-class-targets.mutation';
 
 function invalidatedKeys(spy: MockInstance): unknown[] {
@@ -74,40 +72,5 @@ describe('useSaveClassTargets', () => {
         expect(result.current.error).toBeInstanceOf(ApiError);
         expect(result.current.error?.problem.type).toBe('allocation.targets_must_sum_100');
         expect(result.current.error?.problem.meta).toEqual({ sumBps: 9900 });
-    });
-});
-
-describe('useResetTargets', () => {
-    it('chama o reset, grava as classes e invalida a carteira', async () => {
-        const api: TargetsApi = installTargetsApi();
-        const { client, wrapper }: QueryWrapper = createQueryWrapper();
-        const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
-        const { result } = renderHook(() => useResetTargets(), { wrapper });
-
-        act(() => {
-            result.current.mutate();
-        });
-        await waitFor(() => {
-            expect(result.current.isSuccess).toBe(true);
-        });
-
-        expect(api.requests).toEqual([{ method: 'POST', path: '/allocation/targets/reset', body: null }]);
-        expect(client.getQueryData(portfolioKeys.classes())).toEqual({ data: api.current() });
-        expect(invalidatedKeys(invalidate)).toEqual(EXPECTED);
-    });
-
-    it('expõe o erro da API', async () => {
-        server.use(http.post('*/allocation/targets/reset', () => problem('validation_failed', 400)));
-        const { wrapper }: QueryWrapper = createQueryWrapper();
-        const { result } = renderHook(() => useResetTargets(), { wrapper });
-
-        act(() => {
-            result.current.mutate();
-        });
-        await waitFor(() => {
-            expect(result.current.isError).toBe(true);
-        });
-
-        expect(result.current.error?.problem.type).toBe('validation_failed');
     });
 });
