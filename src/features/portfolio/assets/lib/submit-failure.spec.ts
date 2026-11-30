@@ -22,6 +22,7 @@ describe('classifyFailure', () => {
 
     it('leva limites e regras de renda fixa para o alerta', () => {
         expect(classifyFailure(failure('positions.limit_reached'))).toEqual({ kind: 'alert' });
+        expect(classifyFailure(failure('positions.trade_date_in_future'))).toEqual({ kind: 'alert' });
         expect(classifyFailure(failure('fixed_income.invalid_terms'))).toEqual({ kind: 'alert' });
         expect(classifyFailure(failure('validation_failed'))).toEqual({ kind: 'alert' });
     });

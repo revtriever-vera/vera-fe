@@ -16,7 +16,7 @@ describe('/portfolio/get-started', () => {
         expect(await screen.findByRole('heading', { name: 'Sua carteira (0)' })).toBeInTheDocument();
         await user.click(screen.getByRole('link', { name: 'Pular por enquanto' }));
 
-        expect(router.state.location.pathname).toBe('/portfolio');
+        expect(router.state.location.pathname).toBe('/net-worth');
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
     });
 

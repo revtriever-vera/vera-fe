@@ -5,9 +5,7 @@
     "titlePortfolio": "Portfolio summary",
     "descriptionMonth": "What changed in the month and why.",
     "descriptionCuts": "The math behind the suggestion above, in text.",
-    "descriptionPortfolio": "What is off target and where the next contribution goes.",
-    "loading": "Writing the summary",
-    "loadingConsent": "Checking the permission"
+    "descriptionPortfolio": "What is off target and where the next contribution goes."
   },
   "monthlyReview": {
     "title": "The month in words",
@@ -15,9 +13,6 @@
     "consentIntro": "Vera can write a paragraph about these numbers here, in up to 4 sentences. It needs your permission first, and the paragraph starts with the next monthly review.",
     "consentAllow": "Allow sending",
     "consentGranted": "Permission given. The paragraph starts with the next monthly review, here and in the monthly email."
-  },
-  "locked": {
-    "text": "With Premium, Vera writes a summary of these numbers here in 3 or 4 sentences."
   },
   "consent": {
     "notice": "To write this summary, Vera sends aggregated totals to a language model, through a Vercel service. Names of people and merchants, transaction descriptions, accounts and credentials are never sent. The model provider uses what it receives and what it writes to train its own models, with no zero retention.",
@@ -34,12 +29,7 @@
     "portfolio": "Written {{when}} from the portfolio totals.",
     "stale": "Written {{when}}. The numbers changed after that.",
     "today": "today at {{time}}",
-    "otherDay": "on {{date}} at {{time}}",
-    "seeSent": "What is sent"
-  },
-  "regenerate": {
-    "action": "Write again",
-    "done": "Summary written again"
+    "otherDay": "on {{date}} at {{time}}"
   },
   "payload": {
     "title": "What is sent",

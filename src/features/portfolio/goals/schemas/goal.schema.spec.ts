@@ -15,7 +15,7 @@ function schema(
 }
 
 function valid(overrides: Partial<GoalFormInput> = {}): GoalFormInput {
-    return { ...emptyFormValues('other', '2026-11-23', 'Carro'), targetMinor: 100, targetDate: '2027-01-01', ...overrides };
+    return { ...emptyFormValues('car', 'Carro'), targetMinor: 100, month: '1', year: '2027', autoSource: false, ...overrides };
 }
 
 function messages(result: ReturnType<ReturnType<typeof createGoalSchema>['safeParse']>): string[] {
@@ -27,24 +27,30 @@ describe('goal.schema', () => {
         expect(schema().safeParse(valid()).success).toBe(true);
     });
 
-    it('pede nome, valor e data', () => {
+    it('pede nome, quanto e até quando', () => {
         const result: ReturnType<typeof messages> = messages(
-            schema().safeParse(valid({ name: '  ', targetMinor: null, targetDate: null }))
+            schema().safeParse(valid({ name: '  ', targetMinor: null, month: '', year: '' }))
         );
-        expect(result).toEqual(expect.arrayContaining(['Dê um nome ao objetivo', 'Informe o valor do objetivo', 'Escolha a data']));
+        expect(result).toEqual(expect.arrayContaining(['Dê um nome ao objetivo', 'Diga quanto', 'Diga até quando']));
+    });
+
+    it('deixa a reserva sem prazo e pede mês e ano juntos', () => {
+        expect(schema().safeParse(valid({ kind: 'emergency_reserve', month: '', year: '' })).success).toBe(true);
+        expect(messages(schema().safeParse(valid({ kind: 'emergency_reserve', month: '3', year: '' })))).toContain('Escolha o mês e o ano');
     });
 
     it('recusa valor zero e nome comprido demais', () => {
-        expect(messages(schema().safeParse(valid({ targetMinor: 0 })))).toContain('Informe o valor do objetivo');
+        expect(messages(schema().safeParse(valid({ targetMinor: 0 })))).toContain('Diga quanto');
         expect(messages(schema().safeParse(valid({ name: 'a'.repeat(61) })))).toContain('Use até 60 caracteres');
     });
 
-    it('exige data depois de hoje, menos quando é a data que o objetivo já tinha', () => {
-        expect(messages(schema().safeParse(valid({ targetDate: '2026-11-23' })))).toContain('Escolha uma data depois de hoje');
-        expect(schema('2026-10-01').safeParse(valid({ targetDate: '2026-10-01' })).success).toBe(true);
+    it('exige um mês depois deste, menos quando é o mês que o objetivo já tinha', () => {
+        expect(messages(schema().safeParse(valid({ month: '11', year: '2026' })))).toContain('Escolha um mês depois deste');
+        expect(schema().safeParse(valid({ month: '12', year: '2026' })).success).toBe(true);
+        expect(schema('2026-10-01').safeParse(valid({ month: '10', year: '2026' })).success).toBe(true);
     });
 
-    it('valida a parte de cada ativo contra o que está livre', () => {
+    it('valida a parte de cada ativo contra o que está livre, e não olha as partes quando a Vera escolhe na reserva', () => {
         const used: ReadonlyMap<string, number> = new Map<string, number>([[SELIC_KEY, 7000]]);
         expect(schema(null, used).safeParse(valid({ shares: { [SELIC_KEY]: '30' } })).success).toBe(true);
         expect(messages(schema(null, used).safeParse(valid({ shares: { [SELIC_KEY]: '31' } })))).toContain(
@@ -52,5 +58,6 @@ describe('goal.schema', () => {
         );
         expect(messages(schema().safeParse(valid({ shares: { [SELIC_KEY]: '0' } })))).toContain('Informe uma parte entre 0,01% e 100%');
         expect(schema().safeParse(valid({ shares: { [SELIC_KEY]: '  ' } })).success).toBe(true);
+        expect(schema().safeParse(valid({ kind: 'emergency_reserve', autoSource: true, shares: { [SELIC_KEY]: '0' } })).success).toBe(true);
     });
 });

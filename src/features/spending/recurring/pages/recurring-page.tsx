@@ -20,8 +20,8 @@ import type { RecurringOverview, RecurringSeriesView } from '../types';
 function RecurringLoading(): ReactElement {
     const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Skeleton className="h-28 w-full" />
                 <Skeleton className="h-28 w-full" />
                 <Skeleton className="h-28 w-full" />
@@ -105,7 +105,7 @@ function RecurringBody(): ReactElement {
 export function RecurringPage(): ReactElement {
     const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <div>
                 <h2 className="text-xl font-extrabold">{t('title')}</h2>
                 <p className="text-sm text-content-muted">{t('subtitle')}</p>

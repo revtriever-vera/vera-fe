@@ -1,23 +1,19 @@
 {
   "title": "Raio-X do mês",
-  "subtitle": "Os números do mês da sua carteira, calculados pelo código a partir das suas posições e operações.",
   "loading": "Carregando o Raio-X do mês",
   "loadError": "Não foi possível carregar o Raio-X do mês.",
   "retry": "Tentar de novo",
   "notice": "Isto não é uma recomendação de compra ou venda.",
-  "month": {
-    "label": "Mês do Raio-X"
-  },
   "empty": {
-    "title": "O primeiro Raio-X ainda não saiu",
-    "description": "Ele é montado no início de cada mês, com o mês que acabou de fechar.",
     "missing": "Não há Raio-X para este mês."
   },
   "returns": {
     "title": "Rentabilidade do mês",
+    "info": "Mostra quanto a carteira rendeu no mês, calculado pelas suas operações importadas, sem que um aporte ou resgate pareça ganho ou perda.",
     "method": "Rentabilidade com aportes e resgates, pelas suas operações importadas.",
     "portfolio": "Sua carteira",
     "byClassTitle": "Por classe",
+    "byClassInfo": "Mostra a rentabilidade de cada classe no mês ao lado do CDI, do IPCA e do Ibovespa. Use para ver quais classes ficaram acima ou abaixo de cada referência.",
     "byClassDescription": "Cada classe contra os indicadores do mês.",
     "values": "De {{start}} para {{end}}",
     "otherClass": "Sem classe",
@@ -45,6 +41,7 @@
   },
   "moves": {
     "title": "Altas e quedas",
+    "info": "Lista até 3 ativos que mais subiram e até 3 que mais caíram de preço no mês. É a variação de mercado, não o resultado da sua conta.",
     "description": "Variação de preço dos ativos no mês. É dado de mercado, não uma estimativa da sua conta.",
     "gainers": "Maiores altas",
     "losers": "Maiores quedas",
@@ -52,18 +49,27 @@
   },
   "income": {
     "title": "Proventos do mês",
+    "info": "Soma os proventos que a carteira pagou no mês, como dividendos e rendimentos. Use para acompanhar a renda que ela gera.",
     "none": "Nenhum provento no mês.",
     "operations": "Pelas suas operações importadas.",
     "ledger": "pela sua posição na data-com"
   },
   "concentration": {
     "issuers": "Concentração por emissor",
+    "issuersInfo": "Mostra os maiores emissores da carteira no fim do mês e se algum passa do limite do FGC. Use para ver onde a renda fixa está concentrada.",
     "issuersDescription": "Os maiores emissores da carteira no fim do mês.",
     "sectors": "Concentração por setor",
+    "sectorsInfo": "Mostra o peso de cada setor nas ações, FIIs e REITs no fim do mês. Use para ver se algum setor domina a renda variável.",
     "sectorsDescription": "Setores das ações, FIIs e REITs.",
     "sectorsEmpty": "Nenhum setor para mostrar.",
     "fgcClear": "Nenhum valor acima do limite do FGC por instituição.",
     "fgcOver": "Acima do limite do FGC: {{amount}}.",
     "fgcGroup": "{{name}}: {{amount}} acima do limite"
+  },
+  "post": {
+    "title": "Seu {{month}} em números",
+    "subtitle": "Raio-X de {{month}}",
+    "back": "Voltar para Aprender",
+    "missingTitle": "Raio-X não encontrado"
   }
 }

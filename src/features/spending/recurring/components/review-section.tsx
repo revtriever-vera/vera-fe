@@ -5,6 +5,21 @@ import { useDismissAction, useSnoozeAction, type SeriesAction } from '../lib/use
 import type { RecurringSeriesView } from '../types';
 import { ConfirmSeriesDialog } from './confirm-series-dialog';
 import { ReviewCard } from './review-card';
+import { InfoHint } from '@/shared/ui/info-hint';
+
+function ReviewHeading({ count }: { readonly count: number }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
+    const title: string = t('review.title', { count });
+    return (
+        <div>
+            <div className="flex items-center gap-1.5">
+                <h3 className="text-lg font-bold">{title}</h3>
+                <InfoHint title={title} text={t('review.info')} />
+            </div>
+            <p className="text-sm text-content-muted">{t('review.description')}</p>
+        </div>
+    );
+}
 
 export function ReviewSection({ series }: { readonly series: readonly RecurringSeriesView[] }): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
@@ -17,11 +32,8 @@ export function ReviewSection({ series }: { readonly series: readonly RecurringS
     }
     return (
         <section className="flex flex-col gap-3">
-            <div>
-                <h3 className="text-lg font-bold">{t('review.title', { count: series.length })}</h3>
-                <p className="text-sm text-content-muted">{t('review.description')}</p>
-            </div>
-            <ul aria-label={t('review.listLabel')} className="grid items-start gap-3 lg:grid-cols-2">
+            <ReviewHeading count={series.length} />
+            <ul aria-label={t('review.listLabel')} className="grid items-start gap-4 lg:grid-cols-2">
                 {series.map((item: RecurringSeriesView): ReactElement => (
                     <ReviewCard
                         key={item.id}

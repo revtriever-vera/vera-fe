@@ -35,6 +35,11 @@ async function openEdit(user: UserEvent, name: string): Promise<HTMLElement> {
     return screen.getByRole('dialog', { name: `Editar ${name}` });
 }
 
+async function pickKind(user: UserEvent, kind: string): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: 'Adicionar' }));
+    await user.click(within(screen.getByRole('list', { name: 'Tipo' })).getByRole('button', { name: kind }));
+}
+
 describe('dívida: parcelas no formulário', () => {
     it('salva o valor da parcela e as parcelas que faltam numa dívida', async () => {
         const fake: FakeNetWorth = fakeNetWorth([]);
@@ -54,7 +59,7 @@ describe('dívida: parcelas no formulário', () => {
     it('não mostra os campos de parcela num bem e recusa parcelas fora de 1 a 1200', async () => {
         const fake: FakeNetWorth = fakeNetWorth([]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Imóvel' }));
+        await pickKind(user, 'Imóvel');
         await user.click(screen.getByRole('button', { name: 'Mais opções' }));
         expect(screen.queryByLabelText('Valor da parcela')).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Trocar o tipo' }));
@@ -131,17 +136,18 @@ describe('dívida: saldo estimado', () => {
     it('mostra estimado, as parcelas pagas e as que faltam, e o topo usa o estimado', async () => {
         fakeNetWorth([estimatedMortgage()], 0);
         open();
-        const owe: HTMLElement = await screen.findByRole('region', { name: 'O que você deve' });
+        const owe: HTMLElement = await screen.findByRole('region', { name: 'Bens e dívidas' });
         expect(within(owe).getByText('estimado')).toBeInTheDocument();
         expect(within(owe).getByText('3 parcelas pagas desde 10/08 · faltam 97')).toBeInTheDocument();
         expect(within(owe).queryByText(/informado em/)).not.toBeInTheDocument();
-        expect(screen.getByRole('region', { name: 'Patrimônio líquido' })).toHaveTextContent('Você deve R$ 97.000,00');
+        expect(screen.getByRole('region', { name: 'Quanto você tem' })).toHaveTextContent('Com R$ 97.000,00 em dívidas');
     });
 
     it('Confirmar saldo abre com o estimado e as parcelas e grava como informado', async () => {
         const fake: FakeNetWorth = fakeNetWorth([estimatedMortgage()], 0);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Confirmar saldo de Financiamento do imóvel' }));
+        await user.click(await screen.findByRole('button', { name: 'Ações de Financiamento do imóvel' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Confirmar saldo' }));
         const dialog: HTMLElement = screen.getByRole('dialog', { name: 'Confirmar saldo de Financiamento do imóvel' });
         expect(dialog).toHaveTextContent('Estimado pelas parcelas pagas. Confirme o saldo no app do banco quando puder.');
         expect(within(dialog).getByLabelText('Saldo devedor de hoje')).toHaveValue('97.000,00');
@@ -154,7 +160,7 @@ describe('dívida: saldo estimado', () => {
         expect(fake.requests).toEqual([
             { method: 'POST', path: `${MORTGAGE_PATH}/values`, body: { valueMinor: 9740000, installmentsLeft: 97 } }
         ]);
-        expect(await screen.findByText('informado em 28/11/2026')).toBeInTheDocument();
+        expect(await screen.findByText('-R$ 97.400,00')).toBeInTheDocument();
         expect(screen.queryByText('estimado')).not.toBeInTheDocument();
     });
 
@@ -178,7 +184,7 @@ describe('dívida: ligar à mão', () => {
         );
         const user: UserEvent = open();
         expect(await screen.findByText('A conta ligada não existe mais')).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'Escolher outra conta para Financiamento do imóvel' }));
+        await user.click(screen.getByRole('button', { name: /^Financiamento do imóvel/ }));
         const dialog: HTMLElement = screen.getByRole('dialog', { name: 'Editar Financiamento do imóvel' });
         expect(within(dialog).getByText('Conta que paga esta dívida')).toBeInTheDocument();
         await user.click(await within(dialog).findByRole('combobox'));
@@ -217,10 +223,10 @@ describe('dívida: ligar à mão', () => {
 });
 
 describe('dívida: o resto fica como era', () => {
-    it('um bem sem parcelas segue com informado em', async () => {
+    it('um bem sem parcelas não mostra estimado', async () => {
         fakeNetWorth([netWorthItem()]);
         open();
-        expect(await screen.findByText('informado em 20/11/2026')).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: /^FGTSR\$/ })).toBeInTheDocument();
         expect(screen.queryByText('estimado')).not.toBeInTheDocument();
     });
 });

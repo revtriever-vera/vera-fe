@@ -131,4 +131,32 @@ describe('Modal', () => {
         expect(screen.getByRole('dialog')).toHaveClass('h-full', 'rounded-none', 'sm:rounded-card');
         expect(screen.getByRole('dialog').parentElement).toHaveClass('p-0', 'sm:p-5');
     });
+
+    it('como painel lateral, ocupa a altura toda e encosta à direita', () => {
+        render(
+            <Modal title="Painel" onClose={vi.fn()} footer={null} placement="side">
+                conteúdo
+            </Modal>
+        );
+
+        expect(screen.getByRole('dialog', { name: 'Painel' })).toHaveClass('h-full', 'sm:max-w-2xl');
+        expect(screen.getByRole('dialog').parentElement).toHaveClass('justify-end');
+    });
+
+    it('com um diálogo aberto dentro de outro, o Escape fecha só o de cima', () => {
+        const outer: Mock = vi.fn();
+        const inner: Mock = vi.fn();
+        render(
+            <Modal title="Fora" onClose={outer} footer={null} placement="side">
+                <Modal title="Dentro" onClose={inner} footer={null}>
+                    conteúdo
+                </Modal>
+            </Modal>
+        );
+
+        fireEvent.keyDown(window, { key: 'Escape' });
+
+        expect(inner).toHaveBeenCalledTimes(1);
+        expect(outer).not.toHaveBeenCalled();
+    });
 });

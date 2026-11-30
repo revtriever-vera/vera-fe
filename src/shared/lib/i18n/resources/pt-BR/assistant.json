@@ -8,21 +8,28 @@
     "delete": "Apagar conversa",
     "loadFailed": "Não consegui abrir a conversa.",
     "retry": "Tentar de novo",
-    "expand": "Abrir em tela inteira",
-    "collapse": "Voltar ao painel lateral"
+    "expand": "Abrir em tela inteira"
   },
   "empty": {
     "title": "O que você quer saber?",
     "hint": "Escolha uma pergunta ou escreva a sua."
   },
+  "copilot": {
+    "title": "Copiloto",
+    "greeting": "Oi, como posso ajudar?",
+    "hint": "Pergunte sobre seus gastos, sua carteira ou como usar a Vera. Escolha um começo ou escreva o seu.",
+    "newConversation": "Nova conversa",
+    "unavailableTitle": "O copiloto está desligado",
+    "unavailableBody": "Ele volta assim que for religado. Enquanto isso, as telas da Vera seguem funcionando."
+  },
   "composer": {
     "label": "Sua pergunta",
     "placeholder": "Escreva sua pergunta",
     "send": "Enviar",
-    "disclosure": "Sua pergunta é enviada a um modelo de linguagem, por um serviço da Vercel. Não escreva CPF, senha ou dados de cartão.",
     "paused": "Perguntas pausadas até {{date}}.",
     "fileLabel": "Arquivo para importar",
-    "fileTitle": "Solte aqui a nota, o relatório ou o print",
+    "attach": "Anexar arquivo",
+    "fileRemove": "Tirar o arquivo {{name}}",
     "fileHint": "Nota de corretagem, extrato da corretora, relatório da B3 (Excel ou CSV), PDF ou print (PNG, JPEG, HEIC ou WEBP), até 10 MB.",
     "fileTooLarge": "O arquivo passa de 10 MB. Mande um arquivo menor.",
     "fileInvalidType": "Esse formato não é aceito. Mande Excel, CSV, PDF ou imagem (PNG, JPEG, HEIC ou WEBP).",
@@ -138,6 +145,12 @@
       "one": "O que a Vera faz?",
       "two": "Por onde eu começo?",
       "three": "Onde mudo as configurações da conta?"
+    },
+    "copilot": {
+      "one": "Quanto eu gastei este mês?",
+      "two": "Onde devo aportar este mês?",
+      "three": "Minha carteira está perto da meta?",
+      "four": "O que a Vera consegue fazer por mim?"
     }
   },
   "sent": {

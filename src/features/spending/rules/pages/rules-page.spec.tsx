@@ -9,8 +9,9 @@ import { categoryId } from '../../../../../test/fixtures/spending';
 import { clearViewport, installRulesApi, problemBody, stubViewport, type RulesApi } from '../../../../../test/helpers/rules-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
+import { goToNavPage } from '../../../../../test/helpers/app-nav';
 
-const PATH: string = '/spending/rules';
+const PATH: string = '/spending/transactions?panel=rules';
 
 async function openPage(
     wide: boolean = true,
@@ -156,7 +157,7 @@ describe('RulesPage: nova regra', () => {
         await user.click(screen.getByRole('button', { name: 'Ver regra' }));
 
         await waitFor(() => {
-            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            expect(screen.queryByRole('dialog', { name: 'Nova regra' })).not.toBeInTheDocument();
         });
         const target: HTMLElement = document.getElementById('rule-rule-padaria') as HTMLElement;
         expect(scroll.mock.contexts).toContain(target);
@@ -369,13 +370,13 @@ describe('RulesPage: alteração pendente', () => {
 
         await user.click(screen.getByRole('button', { name: 'Renomear Mercado' }));
         await user.type(screen.getByRole('textbox', { name: 'Nome da categoria Mercado' }), ' novo');
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         expect(await screen.findByText('Sair sem salvar?')).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe(PATH);
+        expect(router.state.location.search).toMatchObject({ panel: 'rules' });
         await user.click(screen.getByRole('button', { name: 'Continuar editando' }));
-        expect(router.state.location.pathname).toBe(PATH);
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        expect(router.state.location.search).toMatchObject({ panel: 'rules' });
+        await goToNavPage(user, 'Gastos', 'Transações');
         await user.click(await screen.findByRole('button', { name: 'Sair sem salvar' }));
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/spending/transactions');
@@ -387,10 +388,10 @@ describe('RulesPage: alteração pendente', () => {
 
         await user.click(screen.getByRole('button', { name: 'Nova categoria' }));
         await user.type(await screen.findByLabelText('Nome'), 'Algo');
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         expect(await screen.findByText('Sair sem salvar?')).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe(PATH);
+        expect(router.state.location.search).toMatchObject({ panel: 'rules' });
     });
 });
 
@@ -403,7 +404,7 @@ describe('RulesPage: inglês e 390 px', () => {
         server.use(http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ locale: 'en' }))));
 
         expect(await screen.findByRole('heading', { name: 'Your rules' })).toBeInTheDocument();
-        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        expect(within(screen.getByRole('dialog', { name: 'Categories and rules' })).queryByRole('table')).not.toBeInTheDocument();
         const list: HTMLElement = await screen.findByRole('list', { name: 'Categorization rules' });
         expect(within(list).getAllByRole('listitem')).toHaveLength(2);
         expect(within(list).getByText('payee')).toBeInTheDocument();
@@ -426,6 +427,7 @@ describe('RulesPage: inglês e 390 px', () => {
 describe('RulesPage: falhas', () => {
     it('mostra o erro de carregamento das regras e das categorias', async () => {
         stubViewport(true);
+        installRulesApi();
         server.use(
             http.get('*/spending/rules', () => HttpResponse.json(problemBody('core.internal', 500), { status: 500 })),
             http.get('*/spending/categories', () => HttpResponse.json(problemBody('core.internal', 500), { status: 500 }))

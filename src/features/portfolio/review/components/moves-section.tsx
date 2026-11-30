@@ -5,6 +5,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Card } from '@/shared/ui/card';
 import { formatReturnPct } from '../lib/format-return';
 import type { MonthlyReview, PriceMove } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 interface MoveListProps {
     readonly title: string;
@@ -41,7 +42,10 @@ export function MovesSection({ review }: { readonly review: MonthlyReview }): Re
     return (
         <Card className="flex flex-col gap-3">
             <div>
-                <h3 className="text-base font-semibold">{t('moves.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('moves.title')}</h3>
+                    <InfoHint title={t('moves.title')} text={t('moves.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('moves.description')}</p>
             </div>
             <div className="grid gap-4 min-[861px]:grid-cols-2">

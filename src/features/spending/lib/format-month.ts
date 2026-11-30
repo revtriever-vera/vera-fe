@@ -19,6 +19,15 @@ export function formatMonth(month: string, locale: SupportedLocale): string {
     return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, index, 1)));
 }
 
+export function formatMonthName(month: string, locale: SupportedLocale): string {
+    const match: RegExpMatchArray | null = MONTH_PATTERN.exec(month);
+    if (match === null) {
+        return month;
+    }
+    const index: number = Number.parseInt(match[2] ?? '1', MONTH_RADIX) - 1;
+    return new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, index, 1)));
+}
+
 export function formatMonthTitle(month: string, locale: SupportedLocale): string {
     const text: string = formatMonth(month, locale);
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);

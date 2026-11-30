@@ -4,11 +4,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { localTodayIso } from '@/features/portfolio/assets/lib/fixed-income-defaults';
-import { addMonthsIso } from '@/features/portfolio/goals/lib/goal-form-values';
 import type { CreateGoalBody, GoalView, UpdateGoalBody } from '@/features/portfolio/goals/types';
-import type { HoldingsResponse } from '@/features/portfolio/types';
+import type { HoldingsResponse, HoldingView } from '@/features/portfolio/types';
 import { sessionIdentity } from '../../../test/fixtures/auth';
-import { behindTravel, emergencySuggestion, goal, goalHolding, goalsList, noSpendingSuggestion } from '../../../test/fixtures/goals';
+import { behindTravel, emergencySuggestion, goal, goalHolding, goalsList } from '../../../test/fixtures/goals';
 import { member, membersList } from '../../../test/fixtures/members';
 import { holding } from '../../../test/fixtures/portfolio';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
@@ -19,25 +18,38 @@ type Role = 'owner' | 'editor' | 'viewer';
 
 const SELIC_ID: string = '00000000-0000-4000-8000-0000000000c1';
 const IVVB_ID: string = '00000000-0000-4000-8000-0000000000c2';
+const NEXT_YEAR: string = String(Number(localTodayIso().slice(0, 4)) + 2);
 
-function holdings(): HoldingsResponse {
+function selic(overrides: Partial<HoldingView> = {}): HoldingView {
+    return holding({
+        kind: 'fixed_income',
+        id: SELIC_ID,
+        symbol: 'Tesouro Selic 2029',
+        name: 'Tesouro Selic 2029',
+        typeGroup: 'tesouro',
+        dailyLiquidity: true,
+        ...overrides
+    });
+}
+
+function holdings(daily: boolean = true): HoldingsResponse {
     return {
         baseCurrency: 'BRL',
         asOf: '2026-11-20',
         data: [
-            holding({ kind: 'position', id: IVVB_ID, symbol: 'IVVB11', name: 'iShares S&P 500', typeGroup: 'fixed_income' }),
-            holding({ kind: 'fixed_income', id: SELIC_ID, symbol: 'Tesouro Selic 2029', name: 'Tesouro Selic 2029', typeGroup: 'tesouro' })
+            holding({ kind: 'position', id: IVVB_ID, symbol: 'IVVB11', name: 'iShares S&P 500', typeGroup: 'acoes_br' }),
+            selic({ dailyLiquidity: daily })
         ]
     };
 }
 
-function open(role: Role, path: string, alone: boolean = true): AnyRouter {
+function open(role: Role, path: string, options: { readonly alone?: boolean; readonly daily?: boolean } = {}): AnyRouter {
     server.use(
         http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role }))),
         ...signedInHandlers(),
-        http.get('*/portfolio/holdings', (): Response => HttpResponse.json(holdings()))
+        http.get('*/portfolio/holdings', (): Response => HttpResponse.json(holdings(options.daily ?? true)))
     );
-    if (alone) {
+    if (options.alone ?? true) {
         server.use(http.get('*/members', (): Response => HttpResponse.json(membersList({ members: [member()], invites: [] }))));
     }
     return renderRouterAt(path);
@@ -88,8 +100,19 @@ function problem(type: string, status: number): Response {
     return HttpResponse.json({ type, title: 'x', status, detail: 'd', requestId: 'r1' }, { status });
 }
 
+async function pickMonth(user: UserEvent, dialog: HTMLElement, month: string, year: string): Promise<void> {
+    await user.click(within(dialog).getByRole('combobox', { name: /Mês/ }));
+    await user.click(await screen.findByRole('option', { name: month }));
+    await user.click(within(dialog).getByRole('combobox', { name: /Ano/ }));
+    await user.click(await screen.findByRole('option', { name: year }));
+}
+
+async function submit(user: UserEvent, dialog: HTMLElement, label: string = 'Criar objetivo'): Promise<void> {
+    await user.click(within(dialog).getByRole('button', { name: label }));
+}
+
 describe('objetivos: criar a reserva', () => {
-    it('usa a sugestão pela média de gastos e envia o objetivo com a parte do ativo', async () => {
+    it('usa 6 meses dos gastos, deixa sem prazo e a Vera separa da renda fixa de liquidez diária', async () => {
         serveGoals([]);
         serveSuggestion();
         const bodies: CreateGoalBody[] = captureCreate();
@@ -97,16 +120,13 @@ describe('objetivos: criar a reserva', () => {
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        expect(
-            await within(dialog).findByText(
-                /Sugestão: R\$ 31\.200,00\. São 6 meses da sua média de gastos de agosto a outubro \(R\$ 5\.200,00\)\./
-            )
-        ).toBeInTheDocument();
-        await user.click(within(dialog).getByRole('button', { name: /^Usar R\$\s31\.200,00$/ }));
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('31.200,00');
-        expect(within(dialog).getByRole('textbox', { name: 'Nome' })).toHaveValue('Reserva de emergência');
-        await user.type(within(dialog).getByLabelText('Tesouro Selic 2029 (parte em %)'), '60');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        expect(within(dialog).getByRole('button', { name: /Reserva de emergência/, pressed: true })).toBeInTheDocument();
+        await user.click(await within(dialog).findByRole('button', { name: /^Usar R\$\s31\.200,00 \(6 meses dos seus gastos\)$/ }));
+        expect(within(dialog).getByLabelText('Quanto')).toHaveValue('31.200,00');
+        expect(within(dialog).getByText(/só renda fixa com liquidez diária conta/)).toBeInTheDocument();
+        expect(await within(dialog).findByText(/A Vera separa R\$\s31\.200,12 da sua renda fixa de liquidez diária/)).toBeInTheDocument();
+        expect(within(dialog).queryByText('iShares S&P 500')).not.toBeInTheDocument();
+        await submit(user, dialog);
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);
@@ -115,10 +135,10 @@ describe('objetivos: criar a reserva', () => {
             kind: 'emergency_reserve',
             name: 'Reserva de emergência',
             targetMinor: 3120000,
-            targetDate: addMonthsIso(localTodayIso(), 12),
+            targetDate: null,
             manualMinor: 0,
             reserveMonths: 6,
-            holdings: [{ kind: 'fixed_income', holdingId: SELIC_ID, shareBps: 6000 }]
+            holdings: [{ kind: 'fixed_income', holdingId: SELIC_ID, shareBps: 4127 }]
         });
         expect(await screen.findByText('Objetivo criado.')).toBeInTheDocument();
         await waitFor((): void => {
@@ -127,86 +147,114 @@ describe('objetivos: criar a reserva', () => {
         expect(router.state.location.search).toEqual({});
     });
 
-    it('troca para 12 meses e pede a sugestão desse prazo', async () => {
+    it('em Ajustar, só mostra a renda fixa de liquidez diária e volta para a escolha da Vera', async () => {
         serveGoals([]);
-        const asked: number[] = [];
-        serveSuggestion(asked);
+        serveSuggestion();
+        const bodies: CreateGoalBody[] = captureCreate();
         open('owner', '/portfolio/goals?create=emergency_reserve');
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        await within(dialog).findByText(/Sugestão: R\$ 31\.200,00/);
-        await user.click(within(dialog).getByRole('radio', { name: '12 meses' }));
-        expect(await within(dialog).findByText(/Sugestão: R\$ 62\.400,00\. São 12 meses/)).toBeInTheDocument();
-        expect(asked).toContain(12);
+        await user.type(within(dialog).getByLabelText('Quanto'), '10000');
+        await user.click(await within(dialog).findByRole('button', { name: 'Ajustar' }));
+        expect(within(dialog).queryByLabelText('IVVB11 · iShares S&P 500 (parte em %)')).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('Tesouro Selic 2029 (parte em %)'), '50');
+        expect(within(dialog).getByRole('button', { name: 'Deixar a Vera escolher' })).toBeInTheDocument();
+        await pickMonth(user, dialog, 'Março', NEXT_YEAR);
+        await submit(user, dialog);
+
+        await waitFor((): void => {
+            expect(bodies).toHaveLength(1);
+        });
+        expect(bodies[0]).toMatchObject({
+            targetDate: `${NEXT_YEAR}-03-31`,
+            holdings: [{ kind: 'fixed_income', holdingId: SELIC_ID, shareBps: 5000 }]
+        });
     });
 
-    it('sem gastos importados, pergunta o gasto mensal e calcula o valor', async () => {
+    it('sem renda fixa de liquidez diária, explica e pede o que está fora da carteira', async () => {
         serveGoals([]);
-        server.use(http.get('*/goals/emergency-suggestion', (): Response => HttpResponse.json(noSpendingSuggestion())));
+        serveSuggestion();
+        open('owner', '/portfolio/goals?create=emergency_reserve', { daily: false });
+
+        const dialog: HTMLElement = await readyDialog('Novo objetivo');
+        expect(await within(dialog).findByText(/Você ainda não tem renda fixa com liquidez diária na carteira/)).toBeInTheDocument();
+        expect(within(dialog).getByLabelText('Fora da carteira (opcional)')).toBeInTheDocument();
+        expect(within(dialog).queryByRole('button', { name: 'Ajustar' })).not.toBeInTheDocument();
+    });
+
+    it('avisa que já existe uma reserva e leva para editar a que existe', async () => {
+        serveGoals([goal()]);
+        serveSuggestion();
+        const router: AnyRouter = open('owner', '/portfolio/goals?create=emergency_reserve');
+        const user: UserEvent = userEvent.setup();
+
+        const dialog: HTMLElement = await readyDialog('Novo objetivo');
+        expect(within(dialog).getByText(/Você já tem uma reserva de emergência\./)).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('link', { name: 'Editar a que existe' }));
+        await waitFor((): void => {
+            expect(router.state.location.search).toMatchObject({ edit: goal().id });
+        });
+    });
+
+    it('traduz a recusa da API para ativo que não é de liquidez diária', async () => {
+        serveGoals([]);
+        serveSuggestion();
+        server.use(http.post('*/goals', (): Response => problem('goals.reserve_holding_not_daily_liquidity', 422)));
         open('owner', '/portfolio/goals?create=emergency_reserve');
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        await user.type(await within(dialog).findByLabelText('Quanto você gasta por mês?'), '5200');
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('31.200,00');
-        expect(within(dialog).getByRole('link', { name: 'Ligar a sincronização automática' })).toHaveAttribute(
-            'href',
-            '/spending/connections'
-        );
-        await user.click(within(dialog).getByRole('radio', { name: '3 meses' }));
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('15.600,00');
-    });
-
-    it('avisa quando a sugestão não carrega e deixa digitar o valor', async () => {
-        serveGoals([]);
-        server.use(http.get('*/goals/emergency-suggestion', (): Response => problem('identity.unauthorized', 500)));
-        open('owner', '/portfolio/goals?create=emergency_reserve');
-
-        const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        expect(await within(dialog).findByText('Não foi possível calcular a sugestão. Informe o valor do objetivo.')).toBeInTheDocument();
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toBeEnabled();
+        await user.type(within(dialog).getByLabelText('Quanto'), '1000');
+        await submit(user, dialog);
+        expect(
+            await within(dialog).findByText('A reserva só aceita renda fixa com liquidez diária. Tire os outros ativos e tente de novo.')
+        ).toBeInTheDocument();
     });
 });
 
 describe('objetivos: criar outro objetivo', () => {
-    it('mostra o que falta preencher e não pede a sugestão fora da reserva', async () => {
+    it('pelo Novo objetivo, nenhum tipo vem marcado e mostra o que falta preencher', async () => {
         serveGoals([]);
         const asked: number[] = [];
         serveSuggestion(asked);
-        open('owner', '/portfolio/goals?create=other');
+        open('owner', '/portfolio/goals?create=new');
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        expect(within(dialog).queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+        await submit(user, dialog);
         expect(await within(dialog).findByText('Dê um nome ao objetivo')).toBeInTheDocument();
-        expect(within(dialog).getByText('Informe o valor do objetivo')).toBeInTheDocument();
-        expect(within(dialog).getByText('Escolha a data')).toBeInTheDocument();
+        expect(within(dialog).getByText('Diga quanto')).toBeInTheDocument();
+        expect(within(dialog).getByText('Diga até quando')).toBeInTheDocument();
         expect(asked).toEqual([]);
     });
 
-    it('troca o modelo para Viagem, com valor, data e valor fora da carteira', async () => {
+    it('escolhe Carro, o mês e o ano, e o valor fora da carteira dentro do opcional', async () => {
         serveGoals([]);
         const bodies: CreateGoalBody[] = captureCreate();
-        open('owner', '/portfolio/goals?create=other');
+        open('owner', '/portfolio/goals?create=new');
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        await user.click(within(dialog).getByRole('radio', { name: 'Viagem' }));
-        expect(within(dialog).getByRole('textbox', { name: 'Nome' })).toHaveValue('Viagem');
-        await user.type(within(dialog).getByLabelText('Valor do objetivo'), '15000');
-        await user.type(within(dialog).getByRole('textbox', { name: 'Data' }), '10032099');
+        await user.click(within(dialog).getByRole('button', { name: 'Carro' }));
+        expect(within(dialog).getByRole('textbox', { name: 'Nome' })).toHaveValue('Carro');
+        await user.type(within(dialog).getByLabelText('Quanto'), '50000');
+        await pickMonth(user, dialog, 'Março', NEXT_YEAR);
+        const toggle: HTMLElement = within(dialog).getByRole('button', { name: /Escolher de onde vem o dinheiro/ });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await user.click(toggle);
         await user.type(within(dialog).getByLabelText('Fora da carteira'), '1000');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        await submit(user, dialog);
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);
         });
         expect(bodies[0]).toEqual({
-            kind: 'travel',
-            name: 'Viagem',
-            targetMinor: 1500000,
-            targetDate: '2099-03-10',
+            kind: 'car',
+            name: 'Carro',
+            targetMinor: 5000000,
+            targetDate: `${NEXT_YEAR}-03-31`,
             manualMinor: 100000,
             holdings: []
         });
@@ -218,27 +266,25 @@ describe('objetivos: criar outro objetivo', () => {
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
+        await user.click(within(dialog).getByRole('button', { name: /Escolher de onde vem o dinheiro/ }));
         const field: HTMLElement = await within(dialog).findByLabelText('Tesouro Selic 2029 (parte em %)');
         expect(within(dialog).getByText('Livre: 30% deste ativo')).toBeInTheDocument();
         await user.type(field, '40');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        await submit(user, dialog);
         expect(await within(dialog).findByText('A parte passa do que está livre neste ativo')).toBeInTheDocument();
-        await user.clear(field);
-        await user.type(field, 'abc');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
-        expect(await within(dialog).findByText('Informe uma parte entre 0,01% e 100%')).toBeInTheDocument();
     });
 
     it('traduz o erro da API sem fechar o modal', async () => {
         serveGoals([]);
         server.use(http.post('*/goals', (): Response => problem('goals.limit_reached', 422)));
-        open('owner', '/portfolio/goals?create=emergency_reserve');
-        server.use(http.get('*/goals/emergency-suggestion', (): Response => HttpResponse.json(emergencySuggestion())));
+        open('owner', '/portfolio/goals?create=other');
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
-        await user.click(await within(dialog).findByRole('button', { name: /^Usar R\$\s31\.200,00$/ }));
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), 'Casa');
+        await user.type(within(dialog).getByLabelText('Quanto'), '1000');
+        await pickMonth(user, dialog, 'Março', NEXT_YEAR);
+        await submit(user, dialog);
         expect(
             await within(dialog).findByText('A conta chegou ao limite de 20 objetivos. Remova um para criar outro.')
         ).toBeInTheDocument();
@@ -248,25 +294,25 @@ describe('objetivos: criar outro objetivo', () => {
     it('com duas pessoas, pergunta o titular e envia Conta toda por padrão', async () => {
         serveGoals([]);
         const bodies: CreateGoalBody[] = captureCreate();
-        open('owner', '/portfolio/goals?create=other', false);
+        open('owner', '/portfolio/goals?create=other', { alone: false });
         const user: UserEvent = userEvent.setup();
 
         const dialog: HTMLElement = await readyDialog('Novo objetivo');
         expect(await within(dialog).findByText('Titular')).toBeInTheDocument();
-        await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), 'Carro');
-        await user.type(within(dialog).getByLabelText('Valor do objetivo'), '50000');
-        await user.type(within(dialog).getByRole('textbox', { name: 'Data' }), '01012099');
-        await user.click(within(dialog).getByRole('button', { name: 'Criar objetivo' }));
+        await user.type(within(dialog).getByRole('textbox', { name: 'Nome' }), 'Barco');
+        await user.type(within(dialog).getByLabelText('Quanto'), '50000');
+        await pickMonth(user, dialog, 'Janeiro', NEXT_YEAR);
+        await submit(user, dialog);
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);
         });
-        expect(bodies[0]).toMatchObject({ kind: 'other', name: 'Carro', holderUserId: null });
+        expect(bodies[0]).toMatchObject({ kind: 'other', name: 'Barco', holderUserId: null });
     });
 });
 
 describe('objetivos: editar', () => {
-    it('abre pelo botão do cartão, preenche o formulário e envia só o que mudou', async () => {
+    it('abre pelo botão do cartão, com a parte de cada ativo, e envia só o que mudou', async () => {
         serveGoals([goal({ holdings: [goalHolding({ holdingId: SELIC_ID, shareBps: 6000 })] })]);
         serveSuggestion();
         const bodies: UpdateGoalBody[] = captureUpdate();
@@ -276,11 +322,11 @@ describe('objetivos: editar', () => {
         await user.click(await screen.findByRole('link', { name: 'Editar Reserva de emergência' }));
         expect(router.state.location.search).toMatchObject({ edit: expect.any(String) as string });
         const dialog: HTMLElement = await readyDialog('Editar Reserva de emergência');
-        expect(within(dialog).queryByRole('radio', { name: 'Viagem' })).not.toBeInTheDocument();
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('31.200,00');
-        expect(within(dialog).getByLabelText('Tesouro Selic 2029 (parte em %)')).toHaveValue('60');
-        await user.type(within(dialog).getByLabelText('Fora da carteira'), '2500');
-        await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+        expect(within(dialog).queryByRole('button', { name: 'Viagem' })).not.toBeInTheDocument();
+        expect(within(dialog).getByLabelText('Quanto')).toHaveValue('31.200,00');
+        expect(await within(dialog).findByLabelText('Tesouro Selic 2029 (parte em %)')).toHaveValue('60');
+        await user.type(within(dialog).getByLabelText('Fora da carteira (opcional)'), '2500');
+        await submit(user, dialog, 'Salvar');
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);
@@ -289,7 +335,7 @@ describe('objetivos: editar', () => {
         expect(await screen.findByText('Objetivo salvo.')).toBeInTheDocument();
     });
 
-    it('mostra a média que mudou e atualiza o valor e os meses da reserva', async () => {
+    it('mostra a média que mudou e atualiza o valor da reserva', async () => {
         const reserve: GoalView = goal({
             reserve: { months: 12, baseMinor: 260000, averageMinor: 590000, suggestedMinor: 7080000, deltaBps: 2692, shouldUpdate: true }
         });
@@ -302,8 +348,8 @@ describe('objetivos: editar', () => {
         const dialog: HTMLElement = await readyDialog('Editar Reserva de emergência');
         expect(within(dialog).getByText('Sua média de gastos mudou para R$ 5.900,00. Reserva sugerida: R$ 70.800,00.')).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: 'Atualizar o valor' }));
-        expect(within(dialog).getByLabelText('Valor do objetivo')).toHaveValue('70.800,00');
-        await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+        expect(within(dialog).getByLabelText('Quanto')).toHaveValue('70.800,00');
+        await submit(user, dialog, 'Salvar');
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);
@@ -311,7 +357,7 @@ describe('objetivos: editar', () => {
         expect(bodies[0]).toEqual({ targetMinor: 7080000 });
     });
 
-    it('mantém ligado o vínculo do ativo removido fora do envio e troca a parte de outro', async () => {
+    it('troca a parte de um ativo de outro objetivo, com o opcional já aberto', async () => {
         serveGoals([
             behindTravel({
                 holdings: [goalHolding({ kind: 'position', holdingId: IVVB_ID, shareBps: 2500, name: 'iShares S&P 500', symbol: 'IVVB11' })]
@@ -326,7 +372,7 @@ describe('objetivos: editar', () => {
         expect(field).toHaveValue('25');
         await user.clear(field);
         await user.type(field, '50');
-        await user.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+        await submit(user, dialog, 'Salvar');
 
         await waitFor((): void => {
             expect(bodies).toHaveLength(1);

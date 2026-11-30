@@ -1,34 +1,41 @@
 {
-  "title": "Net worth",
+  "title": "Overview",
   "loading": "Loading your net worth",
   "loadError": "Unable to load your net worth.",
   "retry": "Try again",
   "add": "Add",
   "summary": {
-    "net": "Net worth",
-    "have": "You have <amount/>",
-    "owe": "You owe <amount/>",
+    "title": "What you have",
+    "info": "Adds up everything that is yours today, in your currency: your investments, by class, and your belongings, such as a home, a car or FGTS. Hover or focus a slice or a legend item to see its value. How far each class is from the target is in Your portfolio × target, and debts stay out of the chart, under Belongings and debts.",
+    "centerLabel": "You have",
+    "investments": "Investments",
+    "assets": "Belongings",
+    "pension": "Pension",
+    "debtsLine": "With {{debts}} in debts, your net worth is {{net}}.",
+    "shareOfTotal": "{{share}} of the total",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "lastUpdated": "Last value entered on {{date}}",
+    "legendLabel": "Breakdown of what you have",
+    "tableCaption": "What you have, by investment class and by type of belonging",
+    "nameHeader": "Name",
+    "valueHeader": "Value",
+    "shareHeader": "% of total",
     "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now."
   },
   "sections": {
-    "assets": "What you have",
-    "debts": "What you owe",
-    "ended_one": "Ended ({{count}})",
-    "ended_other": "Ended ({{count}})"
-  },
-  "investments": {
-    "name": "Investments",
-    "link": "View portfolio",
-    "missingQuotes_one": "{{count}} asset without a quote is left out of the sum.",
-    "missingQuotes_other": "{{count}} assets without a quote are left out of the sum."
+    "title": "Belongings and debts",
+    "info": "Lists your belongings, such as a home, a car or FGTS, and your debts, such as mortgages and loans, with today's value. Select an item to edit it; its menu lets you update the value, mark that you no longer have it or delete it. Investments are shown under What you have.",
+    "ended_one": "See ended ({{count}})",
+    "ended_other": "See ended ({{count}})",
+    "hideEnded_one": "Hide ended ({{count}})",
+    "hideEnded_other": "Hide ended ({{count}})",
+    "endedLabel": "Ended"
   },
   "row": {
-    "informedOn": "as of {{date}}",
     "stale_one": "updated {{count}} month ago",
     "stale_other": "updated {{count}} months ago",
     "endedOn": "ended on {{date}}",
-    "update": "Update",
-    "updateNamed": "Update {{name}}",
     "menu": "Actions for {{name}}",
     "wholeAccount": "Whole account",
     "estimated": "estimated",
@@ -92,10 +99,8 @@
   },
   "fipeLink": "Check the Fipe table",
   "empty": {
-    "title": "Your net worth goes beyond your investments",
-    "description": "Pick what you have or owe. Only the value is required.",
-    "viewer": "No assets or debts informed yet.",
-    "shortcuts": "Types to add"
+    "line": "Home, car, FGTS, mortgages: add them to see your full net worth.",
+    "viewer": "No assets or debts informed yet."
   },
   "followUp": {
     "real_estate": "Property saved. Is there a mortgage on it?",
@@ -167,6 +172,8 @@
   },
   "evolution": {
     "title": "Over time",
+    "info": "Shows your net worth month by month and marks the months when an item came in or went out. Use it to see whether it grows over time.",
+    "infoByClass": "Shows how much you had in each investment class, month by month, in value. Hover the chart or use the arrow keys on it to see each month's values.",
     "loading": "Loading the history",
     "loadError": "Unable to load the history.",
     "waiting": "The history starts showing next month.",
@@ -201,13 +208,5 @@
       "owe": "You owed",
       "net": "Net"
     }
-  },
-  "overviewLine": {
-    "net": "Net worth: {{value}}",
-    "view": "View",
-    "viewLabel": "View your net worth",
-    "invite": "Property, car, FGTS and debts are not in this total yet.",
-    "inform": "Add",
-    "informLabel": "Add assets and debts"
   }
 }

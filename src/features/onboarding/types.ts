@@ -48,8 +48,10 @@ export const ONBOARDING_PATHS = {
 
 export const HOME_PATH: string = '/';
 
+export const NET_WORTH_PATH: string = '/net-worth';
+
 export const MODULE_HOME_PATHS = {
-    portfolio: '/portfolio',
+    portfolio: '/net-worth',
     spending: '/spending'
 } as const;
 

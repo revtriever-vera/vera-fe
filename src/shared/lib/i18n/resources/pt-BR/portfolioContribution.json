@@ -1,94 +1,112 @@
 {
-  "title": "Onde aportar",
-  "subtitle": "Diga quanto vai investir e veja onde colocar para aproximar a carteira da meta, sem vender nada (vender gera imposto).",
+  "modal": {
+    "title": "Aportar",
+    "step": "Passo {{step}} de 3",
+    "stepAnnounce": "Passo {{step}} de 3: {{title}}",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "register": "Registrar aporte",
+    "registering": "Registrando",
+    "loading": "Carregando a carteira",
+    "loadError": "Não foi possível carregar a carteira.",
+    "retry": "Tentar de novo",
+    "discard": {
+      "question": "Descartar o que você preencheu?",
+      "keep": "Continuar editando",
+      "confirm": "Descartar"
+    }
+  },
   "amount": {
-    "label": "Quanto você vai aportar ({{currency}})",
-    "quickLabel": "Valores rápidos"
+    "label": "Quanto você vai investir?",
+    "hint": "Com o valor, cada classe mostra quanto dele vai para ela."
   },
-  "empty": "Informe um valor para ver a sugestão.",
-  "loading": "Calculando a sugestão",
-  "listLabel": "Sugestão por classe",
-  "announce": "Sugestão atualizada para {{amount}}",
-  "classShare": "{{before}} → {{after}} (meta {{target}})",
-  "trend": {
-    "fell": "O peso de {{name}} caiu de {{from}} para {{to}} {{period}}. A meta é {{target}}.",
-    "fellAboveTarget": "O peso de {{name}} caiu de {{from}} para {{to}} {{period}}, acima da meta de {{target}}.",
-    "rose": "O peso de {{name}} subiu de {{from}} para {{to}} {{period}}. A meta é {{target}}.",
-    "roseAboveTarget": "O peso de {{name}} subiu de {{from}} para {{to}} {{period}}, acima da meta de {{target}}.",
-    "stable": "O peso de {{name}} ficou estável em {{to}} {{period}}.",
-    "estimatedShare": "{{share}} (estimado)",
-    "within": {
-      "1": "em um mês",
-      "2": "em dois meses",
-      "3": "em três meses",
-      "4": "em quatro meses",
-      "5": "em cinco meses",
-      "6": "em seis meses"
-    },
-    "lastMonths": {
-      "1": "no último mês",
-      "2": "nos últimos dois meses",
-      "3": "nos últimos três meses",
-      "4": "nos últimos quatro meses",
-      "5": "nos últimos cinco meses",
-      "6": "nos últimos seis meses"
-    }
-  },
-  "assetsLabel": "Ativos de {{name}}",
-  "units": {
-    "shares_one": "≈ {{value}} cota",
-    "shares_other": "≈ {{value}} cotas",
-    "units": "≈ {{value}} un.",
-    "bonds_one": "≈ {{value}} título",
-    "bonds_other": "≈ {{value}} títulos",
-    "lessThanOne": "menos de 1 cota",
-    "fixedIncome": "novo título ou reforço",
-    "priceUnavailable": "preço indisponível"
-  },
-  "noAssets": {
-    "message": "Nenhum ativo nesta classe. Cadastre um ativo, ou adicione um com quantidade zero e dê uma meta a ele.",
-    "link": "Ver a classe {{name}}"
-  },
-  "emptyPortfolio": {
-    "message": "Cadastre ativos para direcionar este valor",
-    "link": "Cadastrar ativos"
-  },
-  "note": {
-    "title": "Como a conta é feita",
-    "calculation": "A conta: com o aporte, a carteira vai a {{total}}. Cada classe abaixo da meta recebe a diferença até a meta; se o dinheiro não cobre tudo, ele é dividido proporcionalmente ao que falta. Dentro da classe, vale a mesma regra entre os ativos.",
-    "disclaimer": "Isto é uma sugestão matemática para aproximar sua carteira da meta, sem vender nada. Não é recomendação de investimento."
-  },
-  "targetsNotSet": {
-    "title": "Defina sua carteira-alvo primeiro",
-    "description": "Para sugerir onde colocar o aporte, a Vera precisa saber quanto você quer em cada classe.",
-    "action": "Definir carteira-alvo"
-  },
-  "warnings": {
-    "classTargetsNot100": {
-      "title": "As metas das classes não somam 100%",
-      "detail": "A sugestão usa as metas como estão. Ajuste a carteira-alvo para ela refletir o que você quer.",
-      "action": "Ajustar metas"
-    },
-    "unknownClass": {
-      "missingRate": "{{name}} ficou fora do aporte: falta o câmbio.",
-      "missingQuote_one": "{{name}} ficou fora do aporte: falta a cotação de {{count}} ativo.",
-      "missingQuote_other": "{{name}} ficou fora do aporte: falta a cotação de {{count}} ativos.",
-      "missingBoth_one": "{{name}} ficou fora do aporte: falta a cotação ou o câmbio de {{count}} ativo.",
-      "missingBoth_other": "{{name}} ficou fora do aporte: falta a cotação ou o câmbio de {{count}} ativos.",
-      "detail": "Sem esse valor, não dá para saber quanto falta até a meta. O aporte foi dividido entre as outras classes."
-    }
-  },
-  "error": {
-    "title": "Não foi possível calcular a sugestão.",
+  "classes": {
+    "title": "Em qual classe?",
+    "infoTitle": "Como a sugestão é feita",
+    "info": "Cada classe abaixo da meta recebe a diferença até a meta; se o dinheiro não cobre tudo, ele é dividido proporcionalmente ao que falta. Classe que já passou da meta não recebe. Isto é uma sugestão matemática para aproximar a carteira da meta, sem vender nada. Não é recomendação de investimento.",
+    "lead": "Da classe mais longe da meta para a que já passou dela. Escolha uma para registrar o aporte.",
+    "shares": "hoje {{share}} · meta {{target}}",
+    "below": "faltam {{pp}}",
+    "above": "{{pp}} acima",
+    "onTarget": "na meta",
+    "noAmount": "sem valor informado",
+    "suggested": "sugestão {{amount}}",
+    "nothing": "não recebe desta vez",
+    "suggestionError": "Não foi possível calcular a sugestão agora. Você ainda pode escolher a classe.",
     "rateLimited": "Muitas simulações em pouco tempo. Aguarde um instante e tente de novo.",
-    "retry": "Tentar de novo"
+    "unknown_one": "{{names}} ficou fora da sugestão: falta a cotação ou o câmbio de algum ativo.",
+    "unknown_other": "{{names}} ficaram fora da sugestão: falta a cotação ou o câmbio de algum ativo."
   },
-  "settingsError": "Não foi possível carregar a moeda base.",
-  "goals": {
-    "title": "Objetivos atrasados",
-    "listLabel": "Aportes para os objetivos atrasados",
-    "destination": "{{symbol}} · {{name}}",
-    "toggleLabel": "Começar pelos objetivos atrasados",
-    "toggleHint": "Eles recebem primeiro. O resto segue a carteira-alvo."
+  "where": {
+    "title": "Onde investir em {{name}}",
+    "back": "Voltar às classes",
+    "aboveTarget": "{{name}} já passou da meta (hoje {{share}} · meta {{target}}). Um aporte aqui afasta a carteira da meta.",
+    "searchLabel": "Buscar em {{name}}",
+    "searchPlaceholder": "Busque por ticker ou nome",
+    "resultsLabel": "Resultados da busca",
+    "held": "Na carteira",
+    "others": "Outros ativos",
+    "assets": "Ativos",
+    "inPortfolio": "na carteira",
+    "youHave": "você tem {{quantity}} {{unit}}",
+    "valueToday": "hoje {{value}}",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "empty": "Nada encontrado para essa busca.",
+    "searching": "Buscando…",
+    "searchFailed": "Não foi possível buscar agora. Tente de novo.",
+    "reinforce": "Reforçar um título que já tenho",
+    "newTitle": "Um título novo",
+    "orNewTitle": "Ou um título novo",
+    "newTitleKind": "Tipo do título novo",
+    "bankTitles": "CDB, LCI e outros",
+    "treasury": "Tesouro Direto",
+    "treasurySearch": "Buscar no Tesouro Direto",
+    "treasuryLabel": "Títulos do Tesouro Direto",
+    "suggestedIndexer": "Sugerido pela classe {{name}}.",
+    "movesClass": "Com esse indexador o título entra em {{name}}."
+  },
+  "confirm": {
+    "title": "Confirmar aporte",
+    "back": "Voltar a escolher onde investir",
+    "heldSummary": "Na carteira: {{quantity}} {{unit}} · {{value}}",
+    "amount": "Valor do aporte",
+    "price": "Preço por {{unit}} ({{currency}})",
+    "quantity": "Quantidade",
+    "tradeDate": "Data do aporte",
+    "wholeOnly": "Só quantidades inteiras",
+    "decimals_one": "Até {{count}} casa decimal",
+    "decimals_other": "Até {{count}} casas decimais",
+    "calc": "≈ {{quantity}} {{unit}} × {{price}} = {{total}}",
+    "calcLeft": "≈ {{quantity}} {{unit}} × {{price}} = {{total}} · sobram {{left}} do valor",
+    "calcMissing": "Informe o valor ou a quantidade.",
+    "fx": "Preço em {{currency}}. Câmbio: {{rate}} por US$ 1.",
+    "loadingPrice": "Buscando o preço",
+    "noPrice": "Sem cotação agora. Informe o preço que você pagou.",
+    "rateMissing": "Sem o câmbio do dólar agora. Tente de novo em instantes.",
+    "errors": {
+      "priceInvalid": "Informe um preço válido.",
+      "quantityRequired": "Informe a quantidade.",
+      "tradeDateRequired": "Informe a data do aporte.",
+      "tradeDateFuture": "A data não pode ser depois de hoje."
+    }
+  },
+  "units": {
+    "shares_one": "cota",
+    "shares_other": "cotas",
+    "units_one": "unidade",
+    "units_other": "unidades",
+    "bonds_one": "título",
+    "bonds_other": "títulos"
+  },
+  "unitSingular": {
+    "shares": "cota",
+    "units": "unidade",
+    "bonds": "título"
+  },
+  "toasts": {
+    "registered": "Aporte registrado: {{amount}} em {{name}}",
+    "remainder": "Faltam {{amount}} deste aporte. Continuar",
+    "failed": "Não foi possível registrar o aporte"
   }
 }

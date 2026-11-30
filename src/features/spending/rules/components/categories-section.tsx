@@ -12,6 +12,7 @@ import { CATEGORY_KIND, type CategoriesResponse, type CategoryKind, type Categor
 import { CategoryRow } from './category-row';
 import { DeleteCategoryDialog } from './delete-category-dialog';
 import { NewCategoryModal } from './new-category-modal';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function CategoryGroup({
     kind,
@@ -78,9 +79,12 @@ function CategoriesHeader({ onNew }: { readonly onNew: () => void }): ReactEleme
     return (
         <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">
-                <h2 id="categories-title" className="text-lg font-bold">
-                    {t('categories.title')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id="categories-title" className="text-lg font-bold">
+                        {t('categories.title')}
+                    </h2>
+                    <InfoHint title={t('categories.title')} text={t('categories.info')} />
+                </div>
                 <p className="max-w-prose text-sm text-content-muted">{t('categories.description')}</p>
             </div>
             <RoleGate min="editor">

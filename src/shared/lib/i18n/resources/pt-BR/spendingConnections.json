@@ -50,6 +50,7 @@
   "credentials": {
     "ownerOnly": "Só o dono da conta cadastra e troca as credenciais do Meu Pluggy.",
     "title": "Suas credenciais",
+    "info": "Os dados da sua aplicação no Meu Pluggy, que a Vera usa para buscar seus extratos. Só o dono da conta cadastra ou troca.",
     "formIntro": "O Client ID e o Client Secret saem do passo 3; os Item IDs, do passo 5.",
     "rotateIntro": "Cole o Client ID e o Client Secret da aplicação nova. Os bancos conectados continuam como estão.",
     "addIntro": "Cole o Item ID de cada banco novo, como no passo 5.",
@@ -126,6 +127,7 @@
   },
   "banks": {
     "title": "Bancos na sincronização automática",
+    "info": "Os bancos ligados à sua conta do Meu Pluggy. Sincronize para trazer as transações novas, ou remova a conexão que não usa mais.",
     "intro": "Bancos que a sincronização automática traz pelo Meu Pluggy.",
     "empty": "Nenhum banco conectado ainda.",
     "emptyHint": "Cole os Item IDs no formulário de credenciais para conectar seus bancos.",

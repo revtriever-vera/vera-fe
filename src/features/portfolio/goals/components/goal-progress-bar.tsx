@@ -12,7 +12,8 @@ const FILL: Readonly<Record<GoalStatus, string>> = {
     [GOAL_STATUS.done]: '[&::-webkit-progress-value]:bg-positive [&::-moz-progress-bar]:bg-positive',
     [GOAL_STATUS.onTrack]: '[&::-webkit-progress-value]:bg-positive [&::-moz-progress-bar]:bg-positive',
     [GOAL_STATUS.behind]: '[&::-webkit-progress-value]:bg-caution [&::-moz-progress-bar]:bg-caution',
-    [GOAL_STATUS.overdue]: '[&::-webkit-progress-value]:bg-critical [&::-moz-progress-bar]:bg-critical'
+    [GOAL_STATUS.overdue]: '[&::-webkit-progress-value]:bg-critical [&::-moz-progress-bar]:bg-critical',
+    [GOAL_STATUS.noDate]: '[&::-webkit-progress-value]:bg-content-subtle [&::-moz-progress-bar]:bg-content-subtle'
 };
 
 export function GoalProgressBar({ label, percent, status }: GoalProgressBarProps): ReactElement {

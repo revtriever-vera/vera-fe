@@ -6,9 +6,6 @@ export type StudySource = StudyMaterial['source'];
 export type StudyFormat = StudyMaterial['format'];
 export type StudyTheme = StudyMaterial['theme'];
 
-export type StudySuggestionsResponse = paths['/study/suggestions']['get']['responses']['200']['content']['application/json'];
-export type StudySuggestion = StudySuggestionsResponse['items'][number];
-
 export const STUDY_FORMAT = {
     page: 'page',
     pdf: 'pdf'
@@ -16,11 +13,25 @@ export const STUDY_FORMAT = {
 
 export const EXPLAIN_LIMIT = 2;
 
-export const ALL_THEMES = 'all';
+export type LearnFeedOperation = paths['/learn/feed']['get'];
+export type LearnFeedResponse = LearnFeedOperation['responses']['200']['content']['application/json'];
+export type LearnFeedItem = LearnFeedResponse['items'][number];
+export type LearnFeedDocument = Extract<LearnFeedItem, { type: 'document' }>;
+export type LearnFeedReview = Extract<LearnFeedItem, { type: 'review' }>;
+export type LearnFeedStudy = Extract<LearnFeedItem, { type: 'study' }>;
+export type LearnFeedKind = NonNullable<LearnFeedDocument['kind']>;
+export type LearnFeedFilter = NonNullable<NonNullable<LearnFeedOperation['parameters']['query']>['filter']>;
 
-export type ThemeFilter = StudyTheme | typeof ALL_THEMES;
+export const LEARN_FEED_FILTERS = ['assets', 'study'] as const satisfies readonly LearnFeedFilter[];
 
-export interface ThemeGroup {
-    readonly theme: StudyTheme;
-    readonly items: readonly StudyMaterial[];
+export type LearnQuickFilter = (typeof LEARN_FEED_FILTERS)[number];
+
+export interface LearnFeedSearch {
+    readonly q?: string;
+    readonly filter?: LearnQuickFilter;
+    readonly holder?: string;
 }
+
+export const LEARN_FEED_PAGE_SIZE = 20;
+export const LEARN_SEARCH_MIN = 2;
+export const LEARN_SEARCH_MAX = 80;

@@ -1,20 +1,4 @@
 {
-  "layout": {
-    "title": "Carteira",
-    "tabsLabel": "Seções da carteira",
-    "tabs": {
-      "overview": "Visão geral",
-      "evolution": "Evolução",
-      "targets": "Carteira-alvo",
-      "contribution": "Onde aportar",
-      "goals": "Objetivos",
-      "assets": "Meus ativos",
-      "agenda": "Agenda",
-      "changes": "O que mudou",
-      "review": "Raio-X do mês",
-      "taxReport": "Imposto de Renda"
-    }
-  },
   "underConstruction": {
     "title": "Em construção",
     "description": "Esta tela ainda está sendo preparada."
@@ -101,7 +85,6 @@
     "missingRates_other": "{{count}} valores sem câmbio disponível."
   },
   "dataSources": {
-    "title": "De onde vêm os dados",
     "b3": "Ações e FIIs da B3: cotações via brapi.",
     "us": "Ações e REITs dos EUA: cotações via Finnhub.",
     "crypto": "Criptomoedas: cotações via CoinGecko.",
@@ -120,6 +103,7 @@
     "assetAlreadyInPortfolio": "Esse ativo já está na sua carteira.",
     "positionNotFound": "Não encontramos essa posição.",
     "invalidQuantity": "A quantidade informada não é válida para esse ativo.",
+    "tradeDateInFuture": "A data do aporte não pode ser depois de hoje.",
     "classRequired": "Escolha a classe do ativo.",
     "positionLimitReached": "Você chegou ao limite de ativos da carteira.",
     "titleNotFound": "Não encontramos esse título de renda fixa.",
@@ -134,7 +118,7 @@
     "assignmentNotFound": "Não encontramos a classificação desse ativo.",
     "targetsMustSum100": "As metas precisam somar exatamente 100%.",
     "targetsIncomplete": "Informe a meta de todos os ativos da classe.",
-    "contributionTargetsNotSet": "Defina a carteira-alvo antes de simular um aporte.",
+    "contributionTargetsNotSet": "Defina a meta por classe antes de simular um aporte.",
     "exchangeRateUnavailable": "O câmbio do dia não está disponível agora.",
     "manualPriceMarket": "Este ativo já tem preço oficial e não aceita preço informado.",
     "manualPriceCurrency": "Informe o preço deste ativo em reais.",
@@ -162,11 +146,13 @@
     },
     "issuer": {
       "title": "Por emissor",
+      "info": "Mostra quanto da carteira está ligado a cada empresa ou banco, juntando renda fixa e ações do mesmo grupo. Use para ver se muito do seu dinheiro depende de um só emissor.",
       "description": "Quanto da carteira depende de cada empresa ou banco. Renda fixa e ações do mesmo grupo somam juntas.",
       "note": "ETFs, fundos imobiliários e cripto não têm um emissor único e aparecem agrupados."
     },
     "sector": {
       "title": "Por setor",
+      "info": "Mostra o peso de cada setor nas suas ações, FIIs e REITs. Use para ver se a renda variável está concentrada em um só setor.",
       "description": "Ações, FIIs e REITs, em percentual da renda variável ({{total}}).",
       "note": "O setor vem do catálogo de ativos. ETFs de índice somam vários setores.",
       "empty": "Nenhuma ação, FII ou REIT cadastrado."

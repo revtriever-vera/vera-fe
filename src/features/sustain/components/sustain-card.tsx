@@ -5,7 +5,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { useSustain } from '../api/use-sustain.query';
-import type { SustainableInput } from '../lib/explain-rows';
+import { sustainableInput, type SustainableInput } from '../lib/explain-rows';
 import { readProjection } from '../lib/projection-view';
 import { isModuleViewShown, missingModuleOf, type SustainModule } from '../lib/sustain-module';
 import { hasSample, isSustainVisible } from '../lib/sustain-view';
@@ -16,6 +16,7 @@ import { SustainOneModule } from './sustain-one-module';
 import { SustainPending } from './sustain-pending';
 import { ProjectionLine } from './projection-line';
 import { SustainReady } from './sustain-ready';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface SustainCardProps {
     readonly screen: SustainScreen;
@@ -26,10 +27,13 @@ function SustainHeader({ sample, titleId }: { readonly sample: boolean; readonly
     const { t }: UseTranslationResponse<'sustain', undefined> = useTranslation('sustain');
     return (
         <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id={titleId} className="flex items-center gap-2 text-sm font-medium text-content-muted">
-                <HandCoins aria-hidden="true" className="size-4" />
-                {t('title')}
-            </h3>
+            <div className="flex items-center gap-1.5">
+                <h3 id={titleId} className="flex items-center gap-2 text-sm font-medium text-content-muted">
+                    <HandCoins aria-hidden="true" className="size-4" />
+                    {t('title')}
+                </h3>
+                <InfoHint title={t('title')} text={t('info')} />
+            </div>
             {sample ? <Badge tone="accent">{t('sample')}</Badge> : null}
         </div>
     );
@@ -83,13 +87,6 @@ function ExplanationTrigger({ sustain, sustainable, projection }: ExplanationTri
             ) : null}
         </div>
     );
-}
-
-function sustainableInput(sustain: Sustain): SustainableInput | null {
-    if (sustain.portfolio === null || sustain.sustainable === null) {
-        return null;
-    }
-    return { rateBps: sustain.rateBps, portfolio: sustain.portfolio, monthlyMinor: sustain.sustainable.monthlyMinor };
 }
 
 export function SustainCardView({ sustain, moduleAction }: SustainViewProps): ReactElement {

@@ -7,7 +7,12 @@ export type SubmitFailure =
     | { readonly kind: 'alert' }
     | { readonly kind: 'toast' };
 
-const ALERT_CODES: ReadonlySet<string> = new Set<string>(['positions.limit_reached', 'validation_failed', 'catalog.asset_not_found']);
+const ALERT_CODES: ReadonlySet<string> = new Set<string>([
+    'positions.limit_reached',
+    'positions.trade_date_in_future',
+    'validation_failed',
+    'catalog.asset_not_found'
+]);
 const FIXED_INCOME_PREFIX: string = 'fixed_income.';
 
 function duplicateOf(error: ApiError): SubmitFailure {

@@ -27,7 +27,7 @@ function HoldingCard({
     pricedAssets
 }: CardProps): ReactElement {
     return (
-        <li className="surface-card flex flex-col gap-3 p-4">
+        <li className="surface-card flex flex-col gap-3 p-5">
             <div className="flex items-start justify-between gap-2">
                 <AssetCell holding={holding} assetClass={classes.find((item: AssetClassView): boolean => item.id === holding.classId)} />
                 <ValueCell holding={holding} baseCurrency={baseCurrency} onPrice={onPrice} />

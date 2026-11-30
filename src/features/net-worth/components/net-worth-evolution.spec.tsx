@@ -46,6 +46,7 @@ function valueText(slider: HTMLElement): string {
 }
 
 async function table(): Promise<HTMLElement> {
+    expect(screen.queryByRole('button', { name: 'Ver em tabela' })).not.toBeInTheDocument();
     return screen.findByRole('table', { name: 'Patrimônio líquido mês a mês' });
 }
 
@@ -143,5 +144,34 @@ describe('evolução do patrimônio', () => {
         expect(await screen.findByText('Não deu para carregar a evolução.')).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
         expect(await screen.findByText('A evolução aparece a partir do mês que vem.')).toBeInTheDocument();
+    });
+});
+
+describe('evolução do patrimônio: período e carteira', () => {
+    it('o período corta os meses anteriores a ele', async () => {
+        serve(threeMonths());
+        renderWithProviders(<NetWorthEvolution fromMonth="2026-11" />);
+
+        expect(await screen.findByText('Caiu R$ 249.000,00 desde 11/2026.')).toBeInTheDocument();
+        const rows: HTMLElement[] = within(await table()).getAllByRole('row');
+        expect(rows).toHaveLength(3);
+    });
+
+    it('com a carteira, mostra só o gráfico por classe, sem troca de visão', async () => {
+        serve(threeMonths());
+        renderWithProviders(<NetWorthEvolution rangeControl={<span>período</span>} byClassSlot={<p>gráfico por classe</p>} />);
+
+        expect(await screen.findByText('gráfico por classe')).toBeInTheDocument();
+        expect(screen.getByText('período')).toBeInTheDocument();
+        expect(screen.queryByRole('slider', { name: 'Mês do gráfico' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Por classe' })).not.toBeInTheDocument();
+    });
+
+    it('sem a carteira, não oferece a troca de visão', async () => {
+        serve(threeMonths());
+        renderWithProviders(<NetWorthEvolution />);
+
+        await screen.findByRole('slider', { name: 'Mês do gráfico' });
+        expect(screen.queryByRole('radio', { name: 'Por classe' })).not.toBeInTheDocument();
     });
 });

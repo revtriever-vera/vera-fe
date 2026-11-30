@@ -8,6 +8,7 @@ export function emptyEvolution(): Evolution {
         points: [],
         period: null,
         ranking: [],
-        firstContribution: null
+        firstContribution: null,
+        simulation: null
     };
 }

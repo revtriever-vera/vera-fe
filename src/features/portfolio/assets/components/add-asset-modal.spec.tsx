@@ -63,6 +63,22 @@ describe('AddAssetModal: passo 1', () => {
 });
 
 describe('AddAssetModal: renda variável', () => {
+    it('sem ativo escolhido, o botão diz que falta escolher um da lista e não envia nada', async () => {
+        const api: AssetsApi = mockAssetsApi({ assets: [ITUB4] });
+        const { user }: AddAssetSetup = renderAddAsset();
+        await chooseType(user, 'Ações brasileiras');
+
+        const add: HTMLElement = await screen.findByRole('button', { name: 'Adicionar à carteira' });
+        expect(add).toHaveAttribute('aria-disabled', 'true');
+        expect(add).toHaveAccessibleDescription('Escolha um ativo na lista para adicionar.');
+        await user.click(add);
+        expect(api.positionBodies).toEqual([]);
+
+        await user.click(await searchAsset(user, 'itub', /ITUB4/));
+        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).not.toHaveAttribute('aria-disabled');
+        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toHaveAccessibleDescription('');
+    });
+
     it('ITUB4: busca, escolhe, informa 100, vê R$ 3.780,00 e adiciona com a classe sugerida', async () => {
         const api: AssetsApi = mockAssetsApi({ assets: [ITUB4], quotes: [quote('asset-itub4', '37.80')] });
         let holdingsCalls: number = 0;

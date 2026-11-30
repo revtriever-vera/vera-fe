@@ -12,11 +12,11 @@ describe('tipagem das chaves de tradução', () => {
     });
 
     it('conhece os cinco namespaces do patrimônio', () => {
-        expectTypeOf<'layout.title'>().toExtend<ParseKeys<'portfolio'>>();
+        expectTypeOf<'dataSources.b3'>().toExtend<ParseKeys<'portfolio'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioOverview'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioAssets'>>();
-        expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioTargets'>>();
-        expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioContribution'>>();
+        expectTypeOf<'modal.title'>().toExtend<ParseKeys<'portfolioTargets'>>();
+        expectTypeOf<'modal.title'>().toExtend<ParseKeys<'portfolioContribution'>>();
     });
 
     it('rejeita uma chave inexistente do namespace portfolio', () => {

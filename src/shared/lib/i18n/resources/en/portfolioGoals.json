@@ -1,6 +1,5 @@
 {
   "title": "Goals",
-  "subtitle": "What is missing for each goal and how much to save each month.",
   "loading": "Loading your goals",
   "loadError": "Could not load your goals",
   "retry": "Try again",
@@ -10,13 +9,21 @@
     "reserve": "Create emergency reserve",
     "other": "Create another goal"
   },
-  "kpis": {
-    "monthly": "Save per month",
-    "monthlySupport": "The math leaves out future yield.",
-    "onTrack": "On track",
-    "doneSupport_one": "{{count}} done",
-    "doneSupport_other": "{{count}} done",
-    "behind": "Behind"
+  "summary": {
+    "monthly": "Save <b>{{amount}}</b> a month",
+    "nothingMonthly": "Nothing to save each month",
+    "onTrack_one": "<b>{{count}}</b> on track",
+    "onTrack_other": "<b>{{count}}</b> on track",
+    "behind_one": "<b>{{count}}</b> behind",
+    "behind_other": "<b>{{count}}</b> behind",
+    "overdue_one": "<b>{{count}}</b> past due",
+    "overdue_other": "<b>{{count}}</b> past due",
+    "done_one": "<b>{{count}}</b> done",
+    "done_other": "<b>{{count}}</b> done",
+    "noDate_one": "<b>{{count}}</b> with no date",
+    "noDate_other": "<b>{{count}}</b> with no date",
+    "infoTitle": "Save each month",
+    "info": "Save each month adds up how much you need to save each month to reach every goal on time. It does not include future returns. On track and behind compare what you already have with the plan up to the date of each goal."
   },
   "empty": {
     "title": "No goals yet",
@@ -29,26 +36,49 @@
     "done": "Done",
     "on_track": "On track",
     "behind": "Behind",
-    "overdue": "Past due"
+    "overdue": "Past due",
+    "no_date": "No date"
   },
   "card": {
     "progress": "Progress of {{name}}",
     "saved": "{{balance}} of {{target}}",
+    "until": "by {{date}}",
+    "noDate": "no date",
+    "details": "See details of {{name}}",
     "done": "Goal reached.",
-    "remaining": "{{remaining}} missing. {{monthly}} per month until {{date}}.",
-    "overdue": "{{remaining}} missing. The deadline was {{date}}.",
-    "behindShift": "It was {{plan}} per month; now it is {{monthly}}.",
-    "monthGain": "+{{amount}} this month",
-    "monthLoss": "−{{amount}} this month",
-    "holdingsLabel": "Assets linked to {{name}}",
+    "tipMonthly": "{{monthly}} a month until {{date}}",
+    "tipNoDate": "{{remaining}} to go, no date.",
+    "overdue": "{{remaining}} to go. The date was {{date}}.",
+    "tipPlan": "The plan was {{plan}} a month.",
+    "tipWhere": "Where it is: {{where}}",
+    "tipNone": "No asset chosen.",
+    "tipOpen": "Open to see the details.",
+    "whereManual": "outside the portfolio {{amount}}",
     "holdingShare": "{{name}} {{share}}",
-    "manual": "Outside the portfolio: {{amount}}",
-    "removed_one": "{{count}} linked asset was removed",
-    "removed_other": "{{count}} linked assets were removed",
-    "holder": "Holder: {{holder}}",
     "holderAll": "Whole account",
     "edit": "Edit {{name}}",
     "editLabel": "Edit"
+  },
+  "details": {
+    "status": "Status",
+    "done": "Goal reached.",
+    "monthly": "Save each month",
+    "monthlyValue": "{{monthly}} until {{date}}",
+    "plan": "The plan was {{plan}} a month.",
+    "remaining": "Left",
+    "remainingOverdue": "{{remaining}} · the date was {{date}}",
+    "noDateMonthly": "No date, no monthly amount. Give it a date for Vera to calculate.",
+    "where": "Where the money is",
+    "whereManual": "Outside the portfolio",
+    "none": "No asset chosen. Edit it to say where the money comes from.",
+    "removed_one": "{{count}} asset was removed from the portfolio",
+    "removed_other": "{{count}} assets were removed from the portfolio",
+    "ignored_one": "{{count}} asset does not count: the reserve only uses fixed income with daily liquidity",
+    "ignored_other": "{{count}} assets do not count: the reserve only uses fixed income with daily liquidity",
+    "month": "This month",
+    "monthGain": "+{{amount}}",
+    "monthLoss": "−{{amount}}",
+    "holder": "Holder"
   },
   "errors": {
     "generic": "Could not save the goal. Try again.",
@@ -59,14 +89,15 @@
     "targetDateInPast": "Choose a date after today.",
     "limitReached": "The account reached the limit of 20 goals. Remove one to create another.",
     "goalNotFound": "This goal no longer exists.",
-    "reserveMonthsNotAllowed": "Months of spending only apply to the emergency reserve."
+    "reserveMonthsNotAllowed": "Months of spending only apply to the emergency reserve.",
+    "reserveHoldingNotDaily": "The reserve only takes fixed income with daily liquidity. Remove the other assets and try again.",
+    "targetDateRequired": "Say by when. Only the emergency reserve can go without a date."
   },
   "form": {
     "createTitle": "New goal",
     "editTitle": "Edit {{name}}",
-    "description": "Say how much and by when. The calculation does not include future yield.",
+    "description": "What it is, how much and by when. Vera works out the rest.",
     "loadFailed": "Could not open the goal",
-    "model": "Template",
     "models": {
       "emergency_reserve": {
         "label": "Emergency reserve",
@@ -76,9 +107,13 @@
         "label": "Trip",
         "name": "Trip"
       },
+      "car": {
+        "label": "Car",
+        "name": "Car"
+      },
       "home_down_payment": {
-        "label": "Home down payment",
-        "name": "Home down payment"
+        "label": "Home",
+        "name": "Home"
       },
       "other": {
         "label": "Other",
@@ -87,28 +122,19 @@
     },
     "name": "Name",
     "namePlaceholder": "E.g. New car",
-    "target": "Goal amount",
-    "date": "Date",
+    "target": "How much",
+    "date": "By when",
     "manual": "Outside the portfolio",
     "manualHint": "Money you keep that is not registered, such as savings or a checking account.",
     "reserve": {
-      "monthsLabel": "Months of spending covered",
-      "monthsOption": "{{months}} months",
-      "monthsHint": "3 months: steady income and reserves from other sources. 12 months: self-employed or variable income.",
-      "suggestionRange": "Suggestion: {{suggested}}. That is {{months}} months of your average spending from {{from}} to {{to}} ({{average}}).",
-      "suggestionOne": "Suggestion: {{suggested}}. That is {{months}} months of your average spending in {{from}} ({{average}}).",
-      "use": "Use {{suggested}}",
-      "spendLabel": "How much do you spend per month?",
-      "spendHint": "No spending imported yet. Vera multiplies this amount by the months you chose.",
-      "connect": "Turn on automatic sync",
-      "loadError": "Could not calculate the suggestion. Enter the goal amount.",
       "changed": "Your average spending changed to {{average}}. Suggested reserve: {{suggested}}.",
-      "update": "Update the amount"
+      "update": "Update the amount",
+      "useSix": "Use {{suggested}} (6 months of your spending)",
+      "useSixInfoRange": "Your average spending from {{from}} to {{to}} was {{average}} a month. Six months of it, rounded to R$ 100, is {{suggested}}.",
+      "useSixInfoOne": "Your average spending in {{from}} was {{average}} a month. Six months of it, rounded to R$ 100, is {{suggested}}."
     },
     "holdings": {
-      "title": "Where the money is",
       "hint": "Enter the share of each asset that counts for this goal. Leave blank what does not count.",
-      "reserveHint": "For the reserve, prefer daily-liquidity assets, such as Tesouro Selic. Leave blank what does not count.",
       "rowLabel": "{{name}} (share in %)",
       "sharePlaceholder": "E.g. 40%",
       "free": "Free: {{free}} of this asset",
@@ -119,25 +145,44 @@
     "errors": {
       "nameRequired": "Name the goal",
       "nameTooLong": "Use up to {{max}} characters",
-      "targetRequired": "Enter the goal amount",
-      "dateRequired": "Choose the date",
-      "datePast": "Choose a date after today",
+      "targetRequired": "Say how much",
+      "dateRequired": "Say by when",
+      "datePast": "Choose a month after this one",
       "shareInvalid": "Enter a share between 0.01% and 100%",
-      "shareOverFree": "The share is more than what is free on this asset"
+      "shareOverFree": "The share is more than what is free on this asset",
+      "datePartial": "Choose the month and the year"
     },
     "cancel": "Cancel",
     "create": "Create goal",
     "save": "Save",
     "saving": "Saving",
     "created": "Goal created.",
-    "saved": "Goal saved."
-  },
-  "overviewCard": {
-    "title": "Goals",
-    "behind_one": "{{count}} behind · {{amount}} a month",
-    "behind_other": "{{count}} behind · {{amount}} a month",
-    "onTrack": "On track · {{amount}} a month",
-    "done": "All done"
+    "saved": "Goal saved.",
+    "kindLabel": "Type of goal",
+    "dateOptional": "(optional)",
+    "month": "Month",
+    "year": "Year",
+    "clearDate": "Remove the date",
+    "manualOptional": "Outside the portfolio (optional)",
+    "manualOptionalHint": "Savings or a checking account that is not registered.",
+    "reserveExists": "You already have an emergency reserve.",
+    "editExisting": "Edit the one you have",
+    "source": {
+      "title": "Where the money is",
+      "why": "A reserve needs money you can withdraw the same day: only fixed income with daily liquidity counts.",
+      "adjust": "Adjust",
+      "auto": "Let Vera choose",
+      "noDaily": "You have no fixed income with daily liquidity in the portfolio yet. The reserve starts from what you enter outside the portfolio.",
+      "leadFull": "Vera sets aside {{target}} from your fixed income with daily liquidity:",
+      "leadPartial": "You have {{total}} free in fixed income with daily liquidity; the rest becomes the amount to save:",
+      "leadEmpty": "You have {{available}} free in fixed income with daily liquidity. Say how much and Vera sets it aside from there.",
+      "take": "{{amount}} · {{share}} of it",
+      "notNeeded": "not needed · {{free}} free",
+      "manualExtra": "Plus {{amount}} outside the portfolio.",
+      "dailyLegend": "Share of each asset with daily liquidity",
+      "optional": "Choose where the money comes from",
+      "optionalTag": "(optional)"
+    }
   },
   "holdingBadge": {
     "label": "Goals using this asset",

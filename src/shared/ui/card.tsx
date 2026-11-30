@@ -7,7 +7,7 @@ type CardVariantProps = {
     variant?: 'default' | 'muted' | null;
 } & ClassProp;
 
-const cardVariants: (props?: CardVariantProps) => string = cva('rounded-card p-4', {
+const cardVariants: (props?: CardVariantProps) => string = cva('rounded-card p-5', {
     variants: {
         variant: {
             default: 'bg-surface shadow-card',

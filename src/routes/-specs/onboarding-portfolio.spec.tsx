@@ -93,7 +93,7 @@ describe('/onboarding: roteiro "Só investimentos"', () => {
         await user.click(await screen.findByRole('button', { name: 'Ir para o painel' }));
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(api.actions.map((action) => action.type)).toEqual([
             'CHOOSE_MODULES',
@@ -239,7 +239,7 @@ describe('/onboarding: roteiro "Fora do roteiro"', () => {
 
         await user.click(screen.getByRole('button', { name: 'Continuar depois' }));
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         await router.navigate({ to: '/onboarding' });
         await screen.findByRole('log', { name: 'Conversa com a Vera' });

@@ -1,11 +1,12 @@
-import { useId, useState, type ReactElement, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useId, useState, type ReactElement } from 'react';
+import { Plus } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { cn } from '@/shared/lib/cn';
+import { useRole } from '@/app/providers/use-role';
+import { Button } from '@/shared/ui/button';
+import { InfoHint } from '@/shared/ui/info-hint';
 import type { NetWorthGroups } from '../lib/net-worth-groups';
 import type { ItemAction } from '../lib/use-net-worth-dialogs';
 import type { NetWorthItem, NetWorthOverview } from '../types';
-import { InvestmentsRow } from './investments-row';
 import { NetWorthItemRow } from './net-worth-item-row';
 
 export interface NetWorthSectionsProps {
@@ -13,6 +14,7 @@ export interface NetWorthSectionsProps {
     readonly groups: NetWorthGroups;
     readonly onAction: (action: ItemAction, item: NetWorthItem) => void;
     readonly onReopen: (item: NetWorthItem) => void;
+    readonly onAdd: () => void;
 }
 
 type RowHandlers = Pick<NetWorthSectionsProps, 'onAction' | 'onReopen'> & { readonly overview: NetWorthOverview };
@@ -30,26 +32,12 @@ function Rows({ items, overview, onAction, onReopen }: RowHandlers & { readonly 
     ));
 }
 
-function Group({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
-    const headingId: string = useId();
-    return (
-        <section aria-labelledby={headingId} className="surface-card flex flex-col px-4 pt-3 pb-1">
-            <h2 id={headingId} className="text-sm font-semibold text-content">
-                {title}
-            </h2>
-            <ul aria-labelledby={headingId} className="divide-y divide-border">
-                {children}
-            </ul>
-        </section>
-    );
-}
-
-function EndedGroup({ items, ...handlers }: RowHandlers & { readonly items: readonly NetWorthItem[] }): ReactElement {
+function Ended({ items, ...handlers }: RowHandlers & { readonly items: readonly NetWorthItem[] }): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     const [open, setOpen] = useState<boolean>(false);
     const listId: string = useId();
     return (
-        <section className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
             <button
                 type="button"
                 aria-expanded={open}
@@ -57,39 +45,53 @@ function EndedGroup({ items, ...handlers }: RowHandlers & { readonly items: read
                 onClick={(): void => {
                     setOpen(!open);
                 }}
-                className="inline-flex min-h-9 items-center gap-1 self-start rounded-control px-1 text-sm font-semibold text-content-muted hover:text-content"
+                className="inline-flex min-h-8 items-center self-start rounded-control px-2 text-xs font-semibold text-accent-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
             >
-                <ChevronDown
-                    aria-hidden="true"
-                    className={cn('size-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')}
-                />
-                {t('sections.ended', { count: items.length })}
+                {t(open ? 'sections.hideEnded' : 'sections.ended', { count: items.length })}
             </button>
-            <ul id={listId} hidden={!open} className="surface-card divide-y divide-border px-4">
+            <ul id={listId} hidden={!open} aria-label={t('sections.endedLabel')} className="flex flex-col">
                 <Rows items={items} {...handlers} />
             </ul>
-        </section>
+        </div>
     );
 }
 
-export function NetWorthSections({ overview, groups, onAction, onReopen }: NetWorthSectionsProps): ReactElement {
+function Heading({ id, onAdd }: { readonly id: string; readonly onAdd: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
-    const handlers: RowHandlers = { overview, onAction, onReopen };
-    const hasAssets: boolean = overview.investments.included || groups.assets.length > 0;
+    const { canEdit } = useRole();
     return (
-        <div className="flex flex-col gap-4">
-            {hasAssets ? (
-                <Group title={t('sections.assets')}>
-                    {overview.investments.included ? <InvestmentsRow overview={overview} /> : null}
-                    <Rows items={groups.assets} {...handlers} />
-                </Group>
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+            <h2 id={id} className="text-base font-semibold text-content">
+                {t('sections.title')}
+            </h2>
+            <InfoHint title={t('sections.title')} text={t('sections.info')} />
+            {canEdit ? (
+                <Button size="sm" variant="secondary" className="ml-auto" onClick={onAdd}>
+                    <Plus aria-hidden="true" className="size-3.5" />
+                    {t('add')}
+                </Button>
             ) : null}
-            {groups.debts.length > 0 ? (
-                <Group title={t('sections.debts')}>
-                    <Rows items={groups.debts} {...handlers} />
-                </Group>
-            ) : null}
-            {groups.ended.length > 0 ? <EndedGroup items={groups.ended} {...handlers} /> : null}
         </div>
+    );
+}
+
+export function NetWorthSections({ overview, groups, onAction, onReopen, onAdd }: NetWorthSectionsProps): ReactElement {
+    const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
+    const { canEdit } = useRole();
+    const headingId: string = useId();
+    const handlers: RowHandlers = { overview, onAction, onReopen };
+    const active: readonly NetWorthItem[] = [...groups.assets, ...groups.debts];
+    return (
+        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-col gap-2 p-5">
+            <Heading id={headingId} onAdd={onAdd} />
+            {active.length > 0 ? (
+                <ul aria-labelledby={headingId} className="-mx-2 flex flex-col">
+                    <Rows items={active} {...handlers} />
+                </ul>
+            ) : (
+                <p className="text-sm text-content-muted">{canEdit ? t('empty.line') : t('empty.viewer')}</p>
+            )}
+            {groups.ended.length > 0 ? <Ended items={groups.ended} {...handlers} /> : null}
+        </section>
     );
 }

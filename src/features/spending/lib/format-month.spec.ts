@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMonth, formatMonthTitle, isMonth } from './format-month';
+import { formatMonth, formatMonthName, formatMonthTitle, isMonth } from './format-month';
 
 describe('formatMonth', () => {
     it('escreve o mês por extenso em pt-BR', () => {
@@ -24,6 +24,14 @@ describe('formatMonthTitle', () => {
     it('põe a primeira letra em maiúscula conforme o idioma', () => {
         expect(formatMonthTitle('2026-09', 'pt-BR')).toBe('Setembro de 2026');
         expect(formatMonthTitle('2026-09', 'en')).toBe('September 2026');
+    });
+});
+
+describe('formatMonthName', () => {
+    it('só o nome do mês, no idioma', () => {
+        expect(formatMonthName('2026-10', 'pt-BR')).toBe('outubro');
+        expect(formatMonthName('2026-10', 'en')).toBe('October');
+        expect(formatMonthName('abc', 'pt-BR')).toBe('abc');
     });
 });
 

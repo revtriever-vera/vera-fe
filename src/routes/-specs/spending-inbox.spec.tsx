@@ -13,7 +13,6 @@ import {
     inboxItem,
     inboxItems,
     inboxProblem,
-    inboxSender,
     readyAttachment
 } from '../../../test/fixtures/spending-inbox';
 import { server } from '../../../test/msw/server';
@@ -192,7 +191,7 @@ describe('Extrato por e-mail: os outros casos do que chegou', () => {
         expect(within(card).queryAllByRole('link')).toHaveLength(0);
     });
 
-    it('remetente novo: aceitar lê o e-mail e avisa', async () => {
+    it('remetente novo: Aceitar e ler confia no remetente, lê o e-mail e avisa', async () => {
         const user: UserEvent = userEvent.setup();
         let accepted: boolean = false;
         withItems(inboxItem({ status: 'new_sender', senderStatus: 'new', attachments: [] }));
@@ -204,7 +203,7 @@ describe('Extrato por e-mail: os outros casos do que chegou', () => {
         );
         renderRouterAt(PATH, { signedIn: true });
 
-        await user.click(within(await itemCard('Seu extrato chegou')).getByRole('button', { name: 'Aceitar este remetente' }));
+        await user.click(within(await itemCard('Seu extrato chegou')).getByRole('button', { name: 'Aceitar e ler' }));
 
         expect(await screen.findByText('Remetente aceito. A Vera está lendo o e-mail.')).toBeInTheDocument();
         expect(accepted).toBe(true);
@@ -219,10 +218,10 @@ describe('Extrato por e-mail: os outros casos do que chegou', () => {
         expect(within(card).queryByRole('button', { name: 'Salvar nos gastos' })).not.toBeInTheDocument();
     });
 
-    it('sem permissão, Ler este arquivo lê só aquele item', async () => {
+    it('sem o envio ao modelo aceito, Ler agora lê só aquele item', async () => {
         const user: UserEvent = userEvent.setup();
         let read: string | null = null;
-        withItems(inboxItem({ status: 'needs_permission', statusReason: 'attachments_permission_off', attachments: [] }));
+        withItems(inboxItem({ status: 'needs_permission', statusReason: 'ai_consent_missing', attachments: [] }));
         server.use(
             http.post('*/spending/inbox/items/:id/read', ({ params }) => {
                 read = String(params['id']);
@@ -231,7 +230,7 @@ describe('Extrato por e-mail: os outros casos do que chegou', () => {
         );
         renderRouterAt(PATH, { signedIn: true });
 
-        await user.click(within(await itemCard('Seu extrato chegou')).getByRole('button', { name: 'Ler este arquivo' }));
+        await user.click(within(await itemCard('Seu extrato chegou')).getByRole('button', { name: 'Ler agora' }));
 
         await waitFor(() => {
             expect(read).toBe(inboxItem().id);
@@ -279,7 +278,7 @@ describe('Extrato por e-mail: os outros casos do que chegou', () => {
     });
 });
 
-describe('Extrato por e-mail: papel Leitura e remetentes', () => {
+describe('Extrato por e-mail: papel Leitura e o que saiu da tela', () => {
     it('Leitura vê a lista com os botões desabilitados e a explicação, sem o endereço', async () => {
         withItems(inboxItem());
         renderRouterAt(PATH, { signedIn: true });
@@ -292,35 +291,13 @@ describe('Extrato por e-mail: papel Leitura e remetentes', () => {
         expect(screen.queryByText(INBOX_ADDRESS)).not.toBeInTheDocument();
     });
 
-    it('remove um remetente aceito', async () => {
-        const user: UserEvent = userEvent.setup();
+    it('não mostra mais a leitura dos PDFs nem a lista de remetentes, e avisa que PDF e imagem vão para o modelo', async () => {
         withItems();
-        server.use(
-            http.get('*/spending/inbox/senders', () => HttpResponse.json({ senders: [inboxSender()] })),
-            http.delete('*/spending/inbox/senders/:id', () => new HttpResponse(null, { status: 204 }))
-        );
         renderRouterAt(PATH, { signedIn: true });
 
-        await user.click(await screen.findByRole('button', { name: 'Remover faturas@banco-exemplo.com.br' }));
-
-        expect(await screen.findByText('Remetente removido. O próximo e-mail dele chega como remetente novo.')).toBeInTheDocument();
-    });
-
-    it('liga a leitura dos PDFs e das imagens', async () => {
-        const user: UserEvent = userEvent.setup();
-        let sent: unknown = null;
-        withItems();
-        server.use(
-            http.patch('*/spending/inbox/settings', async ({ request }) => {
-                sent = await request.json();
-                return HttpResponse.json({ readAttachmentsWithModel: true, updatedAt: '2026-11-29T12:00:00.000Z' });
-            })
-        );
-        renderRouterAt(PATH, { signedIn: true });
-
-        await user.click(await screen.findByRole('switch', { name: 'Ler com a Vera os PDFs e as imagens' }));
-
-        expect(await screen.findByText('Leitura dos PDFs e das imagens ligada.')).toBeInTheDocument();
-        expect(sent).toEqual({ readAttachmentsWithModel: true });
+        expect(await screen.findByText(/A Vera lê com IA os PDFs e as imagens assim que chegam/)).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Leitura dos PDFs e das imagens' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Remetentes aceitos' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('switch', { name: 'Ler com a Vera os PDFs e as imagens' })).not.toBeInTheDocument();
     });
 });

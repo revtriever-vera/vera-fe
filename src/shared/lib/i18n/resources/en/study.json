@@ -30,18 +30,63 @@
   },
   "learn": {
     "title": "Learn",
-    "description": "Public material picked by what your portfolio and your spending show today.",
+    "description": "What came out about your assets and what to study, newest first.",
     "focusTitle": "Suggested material",
-    "suggestionsTitle": "For your situation",
-    "suggestionsError": "Unable to read your situation right now. The library is still below.",
+    "focusInfo": "This is the material that brought you here, opened from a link in Vera. Read it first; the rest stays below.",
     "retry": "Try again",
-    "libraryTitle": "Library",
-    "themeLabel": "Theme",
-    "allThemes": "All themes",
-    "loading": "Loading the material",
-    "loadError": "Unable to load the library.",
     "empty": "No material for the modules turned on in this account.",
     "disclaimer": "Public material from CVM, Banco Central, Tesouro Direto and B3. Vera summarizes and links to it. This is not a recommendation to buy or sell."
+  },
+  "feed": {
+    "label": "News and study",
+    "loading": "Loading the feed",
+    "loadError": "Unable to load the feed.",
+    "aiNotice": "Document summaries are written by AI from the official document. Check the document before you decide.",
+    "kinds": {
+      "result": "Results",
+      "income": "Income",
+      "relevant_fact": "Material fact",
+      "meeting": "Meeting",
+      "management": "Management",
+      "routine": "Routine",
+      "other": "Document"
+    },
+    "document": {
+      "unavailable": "Summary unavailable",
+      "open": "View document for {{symbol}}"
+    },
+    "study": {
+      "forYou": "For you"
+    },
+    "empty": {
+      "assetsTitle": "No documents about your assets yet",
+      "assetsDescription": "When a material fact, a result or a report comes out for an asset you hold, it shows up here with a summary.",
+      "addAssets": "Add assets",
+      "studyTitle": "No material here",
+      "searchTitle": "Nothing found for “{{q}}”",
+      "searchDescription": "Try the ticker, the asset name or another topic.",
+      "clearSearch": "Clear search"
+    },
+    "search": {
+      "label": "Search the feed",
+      "placeholder": "Asset, ticker or topic"
+    },
+    "filters": {
+      "label": "Filter the feed",
+      "assets": "Your assets",
+      "study": "Study"
+    },
+    "review": {
+      "badge": "Monthly review",
+      "title": "Your {{month}} in numbers",
+      "headline": {
+        "full": "Your portfolio returned {{ret}} this month. {{symbol}} moved the most ({{variation}}). Income: {{income}}.",
+        "returnOnly": "Your portfolio returned {{ret}} this month. Income: {{income}}.",
+        "noReturn": "{{symbol}} moved the most this month ({{variation}}). Income: {{income}}.",
+        "empty": "See how your month went."
+      },
+      "sustain": "Your investments paid for {{pct}} of your spending in {{month}}."
+    }
   },
   "themes": {
     "comecar": "Getting started",

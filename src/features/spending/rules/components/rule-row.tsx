@@ -99,7 +99,7 @@ export function RuleCard({ rule, onDelete, highlighted }: RuleActionProps & { re
     const { t }: UseTranslationResponse<'spendingRules', undefined> = useTranslation('spendingRules');
     const locale: SupportedLocale = useLocale();
     return (
-        <li className={cn('surface-card flex flex-col gap-3 p-4', highlighted && HIGHLIGHT_CLASS)}>
+        <li className={cn('surface-card flex flex-col gap-3 p-5', highlighted && HIGHLIGHT_CLASS)}>
             <div className="flex items-start justify-between gap-2">
                 <RuleName rule={rule} />
                 <RuleDeleteButton rule={rule} onDelete={onDelete} />

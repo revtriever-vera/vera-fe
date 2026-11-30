@@ -15,6 +15,7 @@
   },
   "maturities": {
     "title": "Próximos vencimentos",
+    "info": "Lista seus títulos de renda fixa por data de vencimento, com o valor estimado no dia. Use para se organizar antes de o dinheiro voltar para a conta.",
     "description": "Valor bruto estimado na data, antes do IR. Quando um título vence, o dinheiro volta para a conta: use \"Realocar\" para ver onde aportar.",
     "loading": "Carregando os vencimentos",
     "empty": "Nenhum título com vencimento cadastrado.",
@@ -34,6 +35,7 @@
   },
   "realRate": {
     "title": "Taxa real",
+    "info": "Mostra quanto cada título rende por ano acima da inflação de 12 meses (IPCA). Use para comparar títulos de tipos diferentes na mesma régua.",
     "description": "A taxa de cada título descontado o IPCA de 12 meses ({{ipca}}), antes do IR. LCI e LCA são isentas de IR.",
     "descriptionNoIpca": "A taxa de cada título descontado o IPCA de 12 meses, antes do IR. LCI e LCA são isentas de IR.",
     "loading": "Carregando a taxa real",
@@ -61,6 +63,7 @@
   },
   "fgc": {
     "title": "Cobertura do FGC",
+    "info": "Mostra quanto da sua renda fixa está dentro do limite de cobertura do FGC em cada conglomerado. Use para ver se algum emissor passa do limite.",
     "description": "O FGC garante até R$ 250 mil por CPF em cada conglomerado, com teto de R$ 1 milhão a cada 4 anos. Entram CDB, LCI, LCA e LC.",
     "loading": "Carregando a cobertura do FGC",
     "meterLabel": "Coberto pelo FGC",

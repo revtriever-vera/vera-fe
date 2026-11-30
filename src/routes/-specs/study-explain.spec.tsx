@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, within } from '@testing-library/react';
@@ -8,7 +9,6 @@ import { behindTravel, goal, goalsList } from '../../../test/fixtures/goals';
 import { canonicalSummary } from '../../../test/fixtures/spending';
 import { studyCatalog, studyMaterials } from '../../../test/fixtures/study';
 import { installClassDetailApi } from '../../../test/helpers/class-detail-api';
-import { installCutsApi } from '../../../test/helpers/cuts-api';
 import { installOverviewApi } from '../../../test/helpers/overview-api';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
@@ -22,7 +22,7 @@ function explainButton(name: string): Promise<HTMLElement> {
 }
 
 describe('Entenda na carteira', () => {
-    it('os alertas de FGC e de vencimento e o maior desvio têm Entenda com o material do assunto', async () => {
+    it('os alertas de FGC e de vencimento têm Entenda com o material do assunto', async () => {
         serveCatalog();
         installOverviewApi();
         server.use(
@@ -30,22 +30,30 @@ describe('Entenda na carteira', () => {
             http.get('*/portfolio/fgc', () => HttpResponse.json(fgcCoverage()))
         );
         const user: UserEvent = userEvent.setup();
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderRouterAt('/net-worth', { signedIn: true });
 
         const alerts: HTMLElement = await screen.findByRole('list', { name: 'Avisos da carteira' });
         expect(await within(alerts).findByRole('button', { name: 'Entenda: O que o FGC cobre' })).toBeInTheDocument();
         await user.click(within(alerts).getByRole('button', { name: 'Entenda: Tesouro IPCA+' }));
         const panel: HTMLElement = await screen.findByRole('dialog', { name: 'Material de estudo' });
         expect(within(panel).getByRole('heading', { name: 'Vender antes ou levar ao vencimento' })).toBeInTheDocument();
-        expect(await explainButton('Rebalancear a carteira')).toBeInTheDocument();
     });
 
     it('sem alerta e sem desvio, nenhum Entenda na visão geral', async () => {
         serveCatalog();
-        installOverviewApi({ overview: allWithinOverview() });
-        renderRouterAt('/portfolio', { signedIn: true });
+        const calm: ReturnType<typeof allWithinOverview> = allWithinOverview();
+        installOverviewApi({
+            overview: {
+                ...calm,
+                classes: calm.classes.map((item: (typeof calm.classes)[number]): (typeof calm.classes)[number] => ({
+                    ...item,
+                    deviationBps: 0
+                }))
+            }
+        });
+        renderRouterAt('/net-worth', { signedIn: true });
 
-        await screen.findByRole('heading', { name: 'Sua carteira' });
+        await screen.findByRole('heading', { name: 'Sua carteira × meta' });
         expect(screen.queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
     });
 
@@ -81,21 +89,22 @@ describe('Entenda na carteira', () => {
 });
 
 describe('Entenda nos gastos', () => {
-    it('só a categoria com selo acima da média tem Entenda', async () => {
+    it('só a categoria com selo acima da média tem Entenda, no tooltip da linha', async () => {
         serveCatalog();
         server.use(http.get('*/spending/summary', () => HttpResponse.json(canonicalSummary())));
         renderRouterAt('/spending', { signedIn: true });
-
         await screen.findByText('Setembro de 2026');
-        const buttons: HTMLElement[] = await screen.findAllByRole('button', { name: 'Entenda: Caderno de Educação Financeira' });
-        expect(buttons).toHaveLength(screen.getAllByText(/% vs média$/).length);
-    });
 
-    it('o cartão de status de Onde cortar com corte sugerido tem Entenda', async () => {
-        serveCatalog();
-        installCutsApi();
-        renderRouterAt('/spending/cuts?month=2026-09', { signedIn: true });
+        act(() => {
+            screen.getByRole('button', { name: /^Delivery e restaurantes:/ }).focus();
+        });
+        const tip: HTMLElement = (await screen.findAllByRole('tooltip'))[0] as HTMLElement;
+        expect(await within(tip).findByRole('button', { name: 'Entenda: Caderno de Educação Financeira' })).toBeInTheDocument();
 
-        expect(await explainButton('Sair do sufoco')).toBeInTheDocument();
+        act(() => {
+            screen.getByRole('button', { name: /^Mercado:/ }).focus();
+        });
+        const plain: HTMLElement = await screen.findByRole('tooltip', { name: /Mercado/ });
+        expect(within(plain).queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
     });
 });

@@ -21,11 +21,10 @@ async function openPanel(options: SummariesRenderOptions = {}): Promise<UserEven
 }
 
 describe('AssistantLauncher', () => {
-    it('abre o painel com foco no campo, aviso de envio e três sugestões', async () => {
+    it('abre o painel com foco no campo e três sugestões', async () => {
         await openPanel();
         expect(await screen.findByRole('heading', { name: 'Perguntar à Vera' })).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Sua pergunta' })).toHaveFocus();
-        expect(screen.getByText(/enviada a um modelo de linguagem, por um serviço da Vercel/)).toBeInTheDocument();
         expect(await screen.findByRole('button', { name: 'O que a Vera faz?' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Por onde eu começo?' })).toBeInTheDocument();
     });

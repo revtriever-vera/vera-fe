@@ -37,7 +37,11 @@ function IssuersCard({ review }: { readonly review: MonthlyReview }): ReactEleme
     const rows: MonthlyReview['concentration']['topIssuers'] = review.concentration.topIssuers;
     const max: number = Math.max(0, ...rows.map((row: IssuerRow): number => row.valueMinor));
     return (
-        <ConcentrationCard title={t('concentration.issuers')} description={t('concentration.issuersDescription')}>
+        <ConcentrationCard
+            title={t('concentration.issuers')}
+            info={t('concentration.issuersInfo')}
+            description={t('concentration.issuersDescription')}
+        >
             <ul className="flex flex-col">
                 {rows.map((row: IssuerRow): ReactElement => (
                     <ConcentrationRow
@@ -62,7 +66,11 @@ function SectorsCard({ review }: { readonly review: MonthlyReview }): ReactEleme
     const rows: MonthlyReview['concentration']['sectors'] = review.concentration.sectors;
     const max: number = Math.max(0, ...rows.map((row: SectorRow): number => row.valueMinor));
     return (
-        <ConcentrationCard title={t('concentration.sectors')} description={t('concentration.sectorsDescription')}>
+        <ConcentrationCard
+            title={t('concentration.sectors')}
+            info={t('concentration.sectorsInfo')}
+            description={t('concentration.sectorsDescription')}
+        >
             {rows.length === 0 ? <p className="text-sm text-content-muted">{t('concentration.sectorsEmpty')}</p> : null}
             <ul className="flex flex-col">
                 {rows.map((row: SectorRow): ReactElement => (

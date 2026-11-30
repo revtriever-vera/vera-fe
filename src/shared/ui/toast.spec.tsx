@@ -39,6 +39,20 @@ describe('ToastStack', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Verificação fechou');
     });
 
+    it('roda a ação do aviso e o fecha', () => {
+        vi.useFakeTimers();
+        const onDismiss: Mock = vi.fn();
+        const onAction: Mock = vi.fn();
+        const withAction: Toast = { ...POSITIVE, durationMs: 0, action: { label: 'Continuar', onAction } };
+        render(<ToastStack toasts={[withAction]} onDismiss={onDismiss} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+        advance(200);
+
+        expect(onAction).toHaveBeenCalledOnce();
+        expect(onDismiss).toHaveBeenCalledExactlyOnceWith('toast-1');
+    });
+
     it('devolve o id do aviso que o usuário fecha', () => {
         vi.useFakeTimers();
         const onDismiss: Mock = vi.fn();

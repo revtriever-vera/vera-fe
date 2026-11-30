@@ -1,12 +1,11 @@
 import type { ReactElement } from 'react';
 import { Check, Minus, type LucideIcon } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { formatCurrency } from '@/shared/lib/format/currency';
+import { formatNumber } from '@/shared/lib/format/number';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Card } from '@/shared/ui/card';
-import { AI_LIMIT_CENTS, type MeteredPlan } from '../lib/plan-limits';
-import type { BillingMe } from '../types';
+import { AI_LIMIT_CENTS, aiCredits, type MeteredPlan } from '../lib/plan-limits';
 
 interface CompareRow {
     readonly key: 'wallet' | 'spending' | 'cuts' | 'export' | 'assistant' | 'summaries' | 'calendar' | 'whatsapp';
@@ -61,11 +60,11 @@ function CompareLine({ row }: { readonly row: CompareRow }): ReactElement {
     );
 }
 
-function AiLimitLine({ currency }: { readonly currency: string }): ReactElement {
+function AiLimitLine(): ReactElement {
     const { t }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     const locale: SupportedLocale = useLocale();
     const amount = (plan: MeteredPlan): string =>
-        t('planTab.compare.perMonth', { amount: formatCurrency(AI_LIMIT_CENTS[plan], currency, locale) });
+        t('planTab.compare.perMonth', { credits: formatNumber(aiCredits(AI_LIMIT_CENTS[plan]), locale) });
     return (
         <tr className="border-b border-border last:border-0">
             <RowLabel>{t('planTab.compare.rows.aiLimit')}</RowLabel>
@@ -94,11 +93,7 @@ function CompareHead(): ReactElement {
     );
 }
 
-export interface PlanCompareTableProps {
-    readonly me: BillingMe;
-}
-
-export function PlanCompareTable({ me }: PlanCompareTableProps): ReactElement {
+export function PlanCompareTable(): ReactElement {
     const { t }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     return (
         <Card className="flex flex-col gap-3">
@@ -110,7 +105,7 @@ export function PlanCompareTable({ me }: PlanCompareTableProps): ReactElement {
                         {ROWS.map((row: CompareRow): ReactElement => (
                             <CompareLine key={row.key} row={row} />
                         ))}
-                        <AiLimitLine currency={me.currency} />
+                        <AiLimitLine />
                     </tbody>
                 </table>
             </div>

@@ -9,6 +9,7 @@ import type { ConnectionView } from '../../types';
 import { useConnectionSync, type ConnectionSync } from '../lib/use-connection-sync';
 import { ConnectionRow } from './connection-row';
 import { RemoveConnectionDialog } from './remove-connection-dialog';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ConnectionListProps {
     readonly connections: readonly ConnectionView[];
@@ -35,9 +36,12 @@ function ListHeader({
     return (
         <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-col gap-1">
-                <h2 id={titleId} className="text-base font-semibold text-content">
-                    {t('banks.title')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id={titleId} className="text-base font-semibold text-content">
+                        {t('banks.title')}
+                    </h2>
+                    <InfoHint title={t('banks.title')} text={t('banks.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('banks.intro')}</p>
             </div>
             {hasConnections && canEdit ? (

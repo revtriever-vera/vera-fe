@@ -244,6 +244,7 @@
     "tooManyRows": "The report has too many rows. Send a shorter period.",
     "previewExpired": "The review expired. Send the report again.",
     "undoBlocked": "This cannot be undone: another import touched the same assets or the position was edited afterwards.",
+    "undoBlockedByContribution": "This cannot be undone: a contribution you recorded afterwards touched the same assets.",
     "hasBlockedLines": "Some lines still need a fix or to be left out.",
     "positionModeRequired": "Choose what to do with the positions that already exist.",
     "invalidEdit": "One of the corrections does not match the report. Send the report again.",

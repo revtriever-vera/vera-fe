@@ -15,28 +15,38 @@
     --radius-control: 0.5rem;
     --radius-card: 0.875rem;
 
-    --shadow-card: 0 1px 2px rgb(120 30 70 / 0.06), 0 6px 20px rgb(120 30 70 / 0.06);
-    --shadow-control: 0 1px 0 rgb(120 30 70 / 0.06);
-    --shadow-popover: 0 8px 32px -8px rgb(120 30 70 / 0.28);
+    --shadow-card: 0 1px 2px rgb(98 55 70 / 0.06), 0 6px 20px rgb(98 55 70 / 0.06);
+    --shadow-control: 0 1px 0 rgb(98 55 70 / 0.06);
+    --shadow-popover: 0 8px 32px -8px rgb(98 55 70 / 0.28);
+    --shadow-top-bar: 0 1px 0 rgb(98 55 70 / 0.06), 0 4px 16px -6px rgb(98 55 70 / 0.14);
 
-    --spacing-page-x: 1rem;
-    --spacing-page-y: 1.25rem;
+    --spacing-page-x: 1.25rem;
+    --spacing-page-y: 1.5rem;
+    --spacing-section: 1.5rem;
+    --spacing-top-bar: 3.5rem;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --spacing-page-x: 2rem;
+        --spacing-page-y: 2rem;
+    }
 }
 
 @theme {
-    --color-canvas: #fbf5f8;
+    --color-canvas: #f9f6f7;
     --color-surface: #ffffff;
-    --color-surface-muted: #f7ecf1;
-    --color-border: #f0dce6;
-    --color-border-strong: #dcbccb;
+    --color-surface-muted: #f3eef0;
+    --color-border: #e9dfe4;
+    --color-border-strong: #d1c1c9;
     --color-content: #2a1822;
-    --color-content-muted: #7b6270;
-    --color-content-subtle: #957f8c;
+    --color-content-muted: #76656e;
+    --color-content-subtle: #91818a;
     --color-accent: #e0407b;
     --color-revtriever: #1a56db;
     --color-accent-strong: #bf2a62;
-    --color-accent-soft: #fde3ee;
-    --color-accent-tint: #fff0f6;
+    --color-accent-soft: #f8e5ed;
+    --color-accent-tint: #fcf1f6;
     --color-accent-contrast: #ffffff;
     --color-positive: #13734f;
     --color-caution: #9f4f09;
@@ -48,8 +58,8 @@
     --color-info-soft: color-mix(in oklab, var(--color-info) 12%, var(--color-surface));
     --color-facebook: #1877f2;
     --color-partner: #1a56db;
-    --color-scrollbar: #e6c9d6;
-    --color-scrollbar-hover: #d3aabd;
+    --color-scrollbar: #dcced4;
+    --color-scrollbar-hover: #c6b1ba;
     --color-scrollbar-faint: #e9e5e7;
     --color-class-1: #5868d6;
     --color-class-2: #8b78e3;
@@ -76,15 +86,22 @@
     --color-class-11-soft: color-mix(in srgb, var(--color-class-11) 15%, var(--color-surface));
     --color-class-12-soft: color-mix(in srgb, var(--color-class-12) 15%, var(--color-surface));
     --color-chart-line: var(--color-accent);
+    --color-chart-simulated: var(--color-content-muted);
     --color-chart-grid: var(--color-border);
     --color-chart-contribution: #00799e;
     --color-chart-appreciation: #8f7a00;
-    --color-chart-unclassified: #9a8591;
+    --color-chart-unclassified: #93888e;
+    --color-asset-real-estate: #3d5a74;
+    --color-asset-vehicle: #a8925a;
+    --color-asset-fgts: #634a66;
+    --color-asset-pension: #7f9a6c;
+    --color-asset-other: #9c5f45;
 }
 
 @layer base {
     html {
         color-scheme: light;
+        scroll-padding-top: calc(var(--spacing-top-bar) + env(safe-area-inset-top));
     }
 
     * {
@@ -137,7 +154,7 @@
         background-color: var(--color-canvas);
         background-image: linear-gradient(
             180deg,
-            color-mix(in oklab, var(--color-accent) 7%, var(--color-canvas)) 0,
+            color-mix(in oklab, var(--color-accent) 5%, var(--color-canvas)) 0,
             var(--color-canvas) 320px
         );
         background-repeat: no-repeat;

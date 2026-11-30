@@ -19,6 +19,7 @@ import type { CreateTitleBody, FixedIncomeIndexer, TitleView } from '../types';
 import { toTitleBody } from './fixed-income-body';
 import { defaultRateText, indexerClassKey, localTodayIso } from './fixed-income-defaults';
 import { defaultClassId } from './position-defaults';
+import { missingFields, type HintField } from './fixed-income-hint';
 import { termsAreValid } from './terms-valid';
 import { useIssuerHandlers, type IssuerHandlers } from './use-issuer-handlers';
 import { useFailureReporter } from './use-failure-reporter';
@@ -27,6 +28,8 @@ export interface FixedIncomeFormParams {
     readonly classes: readonly AssetClassView[];
     readonly initialClassId: string | undefined;
     readonly onSaved: (input: FixedIncomeFormInput) => void;
+    readonly overrides?: Partial<FixedIncomeFormInput>;
+    readonly announce?: (input: FixedIncomeFormInput) => void;
 }
 
 export interface FixedIncomeFormState extends IssuerHandlers {
@@ -35,6 +38,7 @@ export interface FixedIncomeFormState extends IssuerHandlers {
     readonly today: string;
     readonly termsValid: boolean;
     readonly canSubmit: boolean;
+    readonly missing: readonly HintField[];
     readonly busy: boolean;
     readonly alertMessage: string | null;
     readonly submit: () => Promise<void>;
@@ -57,7 +61,8 @@ export function fixedIncomeDefaults(
         appliedAt: null,
         maturityDate: null,
         classId: defaultClassId(classes, indexerClassKey('cdi_percent'), initialClassId),
-        holder: HOLDER_ALL
+        holder: HOLDER_ALL,
+        liquidity: null
     };
 }
 
@@ -84,12 +89,26 @@ interface SubmitParams {
     readonly classes: readonly AssetClassView[];
     readonly onSaved: (input: FixedIncomeFormInput) => void;
     readonly setAlertMessage: (message: string | null) => void;
+    readonly announce: ((input: FixedIncomeFormInput) => void) | undefined;
 }
 
-function useTitleSubmit({ form, classes, onSaved, setAlertMessage }: SubmitParams): { submit: () => Promise<void>; busy: boolean } {
+function useAddedToast(classes: readonly AssetClassView[]): (input: FixedIncomeFormInput) => void {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const toast: ToastApi = useToast();
     const classLabel: ClassLabel = useClassLabel();
+    return (input: FixedIncomeFormInput): void => {
+        const chosen: AssetClassView | undefined = classes.find((item: AssetClassView): boolean => item.id === input.classId);
+        const className: string = chosen === undefined ? '' : classLabel(chosen.systemKey, chosen.name);
+        toast.show({ tone: 'positive', title: t('toasts.added', { name: input.name.trim(), className }) });
+    };
+}
+
+function useTitleSubmit({ form, classes, onSaved, setAlertMessage, announce }: SubmitParams): {
+    submit: () => Promise<void>;
+    busy: boolean;
+} {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const added: (input: FixedIncomeFormInput) => void = useAddedToast(classes);
     const { multi }: PeopleState = usePeople();
     const create: UseMutationResult<TitleView, ApiError, CreateTitleBody> = useCreateFixedIncomeTitle();
     const report: (error: Error) => void = useFailureReporter({ onAlert: setAlertMessage }, t('toasts.addFailed'));
@@ -103,9 +122,7 @@ function useTitleSubmit({ form, classes, onSaved, setAlertMessage }: SubmitParam
             await create.mutateAsync(body);
             track('portfolio_asset_added', { type: 'fixed_income', source: 'fixed_income' });
             trackHolder(input.holder, multi, 'add');
-            const chosen: AssetClassView | undefined = classes.find((item: AssetClassView): boolean => item.id === input.classId);
-            const className: string = chosen === undefined ? '' : classLabel(chosen.systemKey, chosen.name);
-            toast.show({ tone: 'positive', title: t('toasts.added', { name: input.name.trim(), className }) });
+            (announce ?? added)(input);
             onSaved(input);
         } catch (error) {
             report(error as Error);
@@ -114,7 +131,7 @@ function useTitleSubmit({ form, classes, onSaved, setAlertMessage }: SubmitParam
     return { submit, busy: create.isPending };
 }
 
-export function useFixedIncomeForm({ classes, initialClassId, onSaved }: FixedIncomeFormParams): FixedIncomeFormState {
+export function useFixedIncomeForm({ classes, initialClassId, onSaved, overrides, announce }: FixedIncomeFormParams): FixedIncomeFormState {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const locale: SupportedLocale = useLocale();
     const [alertMessage, setAlertMessage] = useState<string | null>(null);
@@ -126,18 +143,19 @@ export function useFixedIncomeForm({ classes, initialClassId, onSaved }: FixedIn
     const form: UseFormReturn<FixedIncomeFormInput> = useForm<FixedIncomeFormInput>({
         resolver: zodResolver(schema),
         mode: 'onTouched',
-        defaultValues: fixedIncomeDefaults(classes, initialClassId, locale)
+        defaultValues: { ...fixedIncomeDefaults(classes, initialClassId, locale), ...overrides }
     });
     const values: FixedIncomeFormInput = useWatch({ control: form.control }) as FixedIncomeFormInput;
     const changeIndexer: (indexer: FixedIncomeIndexer) => void = useIndexerChange(form, classes, initialClassId);
     const issuerHandlers: IssuerHandlers = useIssuerHandlers(form, 'create');
-    const { submit, busy } = useTitleSubmit({ form, classes, onSaved, setAlertMessage });
+    const { submit, busy } = useTitleSubmit({ form, classes, onSaved, setAlertMessage, announce });
     return {
         form,
         values,
         today,
         termsValid: termsAreValid(schema, values),
         canSubmit: schema.safeParse(values).success,
+        missing: missingFields(schema, values),
         busy,
         alertMessage,
         submit,

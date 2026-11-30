@@ -1,15 +1,6 @@
 {
   "layout": {
-    "title": "Spending",
-    "tabsLabel": "Spending sections",
-    "tabs": {
-      "summary": "Month summary",
-      "transactions": "Transactions",
-      "inbox": "Statements by e-mail",
-      "recurring": "Subscriptions and bills",
-      "cuts": "Where to cut",
-      "rules": "Rules"
-    }
+    "title": "Spending"
   },
   "underConstruction": {
     "title": "This screen is under construction",
@@ -169,7 +160,6 @@
   "uncategorized": {
     "spotlightTitle_one": "{{count}} uncategorized transaction · {{amount}}",
     "spotlightTitle_other": "{{count}} uncategorized transactions · {{amount}}",
-    "spotlightHint": "One choice applies to every matching transaction.",
     "categorizeNow": "Categorize now",
     "allDone": "All categorized this month",
     "review": {

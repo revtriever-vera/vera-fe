@@ -4,19 +4,13 @@ import type {
     InboxConfirmResult,
     InboxItem,
     InboxItemList,
-    InboxPreview,
-    InboxSender,
-    InboxSettings
+    InboxPreview
 } from '@/features/spending/inbox/types';
 
 export const INBOX_ADDRESS: string = 'extrato+7k2m9q4x8d3f6h1j5n0p2r4t6v@inbox.example.com';
 
 export function inboxAddress(overrides: Partial<InboxAddress> = {}): InboxAddress {
     return { address: INBOX_ADDRESS, enabled: true, createdAt: '2026-11-28T12:00:00.000Z', rotatedAt: null, ...overrides };
-}
-
-export function inboxSettings(overrides: Partial<InboxSettings> = {}): InboxSettings {
-    return { readAttachmentsWithModel: false, updatedAt: null, ...overrides };
 }
 
 export function inboxPreview(overrides: Partial<InboxPreview> = {}): InboxPreview {
@@ -66,10 +60,6 @@ export function inboxItem(overrides: Partial<InboxItem> = {}): InboxItem {
 
 export function inboxItems(...items: InboxItem[]): InboxItemList {
     return { items };
-}
-
-export function inboxSender(overrides: Partial<InboxSender> = {}): InboxSender {
-    return { id: 'sender-1', email: 'faturas@banco-exemplo.com.br', acceptedAt: '2026-11-28T12:01:00.000Z', ...overrides };
 }
 
 export function confirmResult(overrides: Partial<InboxConfirmResult['imports'][number]> = {}): InboxConfirmResult {

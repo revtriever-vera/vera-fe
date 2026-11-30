@@ -12,13 +12,14 @@ import { useCreateGoal } from '../api/use-create-goal.mutation';
 import { useUpdateGoal } from '../api/use-update-goal.mutation';
 import { createGoalSchema, type GoalFormInput } from '../schemas/goal.schema';
 import type { GoalKind, GoalView } from '../types';
-import { createBody, emptyFormValues, formValuesOf, updateBody } from './goal-form-values';
+import { createBody, emptyFormValues, formValuesOf, updateBody, type ReserveSource } from './goal-form-values';
 import { usedBpsByHolding } from './goal-holdings';
 import { goalsErrorMessage } from './goals-error-message';
+import { useReserveSource, type ReserveSourceState } from './use-reserve-source';
 
 export interface GoalFormParams {
     readonly goal: GoalView | null;
-    readonly kind: GoalKind;
+    readonly kind: GoalKind | null;
     readonly goals: readonly GoalView[];
     readonly initialName: string;
     readonly onSaved: () => void;
@@ -28,13 +29,14 @@ export interface GoalFormState {
     readonly form: UseFormReturn<GoalFormInput>;
     readonly today: string;
     readonly usedBps: ReadonlyMap<string, number>;
+    readonly reserve: ReserveSourceState;
     readonly busy: boolean;
     readonly alertMessage: string | null;
     readonly submit: () => Promise<void>;
 }
 
 interface Submitter {
-    readonly run: (values: GoalFormInput) => Promise<void>;
+    readonly run: (values: GoalFormInput, source: ReserveSource) => Promise<void>;
     readonly busy: boolean;
     readonly alertMessage: string | null;
 }
@@ -47,17 +49,17 @@ function useSubmitter(goal: GoalView | null, onSaved: () => void): Submitter {
     const create: ReturnType<typeof useCreateGoal> = useCreateGoal();
     const update: ReturnType<typeof useUpdateGoal> = useUpdateGoal();
     const [alertMessage, setAlertMessage] = useState<string | null>(null);
-    const save = async (values: GoalFormInput): Promise<void> => {
+    const save = async (values: GoalFormInput, source: ReserveSource): Promise<void> => {
         if (goal === null) {
-            await create.mutateAsync(createBody(values, people, locale));
+            await create.mutateAsync(createBody(values, people, locale, source));
             return;
         }
-        await update.mutateAsync({ id: goal.id, body: updateBody(goal, values, people, locale) });
+        await update.mutateAsync({ id: goal.id, body: updateBody(goal, values, people, locale, source) });
     };
-    const run = async (values: GoalFormInput): Promise<void> => {
+    const run = async (values: GoalFormInput, source: ReserveSource): Promise<void> => {
         setAlertMessage(null);
         try {
-            await save(values);
+            await save(values, source);
             toast.show({ tone: 'positive', title: t(goal === null ? 'form.created' : 'form.saved') });
             onSaved();
         } catch (error) {
@@ -82,9 +84,10 @@ export function useGoalForm({ goal, kind, goals, initialName, onSaved }: GoalFor
     const form: UseFormReturn<GoalFormInput> = useForm<GoalFormInput>({
         resolver: zodResolver(schema),
         mode: 'onTouched',
-        defaultValues: goal === null ? emptyFormValues(kind, today, initialName) : formValuesOf(goal, locale)
+        defaultValues: goal === null ? emptyFormValues(kind, initialName) : formValuesOf(goal, locale)
     });
+    const reserve: ReserveSourceState = useReserveSource(form, usedBps);
     const { run, busy, alertMessage }: Submitter = useSubmitter(goal, onSaved);
-    const submit: () => Promise<void> = form.handleSubmit(run);
-    return { form, today, usedBps, busy, alertMessage, submit };
+    const submit: () => Promise<void> = form.handleSubmit(async (values: GoalFormInput): Promise<void> => run(values, reserve.source));
+    return { form, today, usedBps, reserve, busy, alertMessage, submit };
 }

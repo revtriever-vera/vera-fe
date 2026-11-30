@@ -1,19 +1,17 @@
-import type { ReactElement } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
-import { EvolutionPage } from '@/features/portfolio/evolution/pages/evolution-page';
+import { EVOLUTION_ANCHOR } from '@/features/net-worth/components/net-worth-evolution';
 import { evolutionRangeSchema } from '@/features/portfolio/evolution/schemas/evolution-range.schema';
+import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
 const evolutionSearchSchema = z.object({
+    holder: holderSearchSchema,
     range: evolutionRangeSchema
 });
 
-function PortfolioEvolutionRoute(): ReactElement {
-    const { range } = Route.useSearch();
-    return <EvolutionPage range={range} />;
-}
-
 export const Route = createFileRoute('/_auth/_app/portfolio/evolution')({
     validateSearch: evolutionSearchSchema,
-    component: PortfolioEvolutionRoute
+    beforeLoad: ({ search }): never => {
+        throw redirect({ to: '/net-worth', search: { holder: search.holder, range: search.range }, hash: EVOLUTION_ANCHOR, replace: true });
+    }
 });

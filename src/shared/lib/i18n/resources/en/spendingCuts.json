@@ -1,48 +1,59 @@
 {
   "page": {
+    "title": "Where to cut",
     "loading": "Loading the cut suggestions",
     "loadFailed": "Could not load the cut suggestions"
   },
   "goal": {
     "title": "Your goal",
+    "info": "How much of your income you want to save each month. It uses the income of {{month}} ({{income}}) and what was left of it after spending. Moving the control only simulates; Save makes the goal count in the monthly summary.",
     "sliderLabel": "Savings goal",
     "valueText": "{{percent}} of income",
-    "goalPill": "Goal {{amount}}",
-    "savedPill": "Saved {{amount}} ({{rate}})",
-    "savedPillNoRate": "Saved {{amount}}",
+    "decrease": "Lower the goal",
+    "increase": "Raise the goal",
+    "result": "Saving <strong>{{rate}}</strong> = <strong>{{amount}}</strong> a month",
+    "savedWithRate": "in {{month}} you saved <strong>{{amount}}</strong> ({{rate}})",
+    "savedNoRate": "in {{month}} you saved <strong>{{amount}}</strong>",
+    "met": "goal reached",
+    "missing": "{{amount}} to go",
     "save": "Save goal",
-    "saved": "Goal saved",
-    "simulating": "Simulating a goal different from the saved one. Save it to apply it to the monthly summary."
+    "saved": "Goal saved"
   },
-  "status": {
-    "gapLabel": "Missing per month",
-    "metLabel": "Goal reached",
-    "cutSuggested_one": "You can get there by cutting {{total}} in {{count}} flexible category.",
-    "cutSuggested_other": "You can get there by cutting {{total}} in {{count}} flexible categories.",
-    "exceedsFlexible": "More than all flexible spending combined. To reach this goal you would need to review a fixed expense or your income.",
-    "goalMet": "You saved more than your goal. That amount can go straight to Where to invest.",
-    "noIncome": "No income recorded this month, so the goal cannot be calculated.",
-    "noIncomeWithGoal": "No income recorded this month, so the amount to save can't be worked out yet. Add your income to see it.",
-    "goalLine": "Your goal: save {{rate}} of your income",
-    "defineIncome": "Set your income",
-    "contribution": "Go to Where to invest"
+  "met": {
+    "above": "{{amount}} above your goal",
+    "contribute": "Invest"
   },
-  "table": {
-    "title": "Suggested limits for {{month}}",
-    "label": "Suggested limits by category",
-    "support": "It starts with what rose above your average; it only goes beyond that if there is still a gap.",
-    "partial": "The month has not closed yet; the numbers may change.",
-    "listLabel": "Suggested limits",
-    "columns": {
-      "category": "Category",
-      "average": "Your average",
-      "cut": "Cut",
-      "limit": "Suggested limit"
-    },
-    "averageMonths_one": "average of {{count}} month",
-    "averageMonths_other": "average of {{count}} months",
+  "noIncome": {
+    "text": "No income recorded this month, so the goal cannot be calculated.",
+    "textWithGoal": "Your goal is to save {{rate}} of your income. No income recorded this month, so the amount can't be worked out yet. Add your income to see it.",
+    "action": "Set your income"
+  },
+  "limits": {
+    "title": "Limits for {{month}}",
+    "info_one": "Only flexible spending counts; fixed spending is left out. Vera first cuts what went above your {{count}}-month average and only goes below the average if that is not enough. The bar is the spending of {{month}}; the mark is the suggested limit. Hover or focus a category to see its average.",
+    "info_other": "Only flexible spending counts; fixed spending is left out. Vera first cuts what went above your {{count}}-month average and only goes below the average if that is not enough. The bar is the spending of {{month}}; the mark is the suggested limit. Hover or focus a category to see its average.",
+    "withCutLabel": "Categories with a cut",
+    "restLabel": "Categories without a cut",
+    "rest_one": "{{count}} category without a cut",
+    "rest_other": "{{count}} categories without a cut",
+    "upTo": "up to <strong>{{amount}}</strong>",
+    "beyondExcess": "Cutting everything that went up ({{amount}}) is not enough for this goal, so some limits go below your average.",
+    "exceedsFlexible": "Even dropping all flexible spending ({{flexible}}) does not reach the {{gap}} missing. For this goal, only a fixed expense or your income can change it."
+  },
+  "tip": {
+    "spent": "In {{month}}",
+    "average_one": "Your {{count}}-month average",
+    "average_other": "Your {{count}}-month average",
+    "limit": "Limit in {{month}}",
+    "limitValue": "{{amount}} (−{{cut}})",
     "noValue": "—",
-    "exact": "{{amount}} exactly"
+    "rose": "Up {{percent}} on your average.",
+    "same": "Same as your average.",
+    "below": "Below your average.",
+    "noAverage": "No average yet.",
+    "beyondAverage": "Cutting only the rise was not enough, so the limit is {{amount}} below your average.",
+    "tinyCut": "The cut here would be less than {{amount}}.",
+    "noCut": "No cut: only what went up is cut, while that is enough."
   },
   "uncategorized": {
     "text": "{{amount}} without a category was left out of the calculation.",
@@ -55,16 +66,10 @@
     "stay": "Keep editing"
   },
   "objectives": {
-    "title": "Your goals ask for {{amount}} a month",
-    "goalLine": "Your savings goal of {{rate}} of income gives {{amount}}.",
-    "noIncome": "Set this month's income to compare with the savings goal.",
-    "behind_one": "{{count}} goal is behind.",
-    "behind_other": "{{count}} goals are behind.",
+    "line": "Your goals ask for {{amount}} a month.",
     "adopt": "Use {{amount}} as the savings goal",
     "adoptCapped": "Use {{amount}} as the savings goal ({{rate}} maximum)",
     "savedCapped": "Goal capped at {{rate}} of income: your goals ask for more",
-    "exceedsIncome": "Your goals ask for more than your income: the savings goal can only reach {{rate}} of it.",
-    "view": "View goals",
     "saved": "Savings goal updated from your goals"
   }
 }

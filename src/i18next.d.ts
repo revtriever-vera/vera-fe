@@ -14,9 +14,6 @@ import type ptBRPortfolioFixedIncome from './shared/lib/i18n/resources/pt-BR/por
 import type ptBRPortfolioTargets from './shared/lib/i18n/resources/pt-BR/portfolioTargets.json';
 import type ptBRPortfolioContribution from './shared/lib/i18n/resources/pt-BR/portfolioContribution.json';
 import type ptBRPortfolioGoals from './shared/lib/i18n/resources/pt-BR/portfolioGoals.json';
-import type ptBRPortfolioAgenda from './shared/lib/i18n/resources/pt-BR/portfolioAgenda.json';
-import type ptBRPortfolioTaxReport from './shared/lib/i18n/resources/pt-BR/portfolioTaxReport.json';
-import type ptBRPortfolioChanges from './shared/lib/i18n/resources/pt-BR/portfolioChanges.json';
 import type ptBRPortfolioReview from './shared/lib/i18n/resources/pt-BR/portfolioReview.json';
 import type ptBRPortfolioEvolution from './shared/lib/i18n/resources/pt-BR/portfolioEvolution.json';
 import type ptBRNetWorth from './shared/lib/i18n/resources/pt-BR/netWorth.json';
@@ -59,9 +56,6 @@ declare module 'i18next' {
             portfolioTargets: typeof ptBRPortfolioTargets;
             portfolioContribution: typeof ptBRPortfolioContribution;
             portfolioGoals: typeof ptBRPortfolioGoals;
-            portfolioAgenda: typeof ptBRPortfolioAgenda;
-            portfolioTaxReport: typeof ptBRPortfolioTaxReport;
-            portfolioChanges: typeof ptBRPortfolioChanges;
             portfolioReview: typeof ptBRPortfolioReview;
             portfolioEvolution: typeof ptBRPortfolioEvolution;
             netWorth: typeof ptBRNetWorth;

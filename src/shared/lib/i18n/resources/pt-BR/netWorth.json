@@ -1,34 +1,41 @@
 {
-  "title": "Patrimônio",
+  "title": "Visão geral",
   "loading": "Carregando o patrimônio",
   "loadError": "Não deu para carregar o patrimônio.",
   "retry": "Tentar de novo",
   "add": "Adicionar",
   "summary": {
-    "net": "Patrimônio líquido",
-    "have": "Você tem <amount/>",
-    "owe": "Você deve <amount/>",
+    "title": "Quanto você tem",
+    "info": "Soma tudo o que é seu hoje, na sua moeda: os investimentos, por classe, e os bens, como imóvel, carro e FGTS. Passe o mouse ou o foco numa fatia ou na legenda para ver o valor. A distância de cada classe até a meta fica em Sua carteira × meta, e as dívidas ficam fora da pizza, em Bens e dívidas.",
+    "centerLabel": "Você tem",
+    "investments": "Investimentos",
+    "assets": "Bens",
+    "pension": "Previdência",
+    "debtsLine": "Com {{debts}} em dívidas, seu patrimônio líquido é {{net}}.",
+    "shareOfTotal": "{{share}} do total",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens",
+    "lastUpdated": "Último valor informado em {{date}}",
+    "legendLabel": "Composição do que você tem",
+    "tableCaption": "Quanto você tem, por classe de investimento e por tipo de bem",
+    "nameHeader": "Nome",
+    "valueHeader": "Valor",
+    "shareHeader": "% do total",
     "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto."
   },
   "sections": {
-    "assets": "O que você tem",
-    "debts": "O que você deve",
-    "ended_one": "Encerrado ({{count}})",
-    "ended_other": "Encerrados ({{count}})"
-  },
-  "investments": {
-    "name": "Investimentos",
-    "link": "Ver carteira",
-    "missingQuotes_one": "{{count}} ativo sem cotação fica fora da soma.",
-    "missingQuotes_other": "{{count}} ativos sem cotação ficam fora da soma."
+    "title": "Bens e dívidas",
+    "info": "Lista seus bens, como imóvel, carro e FGTS, e suas dívidas, como financiamentos e empréstimos, com o valor de hoje. Selecione um item para editar; no menu de cada um você atualiza o valor, marca que não tem mais ou exclui. Os investimentos aparecem em Quanto você tem.",
+    "ended_one": "Ver encerrado ({{count}})",
+    "ended_other": "Ver encerrados ({{count}})",
+    "hideEnded_one": "Ocultar encerrado ({{count}})",
+    "hideEnded_other": "Ocultar encerrados ({{count}})",
+    "endedLabel": "Encerrados"
   },
   "row": {
-    "informedOn": "informado em {{date}}",
     "stale_one": "atualizado há {{count}} mês",
     "stale_other": "atualizado há {{count}} meses",
     "endedOn": "encerrado em {{date}}",
-    "update": "Atualizar",
-    "updateNamed": "Atualizar {{name}}",
     "menu": "Ações de {{name}}",
     "wholeAccount": "Conta toda",
     "estimated": "estimado",
@@ -92,10 +99,8 @@
   },
   "fipeLink": "Consultar a Tabela Fipe",
   "empty": {
-    "title": "Seu patrimônio vai além dos investimentos",
-    "description": "Escolha o que você tem ou deve. Só o valor é obrigatório.",
-    "viewer": "Nenhum bem ou dívida informado ainda.",
-    "shortcuts": "Tipos para adicionar"
+    "line": "Imóvel, carro, FGTS, financiamentos: adicione para ver seu patrimônio completo.",
+    "viewer": "Nenhum bem ou dívida informado ainda."
   },
   "followUp": {
     "real_estate": "Imóvel salvo. Tem financiamento dele?",
@@ -167,6 +172,8 @@
   },
   "evolution": {
     "title": "Evolução",
+    "info": "Mostra o seu patrimônio líquido mês a mês e marca os meses em que um item entrou ou saiu. Use para ver se ele está crescendo ao longo do tempo.",
+    "infoByClass": "Mostra quanto você tinha em cada classe de investimento, mês a mês, em valor. Passe o mouse no gráfico ou use as setas do teclado nele para ver os valores de cada mês.",
     "loading": "Carregando a evolução",
     "loadError": "Não deu para carregar a evolução.",
     "waiting": "A evolução aparece a partir do mês que vem.",
@@ -201,13 +208,5 @@
       "owe": "Você devia",
       "net": "Líquido"
     }
-  },
-  "overviewLine": {
-    "net": "Patrimônio líquido: {{value}}",
-    "view": "Ver",
-    "viewLabel": "Ver o patrimônio líquido",
-    "invite": "Imóvel, carro, FGTS e dívidas ainda não entram nesta conta.",
-    "inform": "Informar",
-    "informLabel": "Informar bens e dívidas"
   }
 }

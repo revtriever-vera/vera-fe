@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
-import { AlertTriangle, Check, Clock, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Check, Clock, Flag, type LucideIcon } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Badge } from '@/shared/ui/badge';
 import { GOAL_STATUS, type GoalStatus } from '../types';
 
-type BadgeTone = 'positive' | 'caution' | 'critical';
+type BadgeTone = 'positive' | 'caution' | 'critical' | 'neutral';
 
 interface StatusLook {
     readonly tone: BadgeTone;
@@ -15,7 +15,8 @@ const LOOKS: Readonly<Record<GoalStatus, StatusLook>> = {
     [GOAL_STATUS.done]: { tone: 'positive', icon: Check },
     [GOAL_STATUS.onTrack]: { tone: 'positive', icon: Check },
     [GOAL_STATUS.behind]: { tone: 'caution', icon: Clock },
-    [GOAL_STATUS.overdue]: { tone: 'critical', icon: AlertTriangle }
+    [GOAL_STATUS.overdue]: { tone: 'critical', icon: AlertTriangle },
+    [GOAL_STATUS.noDate]: { tone: 'neutral', icon: Flag }
 };
 
 export function GoalStatusBadge({ status }: { readonly status: GoalStatus }): ReactElement {

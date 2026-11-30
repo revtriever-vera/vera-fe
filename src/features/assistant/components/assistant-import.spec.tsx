@@ -35,35 +35,23 @@ async function openPanel(user: UserEvent): Promise<void> {
     await user.click(await screen.findByRole('button', { name: 'Perguntar à Vera' }));
 }
 
-describe('painel em tela inteira', () => {
-    it('o botão alterna entre tela inteira e painel lateral', async () => {
-        const user: UserEvent = userEvent.setup();
-        renderLauncher();
-        await openPanel(user);
-
-        const expand: HTMLElement = await screen.findByRole('button', { name: 'Abrir em tela inteira' });
-        await user.click(expand);
-
-        expect(await screen.findByRole('button', { name: 'Voltar ao painel lateral' })).toBeInTheDocument();
-    });
-});
-
-describe('área de soltar o arquivo', () => {
+describe('anexar arquivo', () => {
     it('mostra os tipos aceitos e só aparece para quem pode importar', async () => {
         const user: UserEvent = userEvent.setup();
         renderLauncher();
         await openPanel(user);
 
-        expect(await screen.findByText(/Nota de corretagem, extrato da corretora/)).toBeInTheDocument();
+        await user.hover(await screen.findByRole('button', { name: 'Anexar arquivo' }));
+        expect((await screen.findAllByText(/Nota de corretagem, extrato da corretora/)).length).toBeGreaterThan(0);
     });
 
-    it('Leitura não vê a área de soltar', async () => {
+    it('Leitura não vê o botão de anexar', async () => {
         const user: UserEvent = userEvent.setup();
         renderLauncher('viewer');
         await openPanel(user);
 
         await screen.findByRole('textbox', { name: 'Sua pergunta' });
-        expect(screen.queryByText(/Nota de corretagem, extrato da corretora/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Anexar arquivo' })).not.toBeInTheDocument();
     });
 
     it('arquivo sem texto envia em multipart, com a tela e sem o envio ao modelo confirmado', async () => {

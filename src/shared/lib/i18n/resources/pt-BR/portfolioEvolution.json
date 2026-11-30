@@ -27,39 +27,22 @@
   },
   "netWorth": {
     "title": "Carteira mês a mês",
+    "info": "Mostra o valor da carteira no fim de cada mês, montado a partir das suas operações. Use para ver o caminho dela ao longo do tempo.",
     "chartTitle": "Carteira de {{start}} em {{from}} para {{end}} em {{to}}",
     "scrubber": "Mês da carteira",
     "legendEstimated": "Trecho com preço estimado",
     "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
-    "title": "Por classe",
     "chartTitle": "Carteira por classe, de {{from}} a {{to}}",
     "scrubber": "Mês da evolução por classe",
-    "modeLabel": "Mostrar em",
-    "value": "Valor",
-    "share": "%",
-    "valueText": "{{date}}: {{value}}"
+    "valueText": "{{date}}: {{value}}",
+    "total": "Total",
+    "legend": "Classes"
   },
   "flows": {
-    "title": "Aportes e valorização",
-    "chartTitle": "Aporte e valorização de cada mês, de {{from}} a {{to}}",
-    "scrubber": "Mês do aporte e da valorização",
     "contribution": "Aporte",
-    "appreciation": "Valorização",
-    "whereTitle": "Para onde foi o seu aporte",
-    "whereEmpty": "Nenhum aporte no período.",
-    "valueText": "{{date}}: aporte de {{contribution}} e valorização de {{appreciation}}"
-  },
-  "ranking": {
-    "title": "Classes que mais e menos cresceram",
-    "top": "Mais cresceram",
-    "bottom": "Menos cresceram",
-    "share": "{{start}} → {{end}}",
-    "empty": "Ainda não há classes com valor no período.",
-    "shareSpoken": "de {{start}} para {{end}} da carteira",
-    "topVariation": "Maior variação",
-    "bottomVariation": "Menor variação"
+    "appreciation": "Valorização"
   },
   "quality": {
     "estimated_one": "{{count}} mês com preço estimado. Nesses meses, o valor usa uma estimativa, como o último preço que você pagou ou recebeu.",
@@ -92,6 +75,26 @@
     "date": "Data",
     "value": "Valor da carteira",
     "estimated": "Parte estimada"
+  },
+  "simulation": {
+    "legend": "Simulação: carteira de hoje",
+    "legendLabel": "Legenda da simulação",
+    "real": "Seus investimentos (real)",
+    "badge": "Simulado",
+    "week": "Semana até {{date}}",
+    "todayReal": "Real: {{real}}",
+    "todayBasket": "Simulação (só a cesta): {{basket}}",
+    "explanation": "Barras claras e listradas: quanto os ativos que você tem hoje, nas quantidades de hoje, valeriam no fim de cada uma das últimas 12 semanas, por classe. Não é o que você tinha nem quanto você ganhou. A barra de hoje e os pontos mostram valores reais. Quando a sua evolução real chegar a 3 meses, o gráfico volta a ser mensal e a simulação some.",
+    "coverage_one": "A simulação cobre {{share}} da carteira de hoje. Fica de fora {{count}} ativo sem preço histórico grátis (exterior, cripto, preço manual ou evento como desdobramento).",
+    "coverage_other": "A simulação cobre {{share}} da carteira de hoje. Ficam de fora {{count}} ativos sem preço histórico grátis (exterior, cripto, preço manual ou evento como desdobramento).",
+    "building": "Preparando a simulação das últimas 12 semanas. O gráfico muda quando ela ficar pronta.",
+    "scrubber": "Data da simulação",
+    "valueWeek": "{{date}}: simulado, {{value}}",
+    "valueReal": "{{date}}: real, {{value}}",
+    "valueToday": "{{date}}: real, {{real}}; simulação só da cesta, {{basket}}",
+    "table": "Simulação e valores reais em cada data",
+    "tableSimulated": "Simulação",
+    "tableReal": "Real"
   },
   "unclassified": "Sem classe"
 }

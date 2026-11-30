@@ -16,6 +16,7 @@ import { createFixedIncomeSchema, type FixedIncomeFormInput } from '../schemas/f
 import type { FixedIncomeIndexer, TitleDetail, UpdateTitleBody } from '../types';
 import { toPreviewBody } from './fixed-income-body';
 import { defaultRateText, localTodayIso } from './fixed-income-defaults';
+import { missingFields } from './fixed-income-hint';
 import { termsAreValid } from './terms-valid';
 import { useIssuerHandlers, type IssuerHandlers } from './use-issuer-handlers';
 import { useFailureReporter } from './use-failure-reporter';
@@ -33,7 +34,8 @@ export function titleFormValues(title: TitleDetail, locale: SupportedLocale): Fi
         appliedAt: title.appliedAt,
         maturityDate: title.maturityDate,
         classId: title.classId,
-        holder: holderValueOf(title.holderUserId)
+        holder: holderValueOf(title.holderUserId),
+        liquidity: title.liquidity
     };
 }
 
@@ -41,7 +43,13 @@ export function toUpdateBody(input: FixedIncomeFormInput, multi: boolean): Updat
     const terms: ReturnType<typeof toPreviewBody> = toPreviewBody(input);
     return terms === null
         ? null
-        : { ...terms, name: input.name.trim(), issuerId: input.issuer?.id ?? null, ...holderBody(input.holder, multi) };
+        : {
+              ...terms,
+              name: input.name.trim(),
+              issuerId: input.issuer?.id ?? null,
+              liquidity: input.liquidity,
+              ...holderBody(input.holder, multi)
+          };
 }
 
 export interface EditFixedIncomeParams {
@@ -111,6 +119,7 @@ export function useEditFixedIncomeForm({ title, onSaved }: EditFixedIncomeParams
         today,
         termsValid: termsAreValid(schema, values),
         canSubmit: schema.safeParse(values).success,
+        missing: missingFields(schema, values),
         busy,
         alertMessage,
         submit,

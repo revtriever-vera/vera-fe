@@ -1,20 +1,4 @@
 {
-  "layout": {
-    "title": "Portfolio",
-    "tabsLabel": "Portfolio sections",
-    "tabs": {
-      "overview": "Overview",
-      "evolution": "Evolution",
-      "targets": "Target portfolio",
-      "contribution": "Where to invest",
-      "goals": "Goals",
-      "assets": "My assets",
-      "agenda": "Agenda",
-      "changes": "What changed",
-      "review": "Month X-ray",
-      "taxReport": "Income tax"
-    }
-  },
   "underConstruction": {
     "title": "Under construction",
     "description": "This screen is still being prepared."
@@ -101,7 +85,6 @@
     "missingRates_other": "{{count}} values without an exchange rate."
   },
   "dataSources": {
-    "title": "Where the data comes from",
     "b3": "B3 stocks and real estate funds: quotes via brapi.",
     "us": "US stocks and REITs: quotes via Finnhub.",
     "crypto": "Cryptocurrencies: quotes via CoinGecko.",
@@ -120,6 +103,7 @@
     "assetAlreadyInPortfolio": "This asset is already in your portfolio.",
     "positionNotFound": "We could not find this position.",
     "invalidQuantity": "The quantity is not valid for this asset.",
+    "tradeDateInFuture": "The contribution date cannot be after today.",
     "classRequired": "Choose the asset class.",
     "positionLimitReached": "You have reached the portfolio asset limit.",
     "titleNotFound": "We could not find this fixed income bond.",
@@ -134,7 +118,7 @@
     "assignmentNotFound": "We could not find this asset's classification.",
     "targetsMustSum100": "Targets must add up to exactly 100%.",
     "targetsIncomplete": "Enter a target for every asset in the class.",
-    "contributionTargetsNotSet": "Set your target portfolio before simulating a contribution.",
+    "contributionTargetsNotSet": "Set your class targets before simulating a contribution.",
     "exchangeRateUnavailable": "Today's exchange rate is not available right now.",
     "manualPriceMarket": "This asset has an official price and does not take an entered price.",
     "manualPriceCurrency": "Enter the price of this asset in reais.",
@@ -162,11 +146,13 @@
     },
     "issuer": {
       "title": "By issuer",
+      "info": "Shows how much of your portfolio is tied to each company or bank, grouping fixed income and stocks of the same group. Use it to see if too much depends on one issuer.",
       "description": "How much of your portfolio depends on each company or bank. Fixed income and stocks of the same group add up.",
       "note": "ETFs, real estate funds and crypto have no single issuer and appear grouped."
     },
     "sector": {
       "title": "By sector",
+      "info": "Shows each sector's weight across your stocks, real-estate funds and REITs. Use it to see if your variable income is concentrated in one sector.",
       "description": "Stocks, FIIs and REITs, as a share of equities ({{total}}).",
       "note": "The sector comes from the asset catalog. Index ETFs add up several sectors.",
       "empty": "No stock, FII or REIT registered."

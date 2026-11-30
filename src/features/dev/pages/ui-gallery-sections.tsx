@@ -17,6 +17,8 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Field } from '@/shared/ui/field';
 import { FileDrop } from '@/shared/ui/file-drop';
 import { IconTile } from '@/shared/ui/icon-tile';
+import { Disclosure } from '@/shared/ui/disclosure';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { KpiTile } from '@/shared/ui/kpi';
 import { Modal } from '@/shared/ui/modal';
 import { Money } from '@/shared/ui/money';
@@ -316,6 +318,31 @@ function SwitchDemo(): ReactElement {
     );
 }
 
+function InfoHintDemo(): ReactElement {
+    return (
+        <>
+            <KpiTile
+                label="Patrimônio"
+                value="R$ 1.773.100,40"
+                support="atualizado hoje"
+                info="Soma do que você tem menos o que você deve."
+                icon={Wallet}
+                tone="accent"
+                className="w-64"
+            />
+            <Card className="w-64">
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">Evolução</h3>
+                    <InfoHint title="Evolução" text="Mostra como o valor mudou mês a mês." />
+                </div>
+            </Card>
+            <Disclosure label="Ver detalhes">
+                <p className="text-sm text-content-muted">Conteúdo que só aparece quando a pessoa pede.</p>
+            </Disclosure>
+        </>
+    );
+}
+
 export function SelectionSection(): ReactElement {
     const [currency, setCurrency] = useState<string>('BRL');
     return (
@@ -352,7 +379,7 @@ export function SelectionSection(): ReactElement {
             </RichBalloon>
             <IconTile icon={Wallet} tone="accent" />
             <IconTile icon={Wallet} tone="positive" size="sm" />
-            <KpiTile label="Patrimônio" value="R$ 1.773.100,40" support="atualizado hoje" icon={Wallet} tone="accent" className="w-64" />
+            <InfoHintDemo />
         </Section>
     );
 }

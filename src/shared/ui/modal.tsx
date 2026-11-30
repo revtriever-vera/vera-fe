@@ -1,9 +1,11 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { type UiText, useUiText } from './ui-text';
 
 type ModalSize = 'default' | 'mid' | 'wide';
+
+type ModalPlacement = 'center' | 'side';
 
 interface ModalProps {
     readonly title: string;
@@ -14,6 +16,9 @@ interface ModalProps {
     readonly size?: ModalSize;
     readonly leading?: ReactNode;
     readonly fullOnMobile?: boolean;
+    readonly placement?: ModalPlacement;
+    readonly eyebrow?: string;
+    readonly titleRef?: Ref<HTMLHeadingElement>;
 }
 
 const FOCUSABLE: string =
@@ -55,27 +60,31 @@ function useInitialFocus(dialog: RefObject<HTMLDivElement | null>): void {
 
 const WIDTH: Readonly<Record<ModalSize, string>> = { default: 'max-w-lg', mid: 'max-w-3xl', wide: 'max-w-4xl' };
 
-function ModalHeader({
-    titleId,
-    title,
-    description,
-    leading,
-    closeLabel,
-    onClose
-}: {
+type ModalHeading = Pick<ModalProps, 'title' | 'description' | 'leading' | 'eyebrow' | 'titleRef'>;
+
+type ModalFrame = Omit<ModalProps, keyof ModalHeading>;
+
+interface ModalHeaderProps {
     readonly titleId: string;
-    readonly title: string;
-    readonly leading: ReactNode;
-    readonly description: string | undefined;
+    readonly heading: ModalHeading;
     readonly closeLabel: string;
     readonly onClose: () => void;
-}): ReactElement {
+}
+
+function ModalHeader({ titleId, heading, closeLabel, onClose }: ModalHeaderProps): ReactElement {
+    const { title, description, leading, eyebrow, titleRef }: ModalHeading = heading;
     return (
         <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-2">
             <div className="flex min-w-0 items-center gap-3">
                 {leading}
-                <div className="flex flex-col gap-1">
-                    <h2 id={titleId} className="text-lg font-semibold tracking-tight text-content">
+                <div className="flex min-w-0 flex-col gap-1">
+                    {eyebrow === undefined ? null : <span className="text-xs font-medium text-content-muted">{eyebrow}</span>}
+                    <h2
+                        id={titleId}
+                        ref={titleRef}
+                        tabIndex={titleRef === undefined ? undefined : -1}
+                        className="text-lg font-semibold tracking-tight text-content focus-visible:outline-none"
+                    >
                         {title}
                     </h2>
                     {description ? <p className="text-sm text-content-muted">{description}</p> : null}
@@ -93,9 +102,26 @@ function ModalHeader({
     );
 }
 
+const OPEN_DIALOGS: HTMLElement[] = [];
+
+function topmostDialog(): HTMLElement | undefined {
+    const innermost: HTMLElement[] = OPEN_DIALOGS.filter(
+        (candidate: HTMLElement): boolean =>
+            !OPEN_DIALOGS.some((other: HTMLElement): boolean => other !== candidate && candidate.contains(other))
+    );
+    return innermost.at(-1);
+}
+
 function useKeyboard(onClose: () => void, dialog: RefObject<HTMLDivElement | null>): void {
     useEffect((): (() => void) => {
+        const node: HTMLDivElement | null = dialog.current;
+        if (node !== null) {
+            OPEN_DIALOGS.push(node);
+        }
         const onKey = (event: KeyboardEvent): void => {
+            if (topmostDialog() !== node) {
+                return;
+            }
             if (event.key === 'Escape' && !event.defaultPrevented) {
                 onClose();
             }
@@ -104,16 +130,32 @@ function useKeyboard(onClose: () => void, dialog: RefObject<HTMLDivElement | nul
         window.addEventListener('keydown', onKey);
         return (): void => {
             window.removeEventListener('keydown', onKey);
+            const index: number = node === null ? -1 : OPEN_DIALOGS.indexOf(node);
+            if (index >= 0) {
+                OPEN_DIALOGS.splice(index, 1);
+            }
         };
     }, [onClose, dialog]);
 }
 
-function panelClass(size: ModalSize, fullOnMobile: boolean): string {
+function panelClass(size: ModalSize, fullOnMobile: boolean, placement: ModalPlacement): string {
+    if (placement === 'side') {
+        return cn(
+            'relative flex h-full w-full flex-col overflow-hidden border-l border-border bg-surface shadow-popover outline-none sm:max-w-2xl'
+        );
+    }
     return cn(
         'relative flex w-full flex-col overflow-hidden border border-border bg-surface shadow-popover outline-none',
         WIDTH[size],
         fullOnMobile ? 'h-full rounded-none sm:h-auto sm:max-h-[90vh] sm:rounded-card' : 'max-h-[90vh] rounded-card'
     );
+}
+
+function containerClass(fullOnMobile: boolean, placement: ModalPlacement): string {
+    if (placement === 'side') {
+        return 'fixed inset-0 z-50 flex items-stretch justify-end p-0';
+    }
+    return cn('fixed inset-0 z-50 flex items-center justify-center', fullOnMobile ? 'p-0 sm:p-5' : 'p-5');
 }
 
 interface ModalBodyProps {
@@ -130,24 +172,21 @@ function ModalBody({ children, footer }: ModalBodyProps): ReactElement {
     );
 }
 
-export function Modal({
-    title,
-    description,
-    onClose,
-    children,
-    footer,
-    size = 'default',
-    leading,
-    fullOnMobile = false
-}: ModalProps): ReactElement {
-    const t: UiText = useUiText();
-    const titleId: string = useId();
+function useDialogBehavior(onClose: () => void): RefObject<HTMLDivElement | null> {
     const dialog: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
     useInitialFocus(dialog);
     useKeyboard(onClose, dialog);
+    return dialog;
+}
+
+export function Modal({ title, description, leading, eyebrow, titleRef, ...rest }: ModalProps): ReactElement {
+    const { onClose, children, footer, size = 'default', fullOnMobile = false, placement = 'center' }: ModalFrame = rest;
+    const t: UiText = useUiText();
+    const titleId: string = useId();
+    const dialog: RefObject<HTMLDivElement | null> = useDialogBehavior(onClose);
 
     return (
-        <div className={cn('fixed inset-0 z-50 flex items-center justify-center', fullOnMobile ? 'p-0 sm:p-5' : 'p-5')}>
+        <div className={containerClass(fullOnMobile, placement)}>
             <button type="button" aria-label={t.close} onClick={onClose} className="absolute inset-0 bg-black/50" />
             {/* eslint-disable-next-line sonar/S6819 -- modal panel with its own focus trap; native dialog would change layout and top-layer behavior */}
             <div
@@ -156,13 +195,11 @@ export function Modal({
                 aria-modal="true"
                 tabIndex={-1}
                 aria-labelledby={titleId}
-                className={panelClass(size, fullOnMobile)}
+                className={panelClass(size, fullOnMobile, placement)}
             >
                 <ModalHeader
                     titleId={titleId}
-                    title={title}
-                    description={description}
-                    leading={leading}
+                    heading={{ title, description, leading, eyebrow, titleRef }}
                     closeLabel={t.close}
                     onClose={onClose}
                 />

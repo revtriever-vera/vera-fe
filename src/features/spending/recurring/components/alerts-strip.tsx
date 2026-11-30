@@ -9,6 +9,7 @@ import { alertText } from '../lib/alert-text';
 import { useDismissAction, useStopAction, type SeriesAction } from '../lib/use-series-actions';
 import { useSeenAction, type SeenAction } from '../lib/use-detail-actions';
 import { RECURRING_ALERT_KIND, RECURRING_STATUS, type RecurringAlert, type RecurringAlertKind, type RecurringSeriesView } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface AlertsStripProps {
     readonly alerts: readonly RecurringAlert[];
@@ -160,7 +161,10 @@ export function AlertsStrip({ alerts, series, onOpenSeries }: AlertsStripProps):
     }
     return (
         <section className="flex flex-col gap-2">
-            <h3 className="text-lg font-bold">{t('alerts.title', { count: alerts.length })}</h3>
+            <div className="flex items-center gap-1.5">
+                <h3 className="text-lg font-bold">{t('alerts.title', { count: alerts.length })}</h3>
+                <InfoHint title={t('alerts.title', { count: alerts.length })} text={t('alerts.info')} />
+            </div>
             <ul aria-label={t('alerts.listLabel')} className="surface-card divide-y divide-border">
                 {alerts.map((alert: RecurringAlert): ReactElement => (
                     <AlertRow

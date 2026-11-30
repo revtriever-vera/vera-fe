@@ -32,9 +32,9 @@ describe('/portfolio/assets: lista', () => {
 
         const table: HTMLElement = screen.getByRole('table', { name: 'Seus ativos' });
         expect(within(table).getAllByRole('row')).toHaveLength(20);
-        expect(within(table).getAllByText('B3 via brapi').length).toBeGreaterThan(0);
-        expect(within(table).getAllByText('Finnhub').length).toBeGreaterThan(0);
-        expect(within(table).getAllByText('CoinGecko').length).toBeGreaterThan(0);
+        expect(within(table).getAllByText(/B3 via brapi/).length).toBeGreaterThan(0);
+        expect(within(table).getAllByText(/Finnhub/).length).toBeGreaterThan(0);
+        expect(within(table).getAllByText(/CoinGecko/).length).toBeGreaterThan(0);
         expect(within(table).getAllByText('título')).toHaveLength(3);
     });
 

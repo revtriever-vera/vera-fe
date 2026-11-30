@@ -8,7 +8,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "add": "Add to portfolio",
-    "adding": "Adding…"
+    "adding": "Adding…",
+    "pickFirst": "Pick an asset from the list to add it."
   },
   "typeCards": {
     "label": "Investment types",
@@ -180,7 +181,11 @@
       "loading": "Searching…",
       "failed": "We could not search right now. Try again.",
       "empty": "No issuer with that name. Check the spelling or ask for it to be added to the repository.",
-      "listLink": "See the list of issuers"
+      "listLink": "See the list of issuers",
+      "choose": "Choose the issuer",
+      "search": "Search issuer",
+      "count_one": "{{count}} issuer",
+      "count_other": "{{count}} issuers"
     },
     "name": "Security name",
     "namePlaceholder": "E.g. CDB Banco XP",
@@ -199,9 +204,26 @@
     "currency": "Currency",
     "appliedAt": "Investment date",
     "maturityDate": "Maturity",
+    "liquidity": "Liquidity",
+    "liquidities": {
+      "daily": "Daily",
+      "at_maturity": "At maturity",
+      "unknown": "Not sure"
+    },
+    "liquidityHint": "Daily means you can withdraw on any day. Only daily liquidity counts toward the emergency reserve.",
     "class": "Class",
     "classPlaceholder": "Choose the class",
-    "tesouroNotice": "Have Tesouro Direto? Go back and pick the Tesouro Direto card: there you enter only the number of bonds.",
+    "submitHint": "To add it, fill in {{fields}}.",
+    "hintFields": {
+      "issuer": "the issuer",
+      "name": "the title name",
+      "rate": "the rate",
+      "applied": "the amount invested",
+      "currency": "the currency",
+      "appliedAt": "the investment date",
+      "maturityDate": "the maturity date",
+      "classId": "the class"
+    },
     "errors": {
       "nameRequired": "Enter the security name.",
       "nameTooLong": "Use up to 80 characters.",
@@ -245,14 +267,12 @@
       "not_associated": "This issuer is not an FGC member."
     }
   },
-  "description": "Manual entry. Stocks, funds and crypto update from market quotes; fixed income is calculated from its index. The class comes suggested and you can change it.",
   "page": {
     "tableLabel": "Your assets",
     "listLabel": "List of your assets",
     "loading": "Loading your assets",
     "loadError": "We could not load your assets.",
-    "retry": "Try again",
-    "reclassifyNote": "When you change the class of an asset, its target inside the class goes back to zero."
+    "retry": "Try again"
   },
   "columns": {
     "asset": "Asset",
@@ -348,7 +368,7 @@
     "why2Title": "Compare with your target",
     "why2Detail": "E.g. \"you hold 18% in US stocks and wanted 25%\". Without knowing what you own, there is nothing to compare.",
     "why3Title": "Know where to invest next",
-    "why3Detail": "The Where to invest screen splits each new deposit to bring the portfolio closer to the target, without selling anything.",
+    "why3Detail": "The Invest screen splits each new deposit to bring the portfolio closer to the target, without selling anything.",
     "noteTitle": "Why is it manual?",
     "noteText": "There is no free, reliable way to pull positions from every broker, foreign bank and exchange. You only enter the quantity; values update every day from market quotes or the index.",
     "cardTitle": "Add your assets",

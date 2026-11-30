@@ -9,6 +9,7 @@ const EPIC_CODES: readonly string[] = [
     'positions.asset_already_in_portfolio',
     'positions.position_not_found',
     'positions.invalid_quantity',
+    'positions.trade_date_in_future',
     'positions.class_required',
     'positions.limit_reached',
     'fixed_income.title_not_found',

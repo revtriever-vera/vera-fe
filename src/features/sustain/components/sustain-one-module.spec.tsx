@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
@@ -7,7 +7,6 @@ import type { SessionUser } from '@/app/providers/session-context';
 import type { AccountModules } from '@/app/providers/use-modules';
 import type { Sustain } from '../types';
 import { sessionIdentity } from '../../../../test/fixtures/auth';
-import { canonicalSummary } from '../../../../test/fixtures/spending';
 import {
     onlyPortfolioSustain,
     onlySpendingSustain,
@@ -15,12 +14,32 @@ import {
     sustainIncome,
     unsupportedSustain
 } from '../../../../test/fixtures/sustain';
-import { installOverviewApi } from '../../../../test/helpers/overview-api';
+import { PortfolioSustain } from '../../../../test/helpers/portfolio-sustain';
+import { SpendingSustain } from '../../../../test/helpers/spending-sustain';
+import { renderSignedIn } from '../../../../test/helpers/render-signed-in';
 import { server } from '../../../../test/msw/server';
-import { renderRouterAt } from '../../../../test/router';
 
 const TITLE: string = 'Seu dinheiro te sustenta?';
-const OVERVIEW_TOTAL: string = 'R$ 1.773.100,40';
+let sustainResponses: number = 0;
+
+beforeEach(() => {
+    sustainResponses = 0;
+    server.events.on('request:end', ({ request }: { readonly request: Request }): void => {
+        if (new URL(request.url).pathname.endsWith('/sustain')) {
+            sustainResponses += 1;
+        }
+    });
+});
+
+afterEach(() => {
+    server.events.removeAllListeners();
+});
+
+async function sustainSettled(): Promise<void> {
+    await waitFor(() => {
+        expect(sustainResponses).toBeGreaterThan(0);
+    });
+}
 const SPENDING_OFF: AccountModules = { portfolio: true, spending: false };
 const PORTFOLIO_OFF: AccountModules = { portfolio: false, spending: true };
 
@@ -33,16 +52,14 @@ function serveSustain(sustain: Sustain): void {
 }
 
 function openOverview(sustain: Sustain, role: SessionUser['role'] = 'owner'): AnyRouter {
-    installOverviewApi();
-    const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
+    const router: AnyRouter = renderSignedIn(<PortfolioSustain />);
     serveSession(SPENDING_OFF, role);
     serveSustain(sustain);
     return router;
 }
 
 function openSpending(sustain: Sustain, role: SessionUser['role'] = 'owner'): AnyRouter {
-    server.use(http.get('*/spending/summary', (): Response => HttpResponse.json(canonicalSummary())));
-    const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
+    const router: AnyRouter = renderSignedIn(<SpendingSustain />);
     serveSession(PORTFOLIO_OFF, role);
     serveSustain(sustain);
     return router;
@@ -70,7 +87,7 @@ describe('cartão do sustento: só Investimentos', () => {
         expect(within(region).getByRole('link', { name: 'Mande a Movimentação da B3 para ver seus proventos' })).toBeInTheDocument();
     });
 
-    it('ligar os Gastos mostra o grupo no menu, leva ao envio do extrato e refaz a conta sem recarregar', async () => {
+    it('ligar os Gastos leva ao envio do extrato e refaz a conta sem recarregar', async () => {
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = openOverview(onlyPortfolioSustain());
         const region: HTMLElement = await screen.findByRole('region', { name: TITLE });
@@ -81,7 +98,6 @@ describe('cartão do sustento: só Investimentos', () => {
         await waitFor(() => {
             expect(router.state.location.href).toBe('/settings/banks?import=true');
         });
-        expect(screen.getAllByRole('link', { name: /Resumo do mês/ }).length).toBeGreaterThan(0);
         expect(await screen.findByText('Seus investimentos já sustentam 17% dos seus gastos.')).toBeInTheDocument();
     });
 
@@ -96,7 +112,7 @@ describe('cartão do sustento: só Investimentos', () => {
     it('com a carteira vazia não aparece', async () => {
         openOverview({ ...onlyPortfolioSustain(), sustainable: null });
 
-        expect(await screen.findByText(OVERVIEW_TOTAL)).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 });
@@ -152,14 +168,14 @@ describe('cartão do sustento: um módulo, onde não aparece', () => {
     it('com moeda fora de reais não aparece com um módulo desligado', async () => {
         openOverview(unsupportedSustain());
 
-        expect(await screen.findByText(OVERVIEW_TOTAL)).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 
     it('só Gastos não aparece na Visão geral', async () => {
         openOverview(onlySpendingSustain());
 
-        expect(await screen.findByText(OVERVIEW_TOTAL)).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 });

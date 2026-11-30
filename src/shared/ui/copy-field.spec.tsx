@@ -45,4 +45,15 @@ describe('CopyField', () => {
 
         expect(await screen.findByRole('button', { name: 'Copiado' })).toBeInTheDocument();
     });
+
+    it('explica o botão num balão do design system ao focar, sem a dica nativa do navegador', async () => {
+        const user: UserEvent = userEvent.setup();
+        render(<CopyField value="chave-pix" copyLabel="Copiar chave" />);
+
+        const button: HTMLElement = screen.getByRole('button', { name: 'Copiar chave' });
+        expect(button).not.toHaveAttribute('title');
+        await user.tab();
+
+        expect(await screen.findByRole('tooltip', { name: 'Copiar chave' })).toBeInTheDocument();
+    });
 });

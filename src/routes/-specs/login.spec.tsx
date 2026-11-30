@@ -197,7 +197,7 @@ describe('login route sign-in flow', () => {
         providers.emitGoogleCredential('id-token-1');
 
         await waitFor((): void => {
-            expect(router.state.location.pathname).toBe('/');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(tokenStore.get()).toBe('access-google');
         expect(authorizations).toEqual(['Bearer access-google']);
@@ -221,7 +221,7 @@ describe('login route sign-in flow', () => {
         await clickFacebook(user);
 
         await waitFor((): void => {
-            expect(router.state.location.pathname).toBe('/');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(tokenStore.get()).toBe('access-facebook');
         expect(mocks.track).toHaveBeenCalledWith('auth_authenticated', { provider: 'facebook', isNewAccount: false });
@@ -405,7 +405,7 @@ describe('login route with a session', () => {
         const router: AnyRouter = renderRouterAt('/login', { signedIn: true });
 
         await waitFor((): void => {
-            expect(router.state.location.pathname).toBe('/');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
     });
 

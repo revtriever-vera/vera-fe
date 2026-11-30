@@ -1,94 +1,112 @@
 {
-  "title": "Where to invest",
-  "subtitle": "Tell us how much you are investing and see where to put it to bring your portfolio closer to the target, without selling anything (selling triggers tax).",
+  "modal": {
+    "title": "Invest",
+    "step": "Step {{step}} of 3",
+    "stepAnnounce": "Step {{step}} of 3: {{title}}",
+    "close": "Close",
+    "cancel": "Cancel",
+    "register": "Record contribution",
+    "registering": "Recording",
+    "loading": "Loading the portfolio",
+    "loadError": "We could not load the portfolio.",
+    "retry": "Try again",
+    "discard": {
+      "question": "Discard what you filled in?",
+      "keep": "Keep editing",
+      "confirm": "Discard"
+    }
+  },
   "amount": {
-    "label": "How much will you contribute ({{currency}})",
-    "quickLabel": "Quick amounts"
+    "label": "How much are you investing?",
+    "hint": "With the amount, each class shows how much of it goes to it."
   },
-  "empty": "Enter an amount to see the suggestion.",
-  "loading": "Calculating the suggestion",
-  "listLabel": "Suggestion by class",
-  "announce": "Suggestion updated for {{amount}}",
-  "classShare": "{{before}} → {{after}} (target {{target}})",
-  "trend": {
-    "fell": "{{name}} fell from {{from}} to {{to}} {{period}}. The target is {{target}}.",
-    "fellAboveTarget": "{{name}} fell from {{from}} to {{to}} {{period}}, above the {{target}} target.",
-    "rose": "{{name}} rose from {{from}} to {{to}} {{period}}. The target is {{target}}.",
-    "roseAboveTarget": "{{name}} rose from {{from}} to {{to}} {{period}}, above the {{target}} target.",
-    "stable": "{{name}} held steady at {{to}} {{period}}.",
-    "estimatedShare": "{{share}} (estimated)",
-    "within": {
-      "1": "in one month",
-      "2": "in two months",
-      "3": "in three months",
-      "4": "in four months",
-      "5": "in five months",
-      "6": "in six months"
-    },
-    "lastMonths": {
-      "1": "over the last month",
-      "2": "over the last two months",
-      "3": "over the last three months",
-      "4": "over the last four months",
-      "5": "over the last five months",
-      "6": "over the last six months"
-    }
-  },
-  "assetsLabel": "Holdings in {{name}}",
-  "units": {
-    "shares_one": "≈ {{value}} share",
-    "shares_other": "≈ {{value}} shares",
-    "units": "≈ {{value}} units",
-    "bonds_one": "≈ {{value}} bond",
-    "bonds_other": "≈ {{value}} bonds",
-    "lessThanOne": "less than 1 share",
-    "fixedIncome": "new bond or top-up",
-    "priceUnavailable": "price unavailable"
-  },
-  "noAssets": {
-    "message": "No holdings in this class. Add one, or add a holding with zero quantity and give it a target.",
-    "link": "View the {{name}} class"
-  },
-  "emptyPortfolio": {
-    "message": "Add holdings to direct this amount",
-    "link": "Add holdings"
-  },
-  "note": {
-    "title": "How the math works",
-    "calculation": "The math: after the contribution, your portfolio reaches {{total}}. Each class below its target receives the difference up to the target; if the money does not cover everything, it is split in proportion to what is missing. Inside a class, the same rule applies between holdings.",
-    "disclaimer": "This is a mathematical suggestion to bring your portfolio closer to its target, without selling anything. It is not investment advice."
-  },
-  "targetsNotSet": {
-    "title": "Set your target portfolio first",
-    "description": "To suggest where the contribution goes, Vera needs to know how much you want in each class.",
-    "action": "Set target portfolio"
-  },
-  "warnings": {
-    "classTargetsNot100": {
-      "title": "The class targets do not add up to 100%",
-      "detail": "The suggestion uses the targets as they are. Adjust your target portfolio so it reflects what you want.",
-      "action": "Adjust targets"
-    },
-    "unknownClass": {
-      "missingRate": "{{name}} was left out of the contribution: the exchange rate is missing.",
-      "missingQuote_one": "{{name}} was left out of the contribution: {{count}} asset has no quote.",
-      "missingQuote_other": "{{name}} was left out of the contribution: {{count}} assets have no quote.",
-      "missingBoth_one": "{{name}} was left out of the contribution: {{count}} asset has no quote or exchange rate.",
-      "missingBoth_other": "{{name}} was left out of the contribution: {{count}} assets have no quote or exchange rate.",
-      "detail": "Without that value, the gap to the target is unknown. The contribution was split among the other classes."
-    }
-  },
-  "error": {
-    "title": "We could not calculate the suggestion.",
+  "classes": {
+    "title": "Which class?",
+    "infoTitle": "How the suggestion works",
+    "info": "Each class below its target receives the difference up to the target; if the money does not cover everything, it is split in proportion to what is missing. A class already above its target receives nothing. This is a mathematical suggestion to bring the portfolio closer to its target, without selling anything. It is not investment advice.",
+    "lead": "From the class furthest below its target to the ones already above it. Pick one to record the contribution.",
+    "shares": "today {{share}} · target {{target}}",
+    "below": "{{pp}} short",
+    "above": "{{pp}} above",
+    "onTarget": "on target",
+    "noAmount": "no amount entered",
+    "suggested": "suggestion {{amount}}",
+    "nothing": "receives nothing this time",
+    "suggestionError": "We could not calculate the suggestion right now. You can still pick the class.",
     "rateLimited": "Too many simulations in a short time. Wait a moment and try again.",
-    "retry": "Try again"
+    "unknown_one": "{{names}} was left out of the suggestion: a holding is missing its quote or exchange rate.",
+    "unknown_other": "{{names}} were left out of the suggestion: some holdings are missing their quote or exchange rate."
   },
-  "settingsError": "We could not load the base currency.",
-  "goals": {
-    "title": "Goals that are behind",
-    "listLabel": "Contributions to goals that are behind",
-    "destination": "{{symbol}} · {{name}}",
-    "toggleLabel": "Start with the goals that are behind",
-    "toggleHint": "They get the money first. The rest follows the target portfolio."
+  "where": {
+    "title": "Where to invest in {{name}}",
+    "back": "Back to the classes",
+    "aboveTarget": "{{name}} is already above its target (today {{share}} · target {{target}}). Investing here moves the portfolio away from the target.",
+    "searchLabel": "Search in {{name}}",
+    "searchPlaceholder": "Search by ticker or name",
+    "resultsLabel": "Search results",
+    "held": "In your portfolio",
+    "others": "Other assets",
+    "assets": "Assets",
+    "inPortfolio": "in portfolio",
+    "youHave": "you hold {{quantity}} {{unit}}",
+    "valueToday": "today {{value}}",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "empty": "Nothing found for this search.",
+    "searching": "Searching…",
+    "searchFailed": "We could not search right now. Try again.",
+    "reinforce": "Top up a bond I already hold",
+    "newTitle": "A new bond",
+    "orNewTitle": "Or a new bond",
+    "newTitleKind": "Kind of new bond",
+    "bankTitles": "CDB, LCI and others",
+    "treasury": "Tesouro Direto",
+    "treasurySearch": "Search Tesouro Direto",
+    "treasuryLabel": "Tesouro Direto bonds",
+    "suggestedIndexer": "Suggested by the {{name}} class.",
+    "movesClass": "With this indexer the bond goes to {{name}}."
+  },
+  "confirm": {
+    "title": "Confirm contribution",
+    "back": "Back to choosing where to invest",
+    "heldSummary": "In your portfolio: {{quantity}} {{unit}} · {{value}}",
+    "amount": "Contribution amount",
+    "price": "Price per {{unit}} ({{currency}})",
+    "quantity": "Quantity",
+    "tradeDate": "Contribution date",
+    "wholeOnly": "Whole quantities only",
+    "decimals_one": "Up to {{count}} decimal place",
+    "decimals_other": "Up to {{count}} decimal places",
+    "calc": "≈ {{quantity}} {{unit}} × {{price}} = {{total}}",
+    "calcLeft": "≈ {{quantity}} {{unit}} × {{price}} = {{total}} · {{left}} of the amount left",
+    "calcMissing": "Enter the amount or the quantity.",
+    "fx": "Price in {{currency}}. Exchange rate: {{rate}} per US$ 1.",
+    "loadingPrice": "Fetching the price",
+    "noPrice": "No quote right now. Enter the price you paid.",
+    "rateMissing": "No dollar exchange rate right now. Try again in a moment.",
+    "errors": {
+      "priceInvalid": "Enter a valid price.",
+      "quantityRequired": "Enter the quantity.",
+      "tradeDateRequired": "Enter the contribution date.",
+      "tradeDateFuture": "The date cannot be after today."
+    }
+  },
+  "units": {
+    "shares_one": "share",
+    "shares_other": "shares",
+    "units_one": "unit",
+    "units_other": "units",
+    "bonds_one": "bond",
+    "bonds_other": "bonds"
+  },
+  "unitSingular": {
+    "shares": "share",
+    "units": "unit",
+    "bonds": "bond"
+  },
+  "toasts": {
+    "registered": "Contribution recorded: {{amount}} in {{name}}",
+    "remainder": "{{amount}} of this contribution left. Continue",
+    "failed": "We could not record the contribution"
   }
 }

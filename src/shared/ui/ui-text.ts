@@ -26,6 +26,12 @@ export interface UiText {
     readonly sampleClear: string;
     readonly sampleConfirmTitle: string;
     readonly sampleConfirmBody: string;
+    readonly loadMore: string;
+    readonly loadingMore: string;
+    readonly loadMoreError: string;
+    readonly tryAgain: string;
+    readonly endOfList: string;
+    readonly newItemsLoaded: (count: number) => string;
 }
 
 export function useUiText(): UiText {
@@ -53,7 +59,13 @@ export function useUiText(): UiText {
         sampleBannerText: t('sampleBannerText'),
         sampleClear: t('sampleClear'),
         sampleConfirmTitle: t('sampleConfirmTitle'),
-        sampleConfirmBody: t('sampleConfirmBody')
+        sampleConfirmBody: t('sampleConfirmBody'),
+        loadMore: t('loadMore'),
+        loadingMore: t('loadingMore'),
+        loadMoreError: t('loadMoreError'),
+        tryAgain: t('tryAgain'),
+        endOfList: t('endOfList'),
+        newItemsLoaded: (count: number): string => t('newItemsLoaded', { count })
     };
 }
 

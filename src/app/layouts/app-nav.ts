@@ -1,21 +1,6 @@
 import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
-import {
-    BookOpen,
-    Flag,
-    Landmark,
-    List,
-    Mail,
-    PieChart,
-    Receipt,
-    Repeat,
-    Scale,
-    Scissors,
-    Target,
-    Wallet,
-    Zap,
-    type LucideIcon
-} from 'lucide-react';
+import { BookOpen, Flag, List, Mail, Receipt, Repeat, Scale, Scissors, Wallet, type LucideIcon } from 'lucide-react';
 
 export type NavGroup = keyof AccountModules;
 
@@ -27,6 +12,8 @@ export type NavRequirement = 'studyLibrary' | 'spendingInbox';
 
 export type NavAvailability = Readonly<Record<NavRequirement, boolean>>;
 
+export type NavCarriedSearch = 'holder';
+
 export interface NavItem {
     readonly id: string;
     readonly to: string;
@@ -36,16 +23,43 @@ export interface NavItem {
     readonly badge?: NavBadge;
     readonly exact?: boolean;
     readonly requires?: NavRequirement;
+    readonly carrySearch?: readonly NavCarriedSearch[];
+    readonly alsoAt?: readonly string[];
 }
 
-export const APP_NAV_ITEMS: readonly NavItem[] = [
-    { id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth', icon: Scale },
-    { id: 'portfolio-overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, group: 'portfolio' },
-    { id: 'portfolio-targets', to: '/portfolio/targets', labelKey: 'navPortfolioTargets', icon: Target, group: 'portfolio' },
-    { id: 'portfolio-contribution', to: '/portfolio/contribution', labelKey: 'navPortfolioContribution', icon: Zap, group: 'portfolio' },
-    { id: 'portfolio-goals', to: '/portfolio/goals', labelKey: 'navPortfolioGoals', icon: Flag, group: 'portfolio' },
-    { id: 'portfolio-assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: Wallet, group: 'portfolio' },
-    { id: 'portfolio-tax-report', to: '/portfolio/tax-report', labelKey: 'navPortfolioTaxReport', icon: Landmark, group: 'portfolio' },
+export interface NavArea {
+    readonly id: string;
+    readonly to: string;
+    readonly labelKey: NavLabelKey;
+    readonly icon: LucideIcon;
+    readonly group?: NavGroup;
+    readonly requires?: NavRequirement;
+    readonly alsoUnder?: readonly string[];
+    readonly items: readonly NavItem[];
+}
+
+export const COPILOT_PATH: string = '/copilot';
+
+const HOLDER: readonly NavCarriedSearch[] = ['holder'];
+
+function portfolioItem(id: string, to: string, labelKey: NavLabelKey, icon: LucideIcon, carry: boolean): NavItem {
+    return { id, to, labelKey, icon, group: 'portfolio', ...(carry ? { carrySearch: HOLDER } : {}) };
+}
+
+const NET_WORTH_ITEMS: readonly NavItem[] = [
+    {
+        id: 'net-worth',
+        to: '/net-worth',
+        labelKey: 'navNetWorthOverview',
+        icon: Scale,
+        carrySearch: HOLDER,
+        alsoAt: ['/portfolio', '/portfolio/evolution', '/portfolio/classes/*']
+    },
+    portfolioItem('portfolio-goals', '/portfolio/goals', 'navPortfolioGoals', Flag, true),
+    portfolioItem('portfolio-assets', '/portfolio/assets', 'navPortfolioAssets', Wallet, true)
+];
+
+const SPENDING_ITEMS: readonly NavItem[] = [
     { id: 'spending-summary', to: '/spending', labelKey: 'navSpendingSummary', icon: Receipt, group: 'spending', exact: true },
     {
         id: 'spending-transactions',
@@ -72,26 +86,64 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
         group: 'spending',
         badge: 'recurringReview'
     },
-    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' },
-    { id: 'learn', to: '/learn', labelKey: 'navLearn', icon: BookOpen, requires: 'studyLibrary' }
+    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' }
 ];
 
-export function activeNavId(pathname: string, items: readonly NavItem[]): string | null {
-    const matches: readonly NavItem[] = items.filter(
-        (item: NavItem): boolean => pathname === item.to || (item.exact !== true && pathname.startsWith(`${item.to}/`))
+export const APP_NAV_AREAS: readonly NavArea[] = [
+    { id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth', icon: Scale, alsoUnder: ['/portfolio'], items: NET_WORTH_ITEMS },
+    { id: 'spending', to: '/spending', labelKey: 'navGroupSpending', icon: Receipt, group: 'spending', items: SPENDING_ITEMS },
+    { id: 'learn', to: '/learn', labelKey: 'navLearn', icon: BookOpen, requires: 'studyLibrary', items: [] }
+];
+
+function pathMatches(pathname: string, to: string, exact: boolean): boolean {
+    return pathname === to || (!exact && pathname.startsWith(`${to}/`));
+}
+
+const PREFIX_WILDCARD: string = '/*';
+
+function alsoAtMatches(pathname: string, at: string): boolean {
+    return at.endsWith(PREFIX_WILDCARD) ? pathname.startsWith(at.slice(0, -1)) : pathname === at;
+}
+
+function itemMatches(pathname: string, item: NavItem): boolean {
+    return (
+        pathMatches(pathname, item.to, item.exact === true) ||
+        (item.alsoAt ?? []).some((at: string): boolean => alsoAtMatches(pathname, at))
     );
+}
+
+export function activeNavId(pathname: string, items: readonly NavItem[]): string | null {
+    const matches: readonly NavItem[] = items.filter((item: NavItem): boolean => itemMatches(pathname, item));
     const best: NavItem | undefined = [...matches].sort((a: NavItem, b: NavItem): number => b.to.length - a.to.length)[0];
     return best?.id ?? null;
 }
 
-function moduleOn(item: NavItem, modules: AccountModules): boolean {
-    return item.group === undefined || modules[item.group];
+export function activeAreaId(pathname: string, areas: readonly NavArea[]): string | null {
+    const area: NavArea | undefined = areas.find(
+        (candidate: NavArea): boolean =>
+            activeNavId(pathname, candidate.items) !== null ||
+            [candidate.to, ...(candidate.alsoUnder ?? [])].some((root: string): boolean => pathMatches(pathname, root, false))
+    );
+    return area?.id ?? null;
 }
 
-function requirementMet(item: NavItem, availability: NavAvailability): boolean {
-    return item.requires === undefined || availability[item.requires];
+export function navAreaItems(areas: readonly NavArea[]): readonly NavItem[] {
+    return areas.flatMap((area: NavArea): readonly NavItem[] => area.items);
 }
 
-export function navItemsFor(items: readonly NavItem[], modules: AccountModules, availability: NavAvailability): readonly NavItem[] {
-    return items.filter((item: NavItem): boolean => moduleOn(item, modules) && requirementMet(item, availability));
+type Gated = Pick<NavItem, 'group' | 'requires'>;
+
+function available(entry: Gated, modules: AccountModules, availability: NavAvailability): boolean {
+    const moduleOn: boolean = entry.group === undefined || modules[entry.group];
+    return moduleOn && (entry.requires === undefined || availability[entry.requires]);
+}
+
+function withAvailableItems(area: NavArea, modules: AccountModules, availability: NavAvailability): NavArea {
+    return { ...area, items: area.items.filter((item: NavItem): boolean => available(item, modules, availability)) };
+}
+
+export function navAreasFor(areas: readonly NavArea[], modules: AccountModules, availability: NavAvailability): readonly NavArea[] {
+    return areas
+        .filter((area: NavArea): boolean => available(area, modules, availability))
+        .map((area: NavArea): NavArea => withAvailableItems(area, modules, availability));
 }

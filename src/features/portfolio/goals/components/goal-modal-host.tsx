@@ -8,7 +8,7 @@ import { Modal } from '@/shared/ui/modal';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useGoals } from '../api/use-goals.query';
 import { useCloseGoalModal, useGoalModalParam, type GoalModalParam } from '../lib/use-goal-modal-param';
-import { GOAL_KIND, type GoalKind, type GoalsList, type GoalView } from '../types';
+import { GOAL_CREATE_ANY, type GoalKind, type GoalsList, type GoalView } from '../types';
 import { GoalFormModal } from './goal-form-modal';
 
 function PendingModal({ failed, onClose }: { readonly failed: boolean; readonly onClose: () => void }): ReactElement {
@@ -28,8 +28,11 @@ function PendingModal({ failed, onClose }: { readonly failed: boolean; readonly 
     );
 }
 
-function kindOf(param: GoalModalParam, goal: GoalView | undefined): GoalKind {
-    return goal?.kind ?? param.create ?? GOAL_KIND.other;
+function kindOf(param: GoalModalParam, goal: GoalView | undefined): GoalKind | null {
+    if (goal !== undefined) {
+        return goal.kind;
+    }
+    return param.create === undefined || param.create === GOAL_CREATE_ANY ? null : param.create;
 }
 
 function GoalModalLoader({ param, onClose }: { readonly param: GoalModalParam; readonly onClose: () => void }): ReactElement {

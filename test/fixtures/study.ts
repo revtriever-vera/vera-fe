@@ -1,10 +1,19 @@
-import type { StudyMaterial, StudyMaterialsResponse, StudySuggestion, StudySuggestionsResponse } from '@/features/study/types';
+import type {
+    LearnFeedDocument,
+    LearnFeedItem,
+    LearnFeedResponse,
+    LearnFeedReview,
+    LearnFeedStudy,
+    StudyMaterial,
+    StudyMaterialsResponse
+} from '@/features/study/types';
 
 export function studyMaterial(overrides: Partial<StudyMaterial> = {}): StudyMaterial {
     return {
         id: 'b3-fgc',
         source: 'b3',
         url: 'https://borainvestir.b3.com.br/fgc',
+        imageUrl: null,
         format: 'page',
         contentLocale: 'pt-BR',
         theme: 'fgc',
@@ -73,24 +82,61 @@ export function studyMaterials(items: readonly StudyMaterial[] = []): StudyMater
     return { items: [...items] };
 }
 
-export function studySuggestion(overrides: Partial<StudySuggestion> = {}): StudySuggestion {
+export function feedStudy(overrides: Partial<LearnFeedStudy> = {}): LearnFeedStudy {
+    return { ...studyMaterial(), type: 'study', suggestion: null, ...overrides };
+}
+
+export function feedSuggestion(overrides: Partial<LearnFeedStudy> = {}): LearnFeedStudy {
+    return feedStudy({
+        id: 'cvm-fii',
+        source: 'cvm',
+        url: 'https://www.gov.br/investidor/fii',
+        title: 'Fundos imobiliários',
+        summary: 'Como funcionam os FIIs e o que olhar antes de comprar.',
+        theme: 'fiis',
+        triggers: ['class_concentration'],
+        classKeys: ['fii'],
+        suggestion: { trigger: 'class_concentration', classKey: 'fii', reason: 'Seus FIIs são 42% do patrimônio.' },
+        ...overrides
+    });
+}
+
+export function feedDocument(overrides: Partial<LearnFeedDocument> = {}): LearnFeedDocument {
     return {
-        trigger: 'class_concentration',
-        classKey: 'fii',
-        reason: 'Seus FIIs são 42% do patrimônio.',
-        material: studyMaterial({
-            id: 'cvm-fii',
-            source: 'cvm',
-            url: 'https://www.gov.br/investidor/fii',
-            title: 'Fundos imobiliários',
-            theme: 'fiis',
-            triggers: ['class_concentration'],
-            classKeys: ['fii']
-        }),
+        type: 'document',
+        id: '0b7c2f5e-5d0a-4a43-9a51-2f5c1f8f0a01',
+        date: '2026-11-27T13:00:00.000Z',
+        assetId: '6b0f1c1e-1f7a-4a3f-8a3c-6c2d1c9e7b10',
+        symbol: 'PETR4',
+        assetName: 'Petrobras PN',
+        logoUrl: 'https://icons.example.com/petr4.png',
+        kind: 'relevant_fact',
+        category: 'relevant_fact',
+        title: 'Comunicação sobre aquisição de ativos',
+        summary: 'A companhia comprou duas refinarias e vai pagar em três parcelas.',
+        summaryAvailable: true,
+        weightLine: 'PETR4 é 8% da sua carteira.',
+        documentUrl: 'https://www.rad.cvm.gov.br/doc/1',
+        source: 'cvm_ipe',
         ...overrides
     };
 }
 
-export function studySuggestions(items: readonly StudySuggestion[] = []): StudySuggestionsResponse {
-    return { items: [...items] };
+export function feedReview(overrides: Partial<LearnFeedReview> = {}): LearnFeedReview {
+    return {
+        type: 'review',
+        id: '9d1c4e7a-2b3f-4c5d-8e9f-0a1b2c3d4e5f',
+        month: '2026-11',
+        date: '2026-12-01T09:00:00.000Z',
+        baseCurrency: 'BRL',
+        returnPct: 1.23,
+        topMover: { symbol: 'PETR4', variationPct: -4.5 },
+        incomeMinor: 12345,
+        sustainCoveragePct: null,
+        ...overrides
+    };
+}
+
+export function learnFeedPage(items: readonly LearnFeedItem[] = [], nextCursor: string | null = null): LearnFeedResponse {
+    return { notice: 'Isto não é uma recomendação de compra ou venda.', items: [...items], nextCursor };
 }

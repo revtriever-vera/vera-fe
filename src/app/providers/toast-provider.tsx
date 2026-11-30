@@ -36,7 +36,8 @@ export function ToastProvider({ children }: { readonly children: ReactNode }): R
             tone: request.tone,
             title: request.title,
             detail: request.detail ?? null,
-            durationMs: request.durationMs ?? TOAST_DURATIONS_MS[request.tone]
+            durationMs: request.durationMs ?? (request.action === undefined ? TOAST_DURATIONS_MS[request.tone] : 0),
+            ...(request.action === undefined ? {} : { action: request.action })
         };
         setToasts((current: readonly Toast[]): readonly Toast[] => [...current, next].slice(-TOAST_STACK_LIMIT));
     }, []);

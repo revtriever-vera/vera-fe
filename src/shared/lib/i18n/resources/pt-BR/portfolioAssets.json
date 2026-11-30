@@ -8,7 +8,8 @@
     "cancel": "Cancelar",
     "close": "Fechar",
     "add": "Adicionar à carteira",
-    "adding": "Adicionando…"
+    "adding": "Adicionando…",
+    "pickFirst": "Escolha um ativo na lista para adicionar."
   },
   "typeCards": {
     "label": "Tipos de investimento",
@@ -180,7 +181,11 @@
       "loading": "Buscando…",
       "failed": "Não foi possível buscar agora. Tente de novo.",
       "empty": "Nenhum emissor com esse nome. Confira a grafia ou peça a inclusão no repositório.",
-      "listLink": "Ver a lista de emissores"
+      "listLink": "Ver a lista de emissores",
+      "choose": "Escolha o emissor",
+      "search": "Buscar emissor",
+      "count_one": "{{count}} emissor",
+      "count_other": "{{count}} emissores"
     },
     "name": "Nome do título",
     "namePlaceholder": "Ex.: CDB Banco XP",
@@ -199,9 +204,26 @@
     "currency": "Moeda",
     "appliedAt": "Data da aplicação",
     "maturityDate": "Vencimento",
+    "liquidity": "Liquidez",
+    "liquidities": {
+      "daily": "Diária",
+      "at_maturity": "No vencimento",
+      "unknown": "Não sei"
+    },
+    "liquidityHint": "Diária é quando você pode sacar em qualquer dia. Só a de liquidez diária conta para a reserva de emergência.",
     "class": "Classe",
     "classPlaceholder": "Escolha a classe",
-    "tesouroNotice": "Tem Tesouro Direto? Volte e escolha o card Tesouro Direto: lá você informa só a quantidade de títulos.",
+    "submitHint": "Para adicionar, preencha {{fields}}.",
+    "hintFields": {
+      "issuer": "o emissor",
+      "name": "o nome do título",
+      "rate": "a taxa",
+      "applied": "o valor aplicado",
+      "currency": "a moeda",
+      "appliedAt": "a data da aplicação",
+      "maturityDate": "o vencimento",
+      "classId": "a classe"
+    },
     "errors": {
       "nameRequired": "Informe o nome do título.",
       "nameTooLong": "Use até 80 caracteres.",
@@ -245,14 +267,12 @@
       "not_associated": "Este emissor não é associado ao FGC."
     }
   },
-  "description": "Cadastro manual. Ações, fundos e cripto atualizam pela cotação; renda fixa é calculada pelo indexador. A classe vem sugerida e você pode trocar.",
   "page": {
     "tableLabel": "Seus ativos",
     "listLabel": "Lista dos seus ativos",
     "loading": "Carregando seus ativos",
     "loadError": "Não foi possível carregar seus ativos.",
-    "retry": "Tentar de novo",
-    "reclassifyNote": "Ao trocar a classe de um ativo, a meta dele dentro da classe volta a zero."
+    "retry": "Tentar de novo"
   },
   "columns": {
     "asset": "Ativo",
@@ -348,7 +368,7 @@
     "why2Title": "Comparar com a sua meta",
     "why2Detail": "Ex.: \"você tem 18% em ações dos EUA e queria 25%\". Sem saber o que você tem, não há o que comparar.",
     "why3Title": "Saber onde aportar",
-    "why3Detail": "A tela Onde aportar divide cada novo aporte para aproximar a carteira da meta, sem vender nada.",
+    "why3Detail": "A tela Aportar divide cada novo aporte para aproximar a carteira da meta, sem vender nada.",
     "noteTitle": "Por que o cadastro é manual?",
     "noteText": "Não existe forma gratuita e confiável de puxar posições de todas as corretoras, bancos de fora e exchanges. Você informa só a quantidade; os valores se atualizam todo dia pela cotação ou pelo indexador.",
     "cardTitle": "Adicione seus ativos",

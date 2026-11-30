@@ -10,6 +10,7 @@ import { CredentialsForm } from './credentials-form';
 import { ItemResults } from './item-results';
 import { TrustNotes } from './trust-notes';
 import { RemoveCredentialsDialog } from './remove-credentials-dialog';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export type EditMode = Exclude<CredentialsFormMode, 'full'>;
 
@@ -110,10 +111,13 @@ export function CredentialsCard({ credentials, editing, onEditingChange }: Crede
     const state: CardState = useCardState(credentials, editing, onEditingChange);
     return (
         <Card className="flex flex-col gap-4" role="region" aria-labelledby={titleId}>
-            <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
-                <Landmark className="size-4 text-accent-strong" aria-hidden="true" />
-                {t('credentials.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-content">
+                    <Landmark className="size-4 text-accent-strong" aria-hidden="true" />
+                    {t('credentials.title')}
+                </h2>
+                <InfoHint title={t('credentials.title')} text={t('credentials.info')} />
+            </div>
             {credentials.configured && !state.fullFlow ? (
                 <ConfiguredCredentials credentials={credentials} disabled={editing !== null} onAction={state.onAction} />
             ) : null}

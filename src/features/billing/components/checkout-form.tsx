@@ -8,6 +8,8 @@ import { OfferSummary } from '@/shared/ui/offer-summary';
 import { billingErrorMessage } from '../lib/billing-error-message';
 import { longDate, priceText } from '../lib/billing-format';
 import { checkoutOfferOf, type CheckoutOffer } from '../lib/checkout-offer';
+import { AI_LIMIT_CENTS, aiCredits } from '../lib/plan-limits';
+import { formatNumber } from '@/shared/lib/format/number';
 import type { BillingMe, CheckoutMethod } from '../types';
 
 function firstChargeNote(
@@ -39,7 +41,7 @@ export function CheckoutSummary({ me }: { readonly me: BillingMe }): ReactElemen
             {note === null ? null : <p className="m-0 text-sm font-semibold text-content">{note}</p>}
             {checkout.offer === null ? null : <OfferSummary trial={{ kind: 'none', days: null }} rules={checkout.offer.rules} />}
             <ul className="m-0 flex list-disc flex-col gap-1 pl-4 text-sm text-content-muted">
-                <li>{t('planTab.cards.premiumText')}</li>
+                <li>{t('planTab.cards.premiumText', { credits: formatNumber(aiCredits(AI_LIMIT_CENTS.premium), locale) })}</li>
                 <li>{t('checkout.summary.quota')}</li>
             </ul>
             <p className="m-0 text-xs text-content-muted">{t('checkout.summary.cancelNote')}</p>

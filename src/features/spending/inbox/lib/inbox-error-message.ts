@@ -11,7 +11,6 @@ export type InboxErrorKey =
     | 'errors.notReady'
     | 'errors.currencyMismatch'
     | 'errors.senderNotAcceptable'
-    | 'errors.senderNotFound'
     | 'errors.accountNotFound'
     | 'errors.forbidden'
     | 'errors.unavailable'
@@ -26,7 +25,6 @@ const ERROR_KEYS: Readonly<Record<string, InboxErrorKey>> = {
     'inbox.item_not_ready': 'errors.notReady',
     'imports.currency_mismatch': 'errors.currencyMismatch',
     'inbox.sender_not_acceptable': 'errors.senderNotAcceptable',
-    'inbox.sender_not_found': 'errors.senderNotFound',
     'transactions.account_not_found': 'errors.accountNotFound',
     'members.forbidden_role': 'errors.forbidden',
     'inbox.receiving_unavailable': 'errors.unavailable',

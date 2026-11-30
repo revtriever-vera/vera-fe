@@ -11,6 +11,7 @@ import type { TableColumn } from '@/shared/ui/table';
 import { seriesAccountText, seriesDayText, seriesValueText } from '../lib/series-text';
 import { useStopAction, type SeriesAction } from '../lib/use-series-actions';
 import { RECURRING_CURRENCY, type RecurringSeriesView } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 const MIN_WIDTH: string = 'min-w-[44rem]';
 
@@ -103,6 +104,16 @@ function StopDialog({ series, onConfirm, onClose }: StopDialogProps): ReactEleme
     );
 }
 
+function ConfirmedHeading(): ReactElement {
+    const { t }: UseTranslationResponse<'spendingRecurring', undefined> = useTranslation('spendingRecurring');
+    return (
+        <div className="flex items-center gap-1.5">
+            <h3 className="text-lg font-bold">{t('confirmed.title')}</h3>
+            <InfoHint title={t('confirmed.title')} text={t('confirmed.info')} />
+        </div>
+    );
+}
+
 export interface ConfirmedSectionProps {
     readonly series: readonly RecurringSeriesView[];
     readonly onOpenSeries: (seriesId: string) => void;
@@ -125,7 +136,7 @@ export function ConfirmedSection({ series, onOpenSeries }: ConfirmedSectionProps
     }
     return (
         <section className="flex flex-col gap-3">
-            <h3 className="text-lg font-bold">{t('confirmed.title')}</h3>
+            <ConfirmedHeading />
             <ResponsiveRows
                 label={t('confirmed.tableLabel')}
                 columns={columns}

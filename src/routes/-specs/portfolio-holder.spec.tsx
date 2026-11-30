@@ -7,6 +7,7 @@ import { track } from '@/shared/lib/analytics';
 import { sessionIdentity } from '../../../test/fixtures/auth';
 import type { FgcHolderBlock } from '@/features/portfolio/fixed-income/types';
 import { fgcCoverage } from '../../../test/fixtures/fixed-income';
+import { netWorthOverview } from '../../../test/fixtures/net-worth';
 import { member, membersList } from '../../../test/fixtures/members';
 import { ANA } from '../../../test/fixtures/people';
 import { holding, sampleHoldings, sampleOverview } from '../../../test/fixtures/portfolio';
@@ -15,6 +16,7 @@ import { mockHoldingsApi, type HoldingsApi } from '../../../test/helpers/holding
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 const FILTER: string = 'Filtrar por titular';
 
@@ -59,23 +61,28 @@ describe('titular: com duas pessoas', () => {
         expect(screen.getByRole('combobox', { name: 'Titular de ITUB4' })).toHaveTextContent('Conta toda');
     });
 
-    it('a Visão geral mostra o filtro', async () => {
-        server.use(http.get('*/portfolio/overview', (): Response => HttpResponse.json(sampleOverview())));
-        renderRouterAt('/portfolio', { signedIn: true });
+    it('o Patrimônio mostra o filtro e o aplica ao patrimônio e à carteira', async () => {
+        const overviewHolders: string[] = seen('*/portfolio/overview');
+        const netWorthHolders: string[] = [];
+        server.use(
+            http.get('*/net-worth', ({ request }): Response => {
+                netWorthHolders.push(new URL(request.url).searchParams.get('holder') ?? '');
+                return HttpResponse.json(netWorthOverview());
+            })
+        );
+        renderRouterAt('/net-worth?holder=all', { signedIn: true });
+
         expect(await screen.findByRole('radiogroup', { name: FILTER })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(overviewHolders).toContain('all');
+        });
+        expect(netWorthHolders).toContain('all');
     });
 
     it('a tela da classe mostra o filtro', async () => {
         installClassDetailApi();
         renderRouterAt('/portfolio/classes/class-acoes-br', { signedIn: true });
         expect(await screen.findByRole('radiogroup', { name: FILTER })).toBeInTheDocument();
-    });
-
-    it('Carteira-alvo não tem o filtro', async () => {
-        renderRouterAt('/portfolio/targets', { signedIn: true });
-        await screen.findByRole('navigation', { name: 'Seções da carteira' });
-
-        expect(screen.queryByRole('radiogroup', { name: FILTER })).toBeNull();
     });
 
     it('trocar o filtro vai para ?holder= e a leitura sai filtrada; Todos limpa', async () => {
@@ -127,13 +134,13 @@ describe('titular: com duas pessoas', () => {
         expect(holders).not.toContain('lixo');
     });
 
-    it('a Visão geral com a Ana sem ativos mostra o estado vazio filtrado', async () => {
+    it('o Patrimônio com a Ana sem ativos mostra o estado vazio filtrado na carteira', async () => {
         server.use(
             http.get('*/portfolio/overview', (): Response =>
                 HttpResponse.json({ ...sampleOverview(), empty: true, classes: [], largestDeviation: null })
             )
         );
-        renderRouterAt(`/portfolio?holder=${ANA.userId}`, { signedIn: true });
+        renderRouterAt(`/net-worth?holder=${ANA.userId}`, { signedIn: true });
 
         expect(await screen.findByText('Nenhum ativo de Ana Souza')).toBeInTheDocument();
         expect(screen.getByText('Troque o filtro de titular ou marque o titular de cada ativo em Meus ativos.')).toBeInTheDocument();
@@ -146,20 +153,18 @@ describe('titular: com duas pessoas', () => {
         expect(await screen.findByText('Nenhum ativo de Conta toda')).toBeInTheDocument();
     });
 
-    it('as abas Visão geral e Meus ativos carregam o filtro; Carteira-alvo o solta', async () => {
+    it('o menu leva o filtro para Patrimônio e Meus ativos', async () => {
         mockHoldingsApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(`/portfolio/assets?holder=${ANA.userId}`, { signedIn: true });
         await screen.findByRole('radiogroup', { name: FILTER });
-        const nav: HTMLElement = screen.getByRole('navigation', { name: 'Seções da carteira' });
+        const nav: HTMLElement = await openNavArea(user, 'Patrimônio');
 
-        expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', `/portfolio?holder=${ANA.userId}`);
-        await user.click(within(nav).getByRole('link', { name: 'Carteira-alvo' }));
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio/targets');
-        });
-        expect(router.state.location.search).toEqual({});
+        expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', `/net-worth?holder=${ANA.userId}`);
+        expect(within(nav).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('href', `/portfolio/assets?holder=${ANA.userId}`);
+        expect(within(nav).queryByRole('link', { name: 'Imposto de Renda' })).toBeNull();
+        expect(within(nav).queryByRole('link', { name: 'Aportar' })).toBeNull();
+        expect(router.state.location.pathname).toBe('/portfolio/assets');
     });
 });
 

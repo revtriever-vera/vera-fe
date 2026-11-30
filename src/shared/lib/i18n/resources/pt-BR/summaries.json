@@ -5,9 +5,7 @@
     "titlePortfolio": "Resumo da carteira",
     "descriptionMonth": "O que mudou no mês e por quê.",
     "descriptionCuts": "A conta da sugestão acima, em texto.",
-    "descriptionPortfolio": "O que está fora da meta e para onde vai o próximo aporte.",
-    "loading": "Escrevendo o resumo",
-    "loadingConsent": "Verificando a permissão"
+    "descriptionPortfolio": "O que está fora da meta e para onde vai o próximo aporte."
   },
   "monthlyReview": {
     "title": "O mês em palavras",
@@ -15,9 +13,6 @@
     "consentIntro": "A Vera pode escrever aqui um parágrafo sobre estes números, em até 4 frases. Para isso, ela precisa da sua permissão, e o parágrafo começa a aparecer no próximo Raio-X.",
     "consentAllow": "Permitir o envio",
     "consentGranted": "Permissão dada. O parágrafo começa a aparecer no próximo Raio-X, aqui e no e-mail do mês."
-  },
-  "locked": {
-    "text": "No Premium, a Vera escreve aqui um resumo destes números em 3 ou 4 frases."
   },
   "consent": {
     "notice": "Para escrever este resumo, a Vera envia totais agregados a um modelo de linguagem, por um serviço da Vercel. Nomes de pessoas e de estabelecimentos, descrições das transações, contas e credenciais nunca são enviados. O provedor do modelo usa o que recebe e o que escreve para treinar os modelos dele, sem retenção zero.",
@@ -34,12 +29,7 @@
     "portfolio": "Escrito {{when}} a partir dos totais da carteira.",
     "stale": "Escrito {{when}}. Os números mudaram depois disso.",
     "today": "hoje às {{time}}",
-    "otherDay": "em {{date}} às {{time}}",
-    "seeSent": "O que é enviado"
-  },
-  "regenerate": {
-    "action": "Escrever de novo",
-    "done": "Resumo escrito de novo"
+    "otherDay": "em {{date}} às {{time}}"
   },
   "payload": {
     "title": "O que é enviado",

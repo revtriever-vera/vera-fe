@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { FgcGroup } from '@/features/portfolio/fixed-income/types';
@@ -46,8 +46,9 @@ describe('/portfolio: avisos de vencimento e FGC', () => {
         expect(screen.queryByText(/Outro vence/)).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Realocar o valor de CDB Banco Alfa' }));
 
-        expect(router.state.location.pathname).toBe('/portfolio/contribution');
-        expect(router.state.location.search).toEqual({ amount: 12300 });
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/net-worth');
+        });
         expect(track).toHaveBeenCalledWith('overview_alert_clicked', { kind: 'maturity' });
     });
 

@@ -1,6 +1,7 @@
 {
   "rules": {
     "title": "Your rules",
+    "info": "The rules Vera uses to classify similar transactions, so you don't have to fix each one. A rule is created when you fix a transaction and tick \"always\".",
     "description": "A rule always sends similar transactions to the same category. It beats the dictionary and Pluggy, and loses only to a correction you made.",
     "listLabel": "Categorization rules",
     "searchLabel": "Search rules by name",
@@ -87,6 +88,7 @@
   },
   "categories": {
     "title": "Categories",
+    "info": "The categories you use to classify spending and income. They are what shows up in the summary bars, the cuts and your transactions.",
     "description": "Default categories can be renamed. Your own can also change icon and be deleted.",
     "new": "New category",
     "loading": "Loading the categories",
@@ -206,5 +208,9 @@
   "footer": {
     "dictionary": "Vera's merchant dictionary is not edited here: it changes through a pull request in the repository.",
     "link": "See the dictionary README"
+  },
+  "panel": {
+    "title": "Categories and rules",
+    "close": "Close"
   }
 }

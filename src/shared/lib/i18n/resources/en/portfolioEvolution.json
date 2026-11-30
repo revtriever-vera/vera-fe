@@ -27,39 +27,22 @@
   },
   "netWorth": {
     "title": "Portfolio month by month",
+    "info": "Shows your portfolio's value at the end of each month, built from your operations. Use it to see how it has moved over time.",
     "chartTitle": "Portfolio from {{start}} on {{from}} to {{end}} on {{to}}",
     "scrubber": "Month of the portfolio",
     "legendEstimated": "Stretch with estimated price",
     "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
-    "title": "By class",
     "chartTitle": "Portfolio by class, from {{from}} to {{to}}",
     "scrubber": "Month of the evolution by class",
-    "modeLabel": "Show as",
-    "value": "Value",
-    "share": "%",
-    "valueText": "{{date}}: {{value}}"
+    "valueText": "{{date}}: {{value}}",
+    "total": "Total",
+    "legend": "Classes"
   },
   "flows": {
-    "title": "Contributions and appreciation",
-    "chartTitle": "Contribution and appreciation of each month, from {{from}} to {{to}}",
-    "scrubber": "Month of the contribution and appreciation",
     "contribution": "Contribution",
-    "appreciation": "Appreciation",
-    "whereTitle": "Where your contribution went",
-    "whereEmpty": "No contribution in the period.",
-    "valueText": "{{date}}: contribution of {{contribution}} and appreciation of {{appreciation}}"
-  },
-  "ranking": {
-    "title": "Classes that grew the most and the least",
-    "top": "Grew the most",
-    "bottom": "Grew the least",
-    "share": "{{start}} → {{end}}",
-    "empty": "No class has value in the period yet.",
-    "shareSpoken": "from {{start}} to {{end}} of the portfolio",
-    "topVariation": "Largest variation",
-    "bottomVariation": "Smallest variation"
+    "appreciation": "Appreciation"
   },
   "quality": {
     "estimated_one": "{{count}} month with estimated price. In these months, the value uses an estimate, such as the last price you paid or received.",
@@ -92,6 +75,26 @@
     "date": "Date",
     "value": "Portfolio value",
     "estimated": "Estimated share"
+  },
+  "simulation": {
+    "legend": "Simulation: today's portfolio",
+    "legendLabel": "Simulation legend",
+    "real": "Your investments (actual)",
+    "badge": "Simulated",
+    "week": "Week to {{date}}",
+    "todayReal": "Actual: {{real}}",
+    "todayBasket": "Simulation (basket only): {{basket}}",
+    "explanation": "Light striped bars: what the assets you hold today, in today's quantities, would have been worth at the end of each of the last 12 weeks, by class. It is not what you held, nor how much you earned. Today's bar and the dots show actual values. Once your actual history reaches 3 months, the chart goes back to monthly and the simulation goes away.",
+    "coverage_one": "The simulation covers {{share}} of today's portfolio. {{count}} asset without free price history is left out (abroad, crypto, manual price or an event such as a split).",
+    "coverage_other": "The simulation covers {{share}} of today's portfolio. {{count}} assets without free price history are left out (abroad, crypto, manual price or an event such as a split).",
+    "building": "Preparing the simulation of the last 12 weeks. The chart changes once it is ready.",
+    "scrubber": "Simulation date",
+    "valueWeek": "{{date}}: simulated, {{value}}",
+    "valueReal": "{{date}}: actual, {{value}}",
+    "valueToday": "{{date}}: actual, {{real}}; simulation of the basket only, {{basket}}",
+    "table": "Simulation and actual values on each date",
+    "tableSimulated": "Simulation",
+    "tableReal": "Actual"
   },
   "unclassified": "No class"
 }

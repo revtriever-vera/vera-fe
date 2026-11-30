@@ -34,13 +34,13 @@ function allFinite(values: ClassTargetsFormValues): boolean {
     return values.targets.every((item: ClassTargetValue): boolean => Number.isFinite(item.targetBps));
 }
 
-export function useClassTargetsForm(classes: readonly AssetClassView[]): ClassTargetsFormState {
+export function useClassTargetsForm(classes: readonly AssetClassView[], prefill?: ClassTargetsFormValues): ClassTargetsFormState {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
     const schema: ZodType<ClassTargetsFormValues> = useMemo((): ZodType<ClassTargetsFormValues> => createClassTargetsSchema(t), [t]);
     const form: UseFormReturn<ClassTargetsFormValues> = useForm<ClassTargetsFormValues>({
         resolver: zodResolver(schema),
         mode: 'onChange',
-        defaultValues: toFormValues(classes)
+        defaultValues: prefill ?? toFormValues(classes)
     });
     const { fields } = useFieldArray({ control: form.control, name: 'targets' });
     useSavedSync(form, classes);

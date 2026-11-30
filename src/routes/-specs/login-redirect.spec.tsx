@@ -17,7 +17,9 @@ describe('login redirect', () => {
             const router = renderRouterAt(`/login?redirect=${encodeURIComponent(redirect)}`, { signedIn: true });
 
             expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
-            expect(router.state.location.pathname).toBe('/');
+            await waitFor(() => {
+                expect(router.state.location.pathname).toBe('/net-worth');
+            });
         }
     );
 });

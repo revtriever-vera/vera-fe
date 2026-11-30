@@ -9,6 +9,7 @@ import { problem, sessionIdentity } from '../../../test/fixtures/auth';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 const MAIN_NAV: string = 'Navegação principal';
 const SPENDING_OFF: SessionIdentity['modules'] = { portfolio: true, spending: false };
@@ -56,6 +57,12 @@ function groupHeadings(nav: HTMLElement): string[] {
         .map((heading: HTMLElement): string => heading.textContent ?? '');
 }
 
+function areaNames(nav: HTMLElement): string[] {
+    return within(nav)
+        .getAllByRole('link')
+        .map((link: HTMLElement): string => link.textContent ?? '');
+}
+
 function moduleSwitch(name: string): HTMLElement {
     return screen.getByRole('switch', { name });
 }
@@ -65,18 +72,19 @@ afterEach((): void => {
 });
 
 describe('menu com os módulos', () => {
-    it('com Gastos desligado, o grupo Gastos some do menu lateral', async () => {
+    it('com Gastos desligado, a área Gastos some do menu lateral', async () => {
+        const user: UserEvent = userEvent.setup();
         renderAs('/settings/modules', { modules: SPENDING_OFF });
 
         await screen.findByRole('switch', { name: 'Gastos' });
         const nav: HTMLElement = await sidebarNav();
 
-        expect(groupHeadings(nav)).toEqual(['Carteira']);
-        expect(within(nav).queryByRole('link', { name: /Transações/ })).not.toBeInTheDocument();
-        expect(within(nav).getByRole('link', { name: 'Visão geral' })).toBeInTheDocument();
+        expect(areaNames(nav)).not.toContain('Gastos');
+        const netWorth: HTMLElement = await openNavArea(user, 'Patrimônio');
+        expect(within(netWorth).getByRole('link', { name: 'Objetivos' })).toBeInTheDocument();
     });
 
-    it('com Gastos desligado, o grupo Gastos some também da gaveta do celular', async () => {
+    it('com Gastos desligado, a área Gastos some também da gaveta do celular', async () => {
         const user: UserEvent = userEvent.setup();
         renderAs('/settings/modules', { modules: SPENDING_OFF });
 
@@ -84,16 +92,18 @@ describe('menu com os módulos', () => {
         const drawer: HTMLElement = await screen.findByRole('dialog', { name: MAIN_NAV });
         const nav: HTMLElement = within(drawer).getByRole('navigation', { name: MAIN_NAV });
 
-        expect(groupHeadings(nav)).toEqual(['Carteira']);
+        expect(groupHeadings(nav)).toEqual(['Patrimônio']);
         expect(within(nav).queryByRole('link', { name: 'Resumo do mês' })).not.toBeInTheDocument();
     });
 
-    it('com Investimentos desligado, só o grupo Gastos fica', async () => {
+    it('com Investimentos desligado, Patrimônio fica só com o patrimônio e Gastos segue', async () => {
+        const user: UserEvent = userEvent.setup();
         renderAs('/settings/modules', { modules: PORTFOLIO_OFF });
 
         await screen.findByRole('switch', { name: 'Investimentos' });
 
-        expect(groupHeadings(await sidebarNav())).toEqual(['Gastos']);
+        expect(areaNames(await sidebarNav())).toContain('Gastos');
+        expect(areaNames(await openNavArea(user, 'Patrimônio'))).toEqual(['Visão geral']);
     });
 });
 
@@ -104,18 +114,19 @@ describe('aviso de módulo desligado', () => {
         renderAs('/spending', { modules: SPENDING_OFF });
 
         expect(await screen.findByRole('heading', { name: 'Gastos está desligado' })).toBeInTheDocument();
-        expect(screen.queryByRole('navigation', { name: 'Seções dos gastos' })).not.toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: 'Ligar Gastos' }));
 
-        expect(await screen.findByRole('navigation', { name: 'Seções dos gastos' })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(screen.queryByRole('heading', { name: 'Gastos está desligado' })).not.toBeInTheDocument();
+        });
         expect(bodies).toEqual([{ spending: true }]);
         expect(await screen.findByText('Gastos ligado')).toBeInTheDocument();
-        expect(groupHeadings(await sidebarNav())).toEqual(['Carteira', 'Gastos']);
+        expect(areaNames(await sidebarNav())).toContain('Gastos');
     });
 
-    it('/portfolio com Investimentos desligado mostra o aviso com Ligar Investimentos', async () => {
-        renderAs('/portfolio', { modules: PORTFOLIO_OFF });
+    it('/portfolio/assets com Investimentos desligado mostra o aviso com Ligar Investimentos', async () => {
+        renderAs('/portfolio/assets', { modules: PORTFOLIO_OFF });
 
         expect(await screen.findByRole('heading', { name: 'Investimentos está desligado' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ligar Investimentos' })).toBeInTheDocument();
@@ -148,7 +159,7 @@ describe('Configurações › Módulos', () => {
         });
         expect(bodies).toEqual([{ spending: false }]);
         expect(await screen.findByText('Gastos desligado')).toBeInTheDocument();
-        expect(groupHeadings(await sidebarNav())).toEqual(['Carteira']);
+        expect(areaNames(await sidebarNav())).not.toContain('Gastos');
     });
 
     it('o último módulo ligado fica travado, com a explicação', async () => {
@@ -203,8 +214,8 @@ describe('API sem o campo modules', () => {
     it('trata como os dois ligados: menu inteiro e /spending abre', async () => {
         renderWithoutModules('/spending');
 
-        expect(await screen.findByRole('navigation', { name: 'Seções dos gastos' })).toBeInTheDocument();
-        expect(groupHeadings(await sidebarNav())).toEqual(['Carteira', 'Gastos']);
+        expect(await screen.findByRole('heading', { name: 'Gastos', level: 1 })).toBeInTheDocument();
+        expect(areaNames(await sidebarNav())).toContain('Gastos');
     });
 
     it('esconde a aba Módulos e /settings/modules volta para a primeira aba', async () => {

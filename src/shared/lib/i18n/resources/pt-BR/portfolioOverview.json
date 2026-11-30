@@ -4,28 +4,13 @@
   "loading": "Carregando a visão geral",
   "loadError": "Não foi possível carregar a visão geral.",
   "retry": "Tentar de novo",
-  "total": {
-    "evolutionLink": "Ver a evolução",
-    "label": "Total investido",
-    "dollarExposure": "Exposição ao dólar",
-    "outside": "Fora da faixa",
-    "outsideValue": "{{outside}} de {{total}}",
-    "usdRate": "US$ 1 = {{rate}}",
-    "usdRateDate": "Cotação PTAX de {{date}}"
-  },
   "callout": {
-    "label": "Maior desvio",
     "above": "Maior desvio: {{name}}, {{pp}} acima da meta.",
     "below": "Maior desvio: {{name}}, {{pp}} abaixo da meta.",
-    "action": "Onde aportar"
-  },
-  "chart": {
-    "title": "Atual × meta",
-    "hint": "Passe o mouse sobre as barras para ver os valores.",
-    "actual": "Atual",
-    "target": "Meta",
-    "legend": "Classes do gráfico",
-    "segmentLabel": "{{name}}: atual {{actual}}, meta {{target}}"
+    "action": "Aportar",
+    "onTarget": "A carteira está na meta.",
+    "noTargets": "Defina quanto você quer em cada classe para ver a distância até a meta.",
+    "targets": "Ajustar metas"
   },
   "tooltip": {
     "actual": "Atual: {{share}} · {{value}}",
@@ -39,19 +24,7 @@
   },
   "table": {
     "title": "Distribuição por classe",
-    "hint": "Clique numa classe para calibrar os ativos dentro dela. Faixa de tolerância: ±{{tolerance}} pp.",
-    "label": "Distribuição por classe",
-    "listLabel": "Classes da carteira",
-    "columns": {
-      "class": "Classe",
-      "value": "Valor",
-      "actual": "Atual",
-      "target": "Meta",
-      "gauge": "Atual vs meta",
-      "status": "Situação"
-    },
-    "cardShares": "{{actual}} → meta {{target}}",
-    "openClass": "Ver a classe {{name}}"
+    "label": "Distribuição por classe"
   },
   "quality": {
     "title": "Atenção aos dados",
@@ -71,5 +44,28 @@
     "action": "Cadastrar meu primeiro ativo",
     "viewerTitle": "Nenhum ativo cadastrado",
     "viewerDescription": "Peça a quem edita a conta para cadastrar."
+  },
+  "block": {
+    "title": "Sua carteira × meta",
+    "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Aportar registra o próximo aporte, começando pela classe mais longe da meta; Ajustar metas muda as metas.",
+    "sources": "De onde vêm os dados:",
+    "barsLabel": "Classes da carteira: atual e meta",
+    "totals": "Total investido: {{total}}. Exposição ao dólar: {{exposure}}.",
+    "noTarget": "Sem meta definida para a carteira",
+    "setTarget": "Definir a meta da carteira"
+  },
+  "classTable": {
+    "caption": "Classes da carteira: hoje, meta e distância",
+    "class": "Classe",
+    "value": "Valor",
+    "actual": "Hoje",
+    "target": "Meta",
+    "deviation": "Desvio",
+    "gap": "Distância"
+  },
+  "composition": {
+    "investments": "Investimentos",
+    "unclassified": "Sem classe",
+    "addInvestments": "Adicionar investimentos"
   }
 }

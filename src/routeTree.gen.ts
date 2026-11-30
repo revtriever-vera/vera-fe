@@ -20,6 +20,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthAppIndexRouteImport } from './routes/_auth/_app/index'
 import { Route as AuthAppAccountRouteImport } from './routes/_auth/_app/account'
+import { Route as AuthAppCopilotRouteImport } from './routes/_auth/_app/copilot'
 import { Route as AuthAppNetWorthRouteImport } from './routes/_auth/_app/net-worth'
 import { Route as AuthAppPlansRouteImport } from './routes/_auth/_app/plans'
 import { Route as AuthAppPortfolioRouteImport } from './routes/_auth/_app/portfolio'
@@ -53,6 +54,7 @@ import { Route as AuthAppSpendingInboxRouteImport } from './routes/_auth/_app/sp
 import { Route as AuthAppSpendingRecurringRouteImport } from './routes/_auth/_app/spending.recurring'
 import { Route as AuthAppSpendingRulesRouteImport } from './routes/_auth/_app/spending.rules'
 import { Route as AuthAppSpendingTransactionsRouteImport } from './routes/_auth/_app/spending.transactions'
+import { Route as AuthAppLearnReviewMonthRouteImport } from './routes/_auth/_app/learn.review.$month'
 import { Route as AuthAppPortfolioClassesClassIdRouteImport } from './routes/_auth/_app/portfolio.classes.$classId'
 
 const AuthRoute = AuthRouteImport.update({
@@ -105,6 +107,11 @@ const AuthAppIndexRoute = AuthAppIndexRouteImport.update({
 const AuthAppAccountRoute = AuthAppAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AuthAppRoute,
+} as any)
+const AuthAppCopilotRoute = AuthAppCopilotRouteImport.update({
+  id: '/copilot',
+  path: '/copilot',
   getParentRoute: () => AuthAppRoute,
 } as any)
 const AuthAppNetWorthRoute = AuthAppNetWorthRouteImport.update({
@@ -279,6 +286,11 @@ const AuthAppSpendingTransactionsRoute =
     path: '/transactions',
     getParentRoute: () => AuthAppSpendingRoute,
   } as any)
+const AuthAppLearnReviewMonthRoute = AuthAppLearnReviewMonthRouteImport.update({
+  id: '/learn/review/$month',
+  path: '/learn/review/$month',
+  getParentRoute: () => AuthAppRoute,
+} as any)
 const AuthAppPortfolioClassesClassIdRoute =
   AuthAppPortfolioClassesClassIdRouteImport.update({
     id: '/classes/$classId',
@@ -295,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/copilot': typeof AuthAppCopilotRoute
   '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/portfolio': typeof AuthAppPortfolioRouteWithChildren
@@ -328,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/settings/': typeof AuthAppSettingsIndexRoute
   '/spending/': typeof AuthAppSpendingIndexRoute
+  '/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRoutesByTo {
@@ -339,6 +353,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/copilot': typeof AuthAppCopilotRoute
   '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
   '/admin/accounts': typeof PlatformAdminAccountsRoute
@@ -369,6 +384,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof AuthAppPortfolioIndexRoute
   '/settings': typeof AuthAppSettingsIndexRoute
   '/spending': typeof AuthAppSpendingIndexRoute
+  '/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRoutesById {
@@ -383,6 +399,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_auth/_app/account': typeof AuthAppAccountRoute
+  '/_auth/_app/copilot': typeof AuthAppCopilotRoute
   '/_auth/_app/net-worth': typeof AuthAppNetWorthRoute
   '/_auth/_app/plans': typeof AuthAppPlansRoute
   '/_auth/_app/portfolio': typeof AuthAppPortfolioRouteWithChildren
@@ -417,6 +434,7 @@ export interface FileRoutesById {
   '/_auth/_app/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/_auth/_app/settings/': typeof AuthAppSettingsIndexRoute
   '/_auth/_app/spending/': typeof AuthAppSpendingIndexRoute
+  '/_auth/_app/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/_auth/_app/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRouteTypes {
@@ -430,6 +448,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/copilot'
     | '/net-worth'
     | '/plans'
     | '/portfolio'
@@ -463,6 +482,7 @@ export interface FileRouteTypes {
     | '/portfolio/'
     | '/settings/'
     | '/spending/'
+    | '/learn/review/$month'
     | '/portfolio/classes/$classId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -474,6 +494,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/copilot'
     | '/net-worth'
     | '/plans'
     | '/admin/accounts'
@@ -504,6 +525,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/settings'
     | '/spending'
+    | '/learn/review/$month'
     | '/portfolio/classes/$classId'
   id:
     | '__root__'
@@ -517,6 +539,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/_auth/_app/account'
+    | '/_auth/_app/copilot'
     | '/_auth/_app/net-worth'
     | '/_auth/_app/plans'
     | '/_auth/_app/portfolio'
@@ -551,6 +574,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/portfolio/'
     | '/_auth/_app/settings/'
     | '/_auth/_app/spending/'
+    | '/_auth/_app/learn/review/$month'
     | '/_auth/_app/portfolio/classes/$classId'
   fileRoutesById: FileRoutesById
 }
@@ -642,6 +666,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthAppAccountRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
+    '/_auth/_app/copilot': {
+      id: '/_auth/_app/copilot'
+      path: '/copilot'
+      fullPath: '/copilot'
+      preLoaderRoute: typeof AuthAppCopilotRouteImport
       parentRoute: typeof AuthAppRoute
     }
     '/_auth/_app/net-worth': {
@@ -875,6 +906,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppSpendingTransactionsRouteImport
       parentRoute: typeof AuthAppSpendingRoute
     }
+    '/_auth/_app/learn/review/$month': {
+      id: '/_auth/_app/learn/review/$month'
+      path: '/learn/review/$month'
+      fullPath: '/learn/review/$month'
+      preLoaderRoute: typeof AuthAppLearnReviewMonthRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
     '/_auth/_app/portfolio/classes/$classId': {
       id: '/_auth/_app/portfolio/classes/$classId'
       path: '/classes/$classId'
@@ -958,6 +996,7 @@ const AuthAppSpendingRouteWithChildren = AuthAppSpendingRoute._addFileChildren(
 
 interface AuthAppRouteChildren {
   AuthAppAccountRoute: typeof AuthAppAccountRoute
+  AuthAppCopilotRoute: typeof AuthAppCopilotRoute
   AuthAppNetWorthRoute: typeof AuthAppNetWorthRoute
   AuthAppPlansRoute: typeof AuthAppPlansRoute
   AuthAppPortfolioRoute: typeof AuthAppPortfolioRouteWithChildren
@@ -966,10 +1005,12 @@ interface AuthAppRouteChildren {
   AuthAppIndexRoute: typeof AuthAppIndexRoute
   AuthAppLearnMaterialIdRoute: typeof AuthAppLearnMaterialIdRoute
   AuthAppLearnIndexRoute: typeof AuthAppLearnIndexRoute
+  AuthAppLearnReviewMonthRoute: typeof AuthAppLearnReviewMonthRoute
 }
 
 const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppAccountRoute: AuthAppAccountRoute,
+  AuthAppCopilotRoute: AuthAppCopilotRoute,
   AuthAppNetWorthRoute: AuthAppNetWorthRoute,
   AuthAppPlansRoute: AuthAppPlansRoute,
   AuthAppPortfolioRoute: AuthAppPortfolioRouteWithChildren,
@@ -978,6 +1019,7 @@ const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppIndexRoute: AuthAppIndexRoute,
   AuthAppLearnMaterialIdRoute: AuthAppLearnMaterialIdRoute,
   AuthAppLearnIndexRoute: AuthAppLearnIndexRoute,
+  AuthAppLearnReviewMonthRoute: AuthAppLearnReviewMonthRoute,
 }
 
 const AuthAppRouteWithChildren =

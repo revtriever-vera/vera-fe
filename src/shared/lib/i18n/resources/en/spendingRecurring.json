@@ -6,10 +6,14 @@
   "retry": "Try again",
   "kpis": {
     "monthly": "Per month",
+    "monthlyInfo": "What the subscriptions and bills you confirmed cost per month, with yearly or quarterly charges converted to a monthly amount.",
     "monthlySupport": "Adds up only what you confirmed.",
     "yearly": "Per year",
+    "yearlyInfo": "The confirmed total over a year. Use it to see the weight of what you pay on repeat.",
     "subscriptions": "Subscriptions",
+    "subscriptionsInfo": "The part of the monthly total that comes from charges confirmed as subscriptions.",
     "bills": "Bills",
+    "billsInfo": "The part of the monthly total that comes from charges confirmed as bills.",
     "suggestions_one": "+{{amount}} per month in {{count}} suggestion to review",
     "suggestions_other": "+{{amount}} per month in {{count}} suggestions to review"
   },
@@ -37,6 +41,7 @@
   },
   "review": {
     "title": "To review ({{count}})",
+    "info": "Charges that repeat in your statement and that Vera found. Confirming adds the charge to your totals; dismissing removes it from the list.",
     "description": "Confirm what is recurring. Suggestions are not part of the totals.",
     "listLabel": "Suggestions to review",
     "confirm": "Confirm",
@@ -52,6 +57,7 @@
   },
   "confirmed": {
     "title": "Confirmed",
+    "info": "The subscriptions and bills you confirmed, with the day, amount and account of each. This is what feeds the totals above.",
     "tableLabel": "Confirmed subscriptions and bills",
     "name": "Name",
     "cadence": "Cadence",
@@ -128,6 +134,7 @@
   },
   "alerts": {
     "title": "Worth a look ({{count}})",
+    "info": "Alerts about your confirmed charges, such as a price increase, a double charge, a trial that turned paid or an upcoming renewal. Mark each one after you check it.",
     "listLabel": "Subscription and bill alerts",
     "view": "See charges",
     "viewLabel": "{{name}}: see charges",
@@ -153,6 +160,7 @@
   },
   "calendar": {
     "title": "Next 60 days",
+    "info": "Your upcoming expected charges, as a list or by month, with the amount and account of each. Use it to know when money will leave.",
     "description": "Expected debits of confirmed series and suggestions.",
     "loading": "Loading the debit calendar",
     "loadError": "Could not load the debit calendar",
@@ -210,14 +218,11 @@
     "badge": "Recurring",
     "mark": "Mark as recurring",
     "summaryTitle": "Subscriptions and bills",
+    "summaryInfo": "The monthly total of the subscriptions and bills you confirmed, and how many suggestions are waiting for review. Open it to see each charge.",
     "summaryMonthly": "{{amount}} a month",
     "summaryNoTotal": "Nothing confirmed yet",
     "summaryReview_one": "{{count}} to review",
     "summaryReview_other": "{{count}} to review",
-    "summaryLink": "See subscriptions and bills",
-    "cutsNote": "Subscriptions add up to {{amount}} a month.",
-    "cutsRaised_one": "{{count}} went up in price.",
-    "cutsRaised_other": "{{count}} went up in price.",
-    "cutsLink": "See subscriptions and bills"
+    "summaryLink": "See subscriptions and bills"
   }
 }

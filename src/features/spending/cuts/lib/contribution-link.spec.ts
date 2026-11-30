@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { contributionAmount, contributionLink } from './contribution-link';
+import { contributionAmount } from './contribution-link';
 
-describe('contributionLink', () => {
-    it('56.000 centavos viram amount=560, em reais', () => {
-        expect(contributionLink(56000)).toBe('/portfolio/contribution?amount=560');
+describe('contributionAmount', () => {
+    it('56.000 centavos viram 560 reais', () => {
         expect(contributionAmount(56000)).toBe(560);
     });
 
-    it('56.099 centavos também viram 560: arredonda para baixo', () => {
-        expect(contributionLink(56099)).toBe('/portfolio/contribution?amount=560');
+    it('arredonda como o valor mostrado: R$ 81,50 vira 82 e R$ 81,49 vira 81', () => {
+        expect(contributionAmount(8150)).toBe(82);
+        expect(contributionAmount(8149)).toBe(81);
     });
 
-    it('zero, menos de um real e negativo não geram link', () => {
-        expect(contributionLink(0)).toBeNull();
-        expect(contributionLink(99)).toBeNull();
-        expect(contributionLink(-100)).toBeNull();
+    it('zero, menos de cinquenta centavos e negativo não geram valor', () => {
         expect(contributionAmount(0)).toBeNull();
+        expect(contributionAmount(49)).toBeNull();
+        expect(contributionAmount(-100)).toBeNull();
     });
 });

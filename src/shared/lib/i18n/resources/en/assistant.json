@@ -8,21 +8,28 @@
     "delete": "Delete conversation",
     "loadFailed": "I couldn't open the conversation.",
     "retry": "Try again",
-    "expand": "Open full screen",
-    "collapse": "Back to the side panel"
+    "expand": "Open full screen"
   },
   "empty": {
     "title": "What would you like to know?",
     "hint": "Pick a question or write your own."
   },
+  "copilot": {
+    "title": "Copilot",
+    "greeting": "Hi, how can I help?",
+    "hint": "Ask about your spending, your portfolio or how to use Vera. Pick a starter or write your own.",
+    "newConversation": "New conversation",
+    "unavailableTitle": "The copilot is turned off",
+    "unavailableBody": "It comes back as soon as it is turned on again. Meanwhile, the rest of Vera keeps working."
+  },
   "composer": {
     "label": "Your question",
     "placeholder": "Write your question",
     "send": "Send",
-    "disclosure": "Your question is sent to a language model, through a Vercel service. Don't write your CPF, passwords or card details.",
     "paused": "Questions paused until {{date}}.",
     "fileLabel": "File to import",
-    "fileTitle": "Drop the note, report or screenshot here",
+    "attach": "Attach file",
+    "fileRemove": "Remove the file {{name}}",
     "fileHint": "Brokerage note, broker statement, B3 report (Excel or CSV), PDF or screenshot (PNG, JPEG, HEIC or WEBP), up to 10 MB.",
     "fileTooLarge": "The file is over 10 MB. Send a smaller file.",
     "fileInvalidType": "That format is not accepted. Send Excel, CSV, PDF or an image (PNG, JPEG, HEIC or WEBP).",
@@ -138,6 +145,12 @@
       "one": "What does Vera do?",
       "two": "Where do I start?",
       "three": "Where do I change the account settings?"
+    },
+    "copilot": {
+      "one": "How much did I spend this month?",
+      "two": "Where should I contribute this month?",
+      "three": "Is my portfolio close to the target?",
+      "four": "What can Vera do for me?"
     }
   },
   "sent": {

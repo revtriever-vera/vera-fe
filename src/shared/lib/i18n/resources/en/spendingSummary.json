@@ -1,17 +1,18 @@
 {
   "header": {
-    "saved": "You saved {{rate}} of your income. Your goal is {{goal}}.",
-    "overspent": "You spent {{amount}} more than you earned.",
-    "noIncome": "No income recorded this month.",
     "cuts": "See where to cut",
     "partialNote": "The numbers change until the month closes"
   },
   "kpis": {
     "label": "Month indicators",
     "income": "Income",
+    "incomeInfo": "How much came in this month, from your incoming transactions or from a fixed amount you set. It is the base for the other figures on this screen.",
     "expenses": "Spending",
+    "expensesInfo": "Total that went out this month. Transfers between your accounts, card bill payments and investments do not count as spending.",
     "saved": "Saved",
+    "savedInfo": "What was left of your income after spending, and its share of income. It turns negative when you spend more than you earn.",
     "goal": "Goal",
+    "goalInfo": "How much you want to save this month: your savings goal percentage applied to your income. Change the goal in Where to cut.",
     "incomeFromTransactions": "from transactions",
     "incomeDeclared": "fixed amount",
     "incomeChange": "change",
@@ -19,14 +20,14 @@
   },
   "bars": {
     "title": "Where the money went",
-    "hint": "The dark mark is your average over the last {{months}} months. Click \"fixed\" or \"flexible\" to change the type; only flexible categories count toward the cut suggestion.",
-    "delta": "{{delta}} vs average",
+    "info": "How much you spent in each category this month. The dark mark is your average over the last {{months}} months, and the number next to the name says how far above or below it the month landed. Hover or focus a row to see the details. Click \"fixed\" or \"flexible\" to change the type: only flexible ones go into the cut suggestion.",
     "new": "new",
     "categorize": "categorize",
-    "categorizeLabel": "Categorize the uncategorized transactions",
     "trackLabel": "{{name}}: {{spent}}",
     "trackLabelAverage": "{{name}}: {{spent}}, average of {{average}}",
-    "uncategorizedTrackLabel": "Uncategorized: {{spent}}"
+    "uncategorizedTrackLabel": "Uncategorized: {{spent}}",
+    "infoFixed": "How much you spent in each category this month. The dark mark is your average over the last {{months}} months, and the number next to the name says how far above or below it the month landed. Hover or focus a row to see the details. Click \"fixed\" or \"flexible\" to change the type: only flexible ones go into the cut suggestion. Fixed expenses add up to {{fixed}} ({{share}} of income); the rest is where you can adjust.",
+    "infoFixedNoIncome": "How much you spent in each category this month. The dark mark is your average over the last {{months}} months, and the number next to the name says how far above or below it the month landed. Hover or focus a row to see the details. Click \"fixed\" or \"flexible\" to change the type: only flexible ones go into the cut suggestion. Fixed expenses add up to {{fixed}}; the rest is where you can adjust."
   },
   "tooltip": {
     "spent": "Spent this month: {{value}}",
@@ -37,14 +38,9 @@
     "delta": "Change: {{delta}}",
     "transactions_one": "{{count}} transaction",
     "transactions_other": "{{count}} transactions",
+    "kindFlexible": "Flexible: goes into the cut suggestion.",
+    "kindFixed": "Fixed: stays out of the cut suggestion.",
     "viewTransactions": "view transactions"
-  },
-  "legend": {
-    "label": "Chart legend",
-    "flexible": "flexible",
-    "fixed": "fixed",
-    "uncategorized": "uncategorized",
-    "average": "average"
   },
   "list": {
     "label": "Spending by category, as text",
@@ -56,9 +52,6 @@
     "uncategorizedTransactions": "categorize the uncategorized transactions"
   },
   "notes": {
-    "fixed": "Fixed spending adds up to {{fixed}} ({{share}} of income). The rest is where you can make changes.",
-    "fixedNoIncome": "Fixed spending adds up to {{fixed}}. The rest is where you can make changes.",
-    "transfers": "{{amount}} in transfers between your accounts, card bill payments and investments is not counted as spending.",
     "excludedCurrency_one": "{{count}} transaction in another currency was left out of the summary.",
     "excludedCurrency_other": "{{count}} transactions in another currency were left out of the summary.",
     "incomeMissing": "We could not find your income this month. If your salary lands in a bank that is not connected, enter a fixed amount.",

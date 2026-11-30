@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { RulesPage } from '@/features/spending/rules/pages/rules-page';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_auth/_app/spending/rules')({
-    component: RulesPage
+    beforeLoad: (): never => {
+        throw redirect({ to: '/spending/transactions', search: { panel: 'rules' }, replace: true });
+    }
 });

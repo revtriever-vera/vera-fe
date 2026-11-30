@@ -7,7 +7,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { formatPpBps, formatShareBps, formatTargetBps } from '../../lib/format-bps';
 import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
 import { CLASS_BAR_COLORS } from '../lib/class-bar-color';
-import { gapSentence } from '../lib/gap-sentence';
+import { gapSentence, gapStatus } from '../lib/gap-sentence';
 import type { ClassRow } from '../lib/overview-view-model';
 
 export type TooltipEmphasis = 'actual' | 'target' | 'both';
@@ -35,7 +35,7 @@ export function ClassSegmentTooltip({ row, emphasis, currency }: ClassSegmentToo
             <span className="font-semibold">{lines[0]}</span>
             <span>{lines[1]}</span>
             <span>{t('tooltip.deviation', { pp: formatPpBps(row.deviationBps, locale) })}</span>
-            <span className="text-surface/80">{gapSentence(t, row.status, row.gapMinor, money)}</span>
+            <span className="text-content-muted">{gapSentence(t, gapStatus(row.gapMinor), row.gapMinor, money)}</span>
         </div>
     );
 }

@@ -11,7 +11,7 @@ import { hasManualPrice } from '../lib/manual-price';
 import { HoldingRowActions } from './holding-row-actions';
 import type { HoldingsListProps } from './holdings-list.types';
 import { QuantityCell } from './quantity-cell';
-import { SourceCell } from './source-cell';
+import { SourceTip } from './source-cell';
 import { ValueCell } from './value-cell';
 
 type Translate = UseTranslationResponse<'portfolioAssets', undefined>['t'];
@@ -72,12 +72,11 @@ function valueColumns(
         {
             key: 'value',
             header: t('columns.value'),
-            render: (holding: HoldingView): ReactElement => <ValueCell holding={holding} baseCurrency={baseCurrency} onPrice={onPrice} />
-        },
-        {
-            key: 'source',
-            header: t('columns.source'),
-            render: (holding: HoldingView): ReactElement => <SourceCell holding={holding} />
+            render: (holding: HoldingView): ReactElement => (
+                <SourceTip holding={holding}>
+                    <ValueCell holding={holding} baseCurrency={baseCurrency} onPrice={onPrice} />
+                </SourceTip>
+            )
         },
         {
             key: 'actions',
@@ -99,7 +98,7 @@ function withoutActions(columns: readonly TableColumn<HoldingView>[]): readonly 
     return columns.filter((column: TableColumn<HoldingView>): boolean => column.key !== 'actions');
 }
 
-const MIN_WIDTH: string = 'min-w-[60rem]';
+const MIN_WIDTH: string = 'min-w-[52rem]';
 
 export function HoldingsTable({ holdings, classes, onCompleteIssuer, ...rest }: HoldingsListProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');

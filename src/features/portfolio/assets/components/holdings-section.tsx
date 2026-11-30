@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from 'react';
-import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import type { AssetClassView, BaseCurrency, HoldingView } from '../../types';
@@ -60,7 +59,6 @@ function RemoveSlot({
 }
 
 export function HoldingsSection({ holdings, classes, baseCurrency }: HoldingsSectionProps): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const narrow: boolean = useMediaQuery(NARROW_QUERY);
     const [editing, setEditing] = useState<EditTarget | null>(null);
     const [removing, setRemoving] = useState<HoldingView | null>(null);
@@ -83,7 +81,6 @@ export function HoldingsSection({ holdings, classes, baseCurrency }: HoldingsSec
                 onPrice={canEdit ? prices.open : undefined}
                 pricedAssets={prices.pricedAssets}
             />
-            <p className="text-xs text-content-muted">{t('page.reclassifyNote')}</p>
             <ManualPriceSlot editor={prices} />
             <EditSlot
                 editing={editing}

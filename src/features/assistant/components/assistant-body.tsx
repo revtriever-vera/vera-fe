@@ -5,6 +5,7 @@ import { AiLimitReached } from '@/shared/ui/ai-limit-reached';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { cn } from '@/shared/lib/cn';
 import { capResetsAt, assistantErrorMessage } from '../lib/assistant-error-message';
 import { hasFreeMessages } from '../lib/script-messages';
 import type { AssistantChat } from '../lib/use-assistant-chat';
@@ -14,9 +15,12 @@ import { useLocale } from '@/shared/lib/i18n';
 import { formatDayMonth } from '@/shared/lib/billing/billing-dates';
 import type { SupportedLocale } from '@/shared/lib/locale';
 
+export type AssistantBodyLayout = 'panel' | 'page';
+
 export interface AssistantBodyProps {
     readonly chat: AssistantChat;
     readonly path: string;
+    readonly layout?: AssistantBodyLayout;
 }
 
 function SendFailure({ error }: { readonly error: Error }): ReactElement {
@@ -46,7 +50,7 @@ function LoadFailure({ onRetry }: { readonly onRetry: () => void }): ReactElemen
     );
 }
 
-export function AssistantBody({ chat, path }: AssistantBodyProps): ReactElement {
+export function AssistantBody({ chat, path, layout = 'panel' }: AssistantBodyProps): ReactElement {
     if (chat.conversation.isPending) {
         return <Skeleton className="h-16 w-full" />;
     }
@@ -59,10 +63,11 @@ export function AssistantBody({ chat, path }: AssistantBodyProps): ReactElement 
             />
         );
     }
+    const suggesting: boolean = !hasFreeMessages(chat.messages);
     return (
-        <div className="flex flex-col gap-4">
+        <div className={cn('flex flex-col gap-4', layout === 'page' && suggesting && 'flex-1 justify-center')}>
             {chat.messages.length === 0 ? null : <AssistantMessages messages={chat.messages} onRetry={chat.send} />}
-            {hasFreeMessages(chat.messages) ? null : <AssistantSuggestions path={path} disabled={chat.busy} onPick={chat.send} />}
+            {suggesting ? <AssistantSuggestions path={path} layout={layout} disabled={chat.busy} onPick={chat.send} /> : null}
             {chat.sendError === null ? null : <SendFailure error={chat.sendError} />}
         </div>
     );

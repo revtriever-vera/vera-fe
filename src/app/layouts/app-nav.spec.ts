@@ -1,14 +1,36 @@
 import { PieChart } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { activeNavId, APP_NAV_ITEMS, navItemsFor, type NavAvailability, type NavItem } from './app-nav';
+import {
+    activeAreaId,
+    activeNavId,
+    APP_NAV_AREAS,
+    navAreaItems,
+    navAreasFor,
+    type NavArea,
+    type NavAvailability,
+    type NavItem
+} from './app-nav';
 
 const STUDY_ON: NavAvailability = { studyLibrary: true, spendingInbox: true };
 const STUDY_OFF: NavAvailability = { studyLibrary: false, spendingInbox: true };
+const ALL_MODULES: { portfolio: boolean; spending: boolean } = { portfolio: true, spending: true };
 
 const ITEMS: readonly NavItem[] = [
-    { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart },
+    { id: 'overview', to: '/portfolio', labelKey: 'navNetWorthOverview', icon: PieChart },
     { id: 'assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: PieChart }
 ];
+
+function area(id: string): NavArea | undefined {
+    return APP_NAV_AREAS.find((candidate: NavArea): boolean => candidate.id === id);
+}
+
+function paths(id: string): readonly string[] {
+    return (area(id)?.items ?? []).map((item: NavItem): string => item.to);
+}
+
+function areaIds(modules: { portfolio: boolean; spending: boolean }, availability: NavAvailability): readonly string[] {
+    return navAreasFor(APP_NAV_AREAS, modules, availability).map((candidate: NavArea): string => candidate.id);
+}
 
 describe('activeNavId', () => {
     it('picks the most specific item', () => {
@@ -23,31 +45,22 @@ describe('activeNavId', () => {
     });
 });
 
-describe('APP_NAV_ITEMS', () => {
-    it('abre com Patrimônio, sem grupo, para qualquer combinação de módulos', () => {
-        expect(APP_NAV_ITEMS[0]).toMatchObject({ id: 'net-worth', to: '/net-worth', labelKey: 'navNetWorth' });
-        expect(APP_NAV_ITEMS[0]?.group).toBeUndefined();
-        for (const modules of [
-            { portfolio: true, spending: true },
-            { portfolio: true, spending: false },
-            { portfolio: false, spending: true },
-            { portfolio: false, spending: false }
-        ]) {
-            expect(navItemsFor(APP_NAV_ITEMS, modules, STUDY_OFF)[0]?.id).toBe('net-worth');
-        }
+describe('APP_NAV_AREAS', () => {
+    it('tem só os módulos principais: Patrimônio, Gastos e Aprender', () => {
+        expect(APP_NAV_AREAS.map((candidate: NavArea): string => candidate.id)).toEqual(['net-worth', 'spending', 'learn']);
     });
 
-    it('has unique ids and paths', () => {
-        expect(new Set(APP_NAV_ITEMS.map((item: NavItem): string => item.id)).size).toBe(APP_NAV_ITEMS.length);
-        expect(new Set(APP_NAV_ITEMS.map((item: NavItem): string => item.to)).size).toBe(APP_NAV_ITEMS.length);
+    it('cada área abre na primeira subpágina', () => {
+        expect(area('net-worth')?.to).toBe('/net-worth');
+        expect(area('spending')?.to).toBe('/spending');
     });
-});
 
-describe('grupo Gastos', () => {
-    const spending: readonly NavItem[] = APP_NAV_ITEMS.filter((item: NavItem): boolean => item.group === 'spending');
+    it('Patrimônio reúne a Visão geral, Objetivos e Meus ativos; aportar e ajustar metas viraram janelas da Visão geral', () => {
+        expect(paths('net-worth')).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets']);
+    });
 
-    it('tem os cinco itens, na ordem do menu, sem Conexões', () => {
-        expect(spending.map((item: NavItem): string => item.to)).toEqual([
+    it('Gastos tem as cinco subpáginas, sem Regras (dentro de Transações) e sem Conexões', () => {
+        expect(paths('spending')).toEqual([
             '/spending',
             '/spending/transactions',
             '/spending/inbox',
@@ -57,117 +70,70 @@ describe('grupo Gastos', () => {
     });
 
     it('Transações, Extrato por e-mail e Assinaturas e contas carregam contador', () => {
-        expect(spending.filter((item: NavItem): boolean => item.badge !== undefined).map((item: NavItem): string => item.id)).toEqual([
-            'spending-transactions',
-            'spending-inbox',
-            'spending-recurring'
-        ]);
-    });
-
-    it('marca o item mais específico em cada rota de gastos e nenhum em Regras', () => {
-        expect(activeNavId('/spending', APP_NAV_ITEMS)).toBe('spending-summary');
-        expect(activeNavId('/spending/transactions', APP_NAV_ITEMS)).toBe('spending-transactions');
-        expect(activeNavId('/spending/recurring', APP_NAV_ITEMS)).toBe('spending-recurring');
-        expect(activeNavId('/spending/inbox', APP_NAV_ITEMS)).toBe('spending-inbox');
-        expect(activeNavId('/spending/connections', APP_NAV_ITEMS)).toBeNull();
-        expect(activeNavId('/spending/rules', APP_NAV_ITEMS)).toBeNull();
-    });
-});
-
-describe('grupo Carteira', () => {
-    it('tem os seis itens, com Objetivos depois de Onde aportar e Imposto de Renda no fim', () => {
-        const portfolio: readonly NavItem[] = APP_NAV_ITEMS.filter((item: NavItem): boolean => item.group === 'portfolio');
-
-        expect(portfolio.map((item: NavItem): string => item.to)).toEqual([
-            '/portfolio',
-            '/portfolio/targets',
-            '/portfolio/contribution',
-            '/portfolio/goals',
-            '/portfolio/assets',
-            '/portfolio/tax-report'
-        ]);
-    });
-
-    it('marca Objetivos em /portfolio/goals', () => {
-        expect(activeNavId('/portfolio/goals', APP_NAV_ITEMS)).toBe('portfolio-goals');
-    });
-
-    it('marca Imposto de Renda em /portfolio/tax-report', () => {
-        expect(activeNavId('/portfolio/tax-report', APP_NAV_ITEMS)).toBe('portfolio-tax-report');
-    });
-
-    it('o menu tem Patrimônio e Aprender sem grupo, os dois grupos e treze itens', () => {
-        expect(new Set(APP_NAV_ITEMS.map((item: NavItem) => item.group))).toEqual(new Set([undefined, 'portfolio', 'spending']));
-        expect(APP_NAV_ITEMS).toHaveLength(13);
-    });
-});
-
-describe('navItemsFor', () => {
-    function groups(items: readonly NavItem[]): ReadonlySet<NavItem['group']> {
-        return new Set(items.map((item: NavItem) => item.group));
-    }
-
-    it('com os dois módulos ligados mostra o menu inteiro', () => {
-        expect(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: true }, STUDY_ON)).toEqual(APP_NAV_ITEMS);
-    });
-
-    it('tira o grupo do módulo desligado', () => {
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: true, spending: false }, STUDY_OFF))).toEqual(
-            new Set([undefined, 'portfolio'])
-        );
-        expect(groups(navItemsFor(APP_NAV_ITEMS, { portfolio: false, spending: true }, STUDY_OFF))).toEqual(
-            new Set([undefined, 'spending'])
-        );
-    });
-
-    it('mantém os itens sem grupo', () => {
-        const loose: NavItem = { id: 'loose', to: '/loose', labelKey: 'navPortfolioOverview', icon: PieChart };
-
         expect(
-            navItemsFor([loose, ...APP_NAV_ITEMS], { portfolio: false, spending: false }, STUDY_OFF).map((item: NavItem): string => item.id)
-        ).toEqual(['loose', 'net-worth']);
+            (area('spending')?.items ?? []).filter((item: NavItem): boolean => item.badge !== undefined).map((item: NavItem) => item.id)
+        ).toEqual(['spending-transactions', 'spending-inbox', 'spending-recurring']);
+    });
+
+    it('leva o titular entre as telas da carteira que o filtram', () => {
+        const carrying: readonly string[] = navAreaItems(APP_NAV_AREAS)
+            .filter((item: NavItem): boolean => item.carrySearch?.includes('holder') === true)
+            .map((item: NavItem): string => item.to);
+        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets']);
+    });
+
+    it('has unique ids and paths', () => {
+        const items: readonly NavItem[] = navAreaItems(APP_NAV_AREAS);
+        expect(new Set(items.map((item: NavItem): string => item.id)).size).toBe(items.length);
+        expect(new Set(items.map((item: NavItem): string => item.to)).size).toBe(items.length);
     });
 });
 
-describe('item Aprender', () => {
-    function learnShown(modules: { portfolio: boolean; spending: boolean }, availability: NavAvailability): boolean {
-        return navItemsFor(APP_NAV_ITEMS, modules, availability).some((item: NavItem): boolean => item.id === 'learn');
-    }
-
-    it('fica depois de Gastos, por último no menu', () => {
-        expect(APP_NAV_ITEMS.at(-1)?.to).toBe('/learn');
+describe('activeAreaId', () => {
+    it('marca Patrimônio no patrimônio e em toda a carteira', () => {
+        expect(activeAreaId('/net-worth', APP_NAV_AREAS)).toBe('net-worth');
+        expect(activeAreaId('/portfolio', APP_NAV_AREAS)).toBe('net-worth');
+        expect(activeAreaId('/portfolio/review', APP_NAV_AREAS)).toBe('net-worth');
+        expect(activeAreaId('/portfolio/get-started', APP_NAV_AREAS)).toBe('net-worth');
+        expect(activeAreaId('/portfolio/classes/42', APP_NAV_AREAS)).toBe('net-worth');
     });
 
-    it('aparece com os dois módulos e com cada um sozinho', () => {
-        expect(learnShown({ portfolio: true, spending: true }, STUDY_ON)).toBe(true);
-        expect(learnShown({ portfolio: true, spending: false }, STUDY_ON)).toBe(true);
-        expect(learnShown({ portfolio: false, spending: true }, STUDY_ON)).toBe(true);
+    it('marca Gastos nas telas de gastos e Aprender na biblioteca', () => {
+        expect(activeAreaId('/spending/rules', APP_NAV_AREAS)).toBe('spending');
+        expect(activeAreaId('/learn/b3-fgc', APP_NAV_AREAS)).toBe('learn');
+        expect(activeAreaId('/learn/review/2026-11', APP_NAV_AREAS)).toBe('learn');
+        expect(activeAreaId('/settings/profile', APP_NAV_AREAS)).toBeNull();
     });
 
-    it('some quando a biblioteca não responde', () => {
-        expect(learnShown({ portfolio: true, spending: true }, STUDY_OFF)).toBe(false);
-    });
-
-    it('marca Aprender em /learn e em /learn/<id>', () => {
-        expect(activeNavId('/learn', APP_NAV_ITEMS)).toBe('learn');
-        expect(activeNavId('/learn/b3-fgc', APP_NAV_ITEMS)).toBe('learn');
+    it('marca a subpágina mais específica', () => {
+        const items: readonly NavItem[] = navAreaItems(APP_NAV_AREAS);
+        expect(activeNavId('/spending', items)).toBe('spending-summary');
+        expect(activeNavId('/spending/transactions', items)).toBe('spending-transactions');
+        expect(activeNavId('/portfolio/classes/42', items)).toBe('net-worth');
+        expect(activeNavId('/portfolio/classesx', items)).toBeNull();
+        expect(activeNavId('/portfolio', items)).toBe('net-worth');
+        expect(activeNavId('/portfolio/evolution', items)).toBe('net-worth');
+        expect(activeNavId('/spending/connections', items)).toBeNull();
     });
 });
 
-describe('item Extrato por e-mail', () => {
-    const ALL_MODULES: { portfolio: boolean; spending: boolean } = { portfolio: true, spending: true };
+describe('navAreasFor', () => {
+    it('com tudo ligado mostra as três áreas inteiras', () => {
+        expect(navAreasFor(APP_NAV_AREAS, ALL_MODULES, STUDY_ON)).toEqual(APP_NAV_AREAS);
+    });
 
-    function ids(spendingInbox: boolean): string[] {
-        return navItemsFor(APP_NAV_ITEMS, ALL_MODULES, { studyLibrary: true, spendingInbox }).map((item: NavItem): string => item.id);
-    }
+    it('sem a carteira, Patrimônio fica só com o patrimônio', () => {
+        const netWorth: NavArea | undefined = navAreasFor(APP_NAV_AREAS, { portfolio: false, spending: true }, STUDY_OFF)[0];
+        expect(netWorth?.items.map((item: NavItem): string => item.id)).toEqual(['net-worth']);
+    });
 
-    it('fica no grupo Gastos', () => {
-        expect(APP_NAV_ITEMS.find((item: NavItem): boolean => item.id === 'spending-inbox')?.group).toBe('spending');
+    it('tira Gastos com o módulo desligado e Aprender sem a biblioteca', () => {
+        expect(areaIds({ portfolio: true, spending: false }, STUDY_ON)).toEqual(['net-worth', 'learn']);
+        expect(areaIds(ALL_MODULES, STUDY_OFF)).toEqual(['net-worth', 'spending']);
     });
 
     it('esconde Extrato por e-mail enquanto o recebimento não está disponível', () => {
-        expect(ids(false)).not.toContain('spending-inbox');
-        expect(ids(true)).toContain('spending-inbox');
-        expect(ids(false)).toHaveLength(APP_NAV_ITEMS.length - 1);
+        const spending: NavArea | undefined = navAreasFor(APP_NAV_AREAS, ALL_MODULES, { studyLibrary: true, spendingInbox: false })[1];
+        expect(spending?.items.map((item: NavItem): string => item.id)).not.toContain('spending-inbox');
     });
 });

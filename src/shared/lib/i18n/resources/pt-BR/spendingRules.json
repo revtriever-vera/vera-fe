@@ -1,6 +1,7 @@
 {
   "rules": {
     "title": "Suas regras",
+    "info": "As regras que a Vera usa para classificar as transações parecidas, sem você ter de corrigir cada uma. Uma regra nasce quando você corrige uma transação e marca \"sempre\".",
     "description": "Uma regra manda as transações parecidas sempre para a mesma categoria. Ela vale mais que o dicionário e que a Pluggy, e menos que uma correção sua.",
     "listLabel": "Regras de categorização",
     "searchLabel": "Buscar regra pelo nome",
@@ -87,6 +88,7 @@
   },
   "categories": {
     "title": "Categorias",
+    "info": "As categorias que você usa para classificar gastos e entradas. São elas que aparecem nas barras do resumo, nos cortes e nas transações.",
     "description": "As categorias padrão podem ser renomeadas. As suas também podem ter o ícone trocado e ser excluídas.",
     "new": "Nova categoria",
     "loading": "Carregando as categorias",
@@ -206,5 +208,9 @@
   "footer": {
     "dictionary": "O dicionário de estabelecimentos da Vera não se edita por aqui: ele muda por pull request no repositório.",
     "link": "Ver o README do dicionário"
+  },
+  "panel": {
+    "title": "Categorias e regras",
+    "close": "Fechar"
   }
 }

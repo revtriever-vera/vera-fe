@@ -34,7 +34,7 @@ export function MembersPage(): ReactElement {
     const members: UseQueryResult<MembersList> = useMembers();
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             {members.isPending ? <SkeletonPanel label={t('loading')} lines={4} /> : null}
             {members.error ? <Alert title={membersErrorMessage(t, members.error)} /> : null}
             {members.data ? <MembersContent list={members.data} /> : null}

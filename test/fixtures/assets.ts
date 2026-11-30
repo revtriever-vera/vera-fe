@@ -123,6 +123,7 @@ export function titleView(overrides: Partial<TitleView> = {}): TitleView {
         maturityDate: '2028-03-10',
         classId: 'class-rf-pos',
         holderUserId: null,
+        liquidity: null,
         issuer: {
             id: 'banco-xp',
             name: 'Banco XP',

@@ -20,7 +20,6 @@ describe('inboxErrorMessage', () => {
         ['inbox.item_not_ready', 409, 'Este e-mail ainda não está pronto para salvar.'],
         ['imports.currency_mismatch', 422, 'A moeda do extrato é diferente da moeda da conta. Escolha outra conta ou crie uma nova.'],
         ['inbox.sender_not_acceptable', 409, 'Só dá para aceitar o remetente de um e-mail que veio de remetente novo.'],
-        ['inbox.sender_not_found', 404, 'Este remetente já não estava na lista.'],
         ['transactions.account_not_found', 404, 'Essa conta não existe mais. Escolha outra.'],
         ['members.forbidden_role', 403, 'Só o Dono ou um Editor pode fazer isso.'],
         ['inbox.receiving_unavailable', 503, 'O recebimento por e-mail não está ligado nesta instalação.'],

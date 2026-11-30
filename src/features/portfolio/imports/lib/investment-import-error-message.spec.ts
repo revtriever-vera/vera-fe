@@ -34,6 +34,14 @@ describe('investmentImportErrorMessage', () => {
         expect(investmentImportErrorMessage(t, apiError('model.unreadable', 422, { reason }))).toContain(fragment);
     });
 
+    it('import.undo_blocked por aporte registrado diz que foi um aporte', () => {
+        const blocked: ApiError = apiError('import.undo_blocked', 409, { reason: 'manual_contribution' });
+        expect(investmentImportErrorMessage(t, blocked)).toContain('um aporte que você registrou depois');
+        expect(investmentImportErrorMessage(t, apiError('import.undo_blocked', 409, { reason: 'later_import' }))).toContain(
+            'outra importação'
+        );
+    });
+
     it('429 vira o aviso de excesso, e o resto cai no texto genérico', () => {
         expect(investmentImportErrorMessage(t, apiError('rate_limited', 429))).toContain('Muitas importações');
         expect(investmentImportErrorMessage(t, apiError('desconhecido'))).toContain('Tente de novo');

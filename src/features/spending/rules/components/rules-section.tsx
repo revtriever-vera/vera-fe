@@ -15,6 +15,7 @@ import { ruleDomId, ruleLabel, ruleMatchesSearch } from '../lib/rule-labels';
 import { DeleteRuleDialog } from './delete-rule-dialog';
 import { NewRuleModal } from './new-rule-modal';
 import { RulesList } from './rules-list';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 const HIGHLIGHT_MS: number = 4000;
 
@@ -99,9 +100,12 @@ function RulesHeader({ onNew }: { readonly onNew: () => void }): ReactElement {
     return (
         <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">
-                <h2 id="rules-title" className="text-lg font-bold">
-                    {t('rules.title')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id="rules-title" className="text-lg font-bold">
+                        {t('rules.title')}
+                    </h2>
+                    <InfoHint title={t('rules.title')} text={t('rules.info')} />
+                </div>
                 <p className="max-w-prose text-sm text-content-muted">{t('rules.description')}</p>
             </div>
             <RoleGate min="editor">

@@ -104,7 +104,7 @@ function ReviewActions({ series, busy, onConfirm, onDismiss, onSnooze }: Omit<Re
 export function ReviewCard(props: ReviewCardProps): ReactElement {
     const { series, canEdit } = props;
     return (
-        <li className="surface-card flex flex-col gap-3 p-4">
+        <li className="surface-card flex flex-col gap-3 p-5">
             <ReviewSummary series={series} />
             <LastCharges charges={series.lastCharges} />
             {canEdit ? <ReviewActions {...props} /> : null}

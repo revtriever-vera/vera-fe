@@ -16,12 +16,18 @@ export const TOAST_DURATIONS_MS: Record<ToastTone, number> = {
 
 export const TOAST_STACK_LIMIT: number = 3;
 
+export interface ToastAction {
+    readonly label: string;
+    readonly onAction: () => void;
+}
+
 export interface Toast {
     readonly id: string;
     readonly tone: ToastTone;
     readonly title: string;
     readonly detail: string | null;
     readonly durationMs: number;
+    readonly action?: ToastAction;
 }
 
 export interface ToastRequest {
@@ -29,4 +35,5 @@ export interface ToastRequest {
     readonly title: string;
     readonly detail?: string;
     readonly durationMs?: number;
+    readonly action?: ToastAction;
 }

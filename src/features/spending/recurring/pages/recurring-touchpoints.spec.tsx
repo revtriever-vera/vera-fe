@@ -6,8 +6,6 @@ import type { RecurringOverview } from '@/features/spending/recurring/types';
 import type { TransactionView } from '@/features/spending/types';
 import { problem, sessionIdentity } from '../../../../../test/fixtures/auth';
 import { confirmedLight, recurringAlert, recurringOverview } from '../../../../../test/fixtures/recurring';
-import { canonicalCuts } from '../../../../../test/fixtures/spending';
-import { installCutsApi } from '../../../../../test/helpers/cuts-api';
 import { mockTransactionsApi } from '../../../../../test/helpers/transactions-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
@@ -47,28 +45,6 @@ describe('Resumo do mês: card de recorrências', () => {
 
         await screen.findByText('Setembro de 2026');
         expect(screen.queryByRole('region', { name: 'Assinaturas e contas' })).not.toBeInTheDocument();
-    });
-});
-
-describe('Onde cortar: nota de assinaturas', () => {
-    it('soma as assinaturas e conta os aumentos de preço', async () => {
-        installCutsApi({ override: canonicalCuts('goal20') });
-        serve(withSubscriptions());
-        renderRouterAt('/spending/cuts?month=2026-09', { signedIn: true });
-
-        expect(await screen.findByText(/Assinaturas somam R\$\s312,00 por mês\. 2 subiram de preço\./)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Ver assinaturas e contas' })).toHaveAttribute('href', '/spending/recurring');
-    });
-
-    it('sem assinaturas confirmadas, não mostra a nota', async () => {
-        installCutsApi({ override: canonicalCuts('goal20') });
-        serve({ ...recurringOverview(), confirmed: [confirmedLight()] });
-        renderRouterAt('/spending/cuts?month=2026-09', { signedIn: true });
-
-        await screen.findByRole('slider', { name: 'Meta de economia' });
-        await waitFor((): void => {
-            expect(screen.queryByText(/Assinaturas somam/)).not.toBeInTheDocument();
-        });
     });
 });
 

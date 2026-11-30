@@ -11,6 +11,7 @@ import { ANA } from '../../../test/fixtures/people';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 type Role = 'owner' | 'editor' | 'viewer';
 
@@ -37,8 +38,14 @@ function serve(body: GoalsList): string[] {
     return holders;
 }
 
+async function expand(user: UserEvent, name: string): Promise<HTMLElement> {
+    const card: HTMLElement = (await screen.findByRole('heading', { name })).closest('li') as HTMLElement;
+    await user.click(within(card).getByRole('button', { expanded: false }));
+    return card;
+}
+
 describe('objetivos: conteúdo', () => {
-    it('mostra os totais e um cartão por objetivo', async () => {
+    it('mostra o resumo numa linha e um cartão enxuto por objetivo', async () => {
         alone();
         serve(goalsList());
         openAs('owner');
@@ -48,63 +55,78 @@ describe('objetivos: conteúdo', () => {
             .getAllByRole('listitem')
             .filter((item: HTMLElement): boolean => item.classList.contains('surface-card'));
         expect(cards).toHaveLength(2);
-        expect(screen.getByText('Guardar por mês').parentElement?.parentElement).toHaveTextContent('R$ 3.468,58');
-        expect(screen.getAllByText('Em dia')[0]?.parentElement?.parentElement).toHaveTextContent('1');
-        expect(screen.getByText('Atrasados').parentElement?.parentElement).toHaveTextContent('1');
-        expect(screen.getByText('A conta não inclui rendimento futuro.')).toBeInTheDocument();
+        expect(document.body).toHaveTextContent('Guardar R$ 3.468,58 por mês');
+        expect(document.body).toHaveTextContent('1 em dia');
+        expect(document.body).toHaveTextContent('1 atrasado');
+        expect(screen.queryByText(/concluído/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Sobre: Guardar por mês' })).toBeInTheDocument();
     });
 
-    it('escreve o que falta, o valor por mês e a data no cartão em dia', async () => {
+    it('no cartão em dia, mostra quanto tem, o prazo, e os detalhes ao abrir', async () => {
         alone();
         serve(goalsList([goal()]));
+        const user: UserEvent = userEvent.setup();
         openAs('owner');
 
-        const card: HTMLElement = (await screen.findByRole('heading', { name: 'Reserva de emergência' })).closest('li') as HTMLElement;
+        const card: HTMLElement = await expand(user, 'Reserva de emergência');
         expect(within(card).getByText('Em dia')).toBeInTheDocument();
         expect(within(card).getByText('R$ 22.320,00 de R$ 31.200,00')).toBeInTheDocument();
-        expect(within(card).getByText('Faltam R$ 8.880,00. R$ 1.268,58 por mês até junho de 2027.')).toBeInTheDocument();
-        expect(within(card).getByText('+R$ 380,00 neste mês')).toBeInTheDocument();
+        expect(within(card).getByText('até junho de 2027')).toBeInTheDocument();
+        expect(within(card).getByRole('button', { expanded: true })).toBeInTheDocument();
+        expect(within(card).getByText('R$ 1.268,58 até junho de 2027')).toBeInTheDocument();
+        expect(within(card).getByText('R$ 8.880,00')).toBeInTheDocument();
+        expect(within(card).getByText('+R$ 380,00')).toBeInTheDocument();
         expect(within(card).getByText('Tesouro Selic 2029 60%')).toBeInTheDocument();
-        expect(within(card).getByRole('progressbar', { name: 'Progresso de Reserva de emergência' })).toHaveAttribute('value', '71');
+        expect(within(card).getByRole('link', { name: 'Editar Reserva de emergência' })).toBeInTheDocument();
     });
 
-    it('no atrasado, diz quanto era e quanto é, e mostra o valor fora da carteira', async () => {
+    it('no atrasado, diz quanto era no plano e mostra o valor fora da carteira', async () => {
         alone();
         serve(goalsList([behindTravel()]));
+        const user: UserEvent = userEvent.setup();
         openAs('owner');
 
-        const card: HTMLElement = (await screen.findByRole('heading', { name: 'Viagem' })).closest('li') as HTMLElement;
+        const card: HTMLElement = await expand(user, 'Viagem');
         expect(within(card).getByText('Atrasado')).toBeInTheDocument();
-        expect(within(card).getByText('Eram R$ 1.200,00 por mês; agora são R$ 2.200,00.')).toBeInTheDocument();
-        expect(within(card).getByText('−R$ 420,00 neste mês')).toBeInTheDocument();
-        expect(within(card).getByText('Fora da carteira: R$ 1.000,00')).toBeInTheDocument();
+        expect(within(card).getByText('No plano eram R$ 1.200,00 por mês.')).toBeInTheDocument();
+        expect(within(card).getByText('−R$ 420,00')).toBeInTheDocument();
+        expect(within(card).getByText('Fora da carteira')).toBeInTheDocument();
         expect(within(card).getByText('iShares S&P 500 25%')).toBeInTheDocument();
     });
 
-    it('trata prazo vencido, objetivo concluído e ativo removido', async () => {
+    it('trata prazo vencido, concluído, sem prazo, ativo removido e ativo que não conta na reserva', async () => {
         alone();
         serve(
             goalsList([
                 goal({ status: 'overdue', name: 'Atrasada', removedHoldings: 1 }),
-                goal({ id: 'done', status: 'done', name: 'Pronta', remainingMinor: 0, balanceMinor: 3120000 })
+                goal({ id: 'done', status: 'done', name: 'Pronta', remainingMinor: 0, balanceMinor: 3120000 }),
+                goal({ id: 'nodate', status: 'no_date', name: 'Sem data', targetDate: null, monthlyMinor: 0, ignoredHoldings: 1 })
             ])
         );
+        const user: UserEvent = userEvent.setup();
         openAs('owner');
 
-        expect(await screen.findByText('Prazo vencido')).toBeInTheDocument();
-        expect(screen.getByText('Faltam R$ 8.880,00. O prazo era junho de 2027.')).toBeInTheDocument();
-        expect(screen.getByText('1 ativo vinculado foi removido')).toBeInTheDocument();
-        expect(screen.getByText('Objetivo atingido.')).toBeInTheDocument();
-        expect(screen.getByText('1 concluído')).toBeInTheDocument();
+        const overdue: HTMLElement = await expand(user, 'Atrasada');
+        expect(within(overdue).getByText('Prazo vencido')).toBeInTheDocument();
+        expect(within(overdue).getByText('R$ 8.880,00 · o prazo era junho de 2027')).toBeInTheDocument();
+        expect(within(overdue).getByText('1 ativo foi removido da carteira')).toBeInTheDocument();
+        const undated: HTMLElement = await expand(user, 'Sem data');
+        expect(within(undated).getAllByText(/sem prazo/i).length).toBeGreaterThan(0);
+        expect(within(undated).getByText('Sem prazo, sem valor por mês. Dê um prazo para a Vera calcular.')).toBeInTheDocument();
+        expect(within(undated).getByText('1 ativo não conta: a reserva só usa renda fixa com liquidez diária')).toBeInTheDocument();
+        const done: HTMLElement = await expand(user, 'Pronta');
+        expect(within(done).getByText('Objetivo atingido.')).toBeInTheDocument();
+        expect(document.body).toHaveTextContent('1 concluído');
+        expect(document.body).toHaveTextContent('1 sem prazo');
     });
 
-    it('com duas pessoas, mostra o titular e manda o filtro para a API', async () => {
+    it('com duas pessoas, mostra o titular nos detalhes e manda o filtro para a API', async () => {
         const holders: string[] = serve(goalsList([goal({ holderUserId: ANA.userId }), behindTravel()]));
         const user: UserEvent = userEvent.setup();
         openAs('owner');
 
-        expect(await screen.findByText('Titular: Ana Souza')).toBeInTheDocument();
-        expect(screen.getByText('Titular: Conta toda')).toBeInTheDocument();
+        const card: HTMLElement = await expand(user, 'Reserva de emergência');
+        expect(within(card).getByText('Ana Souza')).toBeInTheDocument();
         await user.click(screen.getByRole('radio', { name: 'Conta toda' }));
         await screen.findByRole('list', { name: 'Seus objetivos' });
         expect(holders).toContain('all');
@@ -168,25 +190,17 @@ describe('objetivos: estados', () => {
 });
 
 describe('objetivos: navegação', () => {
-    it('marca Objetivos no menu e na aba, depois de Onde aportar', async () => {
+    it('marca Objetivos no menu Patrimônio, depois da Visão geral', async () => {
         alone();
         serve(goalsList());
         openAs('owner');
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        const labels: string[] = Array.from(tabs.querySelectorAll('a')).map((link: HTMLElement): string => link.textContent ?? '');
-        expect(labels).toEqual([
-            'Visão geral',
-            'Evolução',
-            'Carteira-alvo',
-            'Onde aportar',
-            'Objetivos',
-            'Meus ativos',
-            'Agenda',
-            'O que mudou',
-            'Raio-X do mês',
-            'Imposto de Renda'
-        ]);
+        const flyout: HTMLElement = await openNavArea(userEvent.setup(), 'Patrimônio');
+        const labels: string[] = within(flyout)
+            .getAllByRole('link')
+            .map((link: HTMLElement): string => link.textContent ?? '');
+        expect(within(flyout).getByRole('link', { name: 'Objetivos' })).toHaveAttribute('aria-current', 'page');
+        expect(labels).toEqual(['Visão geral', 'Objetivos', 'Meus ativos']);
     });
 
     it('degrada um parâmetro create inválido sem lançar', async () => {

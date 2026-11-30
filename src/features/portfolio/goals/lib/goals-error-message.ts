@@ -10,7 +10,9 @@ export type GoalsErrorKey =
     | 'errors.targetDateInPast'
     | 'errors.limitReached'
     | 'errors.goalNotFound'
-    | 'errors.reserveMonthsNotAllowed';
+    | 'errors.reserveMonthsNotAllowed'
+    | 'errors.reserveHoldingNotDaily'
+    | 'errors.targetDateRequired';
 
 export const GOALS_ERROR_KEYS: Readonly<Record<string, GoalsErrorKey>> = {
     validation_failed: 'errors.validationFailed',
@@ -20,7 +22,9 @@ export const GOALS_ERROR_KEYS: Readonly<Record<string, GoalsErrorKey>> = {
     'goals.target_date_in_past': 'errors.targetDateInPast',
     'goals.limit_reached': 'errors.limitReached',
     'goals.goal_not_found': 'errors.goalNotFound',
-    'goals.reserve_months_not_allowed': 'errors.reserveMonthsNotAllowed'
+    'goals.reserve_months_not_allowed': 'errors.reserveMonthsNotAllowed',
+    'goals.reserve_holding_not_daily_liquidity': 'errors.reserveHoldingNotDaily',
+    'goals.target_date_required': 'errors.targetDateRequired'
 };
 
 export function goalsErrorMessage(t: TFunction<'portfolioGoals'>, error: Error | null): string {

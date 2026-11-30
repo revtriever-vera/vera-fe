@@ -19,9 +19,9 @@ import { PluggyTutorial } from '../components/pluggy-tutorial';
 function ConnectionsLoading(): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     return (
-        <Loading label={t('page.loading')} className="grid gap-4 lg:grid-cols-2">
+        <Loading label={t('page.loading')} className="grid gap-section lg:grid-cols-2">
             <Skeleton className="h-96 w-full" />
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-section">
                 <Skeleton className="h-48 w-full" />
                 <Skeleton className="h-40 w-full" />
             </div>
@@ -85,16 +85,16 @@ function ConnectionsContent({ data, state, companyId, isOwner }: ContentProps): 
         setFocusStep(step);
     };
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             <p className="text-sm text-content-muted">{t('page.intro')}</p>
             {configured && data.credentials.status === 'invalid' ? (
                 <Alert tone="caution" title={t('credentials.configured.invalidTitle')} detail={t('credentials.configured.invalidDetail')} />
             ) : null}
-            <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="grid items-start gap-section lg:grid-cols-2">
                 <div className={cn('min-w-0 lg:order-1', configured ? 'order-2' : 'order-1')}>
                     <PluggyTutorial companyId={companyId} expanded={expanded} focusStep={focusStep} onExpandedChange={setExpanded} />
                 </div>
-                <div className={cn('flex min-w-0 flex-col gap-4 lg:order-2', configured ? 'order-1' : 'order-2')}>
+                <div className={cn('flex min-w-0 flex-col gap-section lg:order-2', configured ? 'order-1' : 'order-2')}>
                     <OwnerCredentials isOwner={isOwner} credentials={data.credentials} editing={editing} onEditingChange={setEditing} />
                     <ConnectionList
                         connections={data.connections}

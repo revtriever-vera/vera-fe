@@ -152,13 +152,21 @@ describe('/spending/transactions: lista', () => {
         });
     });
 
-    it('as ações levam a Regras e abrem a importação pela URL', async () => {
+    it('as ações abrem o painel de categorias e regras e a importação pela URL', async () => {
         mockTransactionsApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(`${PATH}&direction=out`, { signedIn: true });
         await loaded();
 
-        expect(screen.getByRole('link', { name: 'Gerenciar regras' })).toHaveAttribute('href', '/spending/rules');
+        await user.click(screen.getByRole('button', { name: 'Categorias e regras' }));
+        expect(await screen.findByRole('dialog', { name: 'Categorias e regras' })).toBeInTheDocument();
+        expect(router.state.location.search).toMatchObject({ panel: 'rules', direction: 'out', month: '2026-09' });
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog', { name: 'Categorias e regras' })).not.toBeInTheDocument();
+        });
+        expect(screen.getByRole('button', { name: 'Categorias e regras' })).toHaveFocus();
+        expect(router.state.location.search).not.toHaveProperty('panel');
         await user.click(screen.getByRole('link', { name: 'Importar extrato' }));
 
         await waitFor(() => {
@@ -408,7 +416,7 @@ describe('/spending/transactions: idioma e 390 px', () => {
         expect(await screen.findByRole('heading', { name: 'Transactions', level: 2 })).toBeInTheDocument();
         expect(await screen.findByText('2 transactions without a category')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Download spreadsheet' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Manage rules' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Categories and rules' })).toBeInTheDocument();
         expect((await screen.findAllByText('by dictionary')).length).toBeGreaterThan(0);
     });
 

@@ -15,9 +15,9 @@ import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { AddAssetModal } from '../../assets/components/add-asset-modal';
 import { useClassDetail } from '../api/use-class-detail.query';
 import { ClassHeader } from '../components/class-header';
+import { ClassPageHeader } from '../components/class-page-header';
 import { ClassTargetsEditor } from '../components/class-targets-editor';
 import { ZeroQuantityNote } from '../components/zero-quantity-note';
-import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
 import { useHolderParam } from '../../lib/use-holder-param';
 import type { ClassDetail } from '../types';
@@ -27,7 +27,7 @@ const CLASS_NOT_FOUND: string = 'allocation.class_not_found';
 function DetailLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
     return (
-        <Loading label={t('classDetail.loading')} className="flex flex-col gap-4">
+        <Loading label={t('classDetail.loading')} className="flex flex-col gap-section">
             <Skeleton className="h-16 w-full" />
             <Skeleton className="h-80 w-full" />
         </Loading>
@@ -90,7 +90,7 @@ function DetailContent({ detail }: { readonly detail: ClassDetail }): ReactEleme
     const empty: boolean = detail.assets.length === 0;
     const unbalanced: boolean = detail.targetsSumBps !== 0 && detail.targetsSumBps !== 10000;
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <ClassHeader detail={detail} />
             {unbalanced ? <Alert tone="caution" title={t('classDetail.sumWarning')} /> : null}
             {empty ? <EmptyClass onAdd={open} /> : <ClassEditor detail={detail} canEdit={canEdit} />}
@@ -134,10 +134,8 @@ export function ClassDetailPage(): ReactElement {
     const { classId }: { classId: string } = useParams({ from: '/_auth/_app/portfolio/classes/$classId' });
     const holder: HolderParam = useHolderParam();
     return (
-        <div className="flex flex-col gap-4">
-            <div className="max-w-full empty:hidden">
-                <HolderFilter />
-            </div>
+        <div className="flex flex-col gap-section">
+            <ClassPageHeader classId={classId} holder={holder} />
             <ClassDetailBody classId={classId} holder={holder} />
         </div>
     );

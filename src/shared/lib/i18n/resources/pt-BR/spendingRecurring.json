@@ -6,10 +6,14 @@
   "retry": "Tentar de novo",
   "kpis": {
     "monthly": "Por mês",
+    "monthlyInfo": "Quanto as assinaturas e contas que você confirmou custam por mês, com as cobranças anuais ou trimestrais convertidas para o mês.",
     "monthlySupport": "Soma só o que você confirmou.",
     "yearly": "Por ano",
+    "yearlyInfo": "O total confirmado ao longo de um ano. Use para ver o peso do que você paga de forma recorrente.",
     "subscriptions": "Assinaturas",
+    "subscriptionsInfo": "A parte do total por mês que vem das cobranças confirmadas como assinatura.",
     "bills": "Contas",
+    "billsInfo": "A parte do total por mês que vem das cobranças confirmadas como conta.",
     "suggestions_one": "+{{amount}} por mês em {{count}} sugestão para revisar",
     "suggestions_other": "+{{amount}} por mês em {{count}} sugestões para revisar"
   },
@@ -37,6 +41,7 @@
   },
   "review": {
     "title": "Para revisar ({{count}})",
+    "info": "Cobranças que se repetem no seu extrato e que a Vera achou. Confirmar coloca a cobrança nos totais; descartar tira da lista.",
     "description": "Confirme o que é recorrente. Sugestões não entram nos totais.",
     "listLabel": "Sugestões para revisar",
     "confirm": "Confirmar",
@@ -52,6 +57,7 @@
   },
   "confirmed": {
     "title": "Confirmadas",
+    "info": "As assinaturas e contas que você confirmou, com dia, valor e conta de cada uma. É o que entra nos totais acima.",
     "tableLabel": "Assinaturas e contas confirmadas",
     "name": "Nome",
     "cadence": "Cadência",
@@ -128,6 +134,7 @@
   },
   "alerts": {
     "title": "Para olhar ({{count}})",
+    "info": "Avisos sobre as cobranças confirmadas, como preço que subiu, cobrança em dobro, teste que virou pago ou renovação chegando. Marque cada um depois de olhar.",
     "listLabel": "Alertas das assinaturas e contas",
     "view": "Ver cobranças",
     "viewLabel": "{{name}}: ver cobranças",
@@ -153,6 +160,7 @@
   },
   "calendar": {
     "title": "Próximos 60 dias",
+    "info": "As próximas cobranças previstas, em lista ou por mês, com o valor e a conta de cada uma. Use para saber quando o dinheiro vai sair.",
     "description": "Débitos previstos das séries confirmadas e das sugestões.",
     "loading": "Carregando o calendário de débitos",
     "loadError": "Não foi possível carregar o calendário de débitos",
@@ -210,14 +218,11 @@
     "badge": "Recorrente",
     "mark": "Marcar como recorrente",
     "summaryTitle": "Assinaturas e contas",
+    "summaryInfo": "O total por mês das assinaturas e contas que você confirmou, e quantas sugestões esperam revisão. Abra para ver cada cobrança.",
     "summaryMonthly": "{{amount}} por mês",
     "summaryNoTotal": "Nada confirmado ainda",
     "summaryReview_one": "{{count}} para revisar",
     "summaryReview_other": "{{count}} para revisar",
-    "summaryLink": "Ver assinaturas e contas",
-    "cutsNote": "Assinaturas somam {{amount}} por mês.",
-    "cutsRaised_one": "{{count}} subiu de preço.",
-    "cutsRaised_other": "{{count}} subiram de preço.",
-    "cutsLink": "Ver assinaturas e contas"
+    "summaryLink": "Ver assinaturas e contas"
   }
 }

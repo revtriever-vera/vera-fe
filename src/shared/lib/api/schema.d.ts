@@ -2164,6 +2164,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/positions/buys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a dated buy (contribution) of a priced asset
+         * @description Records a buy operation with its date, quantity and unit price in the currency of the asset, and applies it to the position in the same transaction: the quantity grows and the average price becomes the weighted average of what was held and what was bought. Without a position for the asset and holder, the buy creates it with classId (or the class suggested by the catalog). The operation enters the history, the evolution and the tax report like an imported one, and the holdings-changed event fires. The date cannot be after today in the time zone of the company.
+         */
+        post: operations["PositionsController_buy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/positions/{id}": {
         parameters: {
             query?: never;
@@ -2529,7 +2549,7 @@ export interface paths {
         };
         /**
          * Evolution of the net worth, month by month
-         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. Amounts are integers in minor units of the base currency; shares are basis points.
+         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. While the real history is short (no imported operation and fewer than 3 monthly photos), `simulation` brings a separate weekly series of the last 12 closed weeks: the holdings of today at the closes of each week, from free sources only, never mixed with the real points; reading it may queue the fetch of the weeks still missing. Amounts are integers in minor units of the base currency; shares are basis points.
          */
         get: operations["PortfolioEvolutionController_read"];
         put?: never;
@@ -3136,30 +3156,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/spending/inbox/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * How the account handles what arrives by e-mail
-         * @description Returns whether the PDFs and images that arrive by e-mail are read by the language model on arrival. Off by default.
-         */
-        get: operations["InboxController_settings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Let the language model read the PDFs and images that arrive by e-mail
-         * @description Turns the permanent permission of the account on or off. While on, a PDF or image from a known sender is read by the model when it arrives, if the account also accepted sending data to the model and has room in its monthly AI limit; the cost enters that limit. Transaction descriptions, which may hold names of shops and people, go to the model. Turning it on does not read items that are already waiting: those are read with POST /spending/inbox/items/:id/read.
-         */
-        patch: operations["InboxController_updateSettings"];
-        trace?: never;
-    };
     "/spending/inbox/items/{id}/read": {
         parameters: {
             query?: never;
@@ -3171,7 +3167,7 @@ export interface paths {
         put?: never;
         /**
          * Read the attachments of one item now
-         * @description The tap on "read this file": the person agrees to send this item to the model, so the account permission is not needed. Reads the attachments not read yet: OFX and CSV directly, PDF and image by the model, which shares the hourly limit of 30 model readings of the account with the statement upload and enters the monthly AI limit. A PDF with a password is never sent to the model. An item already ready with nothing left to read comes back as it is, without a new reading. Nothing is saved as transactions: the person confirms the item afterwards.
+         * @description Reads the item again on request, after the AI limit or the consent to send data to the model held it. Reads the attachments not read yet: OFX and CSV directly, PDF and image by the model, which shares the hourly limit of 30 model readings of the account with the statement upload and enters the monthly AI limit. A PDF with a password is never sent to the model. An item already ready with nothing left to read comes back as it is, without a new reading. Nothing is saved as transactions: the person confirms the item afterwards.
          */
         post: operations["InboxController_read"];
         delete?: never;
@@ -4064,6 +4060,26 @@ export interface paths {
          * @description Up to 3 materials of the library, each picked by a state the account shows right now (money above the FGC limit, a fixed income title maturing within 12 months, an asset class at 30% or more of net worth, an issuer group at 20% or more, the class furthest from the target portfolio, a spending category 10% or more above its average, savings goal that does not close, a goal behind schedule), with the reason in one sentence in the account language. The states are read when the request arrives, from the same readers the screens use; nothing is stored, scheduled or sent to a language model. A module turned off yields no suggestion, and a state that cannot be read (missing quote, no transactions) is skipped.
          */
         get: operations["StudyController_listSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learn/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Learn feed: documents of the assets held and study materials, newest first
+         * @description One page of the Learn screen. On the first page of all and study without search, up to 3 study materials suggested for the state of the account come first, with the reason. Then the official documents about the assets the account holds today (the whole history Vera keeps, a resend of the same document on the same day once), newest first, with one study material after every 4 of them; when they run out the remaining materials follow. A suggested material does not come back. With `q` the documents, materials and posts that match, in the same rhythm, without suggestions. `filter=assets` brings only the documents, `filter=study` only suggestions and materials. With `holder` the documents follow the portfolio of that holder. With Investments turned off there are no documents and the Investments materials are left out. Page with `nextCursor`, null at the end. Available on every plan.
+         */
+        get: operations["LearnFeedController_feedOf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7452,8 +7468,8 @@ export interface operations {
                                     name: string;
                                     /** @description Target amount, in cents (minor units) */
                                     targetMinor: number;
-                                    /** @description Target date, `YYYY-MM-DD` */
-                                    targetDate: string;
+                                    /** @description Target date, `YYYY-MM-DD`; null for an emergency reserve without a date */
+                                    targetDate: string | null;
                                     /** Format: uuid */
                                     holderUserId: string | null;
                                     /** @description Amount saved by hand, in cents (minor units) */
@@ -17040,6 +17056,11 @@ export interface operations {
                      * @description Holder of the security: id of an active person of the account; null is the whole account ("Conta toda")
                      */
                     holderUserId?: string | null;
+                    /**
+                     * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                     * @enum {string|null}
+                     */
+                    liquidity?: "daily" | "at_maturity" | null;
                 };
             };
         };
@@ -17091,6 +17112,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -17312,6 +17338,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -17540,6 +17571,11 @@ export interface operations {
                      * @description Holder of the security: id of an active person of the account; null is the whole account ("Conta toda")
                      */
                     holderUserId?: string | null;
+                    /**
+                     * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                     * @enum {string|null}
+                     */
+                    liquidity?: "daily" | "at_maturity" | null;
                 };
             };
         };
@@ -17591,6 +17627,11 @@ export interface operations {
                          * @description Holder of the security; null is the whole account
                          */
                         holderUserId: string | null;
+                        /**
+                         * @description When the money can be redeemed: `daily` (any day, at the curve value) or `at_maturity`; null when the person does not know. Only `daily` counts for an emergency reserve goal
+                         * @enum {string|null}
+                         */
+                        liquidity: "daily" | "at_maturity" | null;
                         /** @description Issuer with its conglomerate; null for securities registered without one */
                         issuer: {
                             /** @description Slug of the issuer */
@@ -18503,12 +18544,12 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                            kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                             name: string;
                             /** @description Amount to reach, BRL cents */
                             targetMinor: number;
-                            /** @description Target date, YYYY-MM-DD */
-                            targetDate: string;
+                            /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                            targetDate: string | null;
                             /**
                              * Format: uuid
                              * @description Holder of the goal; null is the whole account
@@ -18525,15 +18566,15 @@ export interface operations {
                             balanceMinor: number;
                             /** @description What is missing to reach the target, never negative */
                             remainingMinor: number;
-                            /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                            /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                             monthlyMinor: number;
-                            /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                            /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                             monthsRemaining: number;
                             /**
-                             * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                             * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                              * @enum {string}
                              */
-                            status: "done" | "overdue" | "behind" | "on_track";
+                            status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                             /** @description Balance the reference plan expects for the current month */
                             expectedMinor: number;
                             /** @description Monthly amount of the reference plan */
@@ -18542,6 +18583,8 @@ export interface operations {
                             monthDeltaMinor: number | null;
                             /** @description How many linked holdings were removed from the portfolio */
                             removedHoldings: number;
+                            /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                            ignoredHoldings: number;
                             /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                             reserve: {
                                 /** @description Months the target was built on */
@@ -18566,6 +18609,8 @@ export interface operations {
                                 shareBps: number;
                                 /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                                 removed: boolean;
+                                /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                                ignored: boolean;
                                 /** @description Symbol of the asset; null for fixed income or a removed holding */
                                 symbol: string | null;
                                 /** @description Name of the holding; null when it was removed */
@@ -18580,7 +18625,7 @@ export interface operations {
                         }[];
                         totals: {
                             count: number;
-                            /** @description Sum of the monthly amount of the goals not yet done, BRL cents */
+                            /** @description Sum of the monthly amount of the goals not yet done, BRL cents; a goal without a date adds nothing */
                             monthlyNeededMinor: number;
                             onTrackCount: number;
                             /** @description Goals `behind` or `overdue` */
@@ -18627,16 +18672,16 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description Template of the goal
+                     * @description Template of the goal: emergency_reserve, travel, car, home_down_payment or other
                      * @enum {string}
                      */
-                    kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                    kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                     /** @description Name of the goal, up to 60 characters */
                     name: string;
                     /** @description Amount to reach, in BRL cents (positive integer) */
                     targetMinor: number;
                     /** @description Target date, YYYY-MM-DD, a calendar date without time zone. Must be after today in the company time zone */
-                    targetDate: string;
+                    targetDate?: string | null;
                     /**
                      * Format: uuid
                      * @description Holder of the goal: id of an active person of the account; null is the whole account ("Conta toda")
@@ -18646,7 +18691,7 @@ export interface operations {
                     manualMinor?: number;
                     /** @description Months of spending the emergency reserve covers (3, 6 or 12). Only for `emergency_reserve`; remembers the spending base of the target */
                     reserveMonths?: number;
-                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps */
+                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps. An `emergency_reserve` only takes fixed income with daily liquidity (`dailyLiquidity` in GET /portfolio/holdings); any other holding fails with `goals.reserve_holding_not_daily_liquidity` */
                     holdings: {
                         /**
                          * @description `position` (asset of the portfolio) or `fixed_income` (fixed income title)
@@ -18675,12 +18720,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -18697,15 +18742,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -18714,6 +18759,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -18738,6 +18785,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -18976,12 +19025,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -18998,15 +19047,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -19015,6 +19064,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -19039,6 +19090,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -19190,7 +19243,7 @@ export interface operations {
                     /** @description Amount to reach, in BRL cents (positive integer) */
                     targetMinor?: number;
                     /** @description Target date, YYYY-MM-DD, a calendar date without time zone. Must be after today in the company time zone */
-                    targetDate?: string;
+                    targetDate?: string | null;
                     /**
                      * Format: uuid
                      * @description Holder of the goal: id of an active person of the account; null is the whole account ("Conta toda")
@@ -19200,7 +19253,7 @@ export interface operations {
                     manualMinor?: number;
                     /** @description Months of spending the emergency reserve covers (3, 6 or 12). Only for `emergency_reserve`; remembers the spending base of the target */
                     reserveMonths?: number;
-                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps */
+                    /** @description Holdings linked to the goal. The sum of the shares of one holding across all goals is at most 10000 bps. An `emergency_reserve` only takes fixed income with daily liquidity (`dailyLiquidity` in GET /portfolio/holdings); any other holding fails with `goals.reserve_holding_not_daily_liquidity` */
                     holdings?: {
                         /**
                          * @description `position` (asset of the portfolio) or `fixed_income` (fixed income title)
@@ -19229,12 +19282,12 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                        kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                         name: string;
                         /** @description Amount to reach, BRL cents */
                         targetMinor: number;
-                        /** @description Target date, YYYY-MM-DD */
-                        targetDate: string;
+                        /** @description Target date, YYYY-MM-DD; null for an emergency reserve without a date */
+                        targetDate: string | null;
                         /**
                          * Format: uuid
                          * @description Holder of the goal; null is the whole account
@@ -19251,15 +19304,15 @@ export interface operations {
                         balanceMinor: number;
                         /** @description What is missing to reach the target, never negative */
                         remainingMinor: number;
-                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up */
+                        /** @description Remaining divided by the calendar months left (current month not counted), rounded up; 0 without a target date */
                         monthlyMinor: number;
-                        /** @description Calendar months from the current one to the one of the target date, at least 1 */
+                        /** @description Calendar months from the current one to the one of the target date, at least 1; 0 without a target date */
                         monthsRemaining: number;
                         /**
-                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan) or `on_track`
+                         * @description `done`, `overdue` (date passed), `behind` (below the reference plan), `on_track`, or `no_date` (emergency reserve without a date, not done)
                          * @enum {string}
                          */
-                        status: "done" | "overdue" | "behind" | "on_track";
+                        status: "done" | "overdue" | "behind" | "on_track" | "no_date";
                         /** @description Balance the reference plan expects for the current month */
                         expectedMinor: number;
                         /** @description Monthly amount of the reference plan */
@@ -19268,6 +19321,8 @@ export interface operations {
                         monthDeltaMinor: number | null;
                         /** @description How many linked holdings were removed from the portfolio */
                         removedHoldings: number;
+                        /** @description How many linked holdings do not count because the reserve only takes fixed income with daily liquidity */
+                        ignoredHoldings: number;
                         /** @description Only for an emergency reserve created with `reserveMonths`; null otherwise */
                         reserve: {
                             /** @description Months the target was built on */
@@ -19292,6 +19347,8 @@ export interface operations {
                             shareBps: number;
                             /** @description True when the holding is no longer in the portfolio; it adds nothing to the balance */
                             removed: boolean;
+                            /** @description True when the goal is an emergency reserve and the holding is not fixed income with daily liquidity: the link is kept but adds nothing to the balance */
+                            ignored: boolean;
                             /** @description Symbol of the asset; null for fixed income or a removed holding */
                             symbol: string | null;
                             /** @description Name of the holding; null when it was removed */
@@ -23378,6 +23435,188 @@ export interface operations {
             };
         };
     };
+    PositionsController_buy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id of the catalog asset bought
+                     */
+                    assetId: string;
+                    /**
+                     * Format: uuid
+                     * @description Position that receives the buy; its holder wins over holderUserId. Omitted adds to the holding of the holder, creating it
+                     */
+                    positionId?: string;
+                    /** @description Day of the buy, YYYY-MM-DD; not after today in the time zone of the company */
+                    tradeDate: string;
+                    /** @description Decimal string, zero or more, up to 18 integer and 10 fractional digits, no sign or exponent. The decimal places allowed depend on the asset (B3 whole units, US up to 6, crypto up to 8, Tesouro 2) */
+                    quantity: string;
+                    /** @description Price paid per unit, decimal string above zero, in the currency of the asset */
+                    unitPrice: string;
+                    /**
+                     * Format: uuid
+                     * @description Class of a position the buy creates; omitted uses the class suggested by the catalog. Ignored for an existing position
+                     */
+                    classId?: string;
+                    /**
+                     * Format: uuid
+                     * @description Holder of the position: id of an active person of the account; null is the whole account ("Conta toda")
+                     */
+                    holderUserId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Position after the buy */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Position id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Id of the catalog asset
+                         */
+                        assetId: string;
+                        /** @description Quantity held, decimal string without trailing zeros */
+                        quantity: string;
+                        /** @description Average price paid in the asset currency, or null */
+                        averagePrice: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Class the position belongs to
+                         */
+                        classId: string;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the position; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /**
+                         * Format: date-time
+                         * @description Creation instant, ISO 8601
+                         */
+                        createdAt: string;
+                        /**
+                         * Format: date-time
+                         * @description Last change instant, ISO 8601
+                         */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The asset (catalog.asset_not_found), the class (allocation.class_not_found), the holder or the position of that asset (positions.position_not_found) does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Date after today (positions.trade_date_in_future), too many decimal places for the asset (positions.invalid_quantity), no class to record (positions.class_required), asset no longer listed (positions.asset_not_available) or position limit reached (positions.limit_reached) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     PositionsController_get: {
         parameters: {
             query?: never;
@@ -25313,6 +25552,8 @@ export interface operations {
                             priceDate: string | null;
                             /** @description True when the holding is quoted in USD or its asset has exposure to the dollar */
                             dollarExposure: boolean;
+                            /** @description True for fixed income the person can redeem on any day: a title registered with daily liquidity, or Tesouro Selic. Only these count for an emergency reserve goal */
+                            dailyLiquidity: boolean;
                             /** @description Sector key from the curated profile of the asset; null for fixed income or an asset without profile */
                             sector: string | null;
                             /** @description Slug of the issuer group: the asset group from the curated profile, or the conglomerate of the title issuer; null when unknown */
@@ -26746,6 +26987,60 @@ export interface operations {
                             /** @description Net contributions since then, from the operations and the titles, without depending on any price */
                             totalMinor: number;
                         } | null;
+                        /** @description Simulated series: the holdings and quantities of today valued at the close of each of the last 12 closed weeks. Never mixed with the real points: it does not feed period, ranking or firstContribution. Present only while the account has fewer than 3 monthly photos in its whole history (operations included), and when at least 80% of the value today has a free price history; null otherwise. Ignores from/to */
+                        simulation: {
+                            /**
+                             * @description `ready`; `building` while past weeks are still being fetched in the background (read again later)
+                             * @enum {string}
+                             */
+                            status: "ready" | "building";
+                            /** @description Friday of the oldest week of the window */
+                            fromDate: string;
+                            /** @description Today */
+                            toDate: string;
+                            /** @description Share of the value today of the holdings that is inside the basket, basis points */
+                            coverageBps: number;
+                            /** @description One point per closed week, oldest first, then the point of today */
+                            points: {
+                                /**
+                                 * @description `week`: the holdings of today valued at the last close of the week; `today`: the value today of the same basket
+                                 * @enum {string}
+                                 */
+                                kind: "week" | "today";
+                                /** @description Friday of the week (the close may be of an earlier day of that week), or today for `today` */
+                                date: string;
+                                /** @description Value of the basket at the point, minor units of the base currency. Simulated: not what the account held */
+                                totalMinor: number;
+                                /** @description Value of every class (the class of today), in the order of `classes`, then the bucket without class when present */
+                                byClass: {
+                                    /**
+                                     * Format: uuid
+                                     * @description Asset class id (the class of today); null for holdings without class
+                                     */
+                                    classId: string | null;
+                                    /** @description Value of the class at the point, minor units of the base currency */
+                                    valueMinor: number;
+                                    /** @description Share of the class in the total of the point, basis points; the shares add up to 10000 when the total is positive */
+                                    shareBps: number;
+                                }[];
+                                /** @description True when part of the value comes from a projected index (fixed income) or an estimated price */
+                                estimated: boolean;
+                            }[];
+                            /** @description Holdings left out of every point of the basket, with the reason */
+                            excluded: {
+                                /** @description Asset id of a position, or title id of a fixed income title */
+                                key: string;
+                                /** @description `position` or `fixed_income` */
+                                holdingKind: string;
+                                /** @description Value today of the holding left out, minor units of the base currency */
+                                valueMinor: number;
+                                /**
+                                 * @description `no_free_history`: no free source of past prices (abroad, crypto); `no_price`: a week without price; `no_rate`: a week without exchange rate; `manual_price`: priced by hand; `corporate_event`: a split or grouping inside the window
+                                 * @enum {string}
+                                 */
+                                reason: "no_free_history" | "no_price" | "no_rate" | "manual_price" | "corporate_event";
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -27304,7 +27599,7 @@ export interface operations {
                              * @description Kind of the goal
                              * @enum {string}
                              */
-                            kind: "emergency_reserve" | "travel" | "home_down_payment" | "other";
+                            kind: "emergency_reserve" | "travel" | "car" | "home_down_payment" | "other";
                             /** @description Name of the goal */
                             name: string;
                             /** @description Target date of the goal, YYYY-MM-DD */
@@ -32265,12 +32560,12 @@ export interface operations {
                              */
                             senderStatus: "known" | "new";
                             /**
-                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                              * @enum {string}
                              */
                             status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                             /**
-                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                              * @enum {string|null}
                              */
                             statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -32381,165 +32676,6 @@ export interface operations {
             };
         };
     };
-    InboxController_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The settings */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
-                        readAttachmentsWithModel: boolean;
-                        /**
-                         * Format: date-time
-                         * @description When the setting last changed, null when never
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    InboxController_updateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description True to let the language model read the PDFs and images that arrive by e-mail; their transaction descriptions go to the model */
-                    readAttachmentsWithModel: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description The settings with the new state */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
-                        readAttachmentsWithModel: boolean;
-                        /**
-                         * Format: date-time
-                         * @description When the setting last changed, null when never
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Invalid body (zod validation details in meta.errors) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description The Viewer role cannot change the permission */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
     InboxController_read: {
         parameters: {
             query?: never;
@@ -32584,12 +32720,12 @@ export interface operations {
                          */
                         senderStatus: "known" | "new";
                         /**
-                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                          * @enum {string}
                          */
                         status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                         /**
-                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                          * @enum {string|null}
                          */
                         statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -32948,12 +33084,12 @@ export interface operations {
                              */
                             senderStatus: "known" | "new";
                             /**
-                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                              * @enum {string}
                              */
                             status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                             /**
-                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                              * @enum {string|null}
                              */
                             statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -33370,12 +33506,12 @@ export interface operations {
                          */
                         senderStatus: "known" | "new";
                         /**
-                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                          * @enum {string}
                          */
                         status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                         /**
-                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                          * @enum {string|null}
                          */
                         statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -38452,6 +38588,8 @@ export interface operations {
                             source: "cvm" | "bcb" | "tesouro_direto" | "b3";
                             /** @description Official https page of the source; the app links to it and never embeds or copies the content */
                             url: string;
+                            /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                            imageUrl: string | null;
                             /**
                              * @description page for a web page, pdf for a PDF file served by the source
                              * @enum {string}
@@ -38548,6 +38686,8 @@ export interface operations {
                                 source: "cvm" | "bcb" | "tesouro_direto" | "b3";
                                 /** @description Official https page of the source; the app links to it and never embeds or copies the content */
                                 url: string;
+                                /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                                imageUrl: string | null;
                                 /**
                                  * @description page for a web page, pdf for a PDF file served by the source
                                  * @enum {string}
@@ -38575,6 +38715,222 @@ export interface operations {
                                 summary: string;
                             };
                         }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LearnFeedController_feedOf: {
+        parameters: {
+            query?: {
+                /** @description nextCursor of the previous page, as returned; leave out for the first page. A cursor not issued here is a 400 */
+                cursor?: string;
+                /** @description Items per page, 1 to 50, default 20 */
+                limit?: number;
+                /** @description Search by asset, ticker or subject, 2 to 80 characters after trimming, without case or accent differences; empty is no search. Matches the ticker and name of the assets held, the title and summary of the documents, the study materials and the monthly posts. With a search there are no suggestions on top */
+                q?: string;
+                /** @description all (default): everything; assets: only documents and monthly posts; study: only suggestions and study materials */
+                filter?: "all" | "assets" | "study";
+                /** @description Holder filter: `any` (default) is everything, `all` is only what belongs to the whole account ("Conta toda"), or the id of a person to see only what is theirs */
+                holder?: ("any" | "all") | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the feed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Fixed line, written by the code, that this is not a recommendation to buy or sell */
+                        notice: string;
+                        /** @description Page of the feed: suggestions first on the first page, then the dated items (documents and monthly posts) newest first with one study material after every 4, then the remaining materials. Tell the kinds apart by type */
+                        items: ({
+                            /**
+                             * @description An official document about an asset the account holds
+                             * @enum {string}
+                             */
+                            type: "document";
+                            /**
+                             * Format: uuid
+                             * @description Id of the document
+                             */
+                            id: string;
+                            /** @description Publication moment, ISO 8601 in UTC; the feed is ordered by it, newest first */
+                            date: string;
+                            /**
+                             * Format: uuid
+                             * @description Catalog asset the document is about, the heaviest in the portfolio when it covers more than one
+                             */
+                            assetId: string;
+                            /** @description Ticker of the asset. Untrusted text */
+                            symbol: string;
+                            /** @description Name of the asset as held. Untrusted text */
+                            assetName: string;
+                            /** @description https logo of the company or fund (brapi), loaded straight from its host; null when there is none and the app draws the cover */
+                            logoUrl: string | null;
+                            /**
+                             * @description What the document is, from the summary; null when there is no summary
+                             * @enum {string|null}
+                             */
+                            kind: "result" | "income" | "relevant_fact" | "meeting" | "management" | "routine" | null;
+                            /** @description Category of the document as published, for example relevant_fact, the type badge of the card */
+                            category: string;
+                            /** @description Title of the document as published. Untrusted text */
+                            title: string;
+                            /** @description Summary of 2 to 3 sentences in the language of the account, or "Resumo indisponível" when there is none. Untrusted text */
+                            summary: string;
+                            /** @description False when the document has only its title and link */
+                            summaryAvailable: boolean;
+                            /** @description Sentence written by the code, for example "XPLG11 é 8% da sua carteira." */
+                            weightLine: string | null;
+                            /** @description Link to the official document */
+                            documentUrl: string;
+                            /** @description Where the document comes from: cvm_ipe, cvm_itr or b3_fnet */
+                            source: string;
+                        } | {
+                            /**
+                             * @description The monthly review of the portfolio as a post; the title and the headline are written by the app
+                             * @enum {string}
+                             */
+                            type: "review";
+                            /**
+                             * Format: uuid
+                             * @description Id of the stored monthly review
+                             */
+                            id: string;
+                            /** @description Month reviewed, YYYY-MM; the detail is GET /portfolio-watch/monthly-reviews/{month} */
+                            month: string;
+                            /** @description Moment the review was produced, ISO 8601 in UTC; the feed is ordered by it */
+                            date: string;
+                            /** @description Base currency of the amounts, ISO 4217 */
+                            baseCurrency: string;
+                            /** @description Return of the whole portfolio in the month, in percent; null when the operations do not explain it */
+                            returnPct: number | null;
+                            /** @description The asset that moved the most in price in the month, up or down; null when there is none */
+                            topMover: {
+                                /** @description Ticker of the asset. Untrusted text */
+                                symbol: string;
+                                /** @description Price variation in the month, in percent */
+                                variationPct: number;
+                            } | null;
+                            /** @description Income of the month, minor units of the base currency */
+                            incomeMinor: number;
+                            /** @description Share of the average monthly spending that the investments paid in the month, in percent (the same number as GET /sustain coverage.totalBps ÷ 100, closed when the review was produced); null when Spending or Investments is off or there is no number for the month */
+                            sustainCoveragePct: number | null;
+                        } | {
+                            /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                            id: string;
+                            /**
+                             * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                             * @enum {string}
+                             */
+                            source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                            /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                            url: string;
+                            /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                            imageUrl: string | null;
+                            /**
+                             * @description page for a web page, pdf for a PDF file served by the source
+                             * @enum {string}
+                             */
+                            format: "page" | "pdf";
+                            /**
+                             * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                             * @enum {string}
+                             */
+                            contentLocale: "pt-BR";
+                            /**
+                             * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                             * @enum {string}
+                             */
+                            theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                            /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                            triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                            /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                            classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                            /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                            checkedAt: string;
+                            /** @description Title of the material in the account language (pt-BR or en) */
+                            title: string;
+                            /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                            summary: string;
+                            /**
+                             * @description A study material of the library
+                             * @enum {string}
+                             */
+                            type: "study";
+                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do patrimônio."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
+                            suggestion: {
+                                /**
+                                 * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
+                                 * @enum {string}
+                                 */
+                                trigger: "fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind";
+                                /**
+                                 * @description System asset class behind the state (the class of the maturing title, or the concentrated class); null for the other states
+                                 * @enum {string|null}
+                                 */
+                                classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
+                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                                reason: string;
+                            } | null;
+                        })[];
+                        /** @description Cursor of the next page; null at the end of the feed */
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Invalid query (zod validation details in meta.errors) or a cursor this endpoint did not issue (learn_feed.invalid_cursor) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };

@@ -57,15 +57,15 @@ describe('/onboarding: cartão da evolução', () => {
         expect(api.count()).toBe(2);
     }, 15_000);
 
-    it('Ver a evolução abre a tela e voltar mostra o roteiro no mesmo ponto', async () => {
+    it('Ver a evolução abre o Patrimônio na evolução e voltar mostra o roteiro no mesmo ponto', async () => {
         serveEvolution(readyEvolution());
         const user: UserEvent = userEvent.setup();
         const { router, card } = await openChatWith(evolutionPreviewCard({ status: 'ready' }));
         expect(await within(card).findByRole('img', { name: /^Carteira de / })).toBeInTheDocument();
 
         await user.click(within(card).getByRole('link', { name: 'Ver a evolução' }));
-        expect(await screen.findByRole('heading', { name: 'Carteira mês a mês' })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/portfolio/evolution');
+        expect(await screen.findByRole('heading', { name: 'Evolução' })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/net-worth');
 
         const history: { back: () => void } = router.history as { back: () => void };
         act(() => {

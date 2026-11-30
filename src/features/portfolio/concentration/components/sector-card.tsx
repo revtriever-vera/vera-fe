@@ -20,6 +20,7 @@ export function SectorCard({ data }: SectorCardProps): ReactElement {
     return (
         <ConcentrationCard
             title={t('concentration.sector.title')}
+            info={t('concentration.sector.info')}
             description={t('concentration.sector.description', { total })}
             note={data.bySector.length === 0 ? undefined : t('concentration.sector.note')}
         >

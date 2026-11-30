@@ -17,6 +17,12 @@ describe('KpiTile', () => {
         expect(screen.getByText('faixa de 5 pp')).toBeInTheDocument();
     });
 
+    it('explica o indicador pelo ícone de ajuda quando informado', () => {
+        render(<KpiTile label="Meta" value="20%" info="Quanto você quer ter nesta classe." />);
+
+        expect(screen.getByRole('button', { name: 'Sobre: Meta' })).toHaveAccessibleDescription('Quanto você quer ter nesta classe.');
+    });
+
     it('não renderiza apoio quando ele não é informado', () => {
         render(<KpiTile label="Meta" value="20%" />);
 

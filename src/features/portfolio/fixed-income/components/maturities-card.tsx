@@ -88,7 +88,12 @@ export function MaturitiesCard({ showBrlNote }: { readonly showBrlNote: boolean 
     const { t }: UseTranslationResponse<'portfolioFixedIncome', undefined> = useTranslation('portfolioFixedIncome');
     const query: UseQueryResult<MaturitiesResponse> = useMaturities();
     return (
-        <FixedIncomeCard title={t('maturities.title')} description={t('maturities.description')} showBrlNote={showBrlNote}>
+        <FixedIncomeCard
+            title={t('maturities.title')}
+            info={t('maturities.info')}
+            description={t('maturities.description')}
+            showBrlNote={showBrlNote}
+        >
             <QueryBody query={query} loadingLabel={t('maturities.loading')}>
                 {(data: MaturitiesResponse): ReactElement => <MaturitiesTable data={data} />}
             </QueryBody>

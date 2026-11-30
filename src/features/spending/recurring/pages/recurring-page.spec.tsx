@@ -14,6 +14,7 @@ import {
 import { emptyTransactions, transactionView } from '../../../../../test/fixtures/spending';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
+import { openNavArea } from '../../../../../test/helpers/app-nav';
 import { problem } from '../../../../../test/fixtures/auth';
 
 const PATH: string = '/spending/recurring';
@@ -45,10 +46,11 @@ describe('RecurringPage: com séries', () => {
 
     it('mostra o contador de sugestões no menu', async () => {
         serve(recurringOverview());
-        open();
+        const user: UserEvent = open();
 
-        const tab: HTMLElement = await screen.findByRole('link', { name: /1 sugestão para revisar/ });
-        expect(tab).toBeInTheDocument();
+        await screen.findByRole('heading', { name: 'Para revisar (1)' });
+        const flyout: HTMLElement = await openNavArea(user, 'Gastos');
+        expect(await within(flyout).findByRole('link', { name: /1 sugestão para revisar/ })).toBeInTheDocument();
     });
 
     it('descarta a sugestão com "Não é recorrente"', async () => {
