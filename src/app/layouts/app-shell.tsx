@@ -29,7 +29,7 @@ export function AppShell({ areas, children }: AppShellProps): ReactElement {
                     <NavRail areas={areas} />
                     <div className="min-w-0 min-[861px]:flex min-[861px]:h-dvh min-[861px]:flex-col">
                         <AppTopBar areas={areas} desktop={desktop} titleRef={setTitle} actionsRef={setActions} />
-                        <div className="min-w-0 min-[861px]:min-h-0 min-[861px]:flex-1 min-[861px]:overflow-y-auto">
+                        <div className="relative min-w-0 min-[861px]:min-h-0 min-[861px]:flex-1 min-[861px]:overflow-y-auto">
                             {children}
                             <EndorsementSeal className="px-page-x py-6" />
                         </div>
