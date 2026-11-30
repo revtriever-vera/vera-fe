@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { nearestIndex, PLOT_WIDTH, xAt } from '@/shared/lib/chart-scale';
+import { nearestSlot, PLOT_WIDTH, slotCenter } from '@/shared/lib/chart-scale';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { ChartFrame } from '@/shared/ui/chart-frame';
 import { ChartScrubber } from '@/shared/ui/chart-scrubber';
-import { areaCeiling, areaLayers, type AreaLayer } from '../lib/evolution-paths';
+import { monthSlots, seriesOrder, stackCeiling, stackSegments, type BarSlot } from '../lib/evolution-paths';
 import { isEstimated, valuesByClass, type ClassSeries } from '../lib/evolution-series';
 import { monthTicks } from '../lib/month-ticks';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
@@ -13,9 +13,10 @@ import { seriesColor, useSeriesNames } from '../lib/use-series-names';
 import { POINT_KIND, type ClassValue, type EvolutionPoint } from '../types';
 import { EstimatedBadge } from './estimated-badge';
 import { ClassValuesTable } from './evolution-tables';
+import { StackedBars } from './stacked-bars';
 import { valueTicks } from './net-worth-chart';
 
-export interface ClassAreaChartProps {
+export interface ClassBarChartProps {
     readonly points: readonly EvolutionPoint[];
     readonly series: readonly ClassSeries[];
     readonly selected: number;
@@ -25,20 +26,8 @@ export interface ClassAreaChartProps {
 
 const HALF: number = 0.5;
 
-function Layers({ layers, series }: { readonly layers: readonly AreaLayer[]; readonly series: readonly ClassSeries[] }): ReactElement {
-    return (
-        <>
-            {layers.map((layer: AreaLayer, index: number): ReactElement => {
-                const color: string = seriesColor(series[index] ?? { colorKey: null });
-                return (
-                    <g key={layer.key}>
-                        <path d={layer.d} fill={color} />
-                        <path d={layer.top} fill="none" stroke="var(--color-surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-                    </g>
-                );
-            })}
-        </>
-    );
+export function byKey(series: readonly ClassSeries[]): ReadonlyMap<string, ClassSeries> {
+    return new Map<string, ClassSeries>(series.map((item: ClassSeries): [string, ClassSeries] => [item.key, item]));
 }
 
 function useMonthLabels(points: readonly EvolutionPoint[]): readonly string[] {
@@ -82,11 +71,7 @@ function MonthTip({ point, ratio, series, names, format }: TipProps): ReactEleme
                 .filter((item: ClassSeries): boolean => (values.get(item.key)?.valueMinor ?? 0) !== 0)
                 .map((item: ClassSeries): ReactElement => (
                     <span key={item.key} className="flex items-center gap-2">
-                        <span
-                            aria-hidden="true"
-                            className="h-0.5 w-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: seriesColor(item) }}
-                        />
+                        <span aria-hidden="true" className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: seriesColor(item) }} />
                         <span className="min-w-0 flex-1 truncate text-content-muted">{names.get(item.key)}</span>
                         <span className="numeric text-content">{format.money(values.get(item.key)?.valueMinor ?? 0)}</span>
                     </span>
@@ -99,7 +84,13 @@ function MonthTip({ point, ratio, series, names, format }: TipProps): ReactEleme
     );
 }
 
-function Legend({ series, names }: { readonly series: readonly ClassSeries[]; readonly names: ReadonlyMap<string, string> }): ReactElement {
+export function ClassLegend({
+    series,
+    names
+}: {
+    readonly series: readonly ClassSeries[];
+    readonly names: ReadonlyMap<string, string>;
+}): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     return (
         <ul
@@ -108,7 +99,7 @@ function Legend({ series, names }: { readonly series: readonly ClassSeries[]; re
         >
             {[...series].reverse().map((item: ClassSeries): ReactElement => (
                 <li key={item.key} className="flex min-w-0 items-center gap-2 text-xs text-content-muted">
-                    <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: seriesColor(item) }} />
+                    <span aria-hidden="true" className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: seriesColor(item) }} />
                     <span className="min-w-0 truncate">{names.get(item.key)}</span>
                 </li>
             ))}
@@ -116,18 +107,20 @@ function Legend({ series, names }: { readonly series: readonly ClassSeries[]; re
     );
 }
 
-function Plot({ points, series, selected, onSelect, format }: ClassAreaChartProps): ReactElement {
+function Plot({ points, series, selected, onSelect, format }: ClassBarChartProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const names: ReadonlyMap<string, string> = useSeriesNames(series);
     const labels: readonly string[] = useMonthLabels(points);
     const first: EvolutionPoint = points[0] as EvolutionPoint;
     const last: EvolutionPoint = points.at(-1) as EvolutionPoint;
     const point: EvolutionPoint = points[selected] ?? last;
-    const ratio: number = xAt(selected, points.length) / PLOT_WIDTH;
+    const ratio: number = slotCenter(selected, points.length) / PLOT_WIDTH;
+    const slots: readonly BarSlot[] = monthSlots(points);
+    const max: number = stackCeiling(slots, []);
     return (
         <ChartFrame
             title={t('byClass.chartTitle', { from: format.pointLabel(first), to: format.pointLabel(last) })}
-            ticks={valueTicks(areaCeiling(points, 'value'), format)}
+            ticks={valueTicks(max, format)}
             startLabel={format.monthYear(first.date)}
             endLabel={format.pointLabel(last)}
             xTicks={monthTicks(labels)}
@@ -139,24 +132,24 @@ function Plot({ points, series, selected, onSelect, format }: ClassAreaChartProp
                     count={points.length}
                     index={selected}
                     valueText={t('byClass.valueText', { date: format.pointLabel(point), value: format.money(point.totalMinor) })}
-                    toIndex={(value: number): number => nearestIndex(value, points.length)}
+                    toIndex={(value: number): number => nearestSlot(value, points.length)}
                     onChange={onSelect}
                 />
             }
         >
-            <Layers layers={areaLayers(points, series, 'value')} series={series} />
+            <StackedBars segments={stackSegments(slots, seriesOrder(series), max)} series={byKey(series)} />
         </ChartFrame>
     );
 }
 
-export function ClassAreaChart(props: ClassAreaChartProps): ReactElement {
+export function ClassBarChart(props: ClassBarChartProps): ReactElement {
     const names: ReadonlyMap<string, string> = useSeriesNames(props.series);
     return (
         <div className="surface-card flex min-w-0 flex-col gap-4 p-5 sm:p-6 lg:flex-row">
             <div className="group/plot min-w-0 flex-1">
                 <Plot {...props} />
             </div>
-            <Legend series={props.series} names={names} />
+            <ClassLegend series={props.series} names={names} />
             <ClassValuesTable points={props.points} series={props.series} names={names} format={props.format} />
         </div>
     );

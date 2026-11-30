@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { buildingEvolution, readyEvolution, simulatedEvolution, simulation } from '../../../../../test/fixtures/evolution';
-import type { Evolution, Simulation } from '../types';
-import { nearestStop, readySimulation, simulatedPath, simulationOf, simulationStops, valueRange, type SimulationStop } from './simulation';
+import type { Evolution, Simulation, SimulationPoint } from '../types';
+import type { BarSlot } from './evolution-paths';
+import {
+    barCount,
+    insetStops,
+    nearestStop,
+    readySimulation,
+    realTotals,
+    simulationOf,
+    simulationSeries,
+    simulationSlots,
+    simulationStops,
+    slotRatio,
+    type SimulationStop
+} from './simulation';
 
 function withoutField(): Evolution {
     const { simulation: _ignored, ...old }: Evolution = readyEvolution();
@@ -50,14 +63,34 @@ describe('simulationStops', () => {
     });
 });
 
-describe('escala da simulação', () => {
-    it('a faixa de valores tem folga e não desce de zero', () => {
+describe('barras da simulação', () => {
+    it('uma barra por semana e a de hoje, com recuo nas pontas; hoje usa a divisão real', () => {
         const evolution: Evolution = simulatedEvolution();
-        const stops: readonly SimulationStop[] = simulationStops(evolution, evolution.simulation as Simulation);
+        const stops: readonly SimulationStop[] = insetStops(simulationStops(evolution, evolution.simulation as Simulation));
+        const slots: readonly BarSlot[] = simulationSlots(stops);
+        const today: BarSlot | undefined = slots.at(-1);
 
-        expect(valueRange(stops)).toEqual({ min: 10_884_000, max: 11_716_000 });
-        expect(valueRange([])).toEqual({ min: 0, max: 1 });
-        expect(simulatedPath(stops, valueRange(stops))).toMatch(/^M0,\d+(\.\d+)? L/);
+        expect(slots).toHaveLength(barCount(stops));
+        expect(slots.filter((slot: BarSlot): boolean => slot.simulated)).toHaveLength(slots.length - 1);
+        expect(today?.simulated).toBe(false);
+        expect(today?.values.map((value: { valueMinor: number }): number => value.valueMinor)).toEqual([4_600_000, 7_000_000]);
+        expect(stops[0]?.ratio).toBeGreaterThan(0);
+        expect(stops.at(-1)?.ratio).toBeLessThan(1);
+        expect(slotRatio(0.5, 4)).toBe(0.5);
+        expect(realTotals(stops)).toContain(11_600_000);
+    });
+
+    it('a classe vazia só da simulação entra na legenda, no fim', () => {
+        const evolution: Evolution = simulatedEvolution();
+        const base: Simulation = evolution.simulation as Simulation;
+        const week: SimulationPoint = base.points[0] as SimulationPoint;
+        const loose: Simulation = {
+            ...base,
+            points: [{ ...week, byClass: [...week.byClass, { classId: null, valueMinor: 10, shareBps: 1 }] }, ...base.points.slice(1)]
+        };
+
+        expect(simulationSeries(evolution, base).map((item: { key: string }): string => item.key)).not.toContain('none');
+        expect(simulationSeries(evolution, loose).at(-1)?.key).toBe('none');
     });
 
     it('o toque escolhe a data mais perto', () => {

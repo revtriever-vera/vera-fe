@@ -26,10 +26,6 @@ export type EvolutionRange = (typeof EVOLUTION_RANGES)[number];
 
 export const DEFAULT_RANGE: EvolutionRange = 'all';
 
-export const AREA_MODES = ['value', 'share'] as const;
-
-export type AreaMode = (typeof AREA_MODES)[number];
-
 export const PREVIEW_STATE = {
     loading: 'loading',
     building: 'building',

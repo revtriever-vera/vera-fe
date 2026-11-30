@@ -1,9 +1,10 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { isPartial, STOP_KIND, type SimulationStop } from '../lib/simulation';
 import type { EvolutionFormat } from '../lib/use-evolution-format';
 import type { Simulation } from '../types';
 import { useStopLabel } from './simulation-tip';
+import { HatchPattern } from './stacked-bars';
 
 export function useStopValueText(simulation: Simulation, format: EvolutionFormat): (stop: SimulationStop) => string {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
@@ -24,14 +25,23 @@ export function useStopValueText(simulation: Simulation, format: EvolutionFormat
     };
 }
 
-export function SimulationLegend({ dash }: { readonly dash: string }): ReactElement {
+function SimulatedSwatch(): ReactElement {
+    const hatch: string = `legend-hatch-${useId().replaceAll(':', '')}`;
+    return (
+        <svg aria-hidden="true" width="12" height="12" className="shrink-0">
+            <HatchPattern id={hatch} />
+            <rect width="12" height="12" rx="2" fill="var(--color-chart-simulated)" fillOpacity={0.45} />
+            <rect width="12" height="12" rx="2" fill={`url(#${hatch})`} />
+        </svg>
+    );
+}
+
+export function SimulationLegend(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     return (
         <ul aria-label={t('simulation.legendLabel')} className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-content-muted">
             <li className="flex items-center gap-2">
-                <svg aria-hidden="true" width="20" height="4" className="shrink-0">
-                    <line x1="0" y1="2" x2="20" y2="2" stroke="var(--color-chart-simulated)" strokeWidth={2} strokeDasharray={dash} />
-                </svg>
+                <SimulatedSwatch />
                 {t('simulation.legend')}
             </li>
             <li className="flex items-center gap-2">

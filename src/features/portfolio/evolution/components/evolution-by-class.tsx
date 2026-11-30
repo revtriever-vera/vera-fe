@@ -11,7 +11,7 @@ import { clampIndex, historyQuality } from '../lib/evolution-view-model';
 import { readySimulation, simulationOf } from '../lib/simulation';
 import { useEvolutionFormat, type EvolutionFormat } from '../lib/use-evolution-format';
 import { EVOLUTION_STATUS, SIMULATION_STATUS, type Evolution, type EvolutionRange, type Simulation } from '../types';
-import { ClassAreaChart } from './class-area-chart';
+import { ClassBarChart } from './class-bar-chart';
 import { EvolutionBuilding, EvolutionEmpty } from './evolution-states';
 import { HistoryQualityNote } from './history-quality-note';
 import { SimulationChart } from './simulation-chart';
@@ -45,7 +45,7 @@ function Chart({ evolution }: { readonly evolution: Evolution }): ReactElement {
     const series: readonly ClassSeries[] = classSeries(evolution);
     return (
         <div className="flex min-w-0 flex-col gap-3">
-            <ClassAreaChart
+            <ClassBarChart
                 points={evolution.points}
                 series={series}
                 selected={clampIndex(chosen, evolution.points.length)}

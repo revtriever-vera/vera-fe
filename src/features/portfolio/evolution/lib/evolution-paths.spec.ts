@@ -2,7 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { evolutionPoints, readyEvolution } from '../../../../../test/fixtures/evolution';
 import type { EvolutionPoint } from '../types';
 import { PLOT_HEIGHT } from '@/shared/lib/chart-scale';
-import { areaCeiling, areaLayers, flowBars, flowScale, lineRuns, valueCeiling, zeroLine, type FlowBar } from './evolution-paths';
+import {
+    barWidth,
+    flowBars,
+    flowScale,
+    lineRuns,
+    monthSlots,
+    seriesOrder,
+    stackCeiling,
+    stackSegments,
+    stackValues,
+    valueCeiling,
+    zeroLine,
+    type BarSlot,
+    type FlowBar,
+    type StackSegment
+} from './evolution-paths';
 import { classSeries } from './evolution-series';
 
 function withEstimate(point: EvolutionPoint, estimatedShareBps: number): EvolutionPoint {
@@ -31,21 +46,44 @@ describe('lineRuns', () => {
     });
 });
 
-describe('areaLayers', () => {
-    it('uma camada por classe, fechada, em valor ou participação', () => {
+describe('barras empilhadas por classe', () => {
+    it('uma barra por mês, segmentos na ordem das classes, começando do zero', () => {
         const evolution: ReturnType<typeof readyEvolution> = readyEvolution();
-        const layers: ReturnType<typeof areaLayers> = areaLayers(evolution.points, classSeries(evolution), 'value');
-        expect(layers).toHaveLength(2);
-        expect(layers[0]?.d.endsWith('Z')).toBe(true);
-        expect(areaCeiling(evolution.points, 'share')).toBe(10000);
-        expect(areaCeiling(evolution.points, 'value')).toBe(15_000_000);
-        expect(areaLayers(evolution.points, classSeries(evolution), 'share')[1]?.top).toContain(',0');
+        const series: ReturnType<typeof classSeries> = classSeries(evolution);
+        const slots: readonly BarSlot[] = monthSlots(evolution.points);
+        const max: number = stackCeiling(slots, []);
+        const segments: readonly StackSegment[] = stackSegments(slots, seriesOrder(series), max);
+        const first: readonly StackSegment[] = segments.filter((segment: StackSegment): boolean => segment.key.startsWith('0-'));
+
+        expect(slots).toHaveLength(evolution.points.length);
+        expect(max).toBe(15_000_000);
+        expect(first.map((segment: StackSegment): string => segment.seriesKey)).toEqual(
+            series.map((item: { key: string }): string => item.key)
+        );
+        expect((first[0]?.y ?? 0) + (first[0]?.height ?? 0)).toBe(PLOT_HEIGHT);
+        expect(first[1]?.y ?? 0).toBeLessThan(first[0]?.y ?? 0);
+        expect(segments.every((segment: StackSegment): boolean => !segment.simulated)).toBe(true);
     });
 
-    it('um ponto só vira uma faixa de ponta a ponta', () => {
-        const evolution: ReturnType<typeof readyEvolution> = readyEvolution();
-        const layers: ReturnType<typeof areaLayers> = areaLayers(evolution.points.slice(0, 1), classSeries(evolution), 'value');
-        expect(layers[0]?.top.startsWith('M0,')).toBe(true);
+    it('classe fora da ordem vai para o topo e valor zero não vira segmento', () => {
+        const slot: BarSlot = {
+            id: 'x',
+            center: 500,
+            width: 60,
+            simulated: true,
+            values: stackValues([
+                { classId: null, valueMinor: 100 },
+                { classId: 'a', valueMinor: 300 },
+                { classId: 'b', valueMinor: 0 }
+            ])
+        };
+        const segments: readonly StackSegment[] = stackSegments([slot], new Map<string, number>([['a', 0]]), 400);
+
+        expect(segments.map((segment: StackSegment): string => segment.seriesKey)).toEqual(['a', 'none']);
+        expect(segments[0]?.x).toBe(470);
+        expect(segments[1]?.y).toBe(0);
+        expect(segments[1]?.simulated).toBe(true);
+        expect(barWidth(0)).toBe(600);
     });
 });
 

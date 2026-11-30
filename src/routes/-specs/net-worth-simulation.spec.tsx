@@ -31,12 +31,13 @@ async function openWeekly(evolution: Evolution): Promise<HTMLElement> {
 }
 
 describe('Evolução semanal simulada', () => {
-    it('com a simulação, mostra a linha, a legenda e a frase, sem o gráfico por classe nem o período', async () => {
+    it('com a simulação, mostra as barras, as legendas e a frase, sem o gráfico por classe nem o período', async () => {
         await openWeekly(simulatedEvolution());
 
-        const legend: HTMLElement = screen.getByRole('list', { name: 'Linhas do gráfico' });
+        const legend: HTMLElement = screen.getByRole('list', { name: 'Legenda da simulação' });
         expect(within(legend).getByText(SIMULATED)).toBeInTheDocument();
         expect(within(legend).getByText('Seus investimentos (real)')).toBeInTheDocument();
+        expect(screen.getByRole('list', { name: 'Classes' })).toBeInTheDocument();
         expect(screen.getByText(EXPLANATION)).toBeInTheDocument();
         expect(screen.queryByRole('table', { name: BY_CLASS })).not.toBeInTheDocument();
         expect(screen.queryByRole('radiogroup', { name: 'Período' })).not.toBeInTheDocument();
@@ -82,12 +83,13 @@ describe('Evolução semanal simulada: o tooltip', () => {
         slider.focus();
         await user.keyboard('{Home}');
         expect(screen.getByText('Simulado')).toBeInTheDocument();
-        expect(screen.getByText('Ações Brasil')).toBeInTheDocument();
+        expect(screen.getAllByText('Ações Brasil')).toHaveLength(2);
         expect(slider.getAttribute('aria-valuetext')?.replace(/\u00a0/g, ' ')).toBe('Semana até 11/09/2026: simulado, R$ 110.000,00');
 
         await user.keyboard('{ArrowRight>8/}');
         expect(screen.queryByText('Simulado')).not.toBeInTheDocument();
         expect(screen.getAllByText('Seus investimentos (real)')).toHaveLength(2);
+        expect(screen.getAllByText('Ações Brasil')).toHaveLength(1);
     });
 
     it('no hoje com 85% de cobertura, mostra o real e o da cesta', async () => {
@@ -125,7 +127,7 @@ describe('Evolução semanal simulada: cobertura e espera', () => {
         expect(screen.queryByText(/A simulação cobre/)).not.toBeInTheDocument();
     });
 
-    it('enquanto a simulação monta, mostra o gráfico real e troca sozinha pela linha quando fica pronta', async () => {
+    it('enquanto a simulação monta, mostra o gráfico real e troca sozinha pelas barras quando fica pronta', async () => {
         let current: Evolution = simulatedEvolution({ status: 'building' });
         server.use(http.get('*/portfolio/evolution', (): Response => HttpResponse.json(current)));
         renderRouterAt('/net-worth', { signedIn: true });

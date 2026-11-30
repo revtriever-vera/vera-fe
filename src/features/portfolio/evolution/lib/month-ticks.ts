@@ -1,4 +1,4 @@
-import { PLOT_WIDTH, xAt } from '@/shared/lib/chart-scale';
+import { PLOT_WIDTH, slotCenter } from '@/shared/lib/chart-scale';
 import type { XTick } from '@/shared/ui/chart-frame';
 
 const MAX_LABELS: number = 12;
@@ -10,7 +10,9 @@ export function monthTicks(labels: readonly string[]): readonly XTick[] {
         if (!shown) {
             return [];
         }
-        return [{ key: String(index), label, ratio: xAt(index, labels.length) / PLOT_WIDTH, narrowHidden: (index / step) % 2 === 1 }];
+        return [
+            { key: String(index), label, ratio: slotCenter(index, labels.length) / PLOT_WIDTH, narrowHidden: (index / step) % 2 === 1 }
+        ];
     });
 }
 

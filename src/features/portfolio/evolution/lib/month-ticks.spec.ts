@@ -7,8 +7,8 @@ describe('monthTicks', () => {
         const ticks: readonly XTick[] = monthTicks(['jan', 'fev', 'mar']);
 
         expect(ticks.map((tick: XTick): string => tick.label)).toEqual(['jan', 'fev', 'mar']);
-        expect(ticks[0]?.ratio).toBe(0);
-        expect(ticks[2]?.ratio).toBe(1);
+        expect(ticks[0]?.ratio).toBeCloseTo(1 / 6);
+        expect(ticks[2]?.ratio).toBeCloseTo(5 / 6);
         expect(ticks.map((tick: XTick): boolean => tick.narrowHidden)).toEqual([false, true, false]);
     });
 

@@ -38,7 +38,7 @@ function Row({ label, value, color }: { readonly label: string; readonly value: 
     return (
         <span className="flex items-center gap-2">
             {color === undefined ? null : (
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
             )}
             <span className="min-w-0 flex-1 truncate text-content-muted">{label}</span>
             <span className="numeric text-content">{value}</span>

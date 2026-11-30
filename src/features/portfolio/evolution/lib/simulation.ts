@@ -1,4 +1,6 @@
-import { PLOT_WIDTH, yInRange } from '@/shared/lib/chart-scale';
+import { PLOT_WIDTH } from '@/shared/lib/chart-scale';
+import { barWidth, stackValues, type BarSlot, type StackValue } from './evolution-paths';
+import { classSeries, NO_CLASS, type ClassSeries } from './evolution-series';
 import {
     EVOLUTION_STATUS,
     FULL_COVERAGE_BPS,
@@ -12,8 +14,7 @@ import {
 } from '../types';
 import { dateRatio } from './month-ticks';
 
-const PAD_SHARE: number = 0.1;
-const MIN_PAD_SHARE: number = 0.01;
+const HALF_SLOT: number = 0.5;
 
 export type StopKind = 'week' | 'real' | 'today';
 
@@ -29,11 +30,6 @@ export interface SimulationStop {
     readonly ratio: number;
     readonly simulated: SimulationPoint | null;
     readonly real: EvolutionPoint | null;
-}
-
-export interface ValueRange {
-    readonly min: number;
-    readonly max: number;
 }
 
 export function simulationOf(evolution: Evolution): Simulation | null {
@@ -98,31 +94,56 @@ export function simulationStops(evolution: Evolution, simulation: Simulation): r
     return [...dated, ...todayStop(evolution.points, simulation)];
 }
 
-function stopValues(stop: SimulationStop): readonly number[] {
-    return [stop.simulated?.totalMinor, stop.real?.totalMinor].filter((value: number | undefined): value is number => value !== undefined);
+export function barCount(stops: readonly SimulationStop[]): number {
+    return stops.filter((stop: SimulationStop): boolean => stop.kind !== STOP_KIND.real).length;
 }
 
-export function valueRange(stops: readonly SimulationStop[]): ValueRange {
-    const values: readonly number[] = stops.flatMap(stopValues);
-    const low: number = Math.min(...values, Number.POSITIVE_INFINITY);
-    const high: number = Math.max(...values, 0);
-    if (!Number.isFinite(low)) {
-        return { min: 0, max: 1 };
+export function slotRatio(ratio: number, slots: number): number {
+    const half: number = HALF_SLOT / Math.max(1, slots);
+    return half + ratio * (1 - 2 * half);
+}
+
+export function insetStops(stops: readonly SimulationStop[]): readonly SimulationStop[] {
+    const slots: number = barCount(stops);
+    return stops.map((stop: SimulationStop): SimulationStop => ({ ...stop, ratio: slotRatio(stop.ratio, slots) }));
+}
+
+function slotValues(stop: SimulationStop): readonly StackValue[] {
+    if (stop.kind === STOP_KIND.today && stop.real !== null) {
+        return stackValues(stop.real.byClass);
     }
-    const pad: number = Math.max((high - low) * PAD_SHARE, high * MIN_PAD_SHARE, 1);
-    return { min: Math.max(0, low - pad), max: high + pad };
+    return stackValues(stop.simulated?.byClass ?? []);
 }
 
-export function simulatedPath(stops: readonly SimulationStop[], range: ValueRange): string {
+export function simulationSlots(stops: readonly SimulationStop[]): readonly BarSlot[] {
+    const width: number = barWidth(barCount(stops));
     return stops
-        .flatMap((stop: SimulationStop): readonly string[] => {
-            if (stop.simulated === null) {
-                return [];
-            }
-            return [`${String(stop.ratio * PLOT_WIDTH)},${String(yInRange(stop.simulated.totalMinor, range.min, range.max))}`];
-        })
-        .map((coordinate: string, index: number): string => `${index === 0 ? 'M' : 'L'}${coordinate}`)
-        .join(' ');
+        .filter((stop: SimulationStop): boolean => stop.kind !== STOP_KIND.real)
+        .map((stop: SimulationStop): BarSlot => ({
+            id: `${stop.kind}-${stop.date}`,
+            center: stop.ratio * PLOT_WIDTH,
+            width,
+            simulated: stop.kind === STOP_KIND.week,
+            values: slotValues(stop)
+        }));
+}
+
+export function realTotals(stops: readonly SimulationStop[]): readonly number[] {
+    return stops.flatMap((stop: SimulationStop): readonly number[] => (stop.real === null ? [] : [stop.real.totalMinor]));
+}
+
+function hasSimulatedUnclassified(simulation: Simulation): boolean {
+    return simulation.points.some((point: SimulationPoint): boolean =>
+        point.byClass.some((value: SimulationPoint['byClass'][number]): boolean => value.classId === null && value.valueMinor !== 0)
+    );
+}
+
+export function simulationSeries(evolution: Evolution, simulation: Simulation): readonly ClassSeries[] {
+    const known: readonly ClassSeries[] = classSeries(evolution);
+    if (known.some((item: ClassSeries): boolean => item.key === NO_CLASS) || !hasSimulatedUnclassified(simulation)) {
+        return known;
+    }
+    return [...known, { key: NO_CLASS, classId: null, systemKey: null, name: null, colorKey: null }];
 }
 
 export function nearestStop(ratio: number, stops: readonly SimulationStop[]): number {

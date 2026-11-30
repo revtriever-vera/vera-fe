@@ -1,20 +1,13 @@
 import { niceCeiling, PLOT_HEIGHT, PLOT_WIDTH, slotCenter, xAt, yAt } from '@/shared/lib/chart-scale';
-import { isEstimated, valuesByClass, type ClassSeries } from './evolution-series';
-import type { AreaMode, ClassValue, EvolutionPoint } from '../types';
+import { isEstimated, seriesKey, type ClassSeries } from './evolution-series';
+import type { ClassValue, EvolutionPoint } from '../types';
 
-const BPS_TOTAL: number = 10000;
 const BAR_SHARE: number = 0.6;
 const STACK_GAP: number = 4;
 
 export interface LineRun {
     readonly estimated: boolean;
     readonly d: string;
-}
-
-export interface AreaLayer {
-    readonly key: string;
-    readonly d: string;
-    readonly top: string;
 }
 
 export interface FlowBar {
@@ -61,45 +54,87 @@ export function lineRuns(points: readonly EvolutionPoint[], max: number): readon
     }));
 }
 
-function layerValue(value: ClassValue | undefined, mode: AreaMode): number {
-    if (value === undefined) {
-        return 0;
-    }
-    return mode === 'share' ? value.shareBps : value.valueMinor;
+export interface StackValue {
+    readonly key: string;
+    readonly valueMinor: number;
 }
 
-function stackedTops(points: readonly EvolutionPoint[], series: readonly ClassSeries[], mode: AreaMode): readonly (readonly number[])[] {
-    return points.map((point: EvolutionPoint): readonly number[] => {
-        const values: ReadonlyMap<string, ClassValue> = valuesByClass(point);
-        let running: number = 0;
-        return series.map((item: ClassSeries): number => {
-            running += Math.max(0, layerValue(values.get(item.key), mode));
-            return running;
-        });
+export interface BarSlot {
+    readonly id: string;
+    readonly center: number;
+    readonly width: number;
+    readonly simulated: boolean;
+    readonly values: readonly StackValue[];
+}
+
+export interface StackSegment {
+    readonly key: string;
+    readonly seriesKey: string;
+    readonly simulated: boolean;
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+}
+
+export function barWidth(count: number): number {
+    return (PLOT_WIDTH / Math.max(1, count)) * BAR_SHARE;
+}
+
+export function stackValues(byClass: readonly Pick<ClassValue, 'classId' | 'valueMinor'>[]): readonly StackValue[] {
+    return byClass.map((value: Pick<ClassValue, 'classId' | 'valueMinor'>): StackValue => ({
+        key: seriesKey(value.classId),
+        valueMinor: value.valueMinor
+    }));
+}
+
+export function monthSlots(points: readonly EvolutionPoint[]): readonly BarSlot[] {
+    return points.map((point: EvolutionPoint, index: number): BarSlot => ({
+        id: String(index),
+        center: slotCenter(index, points.length),
+        width: barWidth(points.length),
+        simulated: false,
+        values: stackValues(point.byClass)
+    }));
+}
+
+function stackedTotal(slot: BarSlot): number {
+    return slot.values.reduce((total: number, value: StackValue): number => total + Math.max(0, value.valueMinor), 0);
+}
+
+export function stackCeiling(slots: readonly BarSlot[], extra: readonly number[]): number {
+    return niceCeiling(Math.max(0, ...slots.map(stackedTotal), ...extra));
+}
+
+export function seriesOrder(series: readonly ClassSeries[]): ReadonlyMap<string, number> {
+    return new Map<string, number>(series.map((item: ClassSeries, index: number): [string, number] => [item.key, index]));
+}
+
+function stackOf(slot: BarSlot, order: ReadonlyMap<string, number>, max: number): readonly StackSegment[] {
+    const rank: (key: string) => number = (key: string): number => order.get(key) ?? order.size;
+    const sorted: readonly StackValue[] = slot.values
+        .filter((value: StackValue): boolean => value.valueMinor > 0)
+        .sort((left: StackValue, right: StackValue): number => rank(left.key) - rank(right.key));
+    let offset: number = 0;
+    return sorted.map((value: StackValue, index: number): StackSegment => {
+        const full: number = (value.valueMinor / max) * PLOT_HEIGHT;
+        const gap: number = index === 0 ? 0 : STACK_GAP;
+        const y: number = PLOT_HEIGHT - offset - full;
+        offset += full;
+        return {
+            key: `${slot.id}-${value.key}`,
+            seriesKey: value.key,
+            simulated: slot.simulated,
+            x: slot.center - slot.width / 2,
+            y,
+            width: slot.width,
+            height: Math.max(0, full - gap)
+        };
     });
 }
 
-export function areaCeiling(points: readonly EvolutionPoint[], mode: AreaMode): number {
-    return mode === 'share' ? BPS_TOTAL : valueCeiling(points);
-}
-
-export function areaLayers(points: readonly EvolutionPoint[], series: readonly ClassSeries[], mode: AreaMode): readonly AreaLayer[] {
-    const source: readonly EvolutionPoint[] = points.length === 1 ? [points[0] as EvolutionPoint, points[0] as EvolutionPoint] : points;
-    const tops: readonly (readonly number[])[] = stackedTops(source, series, mode);
-    const max: number = areaCeiling(points, mode);
-    return series.map((item: ClassSeries, layer: number): AreaLayer => {
-        const upper: (readonly [number, number])[] = tops.map((row: readonly number[], index: number): readonly [number, number] => [
-            xAt(index, source.length),
-            yAt(row[layer] ?? 0, max)
-        ]);
-        const lower: (readonly [number, number])[] = tops
-            .map((row: readonly number[], index: number): readonly [number, number] => [
-                xAt(index, source.length),
-                yAt(layer === 0 ? 0 : (row[layer - 1] ?? 0), max)
-            ])
-            .reverse();
-        return { key: item.key, d: `${pathOf([...upper, ...lower])} Z`, top: pathOf(upper) };
-    });
+export function stackSegments(slots: readonly BarSlot[], order: ReadonlyMap<string, number>, max: number): readonly StackSegment[] {
+    return slots.flatMap((slot: BarSlot): readonly StackSegment[] => stackOf(slot, order, max));
 }
 
 export interface FlowScale {
