@@ -1,15 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
-import { AgendaPage } from '@/features/portfolio/agenda/pages/agenda-page';
-import { agendaFilterSchema } from '@/features/portfolio/agenda/schemas/agenda-filter.schema';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
 const agendaSearchSchema = z.object({
-    holder: holderSearchSchema,
-    kind: agendaFilterSchema
+    holder: holderSearchSchema
 });
 
 export const Route = createFileRoute('/_auth/_app/portfolio/agenda')({
     validateSearch: agendaSearchSchema,
-    component: AgendaPage
+    beforeLoad: ({ search }): never => {
+        throw redirect({ to: '/net-worth', search: { holder: search.holder }, replace: true });
+    }
 });

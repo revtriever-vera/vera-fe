@@ -2,7 +2,6 @@ import type { AccountModules } from '@/features/auth/types';
 import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
 import {
     BookOpen,
-    CalendarDays,
     Flag,
     History,
     Landmark,
@@ -14,7 +13,6 @@ import {
     Scale,
     ScanSearch,
     Scissors,
-    Target,
     Wallet,
     Zap,
     type LucideIcon
@@ -73,11 +71,12 @@ const NET_WORTH_ITEMS: readonly NavItem[] = [
         carrySearch: HOLDER,
         alsoAt: ['/portfolio', '/portfolio/evolution']
     },
-    portfolioItem('portfolio-targets', '/portfolio/targets', 'navPortfolioTargets', Target, false),
-    portfolioItem('portfolio-contribution', '/portfolio/contribution', 'navPortfolioContribution', Zap, false),
+    {
+        ...portfolioItem('portfolio-contribution', '/portfolio/contribution', 'navPortfolioContribution', Zap, false),
+        alsoAt: ['/portfolio/targets', '/portfolio/classes/*']
+    },
     portfolioItem('portfolio-goals', '/portfolio/goals', 'navPortfolioGoals', Flag, true),
     portfolioItem('portfolio-assets', '/portfolio/assets', 'navPortfolioAssets', Wallet, true),
-    portfolioItem('portfolio-agenda', '/portfolio/agenda', 'navPortfolioAgenda', CalendarDays, true),
     portfolioItem('portfolio-changes', '/portfolio/changes', 'navPortfolioChanges', History, true),
     portfolioItem('portfolio-review', '/portfolio/review', 'navPortfolioReview', ScanSearch, true),
     portfolioItem('portfolio-tax-report', '/portfolio/tax-report', 'navPortfolioTaxReport', Landmark, true)
@@ -124,8 +123,17 @@ function pathMatches(pathname: string, to: string, exact: boolean): boolean {
     return pathname === to || (!exact && pathname.startsWith(`${to}/`));
 }
 
+const PREFIX_WILDCARD: string = '/*';
+
+function alsoAtMatches(pathname: string, at: string): boolean {
+    return at.endsWith(PREFIX_WILDCARD) ? pathname.startsWith(at.slice(0, -1)) : pathname === at;
+}
+
 function itemMatches(pathname: string, item: NavItem): boolean {
-    return pathMatches(pathname, item.to, item.exact === true) || (item.alsoAt ?? []).includes(pathname);
+    return (
+        pathMatches(pathname, item.to, item.exact === true) ||
+        (item.alsoAt ?? []).some((at: string): boolean => alsoAtMatches(pathname, at))
+    );
 }
 
 export function activeNavId(pathname: string, items: readonly NavItem[]): string | null {

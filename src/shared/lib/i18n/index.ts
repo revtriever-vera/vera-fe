@@ -32,8 +32,6 @@ import ptBRPortfolioContribution from './resources/pt-BR/portfolioContribution.j
 import enPortfolioContribution from './resources/en/portfolioContribution.json';
 import ptBRPortfolioGoals from './resources/pt-BR/portfolioGoals.json';
 import enPortfolioGoals from './resources/en/portfolioGoals.json';
-import ptBRPortfolioAgenda from './resources/pt-BR/portfolioAgenda.json';
-import enPortfolioAgenda from './resources/en/portfolioAgenda.json';
 import ptBRPortfolioTaxReport from './resources/pt-BR/portfolioTaxReport.json';
 import enPortfolioTaxReport from './resources/en/portfolioTaxReport.json';
 import ptBRPortfolioChanges from './resources/pt-BR/portfolioChanges.json';
@@ -100,7 +98,6 @@ type LocaleResources = {
     readonly portfolioTargets: typeof ptBRPortfolioTargets;
     readonly portfolioContribution: typeof ptBRPortfolioContribution;
     readonly portfolioGoals: typeof ptBRPortfolioGoals;
-    readonly portfolioAgenda: typeof ptBRPortfolioAgenda;
     readonly portfolioTaxReport: typeof ptBRPortfolioTaxReport;
     readonly portfolioChanges: typeof ptBRPortfolioChanges;
     readonly portfolioReview: typeof ptBRPortfolioReview;
@@ -143,7 +140,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioTargets: ptBRPortfolioTargets,
         portfolioContribution: ptBRPortfolioContribution,
         portfolioGoals: ptBRPortfolioGoals,
-        portfolioAgenda: ptBRPortfolioAgenda,
         portfolioTaxReport: ptBRPortfolioTaxReport,
         portfolioChanges: ptBRPortfolioChanges,
         portfolioReview: ptBRPortfolioReview,
@@ -184,7 +180,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioTargets: enPortfolioTargets,
         portfolioContribution: enPortfolioContribution,
         portfolioGoals: enPortfolioGoals,
-        portfolioAgenda: enPortfolioAgenda,
         portfolioTaxReport: enPortfolioTaxReport,
         portfolioChanges: enPortfolioChanges,
         portfolioReview: enPortfolioReview,
@@ -236,7 +231,6 @@ void i18next.use(initReactI18next).init({
         'portfolioTargets',
         'portfolioContribution',
         'portfolioGoals',
-        'portfolioAgenda',
         'portfolioTaxReport',
         'portfolioChanges',
         'portfolioReview',
