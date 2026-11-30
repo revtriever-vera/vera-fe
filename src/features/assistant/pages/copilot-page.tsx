@@ -17,7 +17,7 @@ interface HeaderProps {
 function CopilotHeader({ canStartOver, onStartOver }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     return (
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-page-x pt-2">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-page-x pt-2">
             <h1 className="m-0 text-lg font-semibold text-content">{t('copilot.title')}</h1>
             {canStartOver ? (
                 <Button variant="secondary" size="sm" onClick={onStartOver}>
@@ -32,7 +32,7 @@ function CopilotHeader({ canStartOver, onStartOver }: HeaderProps): ReactElement
 function CopilotUnavailable(): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     return (
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-page-x py-page-y">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-page-x py-page-y">
             <h1 className="m-0 text-lg font-semibold text-content">{t('copilot.title')}</h1>
             <EmptyState title={t('copilot.unavailableTitle')} description={t('copilot.unavailableBody')} />
         </div>
