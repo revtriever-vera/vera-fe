@@ -35,16 +35,20 @@ async function openFixedIncome(): Promise<AddAssetSetup> {
 }
 
 describe('AddAssetModal: renda fixa', () => {
-    it('abre com o formulário, o aviso do Tesouro e a prévia vazia', async () => {
+    it('abre com o formulário, a prévia vazia e o que falta para adicionar', async () => {
         mockAssetsApi();
         await openFixedIncome();
 
         expect(await screen.findByRole('dialog', { name: 'Renda fixa' })).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Percentual do CDI' })).toHaveValue('105');
         expect(screen.getByRole('combobox', { name: 'Classe' })).toHaveTextContent('Renda fixa pós');
-        expect(screen.getByText(/Tem Tesouro Direto\?/)).toBeInTheDocument();
+        expect(screen.queryByText(/Tem Tesouro Direto\?/)).toBeNull();
         expect(screen.getByText('Preencha os dados do título para ver quanto ele vale hoje.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toBeDisabled();
+        const add: HTMLElement = screen.getByRole('button', { name: 'Adicionar à carteira' });
+        expect(add).toBeEnabled();
+        expect(add).toHaveAccessibleDescription(
+            'Para adicionar, preencha o emissor, o nome do título, o valor aplicado, a data da aplicação e o vencimento.'
+        );
     });
 
     it('CDB 110% do CDI: a prévia vem da API uma vez só e o título é salvo com taxa em pontos-base', async () => {
@@ -141,14 +145,14 @@ describe('AddAssetModal: renda fixa', () => {
         expect(api.titleBodies).toEqual([]);
     });
 
-    it('valida vencimento antes da aplicação e mantém o botão desabilitado', async () => {
+    it('valida vencimento antes da aplicação e diz ao lado do botão o que falta', async () => {
         mockAssetsApi();
         const { user }: AddAssetSetup = await openFixedIncome();
         await user.type(await screen.findByRole('textbox', { name: 'Vencimento' }), '10032026');
         await user.type(screen.getByRole('textbox', { name: 'Data da aplicação' }), '10032026');
 
         expect(await screen.findByText('O vencimento precisa ser depois da aplicação.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toHaveAccessibleDescription(/o vencimento\.$/);
     });
 
     it('mostra o aviso e o valor aplicado quando faltam as séries do Banco Central', async () => {

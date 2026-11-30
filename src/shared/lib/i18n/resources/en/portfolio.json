@@ -1,7 +1,4 @@
 {
-  "layout": {
-    "title": "Portfolio"
-  },
   "underConstruction": {
     "title": "Under construction",
     "description": "This screen is still being prepared."
@@ -88,7 +85,6 @@
     "missingRates_other": "{{count}} values without an exchange rate."
   },
   "dataSources": {
-    "title": "Where the data comes from",
     "b3": "B3 stocks and real estate funds: quotes via brapi.",
     "us": "US stocks and REITs: quotes via Finnhub.",
     "crypto": "Cryptocurrencies: quotes via CoinGecko.",

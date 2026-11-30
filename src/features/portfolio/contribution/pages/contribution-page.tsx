@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
+import { PageHeader } from '@/shared/ui/page-header';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useClasses } from '../../api/use-classes.query';
 import { useOverview } from '../../api/use-overview.query';
@@ -95,13 +96,8 @@ export function ContributionPage(): ReactElement {
     const { t: tc }: UseTranslationResponse<'common', undefined> = useTranslation();
     return (
         <section className="flex flex-col gap-section">
-            <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-start min-[560px]:justify-between">
-                <div>
-                    <h2 className="text-xl font-extrabold">{tc('navPortfolioContribution')}</h2>
-                    <p className="max-w-2xl text-sm text-content-muted">{t('subtitle')}</p>
-                </div>
-                <BaseCurrencySwitch />
-            </div>
+            <PageHeader title={tc('navPortfolioContribution')} actions={<BaseCurrencySwitch />} />
+            <p className="max-w-2xl text-sm text-content-muted">{t('subtitle')}</p>
             <ContributionScreen />
         </section>
     );

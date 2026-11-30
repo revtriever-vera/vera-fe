@@ -8,7 +8,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "add": "Add to portfolio",
-    "adding": "Adding…"
+    "adding": "Adding…",
+    "pickFirst": "Pick an asset from the list to add it."
   },
   "typeCards": {
     "label": "Investment types",
@@ -201,7 +202,17 @@
     "maturityDate": "Maturity",
     "class": "Class",
     "classPlaceholder": "Choose the class",
-    "tesouroNotice": "Have Tesouro Direto? Go back and pick the Tesouro Direto card: there you enter only the number of bonds.",
+    "submitHint": "To add it, fill in {{fields}}.",
+    "hintFields": {
+      "issuer": "the issuer",
+      "name": "the title name",
+      "rate": "the rate",
+      "applied": "the amount invested",
+      "currency": "the currency",
+      "appliedAt": "the investment date",
+      "maturityDate": "the maturity date",
+      "classId": "the class"
+    },
     "errors": {
       "nameRequired": "Enter the security name.",
       "nameTooLong": "Use up to 80 characters.",
@@ -245,14 +256,12 @@
       "not_associated": "This issuer is not an FGC member."
     }
   },
-  "description": "Manual entry. Stocks, funds and crypto update from market quotes; fixed income is calculated from its index. The class comes suggested and you can change it.",
   "page": {
     "tableLabel": "Your assets",
     "listLabel": "List of your assets",
     "loading": "Loading your assets",
     "loadError": "We could not load your assets.",
-    "retry": "Try again",
-    "reclassifyNote": "When you change the class of an asset, its target inside the class goes back to zero."
+    "retry": "Try again"
   },
   "columns": {
     "asset": "Asset",

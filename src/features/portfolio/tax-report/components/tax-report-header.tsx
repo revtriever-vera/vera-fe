@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from 'react';
 import { useNavigate, type UseNavigateResult } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { PageHeader } from '@/shared/ui/page-header';
 import { SelectMenu, type SelectChoice } from '@/shared/ui/select-menu';
 import { HolderFilter } from '../../components/holder-filter';
 import { reportYearChoices } from '../lib/report-year';
@@ -47,12 +48,14 @@ function YearSelect({ year, range }: YearProps): ReactElement {
 export function TaxReportHeader({ year, range }: YearProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTaxReport', undefined> = useTranslation('portfolioTaxReport');
     return (
-        <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-extrabold">{t('title')}</h2>
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
-                <YearSelect year={year} range={range} />
-                <HolderFilter />
-            </div>
-        </div>
+        <PageHeader
+            title={t('title')}
+            actions={
+                <>
+                    <YearSelect year={year} range={range} />
+                    <HolderFilter />
+                </>
+            }
+        />
     );
 }

@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react';
+import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { useLocale } from '@/shared/lib/i18n';
+import type { SupportedLocale } from '@/shared/lib/locale';
 import type { AssetClassView } from '../../types';
 import { typeColorKey } from '../lib/asset-types';
+import { submitHint } from '../lib/fixed-income-hint';
 import { useFixedIncomeForm, type FixedIncomeFormState } from '../lib/use-fixed-income-form';
 import { DetailsFrame } from './details-frame';
 import { FixedIncomeForm } from './fixed-income-form';
@@ -16,12 +20,14 @@ export interface FixedIncomeStepProps {
 }
 
 export function FixedIncomeStep({ classes, initialClassId, onBack, onClose }: FixedIncomeStepProps): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const locale: SupportedLocale = useLocale();
     const state: FixedIncomeFormState = useFixedIncomeForm({ classes, initialClassId, onSaved: onClose });
     return (
         <DetailsFrame
             type="fixed_income"
             colorKey={typeColorKey(classes, 'fixed_income')}
-            submit={{ formId: FORM_ID, disabled: !state.canSubmit, busy: state.busy }}
+            submit={{ formId: FORM_ID, busy: state.busy, hint: submitHint(state.missing, t, locale), blocked: false }}
             onBack={onBack}
             onClose={onClose}
             left={

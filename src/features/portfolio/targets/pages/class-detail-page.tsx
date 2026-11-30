@@ -15,9 +15,9 @@ import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { AddAssetModal } from '../../assets/components/add-asset-modal';
 import { useClassDetail } from '../api/use-class-detail.query';
 import { ClassHeader } from '../components/class-header';
+import { ClassPageHeader } from '../components/class-page-header';
 import { ClassTargetsEditor } from '../components/class-targets-editor';
 import { ZeroQuantityNote } from '../components/zero-quantity-note';
-import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
 import { useHolderParam } from '../../lib/use-holder-param';
 import type { ClassDetail } from '../types';
@@ -135,9 +135,7 @@ export function ClassDetailPage(): ReactElement {
     const holder: HolderParam = useHolderParam();
     return (
         <div className="flex flex-col gap-section">
-            <div className="max-w-full empty:hidden">
-                <HolderFilter />
-            </div>
+            <ClassPageHeader classId={classId} holder={holder} />
             <ClassDetailBody classId={classId} holder={holder} />
         </div>
     );

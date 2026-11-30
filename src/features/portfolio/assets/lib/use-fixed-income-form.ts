@@ -19,6 +19,7 @@ import type { CreateTitleBody, FixedIncomeIndexer, TitleView } from '../types';
 import { toTitleBody } from './fixed-income-body';
 import { defaultRateText, indexerClassKey, localTodayIso } from './fixed-income-defaults';
 import { defaultClassId } from './position-defaults';
+import { missingFields, type HintField } from './fixed-income-hint';
 import { termsAreValid } from './terms-valid';
 import { useIssuerHandlers, type IssuerHandlers } from './use-issuer-handlers';
 import { useFailureReporter } from './use-failure-reporter';
@@ -35,6 +36,7 @@ export interface FixedIncomeFormState extends IssuerHandlers {
     readonly today: string;
     readonly termsValid: boolean;
     readonly canSubmit: boolean;
+    readonly missing: readonly HintField[];
     readonly busy: boolean;
     readonly alertMessage: string | null;
     readonly submit: () => Promise<void>;
@@ -138,6 +140,7 @@ export function useFixedIncomeForm({ classes, initialClassId, onSaved }: FixedIn
         today,
         termsValid: termsAreValid(schema, values),
         canSubmit: schema.safeParse(values).success,
+        missing: missingFields(schema, values),
         busy,
         alertMessage,
         submit,

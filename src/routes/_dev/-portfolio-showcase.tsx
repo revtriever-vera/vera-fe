@@ -1,12 +1,11 @@
 import type { ReactElement } from 'react';
 import { BaseCurrencySwitch } from '@/features/portfolio/components/base-currency-switch';
 import { ClassTile } from '@/features/portfolio/components/class-tile';
-import { DataSourcesNote } from '@/features/portfolio/components/data-sources-note';
+import { CoinGeckoAttribution } from '@/features/portfolio/components/data-sources-note';
 import { StatusChip } from '@/features/portfolio/components/status-chip';
 import { CLASS_COLOR_KEYS, SYSTEM_CLASS_KEYS } from '@/features/portfolio/types';
 
 const SYSTEM_KEYS: readonly (string | null)[] = [...Object.values(SYSTEM_CLASS_KEYS), null, null, null, null];
-const SHOWCASE_SOURCES: ReadonlySet<string> = new Set<string>(['brapi', 'coingecko', 'tesouro_direto', 'manual']);
 
 export function PortfolioShowcase(): ReactElement {
     return (
@@ -23,7 +22,7 @@ export function PortfolioShowcase(): ReactElement {
                 <StatusChip status="below" deviationBps={-472} />
                 <BaseCurrencySwitch />
             </div>
-            <DataSourcesNote sources={SHOWCASE_SOURCES} />
+            <CoinGeckoAttribution className="self-start text-xs" />
         </section>
     );
 }

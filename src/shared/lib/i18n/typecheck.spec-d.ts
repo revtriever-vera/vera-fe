@@ -12,7 +12,7 @@ describe('tipagem das chaves de tradução', () => {
     });
 
     it('conhece os cinco namespaces do patrimônio', () => {
-        expectTypeOf<'layout.title'>().toExtend<ParseKeys<'portfolio'>>();
+        expectTypeOf<'dataSources.b3'>().toExtend<ParseKeys<'portfolio'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioOverview'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioAssets'>>();
         expectTypeOf<'targets.title'>().toExtend<ParseKeys<'portfolioTargets'>>();

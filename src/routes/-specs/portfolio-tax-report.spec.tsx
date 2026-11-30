@@ -304,7 +304,7 @@ describe('imposto de renda: estados', () => {
         renderRouterAt(PAGE, { signedIn: true });
 
         expect(await screen.findByText('Ainda não disponível')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Imposto de Renda', level: 1 })).toBeInTheDocument();
     });
 
     it('erro da API mostra a falha e tenta de novo', async () => {

@@ -4,6 +4,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
+import { PageHeader } from '@/shared/ui/page-header';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { HolderFilter } from '../../components/holder-filter';
 import type { HolderParam } from '../../lib/holder-filter';
@@ -20,16 +21,18 @@ function GoalsHeader(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
     const { canEdit } = useRole();
     return (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h2 className="text-xl font-extrabold">{t('title')}</h2>
-                <p className="text-sm text-content-muted">{t('subtitle')}</p>
-            </div>
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-                <HolderFilter />
-                {canEdit ? <CreateGoalLink kind={GOAL_KIND.other} label={t('create.header')} withIcon /> : null}
-            </div>
-        </div>
+        <>
+            <PageHeader
+                title={t('title')}
+                actions={
+                    <>
+                        <HolderFilter />
+                        {canEdit ? <CreateGoalLink kind={GOAL_KIND.other} label={t('create.header')} withIcon /> : null}
+                    </>
+                }
+            />
+            <p className="text-sm text-content-muted">{t('subtitle')}</p>
+        </>
     );
 }
 

@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import type { ReactElement, ReactNode } from 'react';
+import { useId, type ReactElement, type ReactNode } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
 import { IconTile } from '@/shared/ui/icon-tile';
@@ -10,8 +10,9 @@ import { ASSET_TYPE_SPECS, type AddAssetType } from '../lib/asset-types';
 
 export interface SubmitState {
     readonly formId: string;
-    readonly disabled: boolean;
     readonly busy: boolean;
+    readonly hint: string | null;
+    readonly blocked: boolean;
 }
 
 export interface DetailsFrameProps {
@@ -38,19 +39,37 @@ function BackButton({ onBack }: { readonly onBack: () => void }): ReactElement {
     );
 }
 
+function SubmitButton({ submit, hintId }: { readonly submit: SubmitState; readonly hintId: string }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    if (submit.blocked) {
+        return (
+            <Button aria-disabled="true" aria-describedby={hintId} className="cursor-not-allowed opacity-50 hover:opacity-50">
+                {t('modal.add')}
+            </Button>
+        );
+    }
+    return (
+        <Button type="submit" form={submit.formId} aria-describedby={hintId} loading={submit.busy}>
+            {submit.busy ? t('modal.adding') : t('modal.add')}
+        </Button>
+    );
+}
+
 function Footer({ submit, onClose }: { readonly submit: SubmitState | null; readonly onClose: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    const hintId: string = useId();
     return (
-        <>
-            <Button variant="ghost" onClick={onClose}>
-                {t('modal.cancel')}
-            </Button>
-            {submit === null ? null : (
-                <Button type="submit" form={submit.formId} disabled={submit.disabled} loading={submit.busy}>
-                    {submit.busy ? t('modal.adding') : t('modal.add')}
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
+            <output id={hintId} className="block min-w-0 text-xs text-content-muted sm:flex-1">
+                {submit?.hint ?? ''}
+            </output>
+            <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={onClose}>
+                    {t('modal.cancel')}
                 </Button>
-            )}
-        </>
+                {submit === null ? null : <SubmitButton submit={submit} hintId={hintId} />}
+            </div>
+        </div>
     );
 }
 

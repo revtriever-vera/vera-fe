@@ -184,8 +184,11 @@ describe('AddAssetModal: emissor do título', () => {
         await fillTerms(user);
         await user.type(screen.getByRole('textbox', { name: 'Nome do título' }), 'CDB sem emissor');
 
-        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Adicionar à carteira' })).toHaveAccessibleDescription(
+            'Para adicionar, preencha o emissor.'
+        );
         await submitAdd(user);
+        expect(await screen.findByText('Escolha o emissor do título.')).toBeInTheDocument();
         expect(api.titleBodies).toEqual([]);
     });
 });

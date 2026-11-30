@@ -16,6 +16,7 @@ import { createFixedIncomeSchema, type FixedIncomeFormInput } from '../schemas/f
 import type { FixedIncomeIndexer, TitleDetail, UpdateTitleBody } from '../types';
 import { toPreviewBody } from './fixed-income-body';
 import { defaultRateText, localTodayIso } from './fixed-income-defaults';
+import { missingFields } from './fixed-income-hint';
 import { termsAreValid } from './terms-valid';
 import { useIssuerHandlers, type IssuerHandlers } from './use-issuer-handlers';
 import { useFailureReporter } from './use-failure-reporter';
@@ -111,6 +112,7 @@ export function useEditFixedIncomeForm({ title, onSaved }: EditFixedIncomeParams
         today,
         termsValid: termsAreValid(schema, values),
         canSubmit: schema.safeParse(values).success,
+        missing: missingFields(schema, values),
         busy,
         alertMessage,
         submit,

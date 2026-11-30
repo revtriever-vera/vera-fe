@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Controller, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -284,16 +283,6 @@ function ClassAndHolder({
     );
 }
 
-function TesouroNotice(): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
-    return (
-        <p className="flex items-start gap-2 text-xs text-content-muted">
-            <Info className="mt-px size-4 shrink-0" aria-hidden="true" />
-            {t('fixedIncome.tesouroNotice')}
-        </p>
-    );
-}
-
 export function FixedIncomeForm({
     form,
     classes,
@@ -330,7 +319,6 @@ export function FixedIncomeForm({
                 <MaturityField form={form} />
             </div>
             <ClassAndHolder form={form} classes={classes} showClass={showClass} />
-            <TesouroNotice />
         </form>
     );
 }

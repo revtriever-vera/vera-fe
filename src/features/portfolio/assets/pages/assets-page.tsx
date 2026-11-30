@@ -9,9 +9,10 @@ import { useRole } from '@/app/providers/use-role';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FailureAlert } from '@/shared/ui/failure-alert';
+import { PageHeader } from '@/shared/ui/page-header';
 import { SkeletonTable } from '@/shared/ui/skeleton-table';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
-import { DataSourcesNote } from '../../components/data-sources-note';
+import { CoinGeckoAttribution, COINGECKO_SOURCE } from '../../components/data-sources-note';
 import { valuedSources } from '../../lib/value-source';
 import { HolderEmpty } from '../../components/holder-empty';
 import { HolderFilter } from '../../components/holder-filter';
@@ -112,27 +113,31 @@ function AssetsBody({ holdings, classes, onAdd }: BodyProps): ReactElement {
 function AssetsHeader({ empty, onAdd }: { readonly empty: boolean; readonly onAdd: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     return (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-                <h2 className="text-xl font-extrabold">{t('title')}</h2>
-                <p className="max-w-xl text-sm text-content-muted">{t('description')}</p>
-            </div>
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-                <HolderFilter />
-                <BaseCurrencySwitch />
-                <ExportMenu />
-                <ImportOperationsButton />
-                {empty ? null : (
-                    <RoleGate min="editor">
-                        <Button onClick={onAdd}>
-                            <Plus className="size-4" aria-hidden="true" />
-                            {t('addButton')}
-                        </Button>
-                    </RoleGate>
-                )}
-            </div>
-        </div>
+        <PageHeader
+            title={t('title')}
+            actions={
+                <>
+                    <HolderFilter />
+                    <BaseCurrencySwitch />
+                    <ExportMenu />
+                    <ImportOperationsButton />
+                    {empty ? null : (
+                        <RoleGate min="editor">
+                            <Button onClick={onAdd}>
+                                <Plus className="size-4" aria-hidden="true" />
+                                {t('addButton')}
+                            </Button>
+                        </RoleGate>
+                    )}
+                </>
+            }
+        />
     );
+}
+
+function CryptoAttribution({ holdings }: { readonly holdings: HoldingsResponse | undefined }): ReactElement | null {
+    const sources: ReadonlySet<string> = valuedSources(holdings?.data ?? []);
+    return sources.has(COINGECKO_SOURCE) ? <CoinGeckoAttribution className="self-start text-xs" /> : null;
 }
 
 interface AssetsSearch {
@@ -190,7 +195,7 @@ export function AssetsPage(): ReactElement {
                     concentration: <ConcentrationTab />
                 }}
             />
-            <DataSourcesNote sources={valuedSources(holdings.data?.data ?? [])} />
+            <CryptoAttribution holdings={holdings.data} />
             <RoleGate min="editor">
                 <AddAssetModal open={search.add === true} onOpenChange={setOpen} initialClassId={search.classId} />
             </RoleGate>

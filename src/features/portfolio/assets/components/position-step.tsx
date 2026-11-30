@@ -132,12 +132,14 @@ export function PositionStep({ type, flow, classes, initialClassId, onBack, onCl
     const group: CatalogGroup | null = ASSET_TYPE_SPECS[type].group;
     const spec: RegisterSpec | null = group === null ? null : registerSpecOf(group);
     const pick: (asset: CatalogAsset) => void = pickHandler(state, flow, held);
+    const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const showSubmit: boolean = flow.existingPositionId === null && flow.registering === null;
+    const blocked: boolean = !state.canSubmit;
     return (
         <DetailsFrame
             type={type}
             colorKey={typeColorKey(classes, type)}
-            submit={showSubmit ? { formId: FORM_ID, disabled: !state.canSubmit, busy: state.busy } : null}
+            submit={showSubmit ? { formId: FORM_ID, busy: state.busy, hint: blocked ? t('modal.pickFirst') : null, blocked } : null}
             onBack={onBack}
             onClose={onClose}
             left={

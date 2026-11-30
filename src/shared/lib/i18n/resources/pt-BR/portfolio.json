@@ -1,7 +1,4 @@
 {
-  "layout": {
-    "title": "Carteira"
-  },
   "underConstruction": {
     "title": "Em construção",
     "description": "Esta tela ainda está sendo preparada."
@@ -88,7 +85,6 @@
     "missingRates_other": "{{count}} valores sem câmbio disponível."
   },
   "dataSources": {
-    "title": "De onde vêm os dados",
     "b3": "Ações e FIIs da B3: cotações via brapi.",
     "us": "Ações e REITs dos EUA: cotações via Finnhub.",
     "crypto": "Criptomoedas: cotações via CoinGecko.",

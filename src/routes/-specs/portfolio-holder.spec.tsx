@@ -87,7 +87,7 @@ describe('titular: com duas pessoas', () => {
 
     it('Aportar não tem o filtro', async () => {
         renderRouterAt('/portfolio/contribution', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Carteira', level: 1 });
+        await screen.findByRole('heading', { name: 'Aportar', level: 1 });
 
         expect(screen.queryByRole('radiogroup', { name: FILTER })).toBeNull();
     });

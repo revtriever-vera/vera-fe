@@ -57,8 +57,11 @@ describe('classe: leitura', () => {
         ]);
         expect(screen.getByText('Soma das metas: 100%')).toBeInTheDocument();
         expect(saveButton()).toBeDisabled();
-        const header: HTMLElement = screen.getByRole('heading', { name: 'Ações Brasil' }).closest('header') as HTMLElement;
-        expect(within(header).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', '/portfolio');
+        expect(screen.getByRole('heading', { name: 'Ações Brasil', level: 1 })).toBeInTheDocument();
+        const backLinks: readonly (string | null)[] = screen
+            .getAllByRole('link', { name: 'Visão geral' })
+            .map((link: HTMLElement): string | null => link.getAttribute('href'));
+        expect(backLinks).toContain('/portfolio');
     });
 
     it('o tooltip do medidor mostra Na classe, Meta e a situação', async () => {
