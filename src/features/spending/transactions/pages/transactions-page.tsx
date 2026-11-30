@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch, type UseNavigateResult } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { RulesPanel } from '../../rules/components/rules-panel';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -32,7 +33,13 @@ import {
 
 const NARROW_QUERY: string = '(max-width: 639px)';
 
-function PageHeader({ search, filters }: { readonly search: TransactionsSearch; readonly filters: TransactionsQuery }): ReactElement {
+interface HeaderProps {
+    readonly search: TransactionsSearch;
+    readonly filters: TransactionsQuery;
+    readonly onOpenRules: () => void;
+}
+
+function PageHeader({ search, filters, onOpenRules }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingTransactions', undefined> = useTranslation('spendingTransactions');
     return (
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -41,9 +48,9 @@ function PageHeader({ search, filters }: { readonly search: TransactionsSearch; 
                 <p className="max-w-xl text-sm text-content-muted">{t('description')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-                <Link to="/spending/rules" className={buttonVariants({ variant: 'ghost' })}>
+                <Button variant="ghost" onClick={onOpenRules}>
                     {t('actions.rules')}
-                </Link>
+                </Button>
                 <RoleGate min="editor">
                     <Link
                         to="/spending/transactions"
@@ -143,6 +150,8 @@ interface PageActions {
     readonly showUncategorized: () => void;
     readonly change: (patch: FilterPatch) => void;
     readonly changePage: (page: number) => void;
+    readonly openRules: () => void;
+    readonly closeRules: () => void;
 }
 
 function usePageActions(search: TransactionsSearch): PageActions {
@@ -162,6 +171,12 @@ function usePageActions(search: TransactionsSearch): PageActions {
         },
         changePage: (page: number): void => {
             go(withPage(search, page));
+        },
+        openRules: (): void => {
+            void navigate({ to: '/spending/transactions', search: { ...search, panel: 'rules' } });
+        },
+        closeRules: (): void => {
+            void navigate({ to: '/spending/transactions', search: { ...search, panel: undefined }, replace: true });
         }
     };
 }
@@ -170,20 +185,19 @@ function isCompanyEmpty(accounts: UseQueryResult<AccountsResponse>): boolean {
     return accounts.data?.accounts.every((account): boolean => account.transactionCount === 0) === true;
 }
 
-export function TransactionsPage(): ReactElement {
-    const search: TransactionsSearch = useSearch({ from: '/_auth/_app/spending/transactions' });
-    const actions: PageActions = usePageActions(search);
-    const accounts: UseQueryResult<AccountsResponse> = useAccounts();
+interface ContentProps {
+    readonly search: TransactionsSearch;
+    readonly actions: PageActions;
+}
+
+function TransactionsContent({ search, actions }: ContentProps): ReactElement {
     const month: string = search.month ?? currentMonth();
     const resolved: TransactionsSearch = { ...search, month };
     const transactions: UseQueryResult<TransactionsResponse> = useTransactions(pageQuery(resolved));
     const hasFilters: boolean = hasActiveFilters(search);
-    if (isCompanyEmpty(accounts)) {
-        return <SpendingEmptyState />;
-    }
     return (
         <section className="flex flex-col gap-section">
-            <PageHeader search={search} filters={filtersToQuery(resolved)} />
+            <PageHeader search={search} filters={filtersToQuery(resolved)} onOpenRules={actions.openRules} />
             <UncategorizedBanner onShowUncategorized={actions.showUncategorized} />
             <TransactionsFilters search={search} month={month} hasFilters={hasFilters} onClear={actions.clear} onChange={actions.change} />
             <TransactionsList
@@ -193,5 +207,17 @@ export function TransactionsPage(): ReactElement {
                 onPageChange={actions.changePage}
             />
         </section>
+    );
+}
+
+export function TransactionsPage(): ReactElement {
+    const search: TransactionsSearch = useSearch({ from: '/_auth/_app/spending/transactions' });
+    const actions: PageActions = usePageActions(search);
+    const accounts: UseQueryResult<AccountsResponse> = useAccounts();
+    return (
+        <>
+            {isCompanyEmpty(accounts) ? <SpendingEmptyState /> : <TransactionsContent search={search} actions={actions} />}
+            {search.panel === 'rules' ? <RulesPanel onClose={actions.closeRules} /> : null}
+        </>
     );
 }

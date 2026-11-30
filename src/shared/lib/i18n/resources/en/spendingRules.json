@@ -208,5 +208,9 @@
   "footer": {
     "dictionary": "Vera's merchant dictionary is not edited here: it changes through a pull request in the repository.",
     "link": "See the dictionary README"
+  },
+  "panel": {
+    "title": "Categories and rules",
+    "close": "Close"
   }
 }

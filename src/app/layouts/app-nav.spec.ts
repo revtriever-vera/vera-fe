@@ -67,14 +67,13 @@ describe('APP_NAV_AREAS', () => {
         ]);
     });
 
-    it('Gastos tem as seis subpáginas, com Regras no fim e sem Conexões', () => {
+    it('Gastos tem as cinco subpáginas, sem Regras (dentro de Transações) e sem Conexões', () => {
         expect(paths('spending')).toEqual([
             '/spending',
             '/spending/transactions',
             '/spending/inbox',
             '/spending/recurring',
-            '/spending/cuts',
-            '/spending/rules'
+            '/spending/cuts'
         ]);
     });
 
@@ -123,7 +122,7 @@ describe('activeAreaId', () => {
     it('marca a subpágina mais específica', () => {
         const items: readonly NavItem[] = navAreaItems(APP_NAV_AREAS);
         expect(activeNavId('/spending', items)).toBe('spending-summary');
-        expect(activeNavId('/spending/rules', items)).toBe('spending-rules');
+        expect(activeNavId('/spending/transactions', items)).toBe('spending-transactions');
         expect(activeNavId('/portfolio/review', items)).toBe('portfolio-review');
         expect(activeNavId('/portfolio/contribution', items)).toBe('portfolio-contribution');
         expect(activeNavId('/portfolio/targets', items)).toBe('portfolio-contribution');

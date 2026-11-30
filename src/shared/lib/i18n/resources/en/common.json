@@ -56,7 +56,6 @@
   "navSpendingInbox": "Statements by e-mail",
   "navSpendingRecurring": "Subscriptions and bills",
   "navSpendingCuts": "Where to cut",
-  "navSpendingRules": "Rules",
   "navLearn": "Learn",
   "navSpendingUncategorizedCount_one": "{{count}} uncategorized transaction",
   "navSpendingUncategorizedCount_other": "{{count}} uncategorized transactions",

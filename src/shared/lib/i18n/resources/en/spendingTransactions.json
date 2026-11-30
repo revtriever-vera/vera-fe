@@ -2,7 +2,7 @@
   "title": "Transactions",
   "description": "Most are sorted by the Pluggy category, the merchant dictionary and your rules. What is left, you teach once.",
   "actions": {
-    "rules": "Manage rules",
+    "rules": "Categories and rules",
     "import": "Import statement"
   },
   "export": {

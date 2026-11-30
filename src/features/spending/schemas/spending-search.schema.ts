@@ -24,7 +24,8 @@ export const transactionsSearchSchema = z.object({
     uncategorized: z.boolean().optional().catch(undefined),
     direction: z.enum(['in', 'out']).optional().catch(undefined),
     q: textParam,
-    page: z.number().int().min(1).optional().catch(undefined)
+    page: z.number().int().min(1).optional().catch(undefined),
+    panel: z.literal('rules').optional().catch(undefined)
 });
 
 export type TransactionsSearch = z.infer<typeof transactionsSearchSchema>;

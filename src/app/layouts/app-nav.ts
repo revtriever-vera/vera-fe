@@ -6,7 +6,6 @@ import {
     History,
     Landmark,
     List,
-    ListFilter,
     Mail,
     Receipt,
     Repeat,
@@ -109,8 +108,7 @@ const SPENDING_ITEMS: readonly NavItem[] = [
         group: 'spending',
         badge: 'recurringReview'
     },
-    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' },
-    { id: 'spending-rules', to: '/spending/rules', labelKey: 'navSpendingRules', icon: ListFilter, group: 'spending' }
+    { id: 'spending-cuts', to: '/spending/cuts', labelKey: 'navSpendingCuts', icon: Scissors, group: 'spending' }
 ];
 
 export const APP_NAV_AREAS: readonly NavArea[] = [

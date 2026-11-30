@@ -12,8 +12,7 @@ describe('rotas de /spending', () => {
     it.each([
         ['/spending', 'Resumo do mês'],
         ['/spending/transactions', 'Transações'],
-        ['/spending/cuts', 'Onde cortar'],
-        ['/spending/rules', 'Regras']
+        ['/spending/cuts', 'Onde cortar']
     ])('%s abre sob o título Gastos e só a subpágina %s fica marcada no menu', async (path: string, active: string) => {
         const user: UserEvent = userEvent.setup();
         renderRouterAt(path, { signedIn: true });
@@ -28,12 +27,20 @@ describe('rotas de /spending', () => {
         const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
         await screen.findByRole('heading', { name: 'Gastos', level: 1 });
 
-        await goToNavPage(user, 'Gastos', 'Regras');
+        await goToNavPage(user, 'Gastos', 'Onde cortar');
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/spending/rules');
+            expect(router.state.location.pathname).toBe('/spending/cuts');
         });
-        expect(await currentNavPages(user, 'Gastos')).toEqual(['Regras']);
+        expect(await currentNavPages(user, 'Gastos')).toEqual(['Onde cortar']);
+    });
+
+    it('/spending/rules redireciona para Transações com o painel de regras aberto', async () => {
+        const router: AnyRouter = renderRouterAt('/spending/rules', { signedIn: true });
+
+        expect(await screen.findByRole('dialog', { name: 'Categorias e regras' })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/spending/transactions');
+        expect(router.state.location.search).toEqual({ panel: 'rules' });
     });
 
     it('/spending/connections redireciona para Configurações, Bancos, mantendo o import', async () => {
@@ -81,14 +88,15 @@ async function menuLinks(user: UserEvent): Promise<HTMLElement> {
 }
 
 describe('menu lateral da área Gastos', () => {
-    it('abre as subpáginas de Gastos, com Regras e sem Conexões', async () => {
+    it('abre as subpáginas de Gastos, sem Regras e sem Conexões', async () => {
         const user: UserEvent = userEvent.setup();
         renderRouterAt('/spending', { signedIn: true });
 
         const nav: HTMLElement = await menuLinks(user);
 
         expect(within(nav).queryByRole('link', { name: 'Conexões' })).not.toBeInTheDocument();
-        for (const name of ['Resumo do mês', 'Transações', 'Onde cortar', 'Regras']) {
+        expect(within(nav).queryByRole('link', { name: 'Regras' })).not.toBeInTheDocument();
+        for (const name of ['Resumo do mês', 'Transações', 'Onde cortar']) {
             expect(within(nav).getByRole('link', { name })).toBeInTheDocument();
         }
         expect(within(nav).getByRole('link', { name: 'Resumo do mês' })).toHaveAttribute('aria-current', 'page');

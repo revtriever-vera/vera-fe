@@ -5,6 +5,8 @@ import { type UiText, useUiText } from './ui-text';
 
 type ModalSize = 'default' | 'mid' | 'wide';
 
+type ModalPlacement = 'center' | 'side';
+
 interface ModalProps {
     readonly title: string;
     readonly description?: string;
@@ -14,6 +16,7 @@ interface ModalProps {
     readonly size?: ModalSize;
     readonly leading?: ReactNode;
     readonly fullOnMobile?: boolean;
+    readonly placement?: ModalPlacement;
 }
 
 const FOCUSABLE: string =
@@ -93,9 +96,26 @@ function ModalHeader({
     );
 }
 
+const OPEN_DIALOGS: HTMLElement[] = [];
+
+function topmostDialog(): HTMLElement | undefined {
+    const innermost: HTMLElement[] = OPEN_DIALOGS.filter(
+        (candidate: HTMLElement): boolean =>
+            !OPEN_DIALOGS.some((other: HTMLElement): boolean => other !== candidate && candidate.contains(other))
+    );
+    return innermost.at(-1);
+}
+
 function useKeyboard(onClose: () => void, dialog: RefObject<HTMLDivElement | null>): void {
     useEffect((): (() => void) => {
+        const node: HTMLDivElement | null = dialog.current;
+        if (node !== null) {
+            OPEN_DIALOGS.push(node);
+        }
         const onKey = (event: KeyboardEvent): void => {
+            if (topmostDialog() !== node) {
+                return;
+            }
             if (event.key === 'Escape' && !event.defaultPrevented) {
                 onClose();
             }
@@ -104,16 +124,32 @@ function useKeyboard(onClose: () => void, dialog: RefObject<HTMLDivElement | nul
         window.addEventListener('keydown', onKey);
         return (): void => {
             window.removeEventListener('keydown', onKey);
+            const index: number = node === null ? -1 : OPEN_DIALOGS.indexOf(node);
+            if (index >= 0) {
+                OPEN_DIALOGS.splice(index, 1);
+            }
         };
     }, [onClose, dialog]);
 }
 
-function panelClass(size: ModalSize, fullOnMobile: boolean): string {
+function panelClass(size: ModalSize, fullOnMobile: boolean, placement: ModalPlacement): string {
+    if (placement === 'side') {
+        return cn(
+            'relative flex h-full w-full flex-col overflow-hidden border-l border-border bg-surface shadow-popover outline-none sm:max-w-2xl'
+        );
+    }
     return cn(
         'relative flex w-full flex-col overflow-hidden border border-border bg-surface shadow-popover outline-none',
         WIDTH[size],
         fullOnMobile ? 'h-full rounded-none sm:h-auto sm:max-h-[90vh] sm:rounded-card' : 'max-h-[90vh] rounded-card'
     );
+}
+
+function containerClass(fullOnMobile: boolean, placement: ModalPlacement): string {
+    if (placement === 'side') {
+        return 'fixed inset-0 z-50 flex items-stretch justify-end p-0';
+    }
+    return cn('fixed inset-0 z-50 flex items-center justify-center', fullOnMobile ? 'p-0 sm:p-5' : 'p-5');
 }
 
 interface ModalBodyProps {
@@ -130,6 +166,13 @@ function ModalBody({ children, footer }: ModalBodyProps): ReactElement {
     );
 }
 
+function useDialogBehavior(onClose: () => void): RefObject<HTMLDivElement | null> {
+    const dialog: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
+    useInitialFocus(dialog);
+    useKeyboard(onClose, dialog);
+    return dialog;
+}
+
 export function Modal({
     title,
     description,
@@ -138,16 +181,15 @@ export function Modal({
     footer,
     size = 'default',
     leading,
-    fullOnMobile = false
+    fullOnMobile = false,
+    placement = 'center'
 }: ModalProps): ReactElement {
     const t: UiText = useUiText();
     const titleId: string = useId();
-    const dialog: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
-    useInitialFocus(dialog);
-    useKeyboard(onClose, dialog);
+    const dialog: RefObject<HTMLDivElement | null> = useDialogBehavior(onClose);
 
     return (
-        <div className={cn('fixed inset-0 z-50 flex items-center justify-center', fullOnMobile ? 'p-0 sm:p-5' : 'p-5')}>
+        <div className={containerClass(fullOnMobile, placement)}>
             <button type="button" aria-label={t.close} onClick={onClose} className="absolute inset-0 bg-black/50" />
             {/* eslint-disable-next-line sonar/S6819 -- modal panel with its own focus trap; native dialog would change layout and top-layer behavior */}
             <div
@@ -156,7 +198,7 @@ export function Modal({
                 aria-modal="true"
                 tabIndex={-1}
                 aria-labelledby={titleId}
-                className={panelClass(size, fullOnMobile)}
+                className={panelClass(size, fullOnMobile, placement)}
             >
                 <ModalHeader
                     titleId={titleId}

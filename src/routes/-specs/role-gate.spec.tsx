@@ -86,7 +86,7 @@ describe('viewer sees no editing in spending', () => {
     });
 
     it('hides the new rule and new category buttons in Regras', async () => {
-        openAs('viewer', '/spending/rules');
+        openAs('viewer', '/spending/transactions?panel=rules');
         await screen.findByRole('heading', { name: 'Categorias' });
 
         expect(screen.queryByRole('button', { name: 'Nova regra' })).not.toBeInTheDocument();
@@ -111,7 +111,7 @@ describe('owner keeps every control', () => {
     });
 
     it('shows the new rule and new category buttons in Regras', async () => {
-        openAs('owner', '/spending/rules');
+        openAs('owner', '/spending/transactions?panel=rules');
         expect(await screen.findByRole('button', { name: 'Nova regra' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Nova categoria' })).toBeInTheDocument();
     });

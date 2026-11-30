@@ -8,6 +8,7 @@ import { i18n } from '@/shared/lib/i18n';
 import type { CutsResponse } from '@/features/spending/types';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
 import { emptyCuts, canonicalCuts } from '../../../../../test/fixtures/spending';
+import { goToNavPage } from '../../../../../test/helpers/app-nav';
 import { installCutsApi, noIncomeCuts, type CutsApi } from '../../../../../test/helpers/cuts-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
@@ -233,17 +234,17 @@ describe('CutsPage: slider', () => {
         await screen.findByText('Falta por mês');
         slideTo(35);
 
-        await user.click(screen.getByRole('link', { name: 'Regras' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         expect(await screen.findByText('Sair sem salvar a meta?')).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/spending/cuts');
         await user.click(screen.getByRole('button', { name: 'Continuar editando' }));
         expect(screen.queryByText('Sair sem salvar a meta?')).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole('link', { name: 'Regras' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
         await user.click(await screen.findByRole('button', { name: 'Sair sem salvar' }));
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/spending/rules');
+            expect(router.state.location.pathname).toBe('/spending/transactions');
         });
     });
 
@@ -252,10 +253,10 @@ describe('CutsPage: slider', () => {
         const { user, router } = await openPage();
         await screen.findByText('Falta por mês');
 
-        await user.click(screen.getByRole('link', { name: 'Regras' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/spending/rules');
+            expect(router.state.location.pathname).toBe('/spending/transactions');
         });
         expect(screen.queryByText('Sair sem salvar a meta?')).not.toBeInTheDocument();
     });

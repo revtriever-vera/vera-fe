@@ -208,5 +208,9 @@
   "footer": {
     "dictionary": "O dicionário de estabelecimentos da Vera não se edita por aqui: ele muda por pull request no repositório.",
     "link": "Ver o README do dicionário"
+  },
+  "panel": {
+    "title": "Categorias e regras",
+    "close": "Fechar"
   }
 }
