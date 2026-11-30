@@ -19,8 +19,16 @@
     --shadow-control: 0 1px 0 rgb(120 30 70 / 0.06);
     --shadow-popover: 0 8px 32px -8px rgb(120 30 70 / 0.28);
 
-    --spacing-page-x: 1rem;
-    --spacing-page-y: 1.25rem;
+    --spacing-page-x: 1.25rem;
+    --spacing-page-y: 1.5rem;
+    --spacing-section: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --spacing-page-x: 2rem;
+        --spacing-page-y: 2rem;
+    }
 }
 
 @theme {

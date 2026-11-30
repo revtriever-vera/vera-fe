@@ -10,7 +10,7 @@ import { ReadPermissionCard } from '../components/read-permission-card';
 export function InboxPage(): ReactElement {
     const { t }: UseTranslationResponse<'spendingInbox', undefined> = useTranslation('spendingInbox');
     return (
-        <div className="flex max-w-3xl min-w-0 flex-col gap-4">
+        <div className="flex max-w-3xl min-w-0 flex-col gap-section">
             <p className="text-sm text-content-muted">{t('page.intro')}</p>
             <AddressCard />
             <RoleGate min="editor">

@@ -21,7 +21,7 @@ export function ReviewSection({ series }: { readonly series: readonly RecurringS
                 <h3 className="text-lg font-bold">{t('review.title', { count: series.length })}</h3>
                 <p className="text-sm text-content-muted">{t('review.description')}</p>
             </div>
-            <ul aria-label={t('review.listLabel')} className="grid items-start gap-3 lg:grid-cols-2">
+            <ul aria-label={t('review.listLabel')} className="grid items-start gap-4 lg:grid-cols-2">
                 {series.map((item: RecurringSeriesView): ReactElement => (
                     <ReviewCard
                         key={item.id}

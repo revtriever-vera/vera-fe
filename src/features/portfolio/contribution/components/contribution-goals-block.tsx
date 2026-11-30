@@ -34,7 +34,7 @@ export function ContributionGoalsBlock({ goals, totalMinor, currency }: Contribu
         return null;
     }
     return (
-        <section aria-labelledby="contribution-goals-title" className="surface-card flex min-w-0 flex-col p-4">
+        <section aria-labelledby="contribution-goals-title" className="surface-card flex min-w-0 flex-col p-5">
             <div className="flex items-center justify-between gap-3">
                 <h3 id="contribution-goals-title" className="text-base font-bold text-content">
                     {t('goals.title')}

@@ -179,7 +179,7 @@ export function AssetsPage(): ReactElement {
         track('assets_tab_viewed', { tab });
     }, [tab]);
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <AssetsHeader empty={holdings.data?.data.length === 0} onAdd={openModal} />
             <AssetsTabs
                 value={tab}

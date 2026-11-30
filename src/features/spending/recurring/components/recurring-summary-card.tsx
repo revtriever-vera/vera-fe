@@ -22,7 +22,7 @@ export function RecurringSummaryCard(): ReactElement | null {
     }
     const amount: string = formatCurrency(monthlyMinor, RECURRING_CURRENCY, locale);
     return (
-        <section aria-labelledby="recurring-summary-title" className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <section aria-labelledby="recurring-summary-title" className="surface-card flex flex-wrap items-center justify-between gap-3 p-5">
             <div className="flex flex-col gap-1">
                 <h2 id="recurring-summary-title" className="text-base font-bold">
                     {t('touchpoints.summaryTitle')}

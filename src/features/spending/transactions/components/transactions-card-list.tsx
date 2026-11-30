@@ -7,7 +7,7 @@ import type { TransactionsListProps } from './transactions-table';
 
 function TransactionCard({ transaction }: { readonly transaction: TransactionView }): ReactElement {
     return (
-        <li className="surface-card flex flex-col gap-3 p-4">
+        <li className="surface-card flex flex-col gap-3 p-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-1">
                     <TransactionTitle transaction={transaction} />

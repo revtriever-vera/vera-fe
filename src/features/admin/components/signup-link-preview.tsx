@@ -29,7 +29,7 @@ export function SignupLinkPreview({ rules }: SignupLinkPreviewProps): ReactEleme
     const complete: readonly DiscountRule[] = rules.filter(isCompleteRule);
     const base: string = formatCurrency(PREMIUM_PRICE_CENTS, PRICE_CURRENCY, locale);
     return (
-        <aside aria-label={t('previewTitle', { price: base })} className="surface-card flex flex-col gap-2 p-4 text-sm">
+        <aside aria-label={t('previewTitle', { price: base })} className="surface-card flex flex-col gap-2 p-5 text-sm">
             <h3 className="font-semibold">{t('previewTitle', { price: base })}</h3>
             {complete.length === 0 ? <p className="text-content-muted">{t('previewNoRules', { price: base })}</p> : null}
             {complete.length > 0 ? (

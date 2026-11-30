@@ -14,7 +14,7 @@ export function RecurringKpis({ totals }: { readonly totals: RecurringTotals }):
     const { suggestions } = totals;
     return (
         <div className="flex flex-col gap-2">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <KpiTile
                     label={t('kpis.monthly')}
                     value={money(totals.monthlyMinor)}

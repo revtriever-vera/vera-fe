@@ -89,7 +89,7 @@ export function HoldingCard({ asset, year, partial, level }: HoldingCardProps): 
     const titleId: string = useId();
     return (
         <li>
-            <article aria-labelledby={titleId} className="surface-card flex flex-col gap-3 p-4">
+            <article aria-labelledby={titleId} className="surface-card flex flex-col gap-3 p-5">
                 <div className="flex flex-col gap-2">
                     <SectionHeading
                         level={level}

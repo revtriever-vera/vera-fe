@@ -18,6 +18,7 @@ import { NetWorthPeopleContext } from '../lib/net-worth-people';
 import { useNetWorthDialogs, type NetWorthDialogs } from '../lib/use-net-worth-dialogs';
 import { useReopenItem } from '../lib/use-reopen-item';
 import { FINANCING_OF, type NetWorthKind, type NetWorthOverview, type NetWorthPerson } from '../types';
+import { PageContainer } from '@/shared/ui/page-container';
 
 export interface NetWorthPageProps {
     readonly people: readonly NetWorthPerson[];
@@ -48,7 +49,7 @@ function Header({ onAdd, headingRef }: HeaderProps): ReactElement {
 function PageLoading(): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
             <Skeleton className="h-36 w-full" />
             <Skeleton className="h-48 w-full" />
         </Loading>
@@ -140,9 +141,9 @@ function Body(): ReactElement {
 export function NetWorthPage({ people }: NetWorthPageProps): ReactElement {
     return (
         <NetWorthPeopleContext.Provider value={people}>
-            <section className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 px-page-x py-page-y">
+            <PageContainer as="main">
                 <Body />
-            </section>
+            </PageContainer>
         </NetWorthPeopleContext.Provider>
     );
 }

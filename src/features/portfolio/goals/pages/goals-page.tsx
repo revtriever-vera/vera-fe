@@ -36,8 +36,8 @@ function GoalsHeader(): ReactElement {
 function GoalsLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
-            <div className="grid gap-3 sm:grid-cols-3">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
+            <div className="grid gap-4 sm:grid-cols-3">
                 <Skeleton className="h-28 w-full" />
                 <Skeleton className="h-28 w-full" />
                 <Skeleton className="h-28 w-full" />
@@ -62,9 +62,9 @@ function GoalsFailure({ error, onRetry }: { readonly error: Error; readonly onRe
 function GoalsContent({ list }: { readonly list: GoalsList }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             <GoalsKpis totals={list.totals} />
-            <ul aria-label={t('listLabel')} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <ul aria-label={t('listLabel')} className="grid grid-cols-1 items-start gap-section lg:grid-cols-2">
                 {list.items.map((goal: GoalView): ReactElement => (
                     <GoalCard key={goal.id} goal={goal} />
                 ))}
@@ -94,7 +94,7 @@ function GoalsBody(): ReactElement {
 
 export function GoalsPage(): ReactElement {
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <GoalsHeader />
             <GoalsBody />
             <GoalModalHost />

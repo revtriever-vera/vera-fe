@@ -39,7 +39,7 @@ export function GoalCard({ goal }: { readonly goal: GoalView }): ReactElement {
     const locale: SupportedLocale = useLocale();
     const money = (minor: number): string => formatCurrency(minor, GOAL_BASE_CURRENCY, locale);
     return (
-        <li className="surface-card flex min-w-0 flex-col gap-3 p-4">
+        <li className="surface-card flex min-w-0 flex-col gap-3 p-5">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                 <div className="flex min-w-0 max-w-full items-center gap-3">
                     <IconTile icon={ICONS[goal.kind]} tone="neutral" size="sm" />

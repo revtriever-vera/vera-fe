@@ -18,7 +18,7 @@ export function GoalsPriorityToggle({ checked, onChange }: GoalsPriorityTogglePr
         return null;
     }
     return (
-        <div className="surface-card flex items-center justify-between gap-4 p-4">
+        <div className="surface-card flex items-center justify-between gap-4 p-5">
             <div className="flex min-w-0 flex-col">
                 <span className="text-sm font-semibold">{t('goals.toggleLabel')}</span>
                 <span className="text-xs text-content-muted">{t('goals.toggleHint')}</span>

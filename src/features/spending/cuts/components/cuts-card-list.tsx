@@ -19,7 +19,7 @@ function CutCard({ suggestion, cuts }: { readonly suggestion: CutSuggestion; rea
     const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
     const locale: SupportedLocale = useLocale();
     return (
-        <li className="surface-card flex flex-col gap-3 p-4">
+        <li className="surface-card flex flex-col gap-3 p-5">
             <div className="flex items-center justify-between gap-2">
                 <CutCategory suggestion={suggestion} />
                 <WholeAmount minor={suggestion.limitMinor} className="text-base font-bold" />

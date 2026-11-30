@@ -53,7 +53,7 @@ function CutsBody({
         return <SpendingEmptyState />;
     }
     return (
-        <div aria-busy={busy} className="flex flex-col gap-4">
+        <div aria-busy={busy} className="flex flex-col gap-section">
             <ObjectivesCard cuts={cuts} draft={draft} />
             {cuts.status === 'no_income' ? null : <GoalCard cuts={cuts} draft={draft} />}
             <CutsStatusCard cuts={cuts} />
@@ -68,7 +68,7 @@ function CutsBody({
 function CutsLoading(): ReactElement {
     const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
     return (
-        <Loading label={t('page.loading')} className="flex flex-col gap-4">
+        <Loading label={t('page.loading')} className="flex flex-col gap-section">
             <Skeleton className="h-36 w-full" />
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-64 w-full" />
@@ -92,7 +92,7 @@ export function CutsPage({ renderSummary }: CutsPageProps): ReactElement {
     const failure: Error | null = cuts.error ?? settings.error;
     const loading: ReactElement | null = failure === null ? <CutsLoading /> : null;
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             {failure === null ? null : <FailureAlert error={failure} title={t('page.loadFailed')} />}
             {cuts.data === undefined || settings.data === undefined ? (
                 loading

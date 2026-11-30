@@ -19,9 +19,9 @@ import { ToleranceCard } from '../components/tolerance-card';
 function TargetsLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
     return (
-        <Loading label={t('targets.loading')} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Loading label={t('targets.loading')} className="grid gap-section lg:grid-cols-[minmax(0,1fr)_20rem]">
             <Skeleton className="h-96 w-full" />
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-section">
                 <Skeleton className="h-44 w-full" />
                 <Skeleton className="h-32 w-full" />
             </div>
@@ -54,9 +54,9 @@ function TargetsContent({ classes, settings, overview, onManage }: ContentProps)
         return <ReadOnlyTargetsCard classes={classes.data} />;
     }
     return (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-section lg:grid-cols-[minmax(0,1fr)_20rem]">
             <ClassTargetsCard classes={classes.data} overview={overview} />
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-section">
                 <ToleranceCard key={settings.toleranceBps} toleranceBps={settings.toleranceBps} />
                 <ManageClassesCard onOpen={onManage} />
             </div>
@@ -91,7 +91,7 @@ export function TargetsPage(): ReactElement {
     const queryClient: QueryClient = useQueryClient();
     const [managing, setManaging] = useState<boolean>(false);
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <div>
                 <h2 className="text-xl font-extrabold">{t('title')}</h2>
                 <p className="text-sm text-content-muted">{t('subtitle')}</p>

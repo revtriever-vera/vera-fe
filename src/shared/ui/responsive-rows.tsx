@@ -27,7 +27,7 @@ function RowCard<Row>({ row, columns, onActivate, className }: RowCardProps<Row>
     const head: ReactNode = first === undefined ? null : first.render(row);
     return (
         <li
-            className={cn('surface-card relative flex flex-col gap-2 p-4', onActivate !== undefined && 'hover:bg-surface-muted', className)}
+            className={cn('surface-card relative flex flex-col gap-2 p-5', onActivate !== undefined && 'hover:bg-surface-muted', className)}
         >
             {onActivate === undefined ? (
                 <div>{head}</div>

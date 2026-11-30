@@ -52,7 +52,7 @@ export function ContributionClassCard({ item, currency, portfolioEmpty, trend }:
     const label: ClassLabel = useClassLabel();
     const name: string = label(item.systemKey, item.name);
     return (
-        <li className="surface-card flex min-w-0 flex-col p-4">
+        <li className="surface-card flex min-w-0 flex-col p-5">
             <div className="flex flex-col gap-2 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                     <ClassTile systemKey={item.systemKey} colorKey={toClassColorKey(item.colorKey)} />

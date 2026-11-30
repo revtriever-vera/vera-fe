@@ -11,11 +11,12 @@ import { LearnLibrary } from '../components/learn-library';
 import { LearnSuggestions } from '../components/learn-suggestions';
 import { findMaterial } from '../lib/learn-materials';
 import type { StudyMaterial, StudyMaterialsResponse } from '../types';
+import { PageContainer } from '@/shared/ui/page-container';
 
 function LearnLoading(): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
     return (
-        <Loading label={t('learn.loading')} className="flex flex-col gap-4">
+        <Loading label={t('learn.loading')} className="flex flex-col gap-section">
             <Skeleton className="h-40 w-full" />
             <Skeleton className="h-64 w-full" />
         </Loading>
@@ -75,13 +76,13 @@ export interface LearnPageProps {
 export function LearnPage({ materialId }: LearnPageProps): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-8 px-page-x py-page-y">
+        <PageContainer className="gap-8">
             <header className="flex flex-col gap-1">
                 <h1 className="text-2xl font-extrabold">{t('learn.title')}</h1>
                 <p className="text-sm text-pretty text-content-muted">{t('learn.description')}</p>
             </header>
             <LearnBody materialId={materialId} />
             <p className="border-t border-border pt-4 text-xs leading-normal text-pretty text-content-muted">{t('learn.disclaimer')}</p>
-        </div>
+        </PageContainer>
     );
 }

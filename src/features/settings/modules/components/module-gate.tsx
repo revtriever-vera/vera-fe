@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useModuleToggle, type ModuleToggle } from '../lib/use-module-toggle';
 import type { ModuleId } from '../types';
+import { PageContainer } from '@/shared/ui/page-container';
 
 const MODULE_ICON: Readonly<Record<ModuleId, LucideIcon>> = { portfolio: PieChart, spending: Receipt };
 
@@ -33,7 +34,7 @@ export function ModuleOffNotice({ module }: { readonly module: ModuleId }): Reac
     const { t }: UseTranslationResponse<'settings', undefined> = useTranslation('settings');
     const Icon: LucideIcon = MODULE_ICON[module];
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 px-page-x py-page-y">
+        <PageContainer>
             <h1 className="text-2xl font-extrabold">{t(`modules.${module}.name`)}</h1>
             <EmptyState
                 icon={<Icon className="size-6" />}
@@ -41,7 +42,7 @@ export function ModuleOffNotice({ module }: { readonly module: ModuleId }): Reac
                 description={t(`modules.${module}.noticeDescription`)}
                 action={<TurnOnAction module={module} />}
             />
-        </div>
+        </PageContainer>
     );
 }
 

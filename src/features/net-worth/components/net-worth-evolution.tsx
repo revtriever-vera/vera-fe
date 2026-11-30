@@ -17,7 +17,7 @@ function Waiting({ history }: { readonly history: NetWorthHistory }): ReactEleme
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     const format: HistoryFormat = useHistoryFormat(history.baseCurrency);
     return (
-        <div className="surface-card flex flex-col gap-1 p-4 sm:p-5">
+        <div className="surface-card flex flex-col gap-1 p-5 sm:p-6">
             <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-content">
                 <span className="numeric">{t('evolution.todayValue', { value: format.money(history.current.netMinor) })}</span>
                 {history.current.investmentsEstimated ? <Badge tone="neutral">{t('evolution.estimated')}</Badge> : null}
@@ -33,7 +33,7 @@ function Series({ history }: { readonly history: NetWorthHistory }): ReactElemen
     const change: PeriodChange | null = periodChange(history);
     return (
         <>
-            <div className="surface-card flex min-w-0 flex-col gap-3 p-4 sm:p-5">
+            <div className="surface-card flex min-w-0 flex-col gap-3 p-5 sm:p-6">
                 {change === null ? null : <PeriodChangeLine change={change} format={format} />}
                 <EvolutionChart rows={rows} format={format} />
             </div>

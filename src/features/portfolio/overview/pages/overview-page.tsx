@@ -51,8 +51,8 @@ function OverviewHeader(): ReactElement {
 function OverviewLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
-            <div className="grid gap-4 lg:grid-cols-2">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
+            <div className="grid gap-section lg:grid-cols-2">
                 <Skeleton className="h-52 w-full" />
                 <Skeleton className="h-52 w-full" />
             </div>
@@ -128,9 +128,9 @@ interface OverviewSlots {
 function OverviewContent({ overview, topSlot, summarySlot, netWorthSlot }: OverviewSlots & { readonly overview: Overview }): ReactElement {
     const model: OverviewViewModel = buildOverviewViewModel(overview);
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             {topSlot}
-            <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="grid items-start gap-section lg:grid-cols-2">
                 <TotalCard overview={overview} callout={model.callout} netWorthSlot={netWorthSlot} />
                 <ActualVsTargetCard model={model} currency={overview.baseCurrency} />
             </div>
@@ -179,7 +179,7 @@ export interface OverviewPageProps {
 
 export function OverviewPage({ topSlot = null, summarySlot = null, netWorthSlot = null }: OverviewPageProps): ReactElement {
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <OverviewHeader />
             <OverviewAlerts />
             <OverviewBody topSlot={topSlot} summarySlot={summarySlot} netWorthSlot={netWorthSlot} />

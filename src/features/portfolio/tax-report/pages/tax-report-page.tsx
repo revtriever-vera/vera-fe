@@ -57,7 +57,7 @@ export function TaxReportPage(): ReactElement {
     const query: UseQueryResult<TaxReportResponse> = useTaxReport(year, holder);
     useOutOfRangeRedirect(query, year);
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <TaxReportHeader year={year} range={reportRangeOf(query)} />
             <TaxDisclaimer />
             <ReportBody query={query} />

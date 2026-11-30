@@ -31,7 +31,7 @@ function PendingSpotlight({ summary, onOpen }: UncategorizedSpotlightProps & { r
     return (
         <section
             aria-labelledby="uncategorized-spotlight-title"
-            className="surface-card flex flex-wrap items-center justify-between gap-3 p-4"
+            className="surface-card flex flex-wrap items-center justify-between gap-3 p-5"
         >
             <div className="flex min-w-0 flex-1 items-center gap-3">
                 <CategoryTile category={null} size="sm" />

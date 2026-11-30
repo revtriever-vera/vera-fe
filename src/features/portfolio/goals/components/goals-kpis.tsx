@@ -11,7 +11,7 @@ export function GoalsKpis({ totals }: { readonly totals: GoalsList['totals'] }):
     const { t }: UseTranslationResponse<'portfolioGoals', undefined> = useTranslation('portfolioGoals');
     const locale: SupportedLocale = useLocale();
     return (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
             <KpiTile
                 label={t('kpis.monthly')}
                 value={formatCurrency(totals.monthlyNeededMinor, GOAL_BASE_CURRENCY, locale)}

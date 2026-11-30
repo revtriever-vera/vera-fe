@@ -70,7 +70,7 @@ function ChangesHeader({ days }: { readonly days: ChangesWindow }): ReactElement
 function ChangesLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioChanges', undefined> = useTranslation('portfolioChanges');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
         </Loading>
@@ -134,7 +134,7 @@ function ChangesBody({ days }: { readonly days: ChangesWindow }): ReactElement {
 export function ChangesPage(): ReactElement {
     const days: ChangesWindow = useWindow();
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <ChangesHeader days={days} />
             <ChangesBody days={days} />
             <ChangesNotice />

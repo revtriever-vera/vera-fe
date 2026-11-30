@@ -52,7 +52,7 @@ function TableRow<Row>({ row, columns, onActivate, className }: TableRowProps<Ro
             onKeyDown={onActivate === undefined ? undefined : activate}
         >
             {columns.map((column: TableColumn<Row>): ReactElement => (
-                <td key={column.key} className={cn('px-4 py-3 text-content', column.align === 'right' && 'text-right')}>
+                <td key={column.key} className={cn('px-5 py-3.5 text-content', column.align === 'right' && 'text-right')}>
                     {column.render(row)}
                 </td>
             ))}
@@ -67,7 +67,7 @@ export function Table<Row>({ label, columns, rows, rowKey, minWidthClass, onRowA
                 <thead>
                     <tr className="border-b border-content-muted/15 text-left text-xs tracking-wider text-content-subtle uppercase">
                         {columns.map((column: TableColumn<Row>): ReactElement => (
-                            <th key={column.key} className={cn('px-4 py-3 font-medium', column.align === 'right' && 'text-right')}>
+                            <th key={column.key} className={cn('px-5 py-3 font-medium', column.align === 'right' && 'text-right')}>
                                 {column.header}
                             </th>
                         ))}

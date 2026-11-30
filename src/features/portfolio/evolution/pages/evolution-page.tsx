@@ -40,7 +40,7 @@ function EvolutionFailure({ query }: { readonly query: UseQueryResult<Evolution>
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     if (query.error === null) {
         return (
-            <Loading label={t('loading')} className="flex flex-col gap-4">
+            <Loading label={t('loading')} className="flex flex-col gap-section">
                 <Skeleton className="h-64 w-full" />
                 <Skeleton className="h-64 w-full" />
             </Loading>
@@ -72,7 +72,7 @@ function EvolutionCharts({ evolution, period, format }: ChartsProps): ReactEleme
         format
     };
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             <EvolutionSummary period={period} estimated={edgesEstimated(evolution.points)} format={format} />
             <NetWorthChart points={evolution.points} {...shared} />
             <ClassAreaChart points={evolution.points} series={series} {...shared} />
@@ -97,7 +97,7 @@ function EvolutionBody({ evolution }: { readonly evolution: Evolution }): ReactE
 export function EvolutionPage({ range = DEFAULT_RANGE }: EvolutionPageProps): ReactElement {
     const query: UseQueryResult<Evolution> = useEvolution(rangeFromMonth(range, new Date()));
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <EvolutionHeader range={range} />
             {query.data === undefined ? <EvolutionFailure query={query} /> : <EvolutionBody evolution={query.data} />}
         </section>

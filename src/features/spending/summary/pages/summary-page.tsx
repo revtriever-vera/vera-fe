@@ -21,13 +21,13 @@ const SKELETON_BARS: readonly number[] = [0, 1, 2, 3, 4, 5];
 function SummaryLoading(): ReactElement {
     const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 min-[640px]:grid-cols-2 lg:grid-cols-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
+            <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4">
                 {SKELETON_BARS.slice(0, 4).map((key: number): ReactElement => (
                     <Skeleton key={key} className="h-24 w-full" />
                 ))}
             </div>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-section">
                 {SKELETON_BARS.map((key: number): ReactElement => (
                     <Skeleton key={key} className="h-8 w-full" />
                 ))}
@@ -61,7 +61,7 @@ function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary,
         return <SpendingEmptyState />;
     }
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             {topSlot}
             <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
             <UncategorizedSpotlight summary={summary} />
@@ -91,7 +91,7 @@ export function SummaryPage({ renderSummary, topSlot }: SummaryPageProps): React
         setIncomeOpen(true);
     };
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             {summary.data === undefined ? null : (
                 <SummaryContent
                     summary={summary.data}

@@ -73,7 +73,7 @@ function ContributionBody({ currency }: { readonly currency: BaseCurrency }): Re
     useRememberAmount(amountMinor);
     useTrackCalculated(query.data, currency);
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             <AmountInput value={draft} currency={currency} onChange={setDraft} />
             <GoalsPriorityToggle
                 checked={prioritize}
@@ -102,7 +102,7 @@ function ContributionSettings(): ReactElement {
 export function ContributionPage(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-start min-[560px]:justify-between">
                 <div>
                     <h2 className="text-xl font-extrabold">{t('title')}</h2>

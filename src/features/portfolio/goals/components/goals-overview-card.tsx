@@ -36,7 +36,7 @@ export function GoalsOverviewCard(): ReactElement | null {
         <Link
             to="/portfolio/goals"
             search={holder === undefined ? {} : { holder }}
-            className="surface-card flex items-center justify-between gap-3 p-4 transition-colors hover:bg-surface-muted"
+            className="surface-card flex items-center justify-between gap-3 p-5 transition-colors hover:bg-surface-muted"
         >
             <span className="flex min-w-0 items-center gap-3">
                 <IconTile icon={Flag} tone="neutral" size="sm" />

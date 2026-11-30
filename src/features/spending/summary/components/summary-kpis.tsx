@@ -35,7 +35,7 @@ export function SummaryKpis({ summary, onChangeIncome }: SummaryKpisProps): Reac
     const money = (minor: number): string => formatCurrency(minor, summary.currency, locale);
     const rate: string | undefined = summary.savingsRateBps === null ? undefined : formatRateBps(summary.savingsRateBps, locale);
     return (
-        <section aria-label={t('kpis.label')} className="grid grid-cols-1 gap-3 min-[640px]:grid-cols-2 lg:grid-cols-4">
+        <section aria-label={t('kpis.label')} className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4">
             <KpiTile
                 label={t('kpis.income')}
                 value={money(summary.income.minor)}

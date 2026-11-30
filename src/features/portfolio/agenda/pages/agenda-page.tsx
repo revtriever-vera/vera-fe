@@ -35,7 +35,7 @@ function AgendaHeader({ filter }: { readonly filter: AgendaFilter | undefined })
 function AgendaLoading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAgenda', undefined> = useTranslation('portfolioAgenda');
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
         </Loading>
@@ -84,7 +84,7 @@ function AgendaBody({ filter }: { readonly filter: AgendaFilter | undefined }): 
         return <AgendaEmpty filtered={filter !== undefined || holder !== undefined} />;
     }
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-section">
             {groupByWeek(items).map((week: AgendaWeek): ReactElement => (
                 <AgendaWeekSection key={week.start} week={week} />
             ))}
@@ -95,7 +95,7 @@ function AgendaBody({ filter }: { readonly filter: AgendaFilter | undefined }): 
 export function AgendaPage(): ReactElement {
     const filter: AgendaFilter | undefined = useAgendaFilter();
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <AgendaHeader filter={filter} />
             <AgendaBody filter={filter} />
         </section>

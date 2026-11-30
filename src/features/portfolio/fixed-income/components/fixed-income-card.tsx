@@ -12,7 +12,7 @@ export interface FixedIncomeCardProps {
 export function FixedIncomeCard({ title, description, showBrlNote, children }: FixedIncomeCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioFixedIncome', undefined> = useTranslation('portfolioFixedIncome');
     return (
-        <section aria-label={title} className="surface-card flex flex-col gap-4 p-4">
+        <section aria-label={title} className="surface-card flex flex-col gap-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                     <h3 className="text-base font-semibold">{title}</h3>

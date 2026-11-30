@@ -43,7 +43,7 @@ function ReviewListState({ query }: { readonly query: ReturnType<typeof useMonth
         );
     }
     return (
-        <Loading label={t('loading')} className="flex flex-col gap-4">
+        <Loading label={t('loading')} className="flex flex-col gap-section">
             <Skeleton className="h-40 w-full" />
         </Loading>
     );
@@ -74,7 +74,7 @@ export function ReviewPage({ Narrative }: ReviewPageProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioReview', undefined> = useTranslation('portfolioReview');
     const list: ReturnType<typeof useMonthlyReviews> = useMonthlyReviews();
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             {list.data === undefined ? (
                 <>
                     <ReviewHeader />

@@ -182,7 +182,7 @@ export function TransactionsPage(): ReactElement {
         return <SpendingEmptyState />;
     }
     return (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-section">
             <PageHeader search={search} filters={filtersToQuery(resolved)} />
             <UncategorizedBanner onShowUncategorized={actions.showUncategorized} />
             <TransactionsFilters search={search} month={month} hasFilters={hasFilters} onClear={actions.clear} onChange={actions.change} />
