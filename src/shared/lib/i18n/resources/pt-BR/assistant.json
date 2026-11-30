@@ -26,7 +26,6 @@
     "label": "Sua pergunta",
     "placeholder": "Escreva sua pergunta",
     "send": "Enviar",
-    "disclosure": "Sua pergunta é enviada a um modelo de linguagem, por um serviço da Vercel. Não escreva CPF, senha ou dados de cartão.",
     "paused": "Perguntas pausadas até {{date}}.",
     "fileLabel": "Arquivo para importar",
     "attach": "Anexar arquivo",

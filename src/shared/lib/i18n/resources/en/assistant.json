@@ -26,7 +26,6 @@
     "label": "Your question",
     "placeholder": "Write your question",
     "send": "Send",
-    "disclosure": "Your question is sent to a language model, through a Vercel service. Don't write your CPF, passwords or card details.",
     "paused": "Questions paused until {{date}}.",
     "fileLabel": "File to import",
     "attach": "Attach file",
