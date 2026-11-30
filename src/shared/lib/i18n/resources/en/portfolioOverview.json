@@ -4,33 +4,13 @@
   "loading": "Loading the overview",
   "loadError": "We could not load the overview.",
   "retry": "Try again",
-  "total": {
-    "evolutionLink": "See the evolution",
-    "label": "Total invested",
-    "info": "Adds up today's value of all your investments in the chosen currency. The tags show how much is in dollars and how many classes are outside the tolerance range.",
-    "dollarExposure": "Dollar exposure",
-    "outside": "Out of range",
-    "outsideValue": "{{outside}} of {{total}}",
-    "usdRate": "US$ 1 = {{rate}}",
-    "usdRateDate": "PTAX rate of {{date}}"
-  },
   "callout": {
-    "label": "Largest deviation",
     "above": "Largest deviation: {{name}}, {{pp}} above target.",
     "below": "Largest deviation: {{name}}, {{pp}} below target.",
     "action": "Invest",
     "onTarget": "The portfolio is on target.",
     "noTargets": "Set how much you want in each class to see the distance to the target.",
     "targets": "Adjust targets"
-  },
-  "chart": {
-    "title": "Current × target",
-    "info": "Compares each class's share of the portfolio today with the share you set as its target. Use it to see at a glance where the portfolio drifted from the plan.",
-    "hint": "Hover over the bars to see the values.",
-    "actual": "Current",
-    "target": "Target",
-    "legend": "Chart classes",
-    "segmentLabel": "{{name}}: current {{actual}}, target {{target}}"
   },
   "tooltip": {
     "actual": "Current: {{share}} · {{value}}",
@@ -44,20 +24,7 @@
   },
   "table": {
     "title": "Distribution by class",
-    "info": "Shows each class's value, current share, target and whether it is within the tolerance range. Use it to decide which class to adjust first.",
-    "hint": "Click a class to fine-tune the assets inside it. Tolerance range: ±{{tolerance}} pp.",
-    "label": "Distribution by class",
-    "listLabel": "Portfolio classes",
-    "columns": {
-      "class": "Class",
-      "value": "Value",
-      "actual": "Current",
-      "target": "Target",
-      "gauge": "Current vs target",
-      "status": "Status"
-    },
-    "cardShares": "{{actual}} → target {{target}}",
-    "openClass": "Open the {{name}} class"
+    "label": "Distribution by class"
   },
   "quality": {
     "title": "Heads up on the data",

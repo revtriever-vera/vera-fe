@@ -34,8 +34,6 @@
     "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
-    "title": "Por classe",
-    "info": "Mostra quanto cada classe valia a cada mês, em valor ou em % da carteira. Use para ver quais classes ganharam ou perderam peso.",
     "chartTitle": "Carteira por classe, de {{from}} a {{to}}",
     "scrubber": "Mês da evolução por classe",
     "valueText": "{{date}}: {{value}}",
@@ -43,26 +41,8 @@
     "legend": "Classes"
   },
   "flows": {
-    "title": "Aportes e valorização",
-    "info": "Separa, mês a mês, o que veio de aporte seu e o que veio de valorização, proventos incluídos. Use para distinguir o que você colocou do que o mercado fez.",
-    "chartTitle": "Aporte e valorização de cada mês, de {{from}} a {{to}}",
-    "scrubber": "Mês do aporte e da valorização",
     "contribution": "Aporte",
-    "appreciation": "Valorização",
-    "whereTitle": "Para onde foi o seu aporte",
-    "whereEmpty": "Nenhum aporte no período.",
-    "valueText": "{{date}}: aporte de {{contribution}} e valorização de {{appreciation}}"
-  },
-  "ranking": {
-    "title": "Classes que mais e menos cresceram",
-    "info": "Ordena as classes pela variação de valor no período, aportes incluídos, e mostra como o peso de cada uma mudou. Use para ver quais classes mais mexeram na carteira.",
-    "top": "Mais cresceram",
-    "bottom": "Menos cresceram",
-    "share": "{{start}} → {{end}}",
-    "empty": "Ainda não há classes com valor no período.",
-    "shareSpoken": "de {{start}} para {{end}} da carteira",
-    "topVariation": "Maior variação",
-    "bottomVariation": "Menor variação"
+    "appreciation": "Valorização"
   },
   "quality": {
     "estimated_one": "{{count}} mês com preço estimado. Nesses meses, o valor usa uma estimativa, como o último preço que você pagou ou recebeu.",

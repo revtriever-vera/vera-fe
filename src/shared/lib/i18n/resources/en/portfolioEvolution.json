@@ -34,8 +34,6 @@
     "valueText": "{{date}}: {{value}}"
   },
   "byClass": {
-    "title": "By class",
-    "info": "Shows what each class was worth each month, in value or as a % of the portfolio. Use it to see which classes gained or lost weight.",
     "chartTitle": "Portfolio by class, from {{from}} to {{to}}",
     "scrubber": "Month of the evolution by class",
     "valueText": "{{date}}: {{value}}",
@@ -43,26 +41,8 @@
     "legend": "Classes"
   },
   "flows": {
-    "title": "Contributions and appreciation",
-    "info": "Splits each month into what came from your contributions and what came from appreciation, income included. Use it to tell what you added from what the market did.",
-    "chartTitle": "Contribution and appreciation of each month, from {{from}} to {{to}}",
-    "scrubber": "Month of the contribution and appreciation",
     "contribution": "Contribution",
-    "appreciation": "Appreciation",
-    "whereTitle": "Where your contribution went",
-    "whereEmpty": "No contribution in the period.",
-    "valueText": "{{date}}: contribution of {{contribution}} and appreciation of {{appreciation}}"
-  },
-  "ranking": {
-    "title": "Classes that grew the most and the least",
-    "info": "Ranks classes by how much their value changed in the period, contributions included, and how their weight shifted. Use it to see which classes moved the portfolio most.",
-    "top": "Grew the most",
-    "bottom": "Grew the least",
-    "share": "{{start}} → {{end}}",
-    "empty": "No class has value in the period yet.",
-    "shareSpoken": "from {{start}} to {{end}} of the portfolio",
-    "topVariation": "Largest variation",
-    "bottomVariation": "Smallest variation"
+    "appreciation": "Appreciation"
   },
   "quality": {
     "estimated_one": "{{count}} month with estimated price. In these months, the value uses an estimate, such as the last price you paid or received.",

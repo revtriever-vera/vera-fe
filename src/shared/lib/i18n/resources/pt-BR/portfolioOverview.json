@@ -4,33 +4,13 @@
   "loading": "Carregando a visão geral",
   "loadError": "Não foi possível carregar a visão geral.",
   "retry": "Tentar de novo",
-  "total": {
-    "evolutionLink": "Ver a evolução",
-    "label": "Total investido",
-    "info": "Soma o valor de hoje de todos os seus investimentos na moeda escolhida. As etiquetas mostram quanto está em dólar e quantas classes saíram da faixa de tolerância.",
-    "dollarExposure": "Exposição ao dólar",
-    "outside": "Fora da faixa",
-    "outsideValue": "{{outside}} de {{total}}",
-    "usdRate": "US$ 1 = {{rate}}",
-    "usdRateDate": "Cotação PTAX de {{date}}"
-  },
   "callout": {
-    "label": "Maior desvio",
     "above": "Maior desvio: {{name}}, {{pp}} acima da meta.",
     "below": "Maior desvio: {{name}}, {{pp}} abaixo da meta.",
     "action": "Aportar",
     "onTarget": "A carteira está na meta.",
     "noTargets": "Defina quanto você quer em cada classe para ver a distância até a meta.",
     "targets": "Ajustar metas"
-  },
-  "chart": {
-    "title": "Atual × meta",
-    "info": "Compara a fatia de cada classe na carteira hoje com a fatia que você definiu como meta. Use para ver de relance onde a carteira se afastou do plano.",
-    "hint": "Passe o mouse sobre as barras para ver os valores.",
-    "actual": "Atual",
-    "target": "Meta",
-    "legend": "Classes do gráfico",
-    "segmentLabel": "{{name}}: atual {{actual}}, meta {{target}}"
   },
   "tooltip": {
     "actual": "Atual: {{share}} · {{value}}",
@@ -44,20 +24,7 @@
   },
   "table": {
     "title": "Distribuição por classe",
-    "info": "Mostra, para cada classe, o valor, a fatia atual, a meta e se ela está dentro da faixa de tolerância. Use para decidir qual classe ajustar primeiro.",
-    "hint": "Clique numa classe para calibrar os ativos dentro dela. Faixa de tolerância: ±{{tolerance}} pp.",
-    "label": "Distribuição por classe",
-    "listLabel": "Classes da carteira",
-    "columns": {
-      "class": "Classe",
-      "value": "Valor",
-      "actual": "Atual",
-      "target": "Meta",
-      "gauge": "Atual vs meta",
-      "status": "Situação"
-    },
-    "cardShares": "{{actual}} → meta {{target}}",
-    "openClass": "Ver a classe {{name}}"
+    "label": "Distribuição por classe"
   },
   "quality": {
     "title": "Atenção aos dados",

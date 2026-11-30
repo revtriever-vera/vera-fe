@@ -8,7 +8,6 @@ export type StudyClassKey = StudyMaterialItem['classKeys'][number];
 export const EXPLAIN_POINTS = {
     fgcAlert: 'fgc_alert',
     maturityAlert: 'maturity_alert',
-    largestDeviation: 'largest_deviation',
     issuerConcentration: 'issuer_concentration',
     classPage: 'class_page',
     spendingAboveAverage: 'spending_above_average',

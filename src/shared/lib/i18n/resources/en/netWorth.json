@@ -33,12 +33,9 @@
     "endedLabel": "Ended"
   },
   "row": {
-    "informedOn": "as of {{date}}",
     "stale_one": "updated {{count}} month ago",
     "stale_other": "updated {{count}} months ago",
     "endedOn": "ended on {{date}}",
-    "update": "Update",
-    "updateNamed": "Update {{name}}",
     "menu": "Actions for {{name}}",
     "wholeAccount": "Whole account",
     "estimated": "estimated",
@@ -211,13 +208,5 @@
       "owe": "You owed",
       "net": "Net"
     }
-  },
-  "overviewLine": {
-    "net": "Net worth: {{value}}",
-    "view": "View",
-    "viewLabel": "View your net worth",
-    "invite": "Property, car, FGTS and debts are not in this total yet.",
-    "inform": "Add",
-    "informLabel": "Add assets and debts"
   }
 }
