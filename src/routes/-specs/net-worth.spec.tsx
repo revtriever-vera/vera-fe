@@ -167,7 +167,7 @@ describe('patrimônio: estados', () => {
         openAs('owner');
         expect(await screen.findByText('Não deu para carregar o patrimônio.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Patrimônio' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Visão geral' })).toBeInTheDocument();
     });
 });
 
