@@ -160,7 +160,7 @@ describe('titular: com duas pessoas', () => {
         expect(await screen.findByText('Nenhum ativo de Conta toda')).toBeInTheDocument();
     });
 
-    it('o menu leva o filtro para Patrimônio e Raio-X do mês; Aportar o solta', async () => {
+    it('o menu leva o filtro para Patrimônio e Imposto de Renda; Aportar o solta', async () => {
         mockHoldingsApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(`/portfolio/assets?holder=${ANA.userId}`, { signedIn: true });
@@ -168,7 +168,10 @@ describe('titular: com duas pessoas', () => {
         const nav: HTMLElement = await openNavArea(user, 'Patrimônio');
 
         expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', `/net-worth?holder=${ANA.userId}`);
-        expect(within(nav).getByRole('link', { name: 'Raio-X do mês' })).toHaveAttribute('href', `/portfolio/review?holder=${ANA.userId}`);
+        expect(within(nav).getByRole('link', { name: 'Imposto de Renda' })).toHaveAttribute(
+            'href',
+            `/portfolio/tax-report?holder=${ANA.userId}`
+        );
         await goToNavPage(user, 'Patrimônio', 'Aportar');
 
         await waitFor(() => {

@@ -1,16 +1,10 @@
 {
   "title": "Raio-X do mês",
-  "subtitle": "Os números do mês da sua carteira, calculados pelo código a partir das suas posições e operações.",
   "loading": "Carregando o Raio-X do mês",
   "loadError": "Não foi possível carregar o Raio-X do mês.",
   "retry": "Tentar de novo",
   "notice": "Isto não é uma recomendação de compra ou venda.",
-  "month": {
-    "label": "Mês do Raio-X"
-  },
   "empty": {
-    "title": "O primeiro Raio-X ainda não saiu",
-    "description": "Ele é montado no início de cada mês, com o mês que acabou de fechar.",
     "missing": "Não há Raio-X para este mês."
   },
   "returns": {

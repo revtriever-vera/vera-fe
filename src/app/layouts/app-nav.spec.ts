@@ -61,7 +61,6 @@ describe('APP_NAV_AREAS', () => {
             '/portfolio/contribution',
             '/portfolio/goals',
             '/portfolio/assets',
-            '/portfolio/review',
             '/portfolio/tax-report'
         ]);
     });
@@ -86,7 +85,7 @@ describe('APP_NAV_AREAS', () => {
         const carrying: readonly string[] = navAreaItems(APP_NAV_AREAS)
             .filter((item: NavItem): boolean => item.carrySearch?.includes('holder') === true)
             .map((item: NavItem): string => item.to);
-        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets', '/portfolio/review', '/portfolio/tax-report']);
+        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets', '/portfolio/tax-report']);
     });
 
     it('has unique ids and paths', () => {
@@ -108,6 +107,7 @@ describe('activeAreaId', () => {
     it('marca Gastos nas telas de gastos e Aprender na biblioteca', () => {
         expect(activeAreaId('/spending/rules', APP_NAV_AREAS)).toBe('spending');
         expect(activeAreaId('/learn/b3-fgc', APP_NAV_AREAS)).toBe('learn');
+        expect(activeAreaId('/learn/review/2026-11', APP_NAV_AREAS)).toBe('learn');
         expect(activeAreaId('/settings/profile', APP_NAV_AREAS)).toBeNull();
     });
 
@@ -115,7 +115,6 @@ describe('activeAreaId', () => {
         const items: readonly NavItem[] = navAreaItems(APP_NAV_AREAS);
         expect(activeNavId('/spending', items)).toBe('spending-summary');
         expect(activeNavId('/spending/transactions', items)).toBe('spending-transactions');
-        expect(activeNavId('/portfolio/review', items)).toBe('portfolio-review');
         expect(activeNavId('/portfolio/contribution', items)).toBe('portfolio-contribution');
         expect(activeNavId('/portfolio/targets', items)).toBe('portfolio-contribution');
         expect(activeNavId('/portfolio/classes/42', items)).toBe('portfolio-contribution');

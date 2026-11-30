@@ -1,16 +1,10 @@
 {
   "title": "Month X-ray",
-  "subtitle": "The month's numbers for your portfolio, calculated by the code from your positions and operations.",
   "loading": "Loading the month X-ray",
   "loadError": "Could not load the month X-ray.",
   "retry": "Try again",
   "notice": "This is not a recommendation to buy or sell.",
-  "month": {
-    "label": "X-ray month"
-  },
   "empty": {
-    "title": "The first X-ray is not out yet",
-    "description": "It is built at the start of each month, with the month that just closed.",
     "missing": "There is no X-ray for this month."
   },
   "returns": {
