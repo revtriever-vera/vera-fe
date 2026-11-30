@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { problem, sessionIdentity } from '../../../../../test/fixtures/auth';
 import { closedState } from '../../../../../test/fixtures/onboarding';
-import { CANONICAL_MONTH, canonicalSummary, emptySummary } from '../../../../../test/fixtures/spending';
+import { CANONICAL_MONTH, canonicalSummary } from '../../../../../test/fixtures/spending';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
 import type { MonthlySummary } from '../../types';
-import { currentMonth } from '../../transactions/lib/month-navigation';
 
 const PATH: string = `/spending?month=${CANONICAL_MONTH}`;
 const CARD_NAME: RegExp = /^2 transações sem categoria · R\$\s800,00$/;
@@ -83,38 +82,5 @@ describe('destaque do sem categoria no resumo', () => {
         const card: HTMLElement = await screen.findByRole('region', { name: CARD_NAME });
         expect(await within(card).findByRole('link', { name: 'Categorizar agora' })).toBeInTheDocument();
         expect(calls).toEqual([]);
-    });
-});
-
-describe('destaque do sem categoria no painel', () => {
-    it('mostra o cartão do mês corrente quando Gastos está ligado', async () => {
-        const months: string[] = installSummary(canonicalSummary({ month: currentMonth() }));
-        renderRouterAt('/', { signedIn: true });
-
-        expect(await screen.findByRole('region', { name: CARD_NAME })).toBeInTheDocument();
-        expect(months).toContain(currentMonth());
-    });
-
-    it('não pede o resumo quando Gastos está desligado', async () => {
-        const months: string[] = installSummary();
-        renderRouterAt('/', { signedIn: true });
-        server.use(http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ modules: { portfolio: true, spending: false } }))));
-
-        expect(await screen.findByRole('main')).toBeInTheDocument();
-        await waitFor(() => {
-            expect(screen.queryByRole('region', { name: CARD_NAME })).toBeNull();
-        });
-        expect(months).toEqual([]);
-    });
-
-    it('um mês sem gastos ainda não mostra nada', async () => {
-        installSummary(emptySummary(currentMonth()));
-        renderRouterAt('/', { signedIn: true });
-
-        expect(await screen.findByRole('main')).toBeInTheDocument();
-        await waitFor(() => {
-            expect(screen.queryByText('Tudo categorizado neste mês')).toBeNull();
-        });
-        expect(screen.queryByRole('button', { name: 'Categorizar agora' })).toBeNull();
     });
 });

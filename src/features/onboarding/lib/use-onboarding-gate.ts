@@ -1,8 +1,10 @@
 import { useRouterState } from '@tanstack/react-router';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useModules, type AccountModules } from '@/app/providers/use-modules';
 import { useRole } from '@/app/providers/use-role';
 import { useOnboardingConversation } from '../api/use-onboarding-conversation.query';
 import { useOnboardingState } from '../api/use-onboarding-state.query';
+import { homePathFor } from './exit-path';
 import { CONVERSATION_STATUS, HOME_PATH, ONBOARDING_PATHS, type OnboardingConversation, type OnboardingState } from '../types';
 
 export type OnboardingGate = { readonly kind: 'loading' } | { readonly kind: 'redirect'; readonly to: string } | { readonly kind: 'open' };
@@ -44,8 +46,17 @@ export function usesConversation(state: OnboardingState | undefined, canEdit: bo
     return canEdit && state !== undefined && state.status !== 'closed';
 }
 
+export function landAtHome(gate: OnboardingGate, pathname: string, modules: AccountModules): OnboardingGate {
+    return gate.kind === 'open' && pathname === HOME_PATH ? { kind: 'redirect', to: homePathFor(modules) } : gate;
+}
+
 export function useOnboardingGate(): OnboardingGate {
     const pathname: string = useRouterState({ select: (state): string => state.location.pathname });
+    const { modules } = useModules();
+    return landAtHome(useGateDecision(pathname), pathname, modules);
+}
+
+function useGateDecision(pathname: string): OnboardingGate {
     const query: UseQueryResult<OnboardingState> = useOnboardingState();
     const { canEdit } = useRole();
     const conversation: UseQueryResult<OnboardingConversation> = useOnboardingConversation(usesConversation(query.data, canEdit));

@@ -24,11 +24,11 @@ describe('authenticated routes guard', () => {
         expect(router.state.location.search).toEqual({ redirect: '/?x=1' });
     });
 
-    it('opens the route with the shell when the session is restored', async () => {
+    it('opens the home module with the shell when the session is restored', async () => {
         const router = renderRouterAt('/', { signedIn: true });
 
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/');
+        expect(router.state.location.pathname).toBe('/portfolio');
         expect(screen.getAllByRole('button', { name: 'Abrir menu da conta' }).length).toBeGreaterThan(0);
     });
 
