@@ -49,7 +49,7 @@ export function FreePlan({ me, onSubscribe }: FreePlanProps): ReactElement {
             <OfferCard me={me} />
             {me.usage === null ? null : <UsageCard me={me} usage={me.usage} />}
             <PlanCards me={me} onSubscribe={onSubscribe} />
-            <PlanCompareTable me={me} />
+            <PlanCompareTable />
         </div>
     );
 }

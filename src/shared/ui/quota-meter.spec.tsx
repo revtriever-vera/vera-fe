@@ -14,6 +14,13 @@ describe('QuotaMeter', () => {
         expect(screen.getByText('Sobram 66%')).toBeInTheDocument();
     });
 
+    it('shows credits used of the total when the plan credits are known', () => {
+        render(<QuotaMeter usage={billingUsage()} credits={1000} />);
+
+        expect(screen.getByText('340 de 1.000 créditos usados')).toBeInTheDocument();
+        expect(screen.queryByText('34% usada')).not.toBeInTheDocument();
+    });
+
     it('warns when it is close to the limit', () => {
         render(<QuotaMeter usage={billingUsage({ usedBps: 8500, state: 'warning' })} />);
 

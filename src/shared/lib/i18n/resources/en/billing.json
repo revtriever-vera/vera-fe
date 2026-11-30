@@ -16,6 +16,7 @@
     "title": "{{month}} quota",
     "label": "Monthly usage quota",
     "used": "{{percent}}% used",
+    "usedCredits": "{{used}} of {{total}} credits used",
     "renews": "Renews on {{date}}",
     "remaining": "{{percent}}% left",
     "nearLimit": "Close to the limit",
@@ -78,9 +79,9 @@
       "openInvoicePay": "Pay"
     },
     "cards": {
-      "freeText": "Portfolio, spending, copilot, written summaries and Google Calendar, with {{amount}} of AI per month.",
+      "freeText": "Portfolio, spending, copilot, written summaries and Google Calendar, with {{credits}} AI credits per month.",
       "current": "Current plan",
-      "premiumText": "Everything in Free, with {{amount}} of AI per month and Vera on WhatsApp.",
+      "premiumText": "Everything in Free, with {{credits}} AI credits per month and Vera on WhatsApp.",
       "subscribe": "Subscribe to Premium",
       "hint": "Pix or card · cancel anytime, no fee",
       "perMonth": "/month",
@@ -102,10 +103,10 @@
         "summaries": "Written summaries of the month, the cuts and the portfolio, and the Month X-ray paragraph",
         "calendar": "Google Calendar meetings in Vera",
         "whatsapp": "Vera on WhatsApp: questions and reminders",
-        "aiLimit": "AI limit per month"
+        "aiLimit": "AI credits per month"
       },
-      "note": "The AI limit covers the copilot, the summaries and WhatsApp, and renews every month. On Free, when it runs out, you wait for the month to turn or subscribe to Premium.",
-      "perMonth": "{{amount}}/month"
+      "note": "AI credits cover the copilot, the summaries and WhatsApp, and renew every month. On Free, when they run out, you wait for the month to turn or subscribe to Premium.",
+      "perMonth": "{{credits}} credits/month"
     },
     "subscription": {
       "title": "Subscription",
@@ -176,10 +177,10 @@
     },
     "usage": {
       "title": "Usage this month",
-      "info": "Shows how much of this month's AI limit you have used and when it renews. Use it to know whether the copilot and summaries will keep answering until the month ends.",
-      "description": "The copilot, the written summaries and WhatsApp use this limit.",
-      "descriptionFree": "The copilot and the written summaries use this limit.",
-      "cap": "{{plan}}: up to {{amount}} of AI per month."
+      "info": "Shows how many of this month's AI credits you have used and when they renew. Use it to know whether the copilot and summaries will keep answering until the month ends.",
+      "description": "The copilot, the written summaries and WhatsApp use these credits.",
+      "descriptionFree": "The copilot and the written summaries use these credits.",
+      "cap": "{{plan}}: {{credits}} AI credits per month."
     },
     "offer": {
       "title": "Your offer",

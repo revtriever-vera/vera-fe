@@ -82,15 +82,15 @@ afterEach((): void => {
 });
 
 describe('aba Plano: Free', () => {
-    it('mostra os dois planos com o limite de IA de cada um e o comparativo novo', async () => {
+    it('mostra os dois planos com os créditos de IA de cada um e o comparativo novo', async () => {
         mockBilling(freeBilling());
         await openPlan();
 
         expect(await screen.findByText('Free: carteira, gastos, copiloto e resumos em texto, sem custo e sem prazo.')).toBeInTheDocument();
         expect(
-            screen.getByText(/^Carteira, gastos, copiloto, resumos em texto e Google Agenda, com R\$\s5,00 de IA por mês\.$/)
+            screen.getByText(/^Carteira, gastos, copiloto, resumos em texto e Google Agenda, com 500 créditos de IA por mês\.$/)
         ).toBeInTheDocument();
-        expect(screen.getByText(/^Tudo do Free, com R\$\s10,00 de IA por mês e a Vera no WhatsApp\.$/)).toBeInTheDocument();
+        expect(screen.getByText(/^Tudo do Free, com 1\.000 créditos de IA por mês e a Vera no WhatsApp\.$/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Assinar o Premium' })).toBeInTheDocument();
         expect(screen.getByText('Plano atual')).toBeInTheDocument();
         expect(screen.queryByText(/não existe cobrança extra/)).not.toBeInTheDocument();
@@ -109,17 +109,18 @@ describe('aba Plano: Free', () => {
         expect(freeCell(/^Resumos em texto/)).toBe('Incluído');
         expect(freeCell(/^Reuniões do Google Agenda/)).toBe('Incluído');
         expect(freeCell(/^Vera no WhatsApp/)).toBe('Não incluído');
-        const limit: HTMLElement = within(table).getByRole('row', { name: /^Limite de IA por mês/ });
-        expect(within(limit).getByText(/^R\$\s5,00\/mês$/)).toBeInTheDocument();
-        expect(within(limit).getByText(/^R\$\s10,00\/mês$/)).toBeInTheDocument();
+        const limit: HTMLElement = within(table).getByRole('row', { name: /^Créditos de IA por mês/ });
+        expect(within(limit).getByText(/^500 créditos\/mês$/)).toBeInTheDocument();
+        expect(within(limit).getByText(/^1\.000 créditos\/mês$/)).toBeInTheDocument();
     });
 
-    it('no Free, o uso do mês mostra o limite do plano', async () => {
+    it('no Free, o uso do mês mostra os créditos do plano', async () => {
         mockBilling(freeBilling({ usage: billingUsage({ byFeature: { ai: { usedBps: 3400 }, whatsapp: { usedBps: 0 } } }) }));
         await openPlan();
 
-        expect(await screen.findByText(/^Free: até R\$\s5,00 de IA por mês\.$/)).toBeInTheDocument();
-        expect(screen.getByText('O copiloto e os resumos em texto usam este limite.')).toBeInTheDocument();
+        expect(await screen.findByText(/^Free: 500 créditos de IA por mês\.$/)).toBeInTheDocument();
+        expect(screen.getByText('O copiloto e os resumos em texto usam estes créditos.')).toBeInTheDocument();
+        expect(screen.getByText('170 de 500 créditos usados')).toBeInTheDocument();
         expect(screen.getByText(/Copiloto e resumos 34%/)).toBeInTheDocument();
     });
 
@@ -265,7 +266,7 @@ describe('aba Plano: Premium', () => {
         expect(screen.getByRole('button', { name: 'Trocar cartão' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Cancelar assinatura' })).toBeInTheDocument();
         expect(screen.getByText('Uso do mês')).toBeInTheDocument();
-        expect(screen.getByText(/^Premium: até R\$\s10,00 de IA por mês\.$/)).toBeInTheDocument();
+        expect(screen.getByText(/^Premium: 1\.000 créditos de IA por mês\.$/)).toBeInTheDocument();
         const history: HTMLElement = await screen.findByRole('table', { name: 'Histórico de cobranças' });
         expect(within(history).getByText('Paga')).toBeInTheDocument();
         expect(screen.queryByText('Ver pessoas')).not.toBeInTheDocument();

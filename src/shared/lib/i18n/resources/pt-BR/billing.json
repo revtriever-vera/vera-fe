@@ -16,6 +16,7 @@
     "title": "Cota de {{month}}",
     "label": "Cota de uso do mês",
     "used": "{{percent}}% usada",
+    "usedCredits": "{{used}} de {{total}} créditos usados",
     "renews": "Renova em {{date}}",
     "remaining": "Sobram {{percent}}%",
     "nearLimit": "Perto do limite",
@@ -78,9 +79,9 @@
       "openInvoicePay": "Pagar"
     },
     "cards": {
-      "freeText": "Carteira, gastos, copiloto, resumos em texto e Google Agenda, com {{amount}} de IA por mês.",
+      "freeText": "Carteira, gastos, copiloto, resumos em texto e Google Agenda, com {{credits}} créditos de IA por mês.",
       "current": "Plano atual",
-      "premiumText": "Tudo do Free, com {{amount}} de IA por mês e a Vera no WhatsApp.",
+      "premiumText": "Tudo do Free, com {{credits}} créditos de IA por mês e a Vera no WhatsApp.",
       "subscribe": "Assinar o Premium",
       "hint": "Pix ou cartão · cancele quando quiser, sem multa",
       "perMonth": "/mês",
@@ -102,10 +103,10 @@
         "summaries": "Resumos em texto do mês, dos cortes e da carteira, e o parágrafo do Raio-X do mês",
         "calendar": "Reuniões do Google Agenda na Vera",
         "whatsapp": "Vera no WhatsApp: perguntas e lembretes",
-        "aiLimit": "Limite de IA por mês"
+        "aiLimit": "Créditos de IA por mês"
       },
-      "note": "O limite de IA cobre o copiloto, os resumos e o WhatsApp e renova todo mês. No Free, quando ele acaba, você espera o mês virar ou assina o Premium.",
-      "perMonth": "{{amount}}/mês"
+      "note": "Os créditos de IA cobrem o copiloto, os resumos e o WhatsApp e renovam todo mês. No Free, quando acabam, você espera o mês virar ou assina o Premium.",
+      "perMonth": "{{credits}} créditos/mês"
     },
     "subscription": {
       "title": "Assinatura",
@@ -176,10 +177,10 @@
     },
     "usage": {
       "title": "Uso do mês",
-      "info": "Mostra quanto do limite de IA do mês você já usou e quando ele renova. Use para saber se o copiloto e os resumos vão continuar respondendo até o fim do mês.",
-      "description": "O copiloto, os resumos em texto e o WhatsApp usam este limite.",
-      "descriptionFree": "O copiloto e os resumos em texto usam este limite.",
-      "cap": "{{plan}}: até {{amount}} de IA por mês."
+      "info": "Mostra quantos créditos de IA do mês você já usou e quando renovam. Use para saber se o copiloto e os resumos vão continuar respondendo até o fim do mês.",
+      "description": "O copiloto, os resumos em texto e o WhatsApp usam estes créditos.",
+      "descriptionFree": "O copiloto e os resumos em texto usam estes créditos.",
+      "cap": "{{plan}}: {{credits}} créditos de IA por mês."
     },
     "offer": {
       "title": "Sua oferta",

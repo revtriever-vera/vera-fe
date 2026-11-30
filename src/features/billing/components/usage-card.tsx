@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { formatCurrency } from '@/shared/lib/format/currency';
+import { formatNumber } from '@/shared/lib/format/number';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Card } from '@/shared/ui/card';
 import { QuotaMeter } from '@/shared/ui/quota-meter';
-import { usageCapCents } from '../lib/plan-limits';
+import { aiCredits, usageCapCents } from '../lib/plan-limits';
 import type { BillingMe, BillingUsage } from '../types';
 import { InfoHint } from '@/shared/ui/info-hint';
 
@@ -23,7 +23,7 @@ function CapLine({ me, usage }: UsageCardProps): ReactElement | null {
     }
     return (
         <p className="m-0 text-sm font-medium text-content">
-            {t('planTab.usage.cap', { plan: t(`plan.${me.plan}`), amount: formatCurrency(cents, me.currency, locale) })}
+            {t('planTab.usage.cap', { plan: t(`plan.${me.plan}`), credits: formatNumber(aiCredits(cents), locale) })}
         </p>
     );
 }
@@ -31,6 +31,8 @@ function CapLine({ me, usage }: UsageCardProps): ReactElement | null {
 export function UsageCard({ me, usage }: UsageCardProps): ReactElement {
     const { t }: UseTranslationResponse<'billing', undefined> = useTranslation('billing');
     const free: boolean = me.plan === 'free';
+    const cents: number | null = usageCapCents(usage, me.plan);
+    const credits: number | undefined = cents === null || me.plan === 'self_hosted' ? undefined : aiCredits(cents);
     return (
         <Card className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
@@ -41,7 +43,7 @@ export function UsageCard({ me, usage }: UsageCardProps): ReactElement {
                 <CapLine me={me} usage={usage} />
                 <p className="m-0 text-sm text-content-muted">{t(free ? 'planTab.usage.descriptionFree' : 'planTab.usage.description')}</p>
             </div>
-            <QuotaMeter usage={usage} full withWhatsapp={!free} />
+            <QuotaMeter usage={usage} full withWhatsapp={!free} credits={credits} />
         </Card>
     );
 }
