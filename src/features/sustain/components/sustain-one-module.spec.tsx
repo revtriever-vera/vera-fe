@@ -7,7 +7,6 @@ import type { SessionUser } from '@/app/providers/session-context';
 import type { AccountModules } from '@/app/providers/use-modules';
 import type { Sustain } from '../types';
 import { sessionIdentity } from '../../../../test/fixtures/auth';
-import { canonicalSummary } from '../../../../test/fixtures/spending';
 import {
     onlyPortfolioSustain,
     onlySpendingSustain,
@@ -16,9 +15,9 @@ import {
     unsupportedSustain
 } from '../../../../test/fixtures/sustain';
 import { PortfolioSustain } from '../../../../test/helpers/portfolio-sustain';
+import { SpendingSustain } from '../../../../test/helpers/spending-sustain';
 import { renderSignedIn } from '../../../../test/helpers/render-signed-in';
 import { server } from '../../../../test/msw/server';
-import { renderRouterAt } from '../../../../test/router';
 
 const TITLE: string = 'Seu dinheiro te sustenta?';
 let sustainResponses: number = 0;
@@ -60,8 +59,7 @@ function openOverview(sustain: Sustain, role: SessionUser['role'] = 'owner'): An
 }
 
 function openSpending(sustain: Sustain, role: SessionUser['role'] = 'owner'): AnyRouter {
-    server.use(http.get('*/spending/summary', (): Response => HttpResponse.json(canonicalSummary())));
-    const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
+    const router: AnyRouter = renderSignedIn(<SpendingSustain />);
     serveSession(PORTFOLIO_OFF, role);
     serveSustain(sustain);
     return router;

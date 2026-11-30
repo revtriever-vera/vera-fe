@@ -1,11 +1,10 @@
 import { use, useState, type ReactElement } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { SampleDataContext, type SampleDataControls } from '@/shared/lib/sample-data/sample-data-context';
-import { CategoryTile } from '../../components/category-tile';
 import type { MonthlySummary } from '../../types';
 import { CategorizeAction } from './categorize-action';
 import { GroupReviewModal } from './group-review-modal';
@@ -31,17 +30,12 @@ function PendingSpotlight({ summary, onOpen }: UncategorizedSpotlightProps & { r
     return (
         <section
             aria-labelledby="uncategorized-spotlight-title"
-            className="surface-card flex flex-wrap items-center justify-between gap-3 p-5"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-caution/30 bg-caution-soft py-2 pr-2 pl-4"
         >
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-                <CategoryTile category={null} size="sm" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                    <h2 id="uncategorized-spotlight-title" className="numeric text-base font-bold break-words">
-                        {t('uncategorized.spotlightTitle', { count: summary.uncategorizedCount, amount })}
-                    </h2>
-                    <p className="text-sm text-content-muted">{t('uncategorized.spotlightHint')}</p>
-                </div>
-            </div>
+            <h2 id="uncategorized-spotlight-title" className="numeric flex min-w-0 items-center gap-2 text-sm font-semibold text-content">
+                <CircleAlert className="size-4 shrink-0 text-caution" aria-hidden="true" />
+                <span className="break-words">{t('uncategorized.spotlightTitle', { count: summary.uncategorizedCount, amount })}</span>
+            </h2>
             <CategorizeAction month={summary.month} onOpen={onOpen} />
         </section>
     );

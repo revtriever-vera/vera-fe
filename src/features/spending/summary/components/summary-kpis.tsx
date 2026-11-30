@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
@@ -10,7 +10,11 @@ import type { MonthlySummary } from '../../types';
 export interface SummaryKpisProps {
     readonly summary: MonthlySummary;
     readonly onChangeIncome: () => void;
+    readonly extra?: ReactNode;
 }
+
+const GRID: string =
+    'grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4 lg:has-[>:nth-child(5)]:grid-cols-3 xl:has-[>:nth-child(5)]:grid-cols-5 xl:has-[>:nth-child(5)]:gap-3 xl:has-[>:nth-child(5)]:*:p-4';
 
 function IncomeSupport({ mode, onChangeIncome }: { readonly mode: string; readonly onChangeIncome: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
@@ -29,13 +33,13 @@ function IncomeSupport({ mode, onChangeIncome }: { readonly mode: string; readon
     );
 }
 
-export function SummaryKpis({ summary, onChangeIncome }: SummaryKpisProps): ReactElement {
+export function SummaryKpis({ summary, onChangeIncome, extra = null }: SummaryKpisProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
     const locale: SupportedLocale = useLocale();
     const money = (minor: number): string => formatCurrency(minor, summary.currency, locale);
     const rate: string | undefined = summary.savingsRateBps === null ? undefined : formatRateBps(summary.savingsRateBps, locale);
     return (
-        <section aria-label={t('kpis.label')} className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4">
+        <section aria-label={t('kpis.label')} className={GRID}>
             <KpiTile
                 label={t('kpis.income')}
                 info={t('kpis.incomeInfo')}
@@ -50,6 +54,7 @@ export function SummaryKpis({ summary, onChangeIncome }: SummaryKpisProps): Reac
                 value={money(summary.goal.minor)}
                 support={formatRateBps(summary.goal.bps, locale)}
             />
+            {extra}
         </section>
     );
 }

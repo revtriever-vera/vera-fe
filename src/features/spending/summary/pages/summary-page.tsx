@@ -50,36 +50,38 @@ function SummaryFailure({ error, onRetry }: { readonly error: Error; readonly on
 
 interface SummaryContentProps {
     readonly summary: MonthlySummary;
-    readonly onMonthChange: (month: string) => void;
     readonly onChangeIncome: () => void;
-    readonly renderSummary?: (month: string) => ReactNode;
-    readonly topSlot?: ReactNode;
+    readonly kpiExtra?: ReactNode;
 }
 
-function SummaryContent({ summary, onMonthChange, onChangeIncome, renderSummary, topSlot }: SummaryContentProps): ReactElement {
+function PartialNote(): ReactElement {
+    const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
+    return <p className="text-xs text-content-subtle">{t('header.partialNote')}</p>;
+}
+
+function SummaryContent({ summary, onChangeIncome, kpiExtra }: SummaryContentProps): ReactElement {
     if (!summary.hasData) {
         return <SpendingEmptyState />;
     }
     return (
         <div className="flex flex-col gap-section">
-            {topSlot}
-            <SummaryHeader summary={summary} onMonthChange={onMonthChange} />
+            <div className="flex flex-col gap-2">
+                <SummaryKpis summary={summary} onChangeIncome={onChangeIncome} extra={kpiExtra} />
+                {summary.isPartial ? <PartialNote /> : null}
+            </div>
             <UncategorizedSpotlight summary={summary} />
-            <SummaryKpis summary={summary} onChangeIncome={onChangeIncome} />
-            {renderSummary?.(summary.month)}
-            <RecurringSummaryCard />
-            <SpendingBars summary={summary} />
             <SummaryNotes summary={summary} onChangeIncome={onChangeIncome} />
+            <SpendingBars summary={summary} />
+            <RecurringSummaryCard />
         </div>
     );
 }
 
 export interface SummaryPageProps {
-    readonly renderSummary?: (month: string) => ReactNode;
-    readonly topSlot?: ReactNode;
+    readonly kpiExtra?: ReactNode;
 }
 
-export function SummaryPage({ renderSummary, topSlot }: SummaryPageProps): ReactElement {
+export function SummaryPage({ kpiExtra }: SummaryPageProps): ReactElement {
     const search: { month?: string } = useSearch({ from: '/_auth/_app/spending/' });
     const navigate: UseNavigateResult<string> = useNavigate();
     const summary: UseQueryResult<MonthlySummary> = useSummary(search.month);
@@ -92,15 +94,8 @@ export function SummaryPage({ renderSummary, topSlot }: SummaryPageProps): React
     };
     return (
         <section className="flex flex-col gap-section">
-            {summary.data === undefined ? null : (
-                <SummaryContent
-                    summary={summary.data}
-                    onMonthChange={goToMonth}
-                    onChangeIncome={openIncome}
-                    renderSummary={renderSummary}
-                    topSlot={topSlot}
-                />
-            )}
+            <SummaryHeader summary={summary.data} onMonthChange={goToMonth} />
+            {summary.data === undefined ? null : <SummaryContent summary={summary.data} onChangeIncome={openIncome} kpiExtra={kpiExtra} />}
             {summary.data === undefined && summary.error === null ? <SummaryLoading /> : null}
             {summary.data === undefined && summary.error !== null ? (
                 <SummaryFailure

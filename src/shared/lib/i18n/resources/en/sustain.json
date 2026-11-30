@@ -7,6 +7,12 @@
     "detail": "{{income}} a month out of {{expense}}",
     "fixed": "They already cover {{percent}} of your fixed expenses."
   },
+  "kpi": {
+    "label": "Your investments pay",
+    "detail": "{{income}} of {{expense}} a month",
+    "tipCoverage": "Your investments yield {{income}} a month, and your spending averages {{expense}}.",
+    "tipAction": "Click to simulate how long until they pay for everything."
+  },
   "income": {
     "groceries_one": "In the last {{months}} months you received {{amount}} in income, the same as {{count}} month of groceries.",
     "groceries_other": "In the last {{months}} months you received {{amount}} in income, the same as {{count}} months of groceries.",

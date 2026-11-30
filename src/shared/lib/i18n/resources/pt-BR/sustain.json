@@ -7,6 +7,12 @@
     "detail": "{{income}} por mês de {{expense}}",
     "fixed": "Dos gastos fixos, já cobrem {{percent}}."
   },
+  "kpi": {
+    "label": "Seus investimentos pagam",
+    "detail": "{{income}} de {{expense}} por mês",
+    "tipCoverage": "Seus investimentos rendem {{income}} por mês, e seus gastos ficam em média em {{expense}}.",
+    "tipAction": "Clique para simular em quanto tempo eles pagam tudo."
+  },
   "income": {
     "groceries_one": "Nos últimos {{months}} meses caíram {{amount}} em proventos, o equivalente a {{count}} mês de mercado.",
     "groceries_other": "Nos últimos {{months}} meses caíram {{amount}} em proventos, o equivalente a {{count}} meses de mercado.",

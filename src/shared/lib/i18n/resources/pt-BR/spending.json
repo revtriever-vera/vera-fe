@@ -160,7 +160,6 @@
   "uncategorized": {
     "spotlightTitle_one": "{{count}} transação sem categoria · {{amount}}",
     "spotlightTitle_other": "{{count}} transações sem categoria · {{amount}}",
-    "spotlightHint": "Uma escolha vale para todas as transações iguais.",
     "categorizeNow": "Categorizar agora",
     "allDone": "Tudo categorizado neste mês",
     "review": {

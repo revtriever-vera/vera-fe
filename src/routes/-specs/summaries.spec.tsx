@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
-import userEvent, { type UserEvent } from '@testing-library/user-event';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { installCutsApi } from '../../../test/helpers/cuts-api';
 import { canonicalSummary } from '../../../test/fixtures/spending';
@@ -32,19 +31,14 @@ function installAi(kind: string, paragraph: string): { readonly requests: URLSea
 }
 
 describe('cartões de resumo nas telas', () => {
-    it('Resumo do mês: o cartão entra depois dos indicadores e "Permitir e mostrar" mostra o texto', async () => {
-        const user: UserEvent = userEvent.setup();
+    it('Resumo do mês: o cartão não aparece e a tela não pede resumo', async () => {
         server.use(http.get('*/spending/summary', (): Response => HttpResponse.json(canonicalSummary())));
-        installAi('month', 'Texto do mês **R$ 1**');
+        const { requests } = installAi('month', 'Texto do mês **R$ 1**');
         renderRouterAt('/spending', { signedIn: true });
 
-        const allow: HTMLElement = await screen.findByRole('button', { name: 'Permitir e mostrar' });
-        expect(
-            within(allow.closest('[role="region"]') as HTMLElement).getByRole('heading', { name: 'Resumo de setembro' })
-        ).toBeInTheDocument();
-        await user.click(allow);
-
-        expect(await screen.findByText(/Texto do mês/)).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Para onde foi o dinheiro' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Permitir e mostrar' })).not.toBeInTheDocument();
+        expect(requests).toEqual([]);
     });
 
     it('Onde cortar: o cartão fecha a tela e manda o mês', async () => {

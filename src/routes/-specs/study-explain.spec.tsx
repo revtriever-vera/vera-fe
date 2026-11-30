@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, within } from '@testing-library/react';
@@ -90,14 +91,23 @@ describe('Entenda na carteira', () => {
 });
 
 describe('Entenda nos gastos', () => {
-    it('só a categoria com selo acima da média tem Entenda', async () => {
+    it('só a categoria com selo acima da média tem Entenda, no tooltip da linha', async () => {
         serveCatalog();
         server.use(http.get('*/spending/summary', () => HttpResponse.json(canonicalSummary())));
         renderRouterAt('/spending', { signedIn: true });
-
         await screen.findByText('Setembro de 2026');
-        const buttons: HTMLElement[] = await screen.findAllByRole('button', { name: 'Entenda: Caderno de Educação Financeira' });
-        expect(buttons).toHaveLength(screen.getAllByText(/% vs média$/).length);
+
+        act(() => {
+            screen.getByRole('button', { name: /^Delivery e restaurantes:/ }).focus();
+        });
+        const tip: HTMLElement = (await screen.findAllByRole('tooltip'))[0] as HTMLElement;
+        expect(await within(tip).findByRole('button', { name: 'Entenda: Caderno de Educação Financeira' })).toBeInTheDocument();
+
+        act(() => {
+            screen.getByRole('button', { name: /^Mercado:/ }).focus();
+        });
+        const plain: HTMLElement = await screen.findByRole('tooltip', { name: /Mercado/ });
+        expect(within(plain).queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
     });
 
     it('o cartão de status de Onde cortar com corte sugerido tem Entenda', async () => {

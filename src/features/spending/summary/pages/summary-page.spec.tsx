@@ -43,12 +43,12 @@ function trackNamed(name: RegExp): HTMLElement {
 }
 
 describe('resumo do mês: cabeçalho e indicadores', () => {
-    it('mostra o mês, a frase e os quatro indicadores do conjunto canônico', async () => {
+    it('mostra o mês e os quatro indicadores do conjunto canônico, sem a frase repetida', async () => {
         installSummary();
         await openSummary();
 
         expect(screen.getByText('Setembro de 2026')).toBeInTheDocument();
-        expect(screen.getByText('Você guardou 12% da renda. Sua meta é 20%.')).toBeInTheDocument();
+        expect(screen.queryByText(/Você guardou/)).not.toBeInTheDocument();
         const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
         expect(within(kpis).getByText('R$ 28.000,00')).toBeInTheDocument();
         expect(within(kpis).getByText('R$ 24.640,00')).toBeInTheDocument();
@@ -74,14 +74,15 @@ describe('resumo do mês: cabeçalho e indicadores', () => {
         expect(kpis).toHaveClass('grid-cols-1', 'min-[640px]:grid-cols-2', 'lg:grid-cols-4');
     });
 
-    it('guardado negativo diz quanto passou da renda', async () => {
+    it('guardado negativo aparece no cartão Guardado', async () => {
         installSummary(() => canonicalSummary({ savedMinor: -150000, savingsRateBps: -536 }));
         await openSummary();
 
-        expect(screen.getByText('Você gastou R$ 1.500,00 a mais do que ganhou.')).toBeInTheDocument();
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByText(/^-R\$\s1\.500,00$/)).toBeInTheDocument();
     });
 
-    it('sem renda avisa que não há renda registrada', async () => {
+    it('sem renda a nota dos fixos vai para o ⓘ sem a porcentagem', async () => {
         installSummary(() =>
             canonicalSummary({
                 income: { minor: 0, mode: 'declared', fromTransactionsMinor: 0 },
@@ -91,9 +92,28 @@ describe('resumo do mês: cabeçalho e indicadores', () => {
         );
         await openSummary();
 
-        expect(screen.getByText('Sem renda registrada neste mês.')).toBeInTheDocument();
-        expect(screen.getByText('Gastos fixos somam R$ 12.300,00. O resto é onde dá pra mexer.')).toBeInTheDocument();
+        expect(screen.getByText(/Gastos fixos somam R\$\s12\.300,00; o resto é onde dá pra mexer\.$/)).toBeInTheDocument();
         expect(screen.getByText('valor fixo')).toBeInTheDocument();
+    });
+});
+
+describe('resumo do mês: o que saiu da tela', () => {
+    it('não mostra o cartão do sustento nem o resumo escrito pela IA', async () => {
+        installSummary();
+        await openSummary();
+
+        expect(screen.getByRole('heading', { name: 'Para onde foi o dinheiro' })).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Seu dinheiro te sustenta?' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: /^Resumo de/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Permitir e mostrar' })).not.toBeInTheDocument();
+    });
+
+    it('o título da tela aparece uma vez, com o seletor de mês e o atalho de cortes junto', async () => {
+        installSummary();
+        await openSummary();
+
+        expect(screen.getAllByRole('heading', { name: 'Gastos', level: 1 })).toHaveLength(1);
+        expect(screen.getByRole('group', { name: 'Mês' })).toBeInTheDocument();
     });
 });
 
@@ -119,15 +139,15 @@ describe('resumo do mês: barras', () => {
         ]);
     });
 
-    it('destaca Delivery, Compras e Lazer e deixa Mercado sem selo', async () => {
+    it('destaca Delivery, Compras e Lazer com a variação na linha e deixa Mercado sem selo', async () => {
         installSummary();
         await openSummary();
 
-        expect(screen.getByText('+40% vs média')).toBeInTheDocument();
-        expect(screen.getByText('+47% vs média')).toBeInTheDocument();
-        expect(screen.getByText('+36% vs média')).toBeInTheDocument();
-        expect(screen.getAllByText(/vs média$/)).toHaveLength(3);
-        expect(screen.queryByText('+9% vs média')).not.toBeInTheDocument();
+        expect(screen.getByText('+40%')).toBeInTheDocument();
+        expect(screen.getByText('+47%')).toBeInTheDocument();
+        expect(screen.getByText('+36%')).toBeInTheDocument();
+        expect(screen.getAllByText(/^\+\d+%$/)).toHaveLength(3);
+        expect(screen.queryByText('+9%')).not.toBeInTheDocument();
     });
 
     it('marca categoria nova com o selo novo, sem selo de variação', async () => {
@@ -145,7 +165,7 @@ describe('resumo do mês: barras', () => {
         await openSummary();
 
         expect(screen.getByText('novo')).toBeInTheDocument();
-        expect(screen.getAllByText(/vs média$/)).toHaveLength(3);
+        expect(screen.getAllByText(/^\+\d+%$/)).toHaveLength(3);
     });
 
     it('mostra a linha Sem categoria com o atalho para as transações filtradas', async () => {
@@ -164,29 +184,33 @@ describe('resumo do mês: barras', () => {
         expect(screen.queryByRole('link', { name: 'categorizar' })).not.toBeInTheDocument();
     });
 
-    it('mostra a legenda e a nota dos fixos', async () => {
+    it('a explicação da média e a nota dos fixos ficam no ⓘ do título, sem legenda', async () => {
         installSummary();
         await openSummary();
 
-        const legend: HTMLElement = screen.getByRole('list', { name: 'Legenda do gráfico' });
-        expect(
-            within(legend)
-                .getAllByRole('listitem')
-                .map((item: HTMLElement): string => item.textContent ?? '')
-        ).toEqual(['flexível', 'fixo', 'sem categoria', 'média']);
-        expect(screen.getByText('Gastos fixos somam R$ 12.300,00 (44% da renda). O resto é onde dá pra mexer.')).toBeInTheDocument();
-        expect(screen.getByText(/A marca escura é a sua média dos últimos 3 meses/)).toBeInTheDocument();
+        const info: HTMLElement = screen.getByRole('button', { name: /Para onde foi o dinheiro/ });
+        const description: string = document.getElementById(info.getAttribute('aria-describedby') ?? '')?.textContent ?? '';
+        expect(description).toMatch(/A marca escura é a sua média dos últimos 3 meses/);
+        expect(description).toMatch(/só os flexíveis entram na sugestão de corte/);
+        expect(description).toMatch(/Gastos fixos somam R\$\s12\.300,00 \(44% da renda\); o resto é onde dá pra mexer\.$/);
+        expect(screen.queryByRole('list', { name: 'Legenda do gráfico' })).not.toBeInTheDocument();
+    });
+
+    it('sem gasto fixo o ⓘ não fala dos fixos', async () => {
+        installSummary(() => canonicalSummary({ fixedMinor: 0, fixedShareBps: null }));
+        await openSummary();
+
+        expect(screen.queryByText(/Gastos fixos somam/)).not.toBeInTheDocument();
+        expect(screen.getByText(/A marca escura é a sua média/)).toBeInTheDocument();
     });
 });
 
 describe('resumo do mês: notas', () => {
-    it('mostra as transferências fora da conta', async () => {
+    it('não fala das transferências fora da conta', async () => {
         installSummary();
         await openSummary();
 
-        expect(
-            screen.getByText('R$ 12.000,00 em transferências entre suas contas, pagamento de fatura e investimentos não entram como gasto.')
-        ).toBeInTheDocument();
+        expect(screen.queryByText(/em transferências entre suas contas/)).not.toBeInTheDocument();
     });
 
     it('avisa das transações em outra moeda, no singular e no plural', async () => {
@@ -211,10 +235,9 @@ describe('resumo do mês: notas', () => {
     });
 
     it('sem nada a avisar não mostra as notas opcionais', async () => {
-        installSummary(() => canonicalSummary({ transfersOutMinor: 0 }));
+        installSummary();
         await openSummary();
 
-        expect(screen.queryByText(/em transferências entre suas contas/)).not.toBeInTheDocument();
         expect(screen.queryByText(/em outra moeda/)).not.toBeInTheDocument();
         expect(screen.queryByText(/em entradas sem categoria/)).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -246,6 +269,7 @@ describe('resumo do mês: interações', () => {
         expect(within(tip).getByText('Média: R$ 1.750,00')).toBeInTheDocument();
         expect(within(tip).getByText('Variação: +40%')).toBeInTheDocument();
         expect(within(tip).getByText('3 transações')).toBeInTheDocument();
+        expect(within(tip).getByText('Flexível: entra na sugestão de corte.')).toBeInTheDocument();
         expect(within(tip).getByRole('link', { name: 'ver transações' })).toHaveAttribute(
             'href',
             '/spending/transactions?month=2026-09&categoryId=cat-eating-out'
@@ -467,10 +491,9 @@ describe('resumo do mês: inglês', () => {
         server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ locale: 'en' }))));
 
         expect(await screen.findByText('September 2026')).toBeInTheDocument();
-        expect(screen.getByText('You saved 12% of your income. Your goal is 20%.')).toBeInTheDocument();
         const kpis: HTMLElement = screen.getByRole('region', { name: 'Month indicators' });
         expect(within(kpis).getByText('R$28,000.00')).toBeInTheDocument();
-        expect(screen.getByText('+40% vs average')).toBeInTheDocument();
+        expect(screen.getByText('+40%')).toBeInTheDocument();
         expect(screen.getByText('Where the money went')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'See where to cut' })).toBeInTheDocument();
     });

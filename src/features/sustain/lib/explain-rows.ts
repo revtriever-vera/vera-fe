@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { formatIsoDate, formatMonthYear } from '@/shared/lib/format/date';
 import type { SupportedLocale } from '@/shared/lib/locale';
-import type { SustainCoverage, SustainIncome, SustainPortfolio, SustainSpending } from '../types';
+import type { Sustain, SustainCoverage, SustainIncome, SustainPortfolio, SustainSpending } from '../types';
 import { formatFloorPercent, formatRate } from './sustain-view';
 
 export interface ExplainRow {
@@ -47,6 +47,13 @@ export interface SustainableInput {
     readonly rateBps: number;
     readonly portfolio: SustainPortfolio;
     readonly monthlyMinor: number;
+}
+
+export function sustainableInput(sustain: Sustain): SustainableInput | null {
+    if (sustain.portfolio === null || sustain.sustainable === null) {
+        return null;
+    }
+    return { rateBps: sustain.rateBps, portfolio: sustain.portfolio, monthlyMinor: sustain.sustainable.monthlyMinor };
 }
 
 export function sustainableBlock(context: ExplainContext, input: SustainableInput): ExplainBlockContent {

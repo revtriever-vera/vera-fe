@@ -5,7 +5,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { useSustain } from '../api/use-sustain.query';
-import type { SustainableInput } from '../lib/explain-rows';
+import { sustainableInput, type SustainableInput } from '../lib/explain-rows';
 import { readProjection } from '../lib/projection-view';
 import { isModuleViewShown, missingModuleOf, type SustainModule } from '../lib/sustain-module';
 import { hasSample, isSustainVisible } from '../lib/sustain-view';
@@ -87,13 +87,6 @@ function ExplanationTrigger({ sustain, sustainable, projection }: ExplanationTri
             ) : null}
         </div>
     );
-}
-
-function sustainableInput(sustain: Sustain): SustainableInput | null {
-    if (sustain.portfolio === null || sustain.sustainable === null) {
-        return null;
-    }
-    return { rateBps: sustain.rateBps, portfolio: sustain.portfolio, monthlyMinor: sustain.sustainable.monthlyMinor };
 }
 
 export function SustainCardView({ sustain, moduleAction }: SustainViewProps): ReactElement {

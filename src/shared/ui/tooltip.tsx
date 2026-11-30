@@ -29,19 +29,26 @@ export interface RichBalloonProps {
     readonly content: ReactNode;
     readonly children: ReactNode;
     readonly label?: string;
+    readonly onActivate?: () => void;
+    readonly suppressed?: boolean;
 }
 
 const RICH_BUBBLE: string = `${SURFACE} max-w-[300px] px-3.5 py-3`;
 
-export function RichBalloon({ content, children, label }: RichBalloonProps): ReactElement {
+export function RichBalloon({ content, children, label, onActivate, suppressed = false }: RichBalloonProps): ReactElement {
     const [open, setOpen] = useState<boolean>(false);
     const openOnTouch = (event: MouseEvent<HTMLElement>): void => {
+        if (onActivate !== undefined) {
+            setOpen(false);
+            onActivate();
+            return;
+        }
         event.preventDefault();
         setOpen(true);
     };
     return (
         <Tooltip.Provider delayDuration={200}>
-            <Tooltip.Root open={open} onOpenChange={setOpen}>
+            <Tooltip.Root open={open && !suppressed} onOpenChange={setOpen}>
                 <Tooltip.Trigger asChild onClick={openOnTouch}>
                     {children}
                 </Tooltip.Trigger>

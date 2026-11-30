@@ -26,7 +26,7 @@ export function RecurringSummaryCard(): ReactElement | null {
         <section aria-labelledby="recurring-summary-title" className="surface-card flex flex-wrap items-center justify-between gap-3 p-5">
             <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-1.5">
-                    <h2 id="recurring-summary-title" className="text-base font-bold">
+                    <h2 id="recurring-summary-title" className="text-base font-semibold text-content">
                         {t('touchpoints.summaryTitle')}
                     </h2>
                     <InfoHint title={t('touchpoints.summaryTitle')} text={t('touchpoints.summaryInfo')} />

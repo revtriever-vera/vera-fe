@@ -4,7 +4,6 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import type { Sustain } from '../types';
 import { sessionIdentity } from '../../../../test/fixtures/auth';
-import { canonicalSummary } from '../../../../test/fixtures/spending';
 import {
     needsClosedMonthSustain,
     needsPortfolioDataSustain,
@@ -14,9 +13,9 @@ import {
     unsupportedSustain
 } from '../../../../test/fixtures/sustain';
 import { PortfolioSustain } from '../../../../test/helpers/portfolio-sustain';
+import { SpendingSustain } from '../../../../test/helpers/spending-sustain';
 import { renderSignedIn } from '../../../../test/helpers/render-signed-in';
 import { server } from '../../../../test/msw/server';
-import { renderRouterAt } from '../../../../test/router';
 
 const TITLE: string = 'Seu dinheiro te sustenta?';
 let sustainResponses: number = 0;
@@ -51,9 +50,8 @@ async function openOverview(sustain: Sustain): Promise<void> {
 }
 
 function openSpending(sustain: Sustain): void {
-    server.use(http.get('*/spending/summary', (): Response => HttpResponse.json(canonicalSummary())));
     serveSustain(sustain);
-    renderRouterAt('/spending', { signedIn: true });
+    renderSignedIn(<SpendingSustain />);
 }
 
 function card(): HTMLElement {
@@ -74,7 +72,7 @@ describe('cartão do sustento: pronto', () => {
         expect(within(region).queryByText('Com dados de exemplo')).not.toBeInTheDocument();
     });
 
-    it('aparece no Resumo do mês com o mesmo número', async () => {
+    it('na versão dos gastos mostra o mesmo número', async () => {
         openSpending(readySustain());
 
         const region: HTMLElement = await screen.findByRole('region', { name: TITLE });
@@ -151,7 +149,7 @@ describe('cartão do sustento: falta dado', () => {
         expect(within(region).queryByText(/%/)).not.toBeInTheDocument();
     });
 
-    it('sem carteira, no Resumo do mês, leva ao cadastro de investimentos', async () => {
+    it('sem carteira, na versão dos gastos, leva ao cadastro de investimentos', async () => {
         openSpending(needsPortfolioDataSustain());
 
         const region: HTMLElement = await screen.findByRole('region', { name: TITLE });
@@ -180,10 +178,10 @@ describe('cartão do sustento: onde não aparece', () => {
         });
     });
 
-    it('sem extrato não aparece no Resumo do mês', async () => {
+    it('sem extrato não aparece na versão dos gastos', async () => {
         openSpending(needsSpendingDataSustain());
 
-        expect(await screen.findByText('Setembro de 2026')).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 

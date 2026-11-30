@@ -79,4 +79,40 @@ describe('RichBalloon', () => {
 
         expect(await screen.findByRole('tooltip')).toBeInTheDocument();
     });
+
+    it('com uma ação, o clique faz a ação e fecha o balão', async () => {
+        const user: UserEvent = userEvent.setup();
+        let activations: number = 0;
+        render(
+            <RichBalloon
+                content="Mais detalhes"
+                onActivate={(): void => {
+                    activations += 1;
+                }}
+            >
+                <button type="button">Cartão</button>
+            </RichBalloon>
+        );
+
+        await user.hover(screen.getByRole('button', { name: 'Cartão' }));
+        expect(await screen.findByRole('tooltip')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Cartão' }));
+
+        expect(activations).toBe(1);
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('suprimido não abre nem com o foco', async () => {
+        const user: UserEvent = userEvent.setup();
+        render(
+            <RichBalloon content="Mais detalhes" suppressed>
+                <button type="button">Cartão</button>
+            </RichBalloon>
+        );
+
+        await user.tab();
+
+        expect(screen.getByRole('button', { name: 'Cartão' })).toHaveFocus();
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
 });

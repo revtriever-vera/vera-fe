@@ -1,20 +1,17 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
-import { Card } from '@/shared/ui/card';
-import { formatDeltaBps } from '../../lib/format-bps';
+import { InfoHint } from '@/shared/ui/info-hint';
+import { formatDeltaBps, formatRateBps } from '../../lib/format-bps';
 import { useCategoryLabel, type CategoryLabel } from '../../lib/use-category-label';
 import { FLEXIBILITY, type MonthlySummary, type SummaryCategoryRow } from '../../types';
 import { AVERAGE_WINDOW_MONTHS } from '../lib/average-window';
 import { barScale } from '../lib/bar-scale';
-import { BarsLegend } from './bars-legend';
 import { SpendingBarRow } from './spending-bar-row';
-import { FixedNote } from './summary-notes';
 import { UncategorizedRow } from './uncategorized-row';
-import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface SpendingBarsProps {
     readonly summary: MonthlySummary;
@@ -80,19 +77,34 @@ function TextAlternative({ summary }: SpendingBarsProps): ReactElement {
     );
 }
 
+function useBarsInfo(summary: MonthlySummary): string {
+    const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
+    const locale: SupportedLocale = useLocale();
+    const months: number = AVERAGE_WINDOW_MONTHS;
+    if (summary.fixedMinor <= 0) {
+        return t('bars.info', { months });
+    }
+    const fixed: string = formatCurrency(summary.fixedMinor, summary.currency, locale);
+    if (summary.fixedShareBps === null) {
+        return t('bars.infoFixedNoIncome', { months, fixed });
+    }
+    return t('bars.infoFixed', { months, fixed, share: formatRateBps(summary.fixedShareBps, locale) });
+}
+
 export function SpendingBars({ summary }: SpendingBarsProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
+    const headingId: string = useId();
+    const info: string = useBarsInfo(summary);
     const scale: number = barScale(summary.categories, summary.uncategorizedMinor);
     return (
-        <Card className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-1.5">
-                    <h3 className="text-base font-semibold">{t('bars.title')}</h3>
-                    <InfoHint title={t('bars.title')} text={t('bars.info')} />
-                </div>
-                <p className="text-sm text-content-muted">{t('bars.hint', { months: AVERAGE_WINDOW_MONTHS })}</p>
+        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-col gap-3 p-5">
+            <div className="flex items-center gap-1.5">
+                <h2 id={headingId} className="text-base font-semibold text-content">
+                    {t('bars.title')}
+                </h2>
+                <InfoHint title={t('bars.title')} text={info} />
             </div>
-            <div className="flex flex-col gap-4">
+            <ul className="-mx-2 flex flex-col">
                 {summary.categories.map((row: SummaryCategoryRow): ReactElement => (
                     <SpendingBarRow
                         key={row.categoryId}
@@ -112,10 +124,8 @@ export function SpendingBars({ summary }: SpendingBarsProps): ReactElement {
                         currency={summary.currency}
                     />
                 ) : null}
-            </div>
+            </ul>
             <TextAlternative summary={summary} />
-            <BarsLegend />
-            <FixedNote summary={summary} />
-        </Card>
+        </section>
     );
 }

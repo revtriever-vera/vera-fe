@@ -39,7 +39,7 @@ describe('destaque do sem categoria no resumo', () => {
         renderRouterAt(PATH, { signedIn: true });
 
         const card: HTMLElement = await screen.findByRole('region', { name: CARD_NAME });
-        expect(within(card).getByText('Uma escolha vale para todas as transações iguais.')).toBeInTheDocument();
+        expect(within(card).getByRole('heading', { name: CARD_NAME })).toBeInTheDocument();
         expect(within(card).getByRole('button', { name: 'Categorizar agora' })).toBeInTheDocument();
     });
 
