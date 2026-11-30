@@ -103,6 +103,7 @@
     "assetAlreadyInPortfolio": "Esse ativo já está na sua carteira.",
     "positionNotFound": "Não encontramos essa posição.",
     "invalidQuantity": "A quantidade informada não é válida para esse ativo.",
+    "tradeDateInFuture": "A data do aporte não pode ser depois de hoje.",
     "classRequired": "Escolha a classe do ativo.",
     "positionLimitReached": "Você chegou ao limite de ativos da carteira.",
     "titleNotFound": "Não encontramos esse título de renda fixa.",

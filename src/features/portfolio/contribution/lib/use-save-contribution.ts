@@ -2,10 +2,9 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import type { ApiError } from '@/shared/lib/api/api-error';
 import { holderBody } from '../../lib/holder-filter';
 import { usePeople, type PeopleState } from '../../lib/people-context';
-import { useCreatePosition } from '../../assets/api/use-create-position.mutation';
-import { useUpdatePosition, type UpdatePositionInput } from '../../assets/api/use-update-position.mutation';
-import type { CreatePositionBody, PositionView } from '../../assets/types';
-import { addDecimalText } from './decimal-text';
+import type { PositionView } from '../../assets/types';
+import { useRecordBuy } from '../api/use-record-buy.mutation';
+import type { BuyBody } from '../types';
 import type { ContributionPick } from './use-contribution-flow';
 
 export interface SaveContributionInput {
@@ -13,6 +12,7 @@ export interface SaveContributionInput {
     readonly classId: string;
     readonly quantity: string;
     readonly price: string;
+    readonly tradeDate: string;
     readonly holder: string;
 }
 
@@ -21,16 +21,17 @@ export interface SaveContribution {
     readonly busy: boolean;
 }
 
+export function buyBodyOf({ pick, classId, quantity, price, tradeDate, holder }: SaveContributionInput, multi: boolean): BuyBody {
+    const base: BuyBody = { assetId: pick.assetId, tradeDate, quantity, unitPrice: price };
+    if (pick.positionId !== null) {
+        return { ...base, positionId: pick.positionId };
+    }
+    return { ...base, classId, ...holderBody(holder, multi) };
+}
+
 export function useSaveContribution(): SaveContribution {
     const { multi }: PeopleState = usePeople();
-    const create: UseMutationResult<PositionView, ApiError, CreatePositionBody> = useCreatePosition();
-    const update: UseMutationResult<PositionView, ApiError, UpdatePositionInput> = useUpdatePosition();
-    const save = async ({ pick, classId, quantity, price, holder }: SaveContributionInput): Promise<PositionView> => {
-        if (pick.positionId !== null) {
-            const total: string = addDecimalText(pick.heldQuantity ?? '0', quantity) ?? quantity;
-            return update.mutateAsync({ id: pick.positionId, body: { quantity: total } });
-        }
-        return create.mutateAsync({ assetId: pick.assetId, quantity, classId, averagePrice: price, ...holderBody(holder, multi) });
-    };
-    return { save, busy: create.isPending || update.isPending };
+    const buy: UseMutationResult<PositionView, ApiError, BuyBody> = useRecordBuy();
+    const save = async (input: SaveContributionInput): Promise<PositionView> => buy.mutateAsync(buyBodyOf(input, multi));
+    return { save, busy: buy.isPending };
 }

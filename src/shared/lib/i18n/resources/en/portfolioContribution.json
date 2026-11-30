@@ -73,6 +73,7 @@
     "amount": "Contribution amount",
     "price": "Price per {{unit}} ({{currency}})",
     "quantity": "Quantity",
+    "tradeDate": "Contribution date",
     "wholeOnly": "Whole quantities only",
     "decimals_one": "Up to {{count}} decimal place",
     "decimals_other": "Up to {{count}} decimal places",
@@ -85,7 +86,9 @@
     "rateMissing": "No dollar exchange rate right now. Try again in a moment.",
     "errors": {
       "priceInvalid": "Enter a valid price.",
-      "quantityRequired": "Enter the quantity."
+      "quantityRequired": "Enter the quantity.",
+      "tradeDateRequired": "Enter the contribution date.",
+      "tradeDateFuture": "The date cannot be after today."
     }
   },
   "units": {

@@ -5,6 +5,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { z } from 'zod';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
+import { localTodayIso } from '../../assets/lib/fixed-income-defaults';
 import { isValidPrice, parsePriceInput, toPriceInput } from '../../assets/lib/price-input';
 import { isDecimalText, normalizeDecimalInput } from '../../assets/lib/quantity-decimals';
 import { useFailureReporter } from '../../assets/lib/use-failure-reporter';
@@ -12,7 +13,7 @@ import { createConfirmContributionSchema, type ConfirmContributionInput } from '
 import { costMinor, quantityForAmount, remainderMinor, type PriceContext } from './confirm-math';
 import type { ContributionPick } from './use-contribution-flow';
 import type { ContributionAnnouncer } from './use-contribution-toast';
-import { useSaveContribution, type SaveContribution } from './use-save-contribution';
+import { useSaveContribution, type SaveContribution, type SaveContributionInput } from './use-save-contribution';
 
 export interface ConfirmFormParams {
     readonly pick: ContributionPick;
@@ -28,6 +29,7 @@ export interface ConfirmFormParams {
 
 export interface ConfirmFormState {
     readonly form: UseFormReturn<ConfirmContributionInput>;
+    readonly today: string;
     readonly busy: boolean;
     readonly alertMessage: string | null;
     readonly submit: () => Promise<void>;
@@ -41,7 +43,7 @@ function validPrice(text: string): string | null {
     return isValidPrice(price) ? price : null;
 }
 
-function initialValues(params: ConfirmFormParams, locale: SupportedLocale): ConfirmContributionInput {
+function initialValues(params: ConfirmFormParams, locale: SupportedLocale, today: string): ConfirmContributionInput {
     const quantity: string | null =
         params.price === null
             ? null
@@ -49,7 +51,8 @@ function initialValues(params: ConfirmFormParams, locale: SupportedLocale): Conf
     return {
         amount: params.prefillMinor,
         price: params.price === null ? '' : toPriceInput(params.price, locale),
-        quantity: quantity === null ? '' : toPriceInput(quantity, locale)
+        quantity: quantity === null ? '' : toPriceInput(quantity, locale),
+        tradeDate: today
     };
 }
 
@@ -85,6 +88,17 @@ function useRecalc(
     };
 }
 
+function saveInputOf(params: ConfirmFormParams, input: ConfirmContributionInput, price: string): SaveContributionInput {
+    return {
+        pick: params.pick,
+        classId: params.classId,
+        quantity: input.quantity,
+        price,
+        tradeDate: input.tradeDate ?? '',
+        holder: params.holder
+    };
+}
+
 function useConfirmSubmit(
     form: UseFormReturn<ConfirmContributionInput>,
     params: ConfirmFormParams
@@ -105,7 +119,7 @@ function useConfirmSubmit(
         const price: string = parsePriceInput(input.price);
         setAlertMessage(null);
         try {
-            await saver.save({ pick: params.pick, classId: params.classId, quantity: input.quantity, price, holder: params.holder });
+            await saver.save(saveInputOf(params, input, price));
         } catch (error) {
             report(error as Error);
             return;
@@ -127,14 +141,15 @@ export function useConfirmForm(params: ConfirmFormParams): ConfirmFormState {
     const { t: ta }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
     const locale: SupportedLocale = useLocale();
     const decimals: number = params.pick.quantityDecimals;
+    const today: string = useMemo((): string => localTodayIso(), []);
     const schema: z.ZodType<ConfirmContributionInput> = useMemo(
-        (): z.ZodType<ConfirmContributionInput> => createConfirmContributionSchema(t, ta, decimals),
-        [t, ta, decimals]
+        (): z.ZodType<ConfirmContributionInput> => createConfirmContributionSchema(t, ta, decimals, today),
+        [t, ta, decimals, today]
     );
     const form: UseFormReturn<ConfirmContributionInput> = useForm<ConfirmContributionInput>({
         resolver: zodResolver(schema),
         mode: 'onTouched',
-        defaultValues: initialValues(params, locale)
+        defaultValues: initialValues(params, locale, today)
     });
-    return { form, ...useRecalc(form, params), ...useConfirmSubmit(form, params) };
+    return { form, today, ...useRecalc(form, params), ...useConfirmSubmit(form, params) };
 }

@@ -40,11 +40,7 @@ export function installContributeModalApi(options: ContributeModalApiOptions = {
         }),
         http.get('*/market-data/quotes', () => HttpResponse.json({ quotes: options.quotes ?? [], pendingAssetIds: [] })),
         http.get('*/issuers', () => HttpResponse.json({ items: [issuerItem()] })),
-        http.patch('*/positions/:id', async ({ request }) => {
-            await recorded(request, writes);
-            return HttpResponse.json(positionView());
-        }),
-        http.post('*/positions', async ({ request }) => {
+        http.post('*/positions/buys', async ({ request }) => {
             await recorded(request, writes);
             return HttpResponse.json(positionView(), { status: 201 });
         }),

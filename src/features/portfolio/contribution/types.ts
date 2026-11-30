@@ -12,3 +12,5 @@ export const VALUES_UNKNOWN: string = 'contribution.values_unknown';
 export const TOO_MANY_REQUESTS: number = 429;
 
 export type ContributionGoal = ContributionSuggestion['goals'][number];
+
+export type BuyBody = paths['/positions/buys']['post']['requestBody']['content']['application/json'];

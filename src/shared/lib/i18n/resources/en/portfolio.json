@@ -103,6 +103,7 @@
     "assetAlreadyInPortfolio": "This asset is already in your portfolio.",
     "positionNotFound": "We could not find this position.",
     "invalidQuantity": "The quantity is not valid for this asset.",
+    "tradeDateInFuture": "The contribution date cannot be after today.",
     "classRequired": "Choose the asset class.",
     "positionLimitReached": "You have reached the portfolio asset limit.",
     "titleNotFound": "We could not find this fixed income bond.",

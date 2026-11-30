@@ -9,6 +9,7 @@ import { installContributeModalApi, type ContributeModalApi } from '../../../tes
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { localTodayIso } from '@/features/portfolio/assets/lib/fixed-income-defaults';
 
 const HOLDER: string = '3f1c2b9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b';
 
@@ -56,7 +57,7 @@ describe('aportar: passo 1', () => {
 });
 
 describe('aportar: ativo com cotação', () => {
-    it('reforça um ativo da carteira somando a quantidade e oferece o que sobrou', async () => {
+    it('reforça um ativo da carteira com a compra na data escolhida e oferece o que sobrou', async () => {
         const api: ContributeModalApi = installContributeModalApi();
         const { user, dialog } = await openModal();
         await chooseClass(user, dialog, /^Ações Brasil/);
@@ -65,10 +66,19 @@ describe('aportar: ativo com cotação', () => {
         expect(await within(dialog).findByRole('heading', { name: 'Confirmar aporte' })).toBeInTheDocument();
         expect(within(dialog).getByRole('textbox', { name: 'Quantidade' })).toHaveValue('26');
         expect(plain(within(dialog).getByText(/^≈ 26 cotas/))).toBe('≈ 26 cotas × R$ 37,80 = R$ 982,80 · sobram R$ 17,20 do valor');
+        const date: HTMLElement = within(dialog).getByRole('textbox', { name: 'Data do aporte' });
+        await user.clear(date);
+        await user.type(date, '03/11/2026');
         await user.click(within(dialog).getByRole('button', { name: 'Registrar aporte' }));
 
         await waitFor(() => {
-            expect(api.writes).toEqual([{ method: 'PATCH', path: '/positions/itub4', body: { quantity: '2026' } }]);
+            expect(api.writes).toEqual([
+                {
+                    method: 'POST',
+                    path: '/positions/buys',
+                    body: { assetId: 'asset-itub4', positionId: 'itub4', tradeDate: '2026-11-03', quantity: '26', unitPrice: '37.80' }
+                }
+            ]);
         });
         expect(await screen.findByText('Aporte registrado: R$ 982,80 em ITUB4')).toBeInTheDocument();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -89,14 +99,22 @@ describe('aportar: ativo com cotação', () => {
         await user.clear(quantity);
         await user.type(quantity, '10');
         expect(within(dialog).getByLabelText('Valor do aporte')).toHaveValue('273,50');
+        expect(within(dialog).getByRole('textbox', { name: 'Data do aporte' })).toHaveValue(localTodayIso().split('-').reverse().join('/'));
         await user.click(within(dialog).getByRole('button', { name: 'Registrar aporte' }));
 
         await waitFor(() => {
             expect(api.writes).toEqual([
                 {
                     method: 'POST',
-                    path: '/positions',
-                    body: { assetId: 'asset-bbas3', quantity: '10', classId: 'class-acoes-br', averagePrice: '27.35', holderUserId: null }
+                    path: '/positions/buys',
+                    body: {
+                        assetId: 'asset-bbas3',
+                        tradeDate: localTodayIso(),
+                        quantity: '10',
+                        unitPrice: '27.35',
+                        classId: 'class-acoes-br',
+                        holderUserId: null
+                    }
                 }
             ]);
         });

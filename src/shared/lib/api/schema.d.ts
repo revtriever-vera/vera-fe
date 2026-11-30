@@ -2164,6 +2164,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/positions/buys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a dated buy (contribution) of a priced asset
+         * @description Records a buy operation with its date, quantity and unit price in the currency of the asset, and applies it to the position in the same transaction: the quantity grows and the average price becomes the weighted average of what was held and what was bought. Without a position for the asset and holder, the buy creates it with classId (or the class suggested by the catalog). The operation enters the history, the evolution and the tax report like an imported one, and the holdings-changed event fires. The date cannot be after today in the time zone of the company.
+         */
+        post: operations["PositionsController_buy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/positions/{id}": {
         parameters: {
             query?: never;
@@ -23349,6 +23369,188 @@ export interface operations {
                 };
             };
             /** @description Too many decimal places for the asset (positions.invalid_quantity), no class to record (positions.class_required), asset no longer listed (positions.asset_not_available) or position limit reached (positions.limit_reached) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PositionsController_buy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id of the catalog asset bought
+                     */
+                    assetId: string;
+                    /**
+                     * Format: uuid
+                     * @description Position that receives the buy; its holder wins over holderUserId. Omitted adds to the holding of the holder, creating it
+                     */
+                    positionId?: string;
+                    /** @description Day of the buy, YYYY-MM-DD; not after today in the time zone of the company */
+                    tradeDate: string;
+                    /** @description Decimal string, zero or more, up to 18 integer and 10 fractional digits, no sign or exponent. The decimal places allowed depend on the asset (B3 whole units, US up to 6, crypto up to 8, Tesouro 2) */
+                    quantity: string;
+                    /** @description Price paid per unit, decimal string above zero, in the currency of the asset */
+                    unitPrice: string;
+                    /**
+                     * Format: uuid
+                     * @description Class of a position the buy creates; omitted uses the class suggested by the catalog. Ignored for an existing position
+                     */
+                    classId?: string;
+                    /**
+                     * Format: uuid
+                     * @description Holder of the position: id of an active person of the account; null is the whole account ("Conta toda")
+                     */
+                    holderUserId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Position after the buy */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Position id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Id of the catalog asset
+                         */
+                        assetId: string;
+                        /** @description Quantity held, decimal string without trailing zeros */
+                        quantity: string;
+                        /** @description Average price paid in the asset currency, or null */
+                        averagePrice: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Class the position belongs to
+                         */
+                        classId: string;
+                        /**
+                         * Format: uuid
+                         * @description Holder of the position; null is the whole account
+                         */
+                        holderUserId: string | null;
+                        /**
+                         * Format: date-time
+                         * @description Creation instant, ISO 8601
+                         */
+                        createdAt: string;
+                        /**
+                         * Format: date-time
+                         * @description Last change instant, ISO 8601
+                         */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The asset (catalog.asset_not_found), the class (allocation.class_not_found), the holder or the position of that asset (positions.position_not_found) does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Date after today (positions.trade_date_in_future), too many decimal places for the asset (positions.invalid_quantity), no class to record (positions.class_required), asset no longer listed (positions.asset_not_available) or position limit reached (positions.limit_reached) */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -73,6 +73,7 @@
     "amount": "Valor do aporte",
     "price": "Preço por {{unit}} ({{currency}})",
     "quantity": "Quantidade",
+    "tradeDate": "Data do aporte",
     "wholeOnly": "Só quantidades inteiras",
     "decimals_one": "Até {{count}} casa decimal",
     "decimals_other": "Até {{count}} casas decimais",
@@ -85,7 +86,9 @@
     "rateMissing": "Sem o câmbio do dólar agora. Tente de novo em instantes.",
     "errors": {
       "priceInvalid": "Informe um preço válido.",
-      "quantityRequired": "Informe a quantidade."
+      "quantityRequired": "Informe a quantidade.",
+      "tradeDateRequired": "Informe a data do aporte.",
+      "tradeDateFuture": "A data não pode ser depois de hoje."
     }
   },
   "units": {

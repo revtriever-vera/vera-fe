@@ -1,4 +1,5 @@
 import { useEffect, type ReactElement } from 'react';
+import { Controller } from 'react-hook-form';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { formatCurrency } from '@/shared/lib/format/currency';
@@ -6,6 +7,7 @@ import { currencySymbol } from '@/shared/lib/format/money-input';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Alert } from '@/shared/ui/alert';
+import { DateField } from '@/shared/ui/date-field';
 import { Field } from '@/shared/ui/field';
 import { MoneyInput } from '@/shared/ui/money-input';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
@@ -86,6 +88,27 @@ function usePriceSource(pick: ContributionPick): PriceSource {
     return { price: quote?.price ?? null, currency: quote?.currency ?? pick.assetCurrency, waiting };
 }
 
+function TradeDateField({ state }: { readonly state: ConfirmFormState }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
+    const error: string | undefined = state.form.formState.errors.tradeDate?.message;
+    return (
+        <Controller
+            control={state.form.control}
+            name="tradeDate"
+            render={({ field }): ReactElement => (
+                <div className="flex flex-col gap-1.5">
+                    <DateField label={t('confirm.tradeDate')} value={field.value} max={state.today} onChange={field.onChange} />
+                    {error === undefined ? null : (
+                        <p role="alert" className="text-2xs text-critical">
+                            {error}
+                        </p>
+                    )}
+                </div>
+            )}
+        />
+    );
+}
+
 function ConfirmFields({ state, params }: { readonly state: ConfirmFormState; readonly params: ConfirmFormParams }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     const singular: (typeGroup: string) => string = useUnitSingular();
@@ -122,6 +145,7 @@ function ConfirmFields({ state, params }: { readonly state: ConfirmFormState; re
                     {...form.register('quantity', { onChange: state.recalcFromQuantity })}
                 />
             </div>
+            <TradeDateField state={state} />
         </>
     );
 }

@@ -8,6 +8,7 @@ export type PortfolioErrorKey =
     | 'errors.assetAlreadyInPortfolio'
     | 'errors.positionNotFound'
     | 'errors.invalidQuantity'
+    | 'errors.tradeDateInFuture'
     | 'errors.classRequired'
     | 'errors.positionLimitReached'
     | 'errors.titleNotFound'
@@ -35,6 +36,7 @@ export const PORTFOLIO_ERROR_KEYS: Readonly<Record<string, PortfolioErrorKey>> =
     'positions.asset_already_in_portfolio': 'errors.assetAlreadyInPortfolio',
     'positions.position_not_found': 'errors.positionNotFound',
     'positions.invalid_quantity': 'errors.invalidQuantity',
+    'positions.trade_date_in_future': 'errors.tradeDateInFuture',
     'positions.class_required': 'errors.classRequired',
     'positions.limit_reached': 'errors.positionLimitReached',
     'fixed_income.title_not_found': 'errors.titleNotFound',
