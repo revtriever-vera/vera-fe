@@ -244,6 +244,7 @@
     "tooManyRows": "O relatório tem linhas demais. Mande um período menor.",
     "previewExpired": "A conferência expirou. Mande o relatório de novo.",
     "undoBlocked": "Não dá para desfazer: outra importação mexeu nos mesmos ativos ou a posição foi editada depois.",
+    "undoBlockedByContribution": "Não dá para desfazer: um aporte que você registrou depois mexeu nos mesmos ativos.",
     "hasBlockedLines": "Ainda há linhas para corrigir ou deixar de fora.",
     "positionModeRequired": "Escolha o que fazer com as posições que já existem.",
     "invalidEdit": "Uma das correções não bate com o relatório. Mande o relatório de novo.",

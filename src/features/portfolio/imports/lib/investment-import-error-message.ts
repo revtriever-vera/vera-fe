@@ -8,6 +8,7 @@ export type InvestmentImportErrorKey =
     | 'errors.tooManyRows'
     | 'errors.previewExpired'
     | 'errors.undoBlocked'
+    | 'errors.undoBlockedByContribution'
     | 'errors.hasBlockedLines'
     | 'errors.positionModeRequired'
     | 'errors.invalidEdit'
@@ -46,6 +47,12 @@ function unreadableKeyOf(error: ApiError): InvestmentImportErrorKey {
     return (typeof reason === 'string' ? MODEL_UNREADABLE_KEYS[reason] : undefined) ?? 'errors.modelUnreadable';
 }
 
+const MANUAL_CONTRIBUTION: string = 'manual_contribution';
+
+function undoBlockedKeyOf(error: ApiError): InvestmentImportErrorKey {
+    return error.problem.meta?.['reason'] === MANUAL_CONTRIBUTION ? 'errors.undoBlockedByContribution' : 'errors.undoBlocked';
+}
+
 function keyOf(error: Error | null): InvestmentImportErrorKey {
     if (!(error instanceof ApiError)) {
         return 'errors.generic';
@@ -55,6 +62,9 @@ function keyOf(error: Error | null): InvestmentImportErrorKey {
     }
     if (error.problem.type === 'model.unreadable') {
         return unreadableKeyOf(error);
+    }
+    if (error.problem.type === 'import.undo_blocked') {
+        return undoBlockedKeyOf(error);
     }
     return INVESTMENT_IMPORT_ERROR_KEYS[error.problem.type] ?? 'errors.generic';
 }
