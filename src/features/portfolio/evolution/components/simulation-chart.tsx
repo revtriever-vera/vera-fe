@@ -9,6 +9,7 @@ import { seriesOrder, stackCeiling, stackSegments, type BarSlot } from '../lib/e
 import type { ClassSeries } from '../lib/evolution-series';
 import { calendarMonthTicks, type MonthStart } from '../lib/month-ticks';
 import {
+    displayWindow,
     insetStops,
     nearestStop,
     realTotals,
@@ -42,7 +43,7 @@ function useMonthTick(): (start: MonthStart) => string {
 function useWindowTicks(simulation: Simulation): readonly XTick[] {
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const monthTick: (start: MonthStart) => string = useMonthTick();
-    return calendarMonthTicks(simulation, monthTick, t('point.today'));
+    return calendarMonthTicks(displayWindow(simulation), monthTick, t('point.today'));
 }
 
 function useSlotTicks(simulation: Simulation, slots: number): readonly XTick[] {

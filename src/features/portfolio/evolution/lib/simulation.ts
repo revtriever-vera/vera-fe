@@ -12,7 +12,7 @@ import {
     type Simulation,
     type SimulationPoint
 } from '../types';
-import { dateRatio } from './month-ticks';
+import { dateRatio, type DateWindow } from './month-ticks';
 
 const HALF_SLOT: number = 0.5;
 
@@ -49,13 +49,29 @@ export function isPartial(simulation: Simulation): boolean {
     return simulation.coverageBps < FULL_COVERAGE_BPS;
 }
 
+const WEEK_DAYS: number = 7;
+const DAY_MS: number = 86_400_000;
+
+export function displayWindow(simulation: Simulation): DateWindow {
+    const weeks: readonly string[] = simulation.points
+        .filter((point: SimulationPoint): boolean => point.kind === SIMULATION_POINT_KIND.week)
+        .map((point: SimulationPoint): string => point.date)
+        .sort((left: string, right: string): number => left.localeCompare(right));
+    const last: string | undefined = weeks.at(-1);
+    if (last === undefined) {
+        return { fromDate: simulation.fromDate, toDate: simulation.toDate };
+    }
+    const next: string = new Date(Date.parse(`${last}T00:00:00Z`) + WEEK_DAYS * DAY_MS).toISOString().slice(0, 10);
+    return { fromDate: simulation.fromDate, toDate: next };
+}
+
 function weekStops(simulation: Simulation): readonly SimulationStop[] {
     return simulation.points
         .filter((point: SimulationPoint): boolean => point.kind === SIMULATION_POINT_KIND.week)
         .map((point: SimulationPoint): SimulationStop => ({
             kind: STOP_KIND.week,
             date: point.date,
-            ratio: dateRatio(point.date, simulation),
+            ratio: dateRatio(point.date, displayWindow(simulation)),
             simulated: point,
             real: null
         }));
@@ -70,7 +86,7 @@ function realStops(points: readonly EvolutionPoint[], simulation: Simulation): r
         .map((point: EvolutionPoint): SimulationStop => ({
             kind: STOP_KIND.real,
             date: point.date,
-            ratio: dateRatio(point.date, simulation),
+            ratio: dateRatio(point.date, displayWindow(simulation)),
             simulated: null,
             real: point
         }));
