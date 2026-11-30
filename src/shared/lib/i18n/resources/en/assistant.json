@@ -8,12 +8,19 @@
     "delete": "Delete conversation",
     "loadFailed": "I couldn't open the conversation.",
     "retry": "Try again",
-    "expand": "Open full screen",
-    "collapse": "Back to the side panel"
+    "expand": "Open full screen"
   },
   "empty": {
     "title": "What would you like to know?",
     "hint": "Pick a question or write your own."
+  },
+  "copilot": {
+    "title": "Copilot",
+    "greeting": "Hi, how can I help?",
+    "hint": "Ask about your spending, your portfolio or how to use Vera. Pick a starter or write your own.",
+    "newConversation": "New conversation",
+    "unavailableTitle": "The copilot is turned off",
+    "unavailableBody": "It comes back as soon as it is turned on again. Meanwhile, the rest of Vera keeps working."
   },
   "composer": {
     "label": "Your question",
@@ -138,6 +145,12 @@
       "one": "What does Vera do?",
       "two": "Where do I start?",
       "three": "Where do I change the account settings?"
+    },
+    "copilot": {
+      "one": "How much did I spend this month?",
+      "two": "Where should I contribute this month?",
+      "three": "Is my portfolio close to the target?",
+      "four": "What can Vera do for me?"
     }
   },
   "sent": {

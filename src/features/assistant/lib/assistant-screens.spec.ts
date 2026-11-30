@@ -9,6 +9,7 @@ describe('screenOf', () => {
         ['/portfolio', 'portfolio'],
         ['/spending/transactions', 'transactions'],
         ['/spending', 'spending'],
+        ['/copilot', 'copilot'],
         ['/settings/profile', 'other'],
         ['/', 'other']
     ])('%s -> %s', (path, screen) => {
@@ -23,5 +24,9 @@ describe('screenOf', () => {
 describe('suggestionKeys', () => {
     it('devolve três chaves da tela', () => {
         expect(suggestionKeys('cuts')).toEqual(['suggestions.cuts.one', 'suggestions.cuts.two', 'suggestions.cuts.three']);
+    });
+
+    it('o copiloto em tela cheia tem quatro sugestões', () => {
+        expect(suggestionKeys('copilot')).toHaveLength(4);
     });
 });

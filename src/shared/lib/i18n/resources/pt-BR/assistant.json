@@ -8,12 +8,19 @@
     "delete": "Apagar conversa",
     "loadFailed": "Não consegui abrir a conversa.",
     "retry": "Tentar de novo",
-    "expand": "Abrir em tela inteira",
-    "collapse": "Voltar ao painel lateral"
+    "expand": "Abrir em tela inteira"
   },
   "empty": {
     "title": "O que você quer saber?",
     "hint": "Escolha uma pergunta ou escreva a sua."
+  },
+  "copilot": {
+    "title": "Copiloto",
+    "greeting": "Oi, como posso ajudar?",
+    "hint": "Pergunte sobre seus gastos, sua carteira ou como usar a Vera. Escolha um começo ou escreva o seu.",
+    "newConversation": "Nova conversa",
+    "unavailableTitle": "O copiloto está desligado",
+    "unavailableBody": "Ele volta assim que for religado. Enquanto isso, as telas da Vera seguem funcionando."
   },
   "composer": {
     "label": "Sua pergunta",
@@ -138,6 +145,12 @@
       "one": "O que a Vera faz?",
       "two": "Por onde eu começo?",
       "three": "Onde mudo as configurações da conta?"
+    },
+    "copilot": {
+      "one": "Quanto eu gastei este mês?",
+      "two": "Onde devo aportar este mês?",
+      "three": "Minha carteira está perto da meta?",
+      "four": "O que a Vera consegue fazer por mim?"
     }
   },
   "sent": {

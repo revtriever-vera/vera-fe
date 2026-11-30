@@ -4,6 +4,7 @@ import { MessageCircleQuestion } from 'lucide-react';
 import { useCallback, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useAssistantAttachmentRequests } from '@/shared/lib/assistant-attachment-request';
+import { COPILOT_PATH } from '../lib/assistant-screens';
 import type { ConversationView } from '../types';
 import { useConversation } from '../api/use-conversation.query';
 import { AssistantPanel } from './assistant-panel';
@@ -15,17 +16,21 @@ interface LauncherState {
     readonly hide: () => void;
 }
 
-function useLauncherState(disabled: boolean): LauncherState {
+function useLauncherState(disabled: boolean, onCopilot: boolean): LauncherState {
     const [open, setOpen] = useState<boolean>(false);
     const [attachRequest, setAttachRequest] = useState<number>(0);
+    if (onCopilot && open) {
+        setOpen(false);
+        setAttachRequest(0);
+    }
     useAssistantAttachmentRequests(
         useCallback((): void => {
-            if (disabled) {
+            if (disabled || onCopilot) {
                 return;
             }
             setOpen(true);
             setAttachRequest((current: number): number => current + 1);
-        }, [disabled])
+        }, [disabled, onCopilot])
     );
     return {
         open,
@@ -46,8 +51,9 @@ export function AssistantLauncher(): ReactElement | null {
     const button: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement | null>(null);
     const conversation: UseQueryResult<ConversationView> = useConversation(true);
     const disabled: boolean = conversation.data?.enabled === false;
-    const { open, attachRequest, show, hide }: LauncherState = useLauncherState(disabled);
-    if (!open && (conversation.isPending || disabled)) {
+    const onCopilot: boolean = path === COPILOT_PATH;
+    const { open, attachRequest, show, hide }: LauncherState = useLauncherState(disabled, onCopilot);
+    if (onCopilot || (!open && (conversation.isPending || disabled))) {
         return null;
     }
     return (
@@ -66,6 +72,7 @@ export function AssistantLauncher(): ReactElement | null {
                 <AssistantPanel
                     path={path}
                     attachRequest={attachRequest}
+                    onExpand={hide}
                     onClose={(): void => {
                         hide();
                         button.current?.focus();

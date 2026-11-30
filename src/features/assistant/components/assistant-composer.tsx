@@ -100,7 +100,7 @@ function ComposerField({ id, noteId, inputRef, paused, state }: FieldProps): Rea
                 onKeyDown={(event): void => {
                     submitOnEnter(event, state.submit);
                 }}
-                className="min-h-14 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm text-content disabled:opacity-50"
+                className="field-sizing-content max-h-48 min-h-14 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm text-content disabled:opacity-50"
             />
             <Button type="submit" disabled={!state.canSend} aria-label={t('composer.send')}>
                 <SendHorizontal className="size-4" aria-hidden="true" />

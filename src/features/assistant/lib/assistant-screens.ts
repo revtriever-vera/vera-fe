@@ -1,9 +1,15 @@
-export type AssistantScreen =
+type ScreenWithThree =
     'portfolio' | 'targets' | 'contribution' | 'goals' | 'assets' | 'spending' | 'transactions' | 'recurring' | 'cuts' | 'other';
 
-export type SuggestionKey = `suggestions.${AssistantScreen}.${'one' | 'two' | 'three'}`;
+export type AssistantScreen = ScreenWithThree | 'copilot';
+
+export type SuggestionKey =
+    `suggestions.${ScreenWithThree}.${'one' | 'two' | 'three'}` | `suggestions.copilot.${'one' | 'two' | 'three' | 'four'}`;
+
+export const COPILOT_PATH: string = '/copilot';
 
 const SCREEN_PREFIXES: readonly (readonly [string, AssistantScreen])[] = [
+    [COPILOT_PATH, 'copilot'],
     ['/portfolio/targets', 'targets'],
     ['/portfolio/contribution', 'contribution'],
     ['/portfolio/goals', 'goals'],
@@ -27,5 +33,8 @@ export function screenOf(pathname: string): AssistantScreen {
 }
 
 export function suggestionKeys(screen: AssistantScreen): readonly SuggestionKey[] {
+    if (screen === 'copilot') {
+        return ['suggestions.copilot.one', 'suggestions.copilot.two', 'suggestions.copilot.three', 'suggestions.copilot.four'];
+    }
     return [`suggestions.${screen}.one`, `suggestions.${screen}.two`, `suggestions.${screen}.three`];
 }
