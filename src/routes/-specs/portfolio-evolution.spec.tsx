@@ -9,6 +9,7 @@ import { buildingEvolution, readyEvolution } from '../../../test/fixtures/evolut
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages } from '../../../test/helpers/app-nav';
 
 const SUMMARY: string = 'De R$ 100.000,00 para R$ 116.000,00: R$ 6.000,00 de aportes e R$ 10.000,00 de valorização.';
 
@@ -31,10 +32,9 @@ async function openReady(): Promise<(string | null)[]> {
 }
 
 describe('Evolução: o patrimônio no tempo', () => {
-    it('a aba abre desde o início com o resumo, a linha, a área, os aportes, o ranking e o rodapé', async () => {
+    it('abre desde o início com o resumo, a linha, a área, os aportes, o ranking e o rodapé', async () => {
         const asked: (string | null)[] = await openReady();
-        const tabs: HTMLElement = screen.getByRole('navigation', { name: 'Seções da carteira' });
-        expect(within(tabs).getByRole('link', { name: 'Evolução' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Patrimônio']);
         expect(asked[0]).toBeNull();
         expect(screen.getByRole('radio', { name: 'Desde o início' })).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByRole('heading', { name: 'Carteira mês a mês' })).toBeInTheDocument();

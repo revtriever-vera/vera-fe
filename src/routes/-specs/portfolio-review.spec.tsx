@@ -9,6 +9,7 @@ import { consentState } from '../../../test/fixtures/summaries';
 import { reviewWithoutOperations, sampleReview, sampleReviewList } from '../../../test/fixtures/monthly-review';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages } from '../../../test/helpers/app-nav';
 
 const NOTICE: string = 'Isto não é uma recomendação de compra ou venda.';
 const PARAGRAPH: string = 'A carteira rendeu 1,42% em outubro, acima do CDI.';
@@ -26,12 +27,11 @@ function serve(list: MonthlyReviewList, review: MonthlyReview): string[] {
 }
 
 describe('Raio-X do mês: números', () => {
-    it('a aba abre o mês mais recente com rentabilidade, indicadores, classes, altas, proventos e concentração', async () => {
+    it('abre o mês mais recente com rentabilidade, indicadores, classes, altas, proventos e concentração', async () => {
         const asked: string[] = serve(sampleReviewList(), sampleReview());
         renderRouterAt('/portfolio/review', { signedIn: true });
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        expect(within(tabs).getByRole('link', { name: 'Raio-X do mês' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Raio-X do mês']);
         expect(await screen.findByRole('img', { name: 'Sua carteira: +1,42%' })).toBeInTheDocument();
         expect(asked[0]).toBe('2026-10');
         expect(screen.getAllByRole('img', { name: 'CDI: +0,95%' })).toHaveLength(2);

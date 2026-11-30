@@ -8,6 +8,7 @@ import { agendaItem, sampleAgenda } from '../../../test/fixtures/agenda';
 import { ANA } from '../../../test/fixtures/people';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages } from '../../../test/helpers/app-nav';
 
 const FILTER: string = 'Filtrar por tipo';
 const HOLDER: string = 'Filtrar por titular';
@@ -24,11 +25,9 @@ function serve(body: AgendaResponse): URLSearchParams[] {
 }
 
 describe('agenda da carteira', () => {
-    it('a aba Agenda aparece na Carteira', async () => {
+    it('Agenda aparece no menu Patrimônio', async () => {
         renderRouterAt('/portfolio/agenda', { signedIn: true });
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-
-        expect(within(tabs).getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Agenda']);
     });
 
     it('pede os próximos 30 dias e lista por semana, com data, ativo, tipo e valores', async () => {

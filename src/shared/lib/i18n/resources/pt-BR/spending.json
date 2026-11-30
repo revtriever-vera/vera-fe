@@ -1,15 +1,6 @@
 {
   "layout": {
-    "title": "Gastos",
-    "tabsLabel": "Seções dos gastos",
-    "tabs": {
-      "summary": "Resumo do mês",
-      "transactions": "Transações",
-      "inbox": "Extrato por e-mail",
-      "recurring": "Assinaturas e contas",
-      "cuts": "Onde cortar",
-      "rules": "Regras"
-    }
+    "title": "Gastos"
   },
   "underConstruction": {
     "title": "Esta tela está em construção",

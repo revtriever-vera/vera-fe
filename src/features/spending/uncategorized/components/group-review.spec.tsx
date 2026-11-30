@@ -70,8 +70,7 @@ describe('revisão por grupo', () => {
 
         renderRouterAt(PATH, { signedIn: true });
         expect(await screen.findByRole('heading', { name: /^12 transações sem categoria · R\$\s248,30$/ })).toBeInTheDocument();
-        const nav: HTMLElement = screen.getByRole('navigation', { name: 'Navegação principal' });
-        expect(await within(nav).findByRole('link', { name: /12 transações sem categoria/ })).toBeInTheDocument();
+        const menuButton: HTMLElement = await screen.findByRole('button', { name: 'Abrir menu, 12 transações sem categoria' });
         await user.click(screen.getByRole('button', { name: 'Categorizar agora' }));
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Categorizar por grupo' });
         expect(await within(dialog).findByRole('heading', { name: 'UBER* TRIP' })).toBeInTheDocument();
@@ -86,7 +85,7 @@ describe('revisão por grupo', () => {
         expect(await within(dialog).findByText('Tudo categorizado neste mês')).toBeInTheDocument();
         expect(within(dialog).getByRole('button', { name: 'Ver o resumo' })).toHaveFocus();
         await waitFor(() => {
-            expect(within(nav).queryByRole('link', { name: /sem categoria/ })).toBeNull();
+            expect(menuButton).toHaveAccessibleName('Abrir menu');
         });
 
         await user.click(within(dialog).getByRole('button', { name: 'Ver o resumo' }));

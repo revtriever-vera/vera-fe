@@ -9,6 +9,7 @@ import { ANA } from '../../../test/fixtures/people';
 import { fromStatement, incompleteAsset, manualAsset, taxAsset, taxHolder, taxReport } from '../../../test/fixtures/tax-report';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages } from '../../../test/helpers/app-nav';
 
 const PAGE: string = '/portfolio/tax-report?year=2025';
 
@@ -32,13 +33,12 @@ async function assetCard(name: string): Promise<HTMLElement> {
 }
 
 describe('imposto de renda: entrada e texto fixo', () => {
-    it('a aba Imposto de Renda aparece na Carteira e o texto fixo fica no topo', async () => {
+    it('Imposto de Renda aparece no menu Patrimônio e o texto fixo fica no topo', async () => {
         alone();
         serve(taxReport());
         renderRouterAt(PAGE, { signedIn: true });
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        expect(within(tabs).getByRole('link', { name: 'Imposto de Renda' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Imposto de Renda']);
         expect(
             screen.getByText(
                 'A Vera organiza os seus dados para ajudar na declaração. Ela não calcula imposto nem substitui o informe de rendimentos ou um contador. Confira cada valor antes de enviar.'
@@ -304,7 +304,7 @@ describe('imposto de renda: estados', () => {
         renderRouterAt(PAGE, { signedIn: true });
 
         expect(await screen.findByText('Ainda não disponível')).toBeInTheDocument();
-        expect(screen.getAllByRole('link', { name: 'Imposto de Renda' }).length).toBeGreaterThan(0);
+        expect(screen.getByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
     });
 
     it('erro da API mostra a falha e tenta de novo', async () => {

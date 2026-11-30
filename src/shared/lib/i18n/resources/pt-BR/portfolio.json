@@ -1,19 +1,6 @@
 {
   "layout": {
-    "title": "Carteira",
-    "tabsLabel": "Seções da carteira",
-    "tabs": {
-      "overview": "Visão geral",
-      "evolution": "Evolução",
-      "targets": "Carteira-alvo",
-      "contribution": "Onde aportar",
-      "goals": "Objetivos",
-      "assets": "Meus ativos",
-      "agenda": "Agenda",
-      "changes": "O que mudou",
-      "review": "Raio-X do mês",
-      "taxReport": "Imposto de Renda"
-    }
+    "title": "Carteira"
   },
   "underConstruction": {
     "title": "Em construção",

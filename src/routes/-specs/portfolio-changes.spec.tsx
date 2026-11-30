@@ -7,6 +7,7 @@ import { problem } from '../../../test/fixtures/auth';
 import { changeItem, sampleChanges } from '../../../test/fixtures/changes';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages } from '../../../test/helpers/app-nav';
 
 const NOTICE: string = 'Isto não é uma recomendação de compra ou venda.';
 
@@ -28,12 +29,11 @@ function serveLocked(meta: Record<string, unknown>): void {
 }
 
 describe('o que mudou na carteira', () => {
-    it('a aba aparece na Carteira e lista o item com tipo, data, resumo, peso e documento', async () => {
+    it('aparece no menu Patrimônio e lista o item com tipo, data, resumo, peso e documento', async () => {
         const seen: URLSearchParams[] = serve(sampleChanges());
         renderRouterAt('/portfolio/changes', { signedIn: true });
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        expect(within(tabs).getByRole('link', { name: 'O que mudou' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['O que mudou']);
         expect(await screen.findByText('XPLG11')).toBeInTheDocument();
         expect(seen[0]?.get('days')).toBe('7');
         expect(screen.getByText('Fato relevante')).toBeInTheDocument();

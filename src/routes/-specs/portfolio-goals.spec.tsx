@@ -11,6 +11,7 @@ import { ANA } from '../../../test/fixtures/people';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 type Role = 'owner' | 'editor' | 'viewer';
 
@@ -168,16 +169,18 @@ describe('objetivos: estados', () => {
 });
 
 describe('objetivos: navegação', () => {
-    it('marca Objetivos no menu e na aba, depois de Onde aportar', async () => {
+    it('marca Objetivos no menu Patrimônio, depois de Onde aportar', async () => {
         alone();
         serve(goalsList());
         openAs('owner');
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        const labels: string[] = Array.from(tabs.querySelectorAll('a')).map((link: HTMLElement): string => link.textContent ?? '');
+        const flyout: HTMLElement = await openNavArea(userEvent.setup(), 'Patrimônio');
+        const labels: string[] = within(flyout)
+            .getAllByRole('link')
+            .map((link: HTMLElement): string => link.textContent ?? '');
+        expect(within(flyout).getByRole('link', { name: 'Objetivos' })).toHaveAttribute('aria-current', 'page');
         expect(labels).toEqual([
-            'Visão geral',
-            'Evolução',
+            'Patrimônio',
             'Carteira-alvo',
             'Onde aportar',
             'Objetivos',

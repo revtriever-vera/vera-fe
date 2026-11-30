@@ -15,6 +15,7 @@ import { mockHoldingsApi, type HoldingsApi } from '../../../test/helpers/holding
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { goToNavPage, openNavArea } from '../../../test/helpers/app-nav';
 
 const FILTER: string = 'Filtrar por titular';
 
@@ -73,7 +74,7 @@ describe('titular: com duas pessoas', () => {
 
     it('Carteira-alvo não tem o filtro', async () => {
         renderRouterAt('/portfolio/targets', { signedIn: true });
-        await screen.findByRole('navigation', { name: 'Seções da carteira' });
+        await screen.findByRole('heading', { name: 'Carteira', level: 1 });
 
         expect(screen.queryByRole('radiogroup', { name: FILTER })).toBeNull();
     });
@@ -146,15 +147,16 @@ describe('titular: com duas pessoas', () => {
         expect(await screen.findByText('Nenhum ativo de Conta toda')).toBeInTheDocument();
     });
 
-    it('as abas Visão geral e Meus ativos carregam o filtro; Carteira-alvo o solta', async () => {
+    it('o menu leva o filtro para Patrimônio e Raio-X do mês; Carteira-alvo o solta', async () => {
         mockHoldingsApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(`/portfolio/assets?holder=${ANA.userId}`, { signedIn: true });
         await screen.findByRole('radiogroup', { name: FILTER });
-        const nav: HTMLElement = screen.getByRole('navigation', { name: 'Seções da carteira' });
+        const nav: HTMLElement = await openNavArea(user, 'Patrimônio');
 
-        expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', `/portfolio?holder=${ANA.userId}`);
-        await user.click(within(nav).getByRole('link', { name: 'Carteira-alvo' }));
+        expect(within(nav).getByRole('link', { name: 'Patrimônio' })).toHaveAttribute('href', `/net-worth?holder=${ANA.userId}`);
+        expect(within(nav).getByRole('link', { name: 'Raio-X do mês' })).toHaveAttribute('href', `/portfolio/review?holder=${ANA.userId}`);
+        await goToNavPage(user, 'Patrimônio', 'Carteira-alvo');
 
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/portfolio/targets');

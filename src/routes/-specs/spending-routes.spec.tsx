@@ -6,15 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { closedState } from '../../../test/fixtures/onboarding';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
-
-const TABS_LABEL: string = 'Seções dos gastos';
-
-async function markedTabs(): Promise<string[]> {
-    const tabs: HTMLElement = await screen.findByRole('navigation', { name: TABS_LABEL });
-    return Array.from(tabs.querySelectorAll('a'))
-        .filter((link: HTMLElement): boolean => link.classList.contains('bg-surface'))
-        .map((link: HTMLElement): string => link.textContent ?? '');
-}
+import { currentNavPages, goToNavPage, openNavArea } from '../../../test/helpers/app-nav';
 
 describe('rotas de /spending', () => {
     it.each([
@@ -22,24 +14,26 @@ describe('rotas de /spending', () => {
         ['/spending/transactions', 'Transações'],
         ['/spending/cuts', 'Onde cortar'],
         ['/spending/rules', 'Regras']
-    ])('%s abre sob o título Gastos e só a aba %s fica marcada', async (path: string, active: string) => {
+    ])('%s abre sob o título Gastos e só a subpágina %s fica marcada no menu', async (path: string, active: string) => {
+        const user: UserEvent = userEvent.setup();
         renderRouterAt(path, { signedIn: true });
 
         expect(await screen.findByRole('heading', { name: 'Gastos', level: 1 })).toBeInTheDocument();
-        expect(await markedTabs()).toEqual([active]);
+        expect(screen.queryByRole('navigation', { name: 'Seções dos gastos' })).not.toBeInTheDocument();
+        expect(await currentNavPages(user, 'Gastos')).toEqual([active]);
     });
 
-    it('as abas navegam entre as telas', async () => {
+    it('o menu lateral navega entre as telas', async () => {
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: TABS_LABEL });
+        await screen.findByRole('heading', { name: 'Gastos', level: 1 });
 
-        await user.click(within(tabs).getByRole('link', { name: 'Regras' }));
+        await goToNavPage(user, 'Gastos', 'Regras');
 
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/spending/rules');
         });
-        expect(await markedTabs()).toEqual(['Regras']);
+        expect(await currentNavPages(user, 'Gastos')).toEqual(['Regras']);
     });
 
     it('/spending/connections redireciona para Configurações, Bancos, mantendo o import', async () => {
@@ -81,20 +75,20 @@ describe('rotas de /spending', () => {
     });
 });
 
-async function menuLinks(): Promise<HTMLElement> {
-    const nav: HTMLElement = (await screen.findAllByRole('navigation', { name: 'Navegação principal' }))[0] as HTMLElement;
+async function menuLinks(user: UserEvent): Promise<HTMLElement> {
     await screen.findByRole('heading', { name: 'Gastos', level: 1 });
-    return nav;
+    return openNavArea(user, 'Gastos');
 }
 
-describe('menu lateral do grupo Gastos', () => {
-    it('mostra o grupo com os três itens, sem Conexões', async () => {
+describe('menu lateral da área Gastos', () => {
+    it('abre as subpáginas de Gastos, com Regras e sem Conexões', async () => {
+        const user: UserEvent = userEvent.setup();
         renderRouterAt('/spending', { signedIn: true });
 
-        const nav: HTMLElement = await menuLinks();
+        const nav: HTMLElement = await menuLinks(user);
 
-        expect(within(nav).getByRole('heading', { name: 'Gastos' })).toBeInTheDocument();
-        for (const name of ['Resumo do mês', 'Transações', 'Onde cortar']) {
+        expect(within(nav).queryByRole('link', { name: 'Conexões' })).not.toBeInTheDocument();
+        for (const name of ['Resumo do mês', 'Transações', 'Onde cortar', 'Regras']) {
             expect(within(nav).getByRole('link', { name })).toBeInTheDocument();
         }
         expect(within(nav).getByRole('link', { name: 'Resumo do mês' })).toHaveAttribute('aria-current', 'page');
@@ -102,17 +96,19 @@ describe('menu lateral do grupo Gastos', () => {
 
     it('mostra o contador de sem categoria com nome acessível', async () => {
         server.use(http.get('*/spending/transactions/uncategorized-count', () => HttpResponse.json({ count: 3 })));
+        const user: UserEvent = userEvent.setup();
         renderRouterAt('/spending', { signedIn: true });
 
-        const nav: HTMLElement = await menuLinks();
+        const nav: HTMLElement = await menuLinks(user);
 
         expect(await within(nav).findByRole('link', { name: /3 transações sem categoria/ })).toHaveTextContent('Transações');
     });
 
     it('não mostra o contador quando é zero', async () => {
+        const user: UserEvent = userEvent.setup();
         renderRouterAt('/spending', { signedIn: true });
 
-        const nav: HTMLElement = await menuLinks();
+        const nav: HTMLElement = await menuLinks(user);
 
         await waitFor(() => {
             expect(within(nav).getByRole('link', { name: 'Transações' })).toBeInTheDocument();
@@ -128,9 +124,10 @@ describe('menu lateral do grupo Gastos', () => {
             }),
             http.get('*/onboarding', () => HttpResponse.json(closedState({ sample: { active: true, available: true } })))
         );
+        const user: UserEvent = userEvent.setup();
         renderRouterAt('/spending', { signedIn: true });
 
-        const nav: HTMLElement = await menuLinks();
+        const nav: HTMLElement = await menuLinks(user);
         await screen.findByText('Você está vendo dados de exemplo. Eles não são seus.');
 
         expect(within(nav).getByRole('link', { name: 'Transações' })).toBeInTheDocument();

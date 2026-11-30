@@ -1,15 +1,6 @@
 {
   "layout": {
-    "title": "Spending",
-    "tabsLabel": "Spending sections",
-    "tabs": {
-      "summary": "Month summary",
-      "transactions": "Transactions",
-      "inbox": "Statements by e-mail",
-      "recurring": "Subscriptions and bills",
-      "cuts": "Where to cut",
-      "rules": "Rules"
-    }
+    "title": "Spending"
   },
   "underConstruction": {
     "title": "This screen is under construction",

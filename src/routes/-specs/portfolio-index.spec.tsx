@@ -5,6 +5,7 @@ import type { AnyRouter } from '@tanstack/react-router';
 import { emptyOverview } from '../../../test/fixtures/portfolio';
 import { installOverviewApi } from '../../../test/helpers/overview-api';
 import { renderRouterAt } from '../../../test/router';
+import { currentNavPages, goToNavPage } from '../../../test/helpers/app-nav';
 
 async function openOverview(): Promise<{ router: AnyRouter; user: UserEvent }> {
     const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
@@ -13,22 +14,19 @@ async function openOverview(): Promise<{ router: AnyRouter; user: UserEvent }> {
 }
 
 describe('/portfolio: visão geral', () => {
-    it('abre no layout do patrimônio com a aba Visão geral marcada', async () => {
+    it('abre no layout do patrimônio com Patrimônio marcado no menu', async () => {
         installOverviewApi();
         await openOverview();
 
         expect(screen.getByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
-        const tabs: HTMLElement = screen.getByRole('navigation', { name: 'Seções da carteira' });
-        expect(within(tabs).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('aria-current', 'page');
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Patrimônio']);
     });
 
     it('Onde aportar leva à tela Onde aportar', async () => {
         installOverviewApi();
         const { router, user } = await openOverview();
 
-        await user.click(
-            within(screen.getByRole('navigation', { name: 'Seções da carteira' })).getByRole('link', { name: 'Onde aportar' })
-        );
+        await goToNavPage(user, 'Patrimônio', 'Onde aportar');
 
         expect(router.state.location.pathname).toBe('/portfolio/contribution');
     });

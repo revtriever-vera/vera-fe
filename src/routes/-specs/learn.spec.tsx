@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/react';
@@ -7,6 +8,7 @@ import { studyCatalog, studyMaterials, studySuggestion, studySuggestions } from 
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 function serveStudy(): void {
     server.use(
@@ -80,8 +82,9 @@ describe('item Aprender no menu', () => {
             .getAllByRole('link')
             .map((link: HTMLElement) => link.textContent ?? '');
         expect(links.at(-1)).toBe('Aprender');
-        expect(links.includes('Visão geral')).toBe(modules.portfolio);
-        expect(links.includes('Resumo do mês')).toBe(modules.spending);
+        expect(links.includes('Gastos')).toBe(modules.spending);
+        const netWorth: HTMLElement = await openNavArea(userEvent.setup(), 'Patrimônio');
+        expect(within(netWorth).queryByRole('link', { name: 'Carteira-alvo' }) !== null).toBe(modules.portfolio);
     });
 
     it('some quando a API não tem a biblioteca, e o resto do menu segue igual', async () => {
@@ -89,7 +92,7 @@ describe('item Aprender no menu', () => {
         renderRouterAt('/spending', { signedIn: true });
 
         const nav: HTMLElement = await menu();
-        expect(await within(nav).findByRole('link', { name: 'Resumo do mês' })).toBeInTheDocument();
+        expect(await within(nav).findByRole('link', { name: 'Gastos' })).toBeInTheDocument();
         await waitFor(() => {
             expect(within(nav).queryByRole('link', { name: 'Aprender' })).not.toBeInTheDocument();
         });

@@ -20,36 +20,49 @@ import { BillingContext } from '@/shared/lib/billing/billing-context';
 import { billingState } from '../../../test/fixtures/billing';
 import { server } from '../../../test/msw/server';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
-import type { NavItem } from './app-nav';
+import type { NavArea } from './app-nav';
 import { AppShell } from './app-shell';
 
 const ASSETS_PATH: string = '/portfolio/assets';
 
-const BADGE_ITEMS: readonly NavItem[] = [
+const BADGE_AREAS: readonly NavArea[] = [
     {
-        id: 'transactions',
+        id: 'spending',
         to: '/portfolio',
-        labelKey: 'navSpendingTransactions',
+        labelKey: 'navGroupSpending',
         icon: List,
-        group: 'spending',
-        badge: 'spendingUncategorized'
+        items: [{ id: 'transactions', to: '/portfolio', labelKey: 'navSpendingTransactions', icon: List, badge: 'spendingUncategorized' }]
     }
 ];
 
-const ITEMS: readonly NavItem[] = [
-    { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, group: 'portfolio' },
-    { id: 'assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: Wallet, group: 'portfolio' },
-    { id: 'extra', to: '/extra', labelKey: 'navSpendingCuts', icon: Wallet }
+const AREAS: readonly NavArea[] = [
+    {
+        id: 'portfolio',
+        to: '/portfolio',
+        labelKey: 'navGroupPortfolio',
+        icon: PieChart,
+        items: [
+            { id: 'overview', to: '/portfolio', labelKey: 'navPortfolioOverview', icon: PieChart, carrySearch: ['holder'] },
+            { id: 'assets', to: '/portfolio/assets', labelKey: 'navPortfolioAssets', icon: Wallet, carrySearch: ['holder'] }
+        ]
+    },
+    { id: 'extra', to: '/extra', labelKey: 'navSpendingCuts', icon: Wallet, items: [] }
 ];
 
-function renderShell(items: readonly NavItem[], path: string, withSlot: boolean = false): AnyRouter {
+async function hoverArea(user: UserEvent, name: string): Promise<HTMLElement> {
+    const nav: HTMLElement = await screen.findByRole('navigation', { name: 'Navegação principal' });
+    await user.hover(within(nav).getByRole('link', { name }));
+    return screen.getByRole('region', { name });
+}
+
+function renderShell(areas: readonly NavArea[], path: string): AnyRouter {
     server.use(...signedInHandlers());
     const root: AnyRoute = createRootRoute({ component: Outlet });
     const shell: AnyRoute = createRoute({
         getParentRoute: () => root,
         id: 'shell',
         component: () => (
-            <AppShell items={items} topSlot={withSlot ? <p>Continuar configuração</p> : undefined}>
+            <AppShell areas={areas}>
                 <Link to={ASSETS_PATH}>ir para ativos</Link>
                 <Outlet />
             </AppShell>
@@ -75,45 +88,102 @@ function renderShell(items: readonly NavItem[], path: string, withSlot: boolean 
 }
 
 describe('AppShell', () => {
-    it('renders the items, groups them and marks the active one', async () => {
-        renderShell(ITEMS, '/portfolio/assets');
+    it('shows only the areas in the rail and opens the sub-pages on hover', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderShell(AREAS, '/portfolio/assets');
 
         const nav: HTMLElement = await screen.findByRole('navigation', { name: 'Navegação principal' });
+        expect(
+            within(nav)
+                .getAllByRole('link')
+                .map((link: HTMLElement) => link.textContent)
+        ).toEqual(['Carteira', 'Onde cortar']);
+        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
 
-        expect(within(nav).getByRole('heading', { name: 'Carteira' })).toBeInTheDocument();
-        expect(within(nav).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
-        expect(within(nav).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
-        expect(within(nav).getByRole('link', { name: 'Onde cortar' })).toBeInTheDocument();
+        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
+        expect(within(flyout).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
     });
 
     it('keeps the parent item of a nested page as the only active one', async () => {
-        renderShell(ITEMS, '/portfolio/assets/42');
+        const user: UserEvent = userEvent.setup();
+        renderShell(AREAS, '/portfolio/assets/42');
 
-        const nav: HTMLElement = await screen.findByRole('navigation', { name: 'Navegação principal' });
-
-        expect(within(nav).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
-        expect(within(nav).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
+        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('aria-current', 'page');
+        expect(within(flyout).getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
     });
 
-    it('renders the top slot when received', async () => {
-        renderShell(ITEMS, '/portfolio', true);
+    it('closes the sub-pages when the pointer leaves and on Escape', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderShell(AREAS, '/portfolio');
 
-        expect(await screen.findByText('Continuar configuração')).toBeInTheDocument();
+        await hoverArea(user, 'Carteira');
+        await user.unhover(screen.getByRole('navigation', { name: 'Navegação principal' }));
+        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+
+        await hoverArea(user, 'Carteira');
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
     });
 
-    it('renders only the brand and the account menu without items', async () => {
+    it('navigates from the sub-pages and closes them', async () => {
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = renderShell(AREAS, '/portfolio');
+
+        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        act(() => {
+            within(flyout).getByRole('link', { name: 'Meus ativos' }).focus();
+        });
+        await user.keyboard('{Enter}');
+
+        expect(router.state.location.pathname).toBe(ASSETS_PATH);
+        expect(screen.queryByRole('region', { name: 'Carteira' })).not.toBeInTheDocument();
+    });
+
+    it('opens the sub-pages from the keyboard', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderShell(AREAS, '/extra');
+        await screen.findByRole('navigation', { name: 'Navegação principal' });
+
+        act(() => {
+            within(screen.getByRole('navigation', { name: 'Navegação principal' }))
+                .getByRole('link', { name: 'Carteira' })
+                .focus();
+        });
+        expect(screen.getByRole('region', { name: 'Carteira' })).toBeInTheDocument();
+        await user.tab();
+        expect(within(screen.getByRole('region', { name: 'Carteira' })).getByRole('link', { name: 'Visão geral' })).toHaveFocus();
+    });
+
+    it('puts Copiloto on top of the rail, linking to its page and not marked elsewhere', async () => {
+        renderShell(AREAS, '/portfolio');
+
+        const copilot: HTMLElement = await screen.findByRole('link', { name: 'Copiloto' });
+        expect(copilot).toHaveAttribute('href', '/copilot');
+        expect(copilot).not.toHaveAttribute('aria-current');
+    });
+
+    it('carries the holder between the sub-pages that filter by it', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderShell(AREAS, '/portfolio?holder=all');
+
+        const flyout: HTMLElement = await hoverArea(user, 'Carteira');
+        expect(within(flyout).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('href', '/portfolio/assets?holder=all');
+    });
+
+    it('renders only the brand and the account menu without areas', async () => {
         renderShell([], '/portfolio');
 
         const nav: HTMLElement = await screen.findByRole('navigation', { name: 'Navegação principal' });
 
         expect(within(nav).queryAllByRole('link')).toHaveLength(0);
         expect((await screen.findAllByRole('button', { name: 'Abrir menu da conta' })).length).toBeGreaterThan(0);
-        expect(screen.getAllByText('vera').length).toBeGreaterThan(0);
     });
 
     it('opens the menu as a drawer, closes it with Escape and when navigating', async () => {
         const user: UserEvent = userEvent.setup();
-        const router: AnyRouter = renderShell(ITEMS, '/portfolio');
+        const router: AnyRouter = renderShell(AREAS, '/portfolio');
 
         await user.click(await screen.findByRole('button', { name: 'Abrir menu' }));
         const dialog: HTMLElement = screen.getByRole('dialog', { name: 'Navegação principal' });
@@ -132,7 +202,7 @@ describe('AppShell', () => {
 
     it('closes the drawer from the overlay and from the close button', async () => {
         const user: UserEvent = userEvent.setup();
-        renderShell(ITEMS, '/portfolio');
+        renderShell(AREAS, '/portfolio');
 
         await user.click(await screen.findByRole('button', { name: 'Abrir menu' }));
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fechar menu' }));
@@ -148,7 +218,7 @@ describe('AppShell', () => {
 
     it('keeps the focus inside the drawer', async () => {
         const user: UserEvent = userEvent.setup();
-        renderShell(ITEMS, '/portfolio');
+        renderShell(AREAS, '/portfolio');
         await user.click(await screen.findByRole('button', { name: 'Abrir menu' }));
         const dialog: HTMLElement = screen.getByRole('dialog');
         const focusables: HTMLElement[] = Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
@@ -168,10 +238,12 @@ describe('AppShell', () => {
     it('shows the uncategorized count in the menu and in the top bar button', async () => {
         const user: UserEvent = userEvent.setup();
         server.use(http.get('*/spending/transactions/uncategorized-count', () => HttpResponse.json({ count: 3 })));
-        renderShell(BADGE_ITEMS, '/portfolio');
+        renderShell(BADGE_AREAS, '/portfolio');
 
-        const nav: HTMLElement = await screen.findByRole('navigation', { name: 'Navegação principal' });
-        expect(await within(nav).findByRole('link', { name: /3 transações sem categoria/ })).toBeInTheDocument();
+        await screen.findByRole('button', { name: 'Abrir menu, 3 transações sem categoria' });
+        const flyout: HTMLElement = await hoverArea(user, 'Gastos');
+        expect(within(flyout).getByRole('link', { name: /3 transações sem categoria/ })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
 
         await user.click(await screen.findByRole('button', { name: 'Abrir menu, 3 transações sem categoria' }));
         expect(within(screen.getByRole('dialog')).getByRole('link', { name: /3 transações sem categoria/ })).toBeInTheDocument();
@@ -179,7 +251,7 @@ describe('AppShell', () => {
 
     it('uses the singular when there is one uncategorized transaction', async () => {
         server.use(http.get('*/spending/transactions/uncategorized-count', () => HttpResponse.json({ count: 1 })));
-        renderShell(BADGE_ITEMS, '/portfolio');
+        renderShell(BADGE_AREAS, '/portfolio');
 
         expect(await screen.findByRole('button', { name: 'Abrir menu, 1 transação sem categoria' })).toBeInTheDocument();
     });
@@ -192,7 +264,7 @@ describe('AppShell', () => {
                 return HttpResponse.json({ count: 3 });
             })
         );
-        renderShell(ITEMS, '/portfolio');
+        renderShell(AREAS, '/portfolio');
 
         await screen.findByRole('navigation', { name: 'Navegação principal' });
 

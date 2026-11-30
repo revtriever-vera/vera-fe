@@ -9,6 +9,7 @@ import { categoryId } from '../../../../../test/fixtures/spending';
 import { clearViewport, installRulesApi, problemBody, stubViewport, type RulesApi } from '../../../../../test/helpers/rules-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
+import { goToNavPage } from '../../../../../test/helpers/app-nav';
 
 const PATH: string = '/spending/rules';
 
@@ -369,13 +370,13 @@ describe('RulesPage: alteração pendente', () => {
 
         await user.click(screen.getByRole('button', { name: 'Renomear Mercado' }));
         await user.type(screen.getByRole('textbox', { name: 'Nome da categoria Mercado' }), ' novo');
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         expect(await screen.findByText('Sair sem salvar?')).toBeInTheDocument();
         expect(router.state.location.pathname).toBe(PATH);
         await user.click(screen.getByRole('button', { name: 'Continuar editando' }));
         expect(router.state.location.pathname).toBe(PATH);
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
         await user.click(await screen.findByRole('button', { name: 'Sair sem salvar' }));
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/spending/transactions');
@@ -387,7 +388,7 @@ describe('RulesPage: alteração pendente', () => {
 
         await user.click(screen.getByRole('button', { name: 'Nova categoria' }));
         await user.type(await screen.findByLabelText('Nome'), 'Algo');
-        await user.click(within(screen.getByRole('navigation', { name: 'Seções dos gastos' })).getByRole('link', { name: 'Transações' }));
+        await goToNavPage(user, 'Gastos', 'Transações');
 
         expect(await screen.findByText('Sair sem salvar?')).toBeInTheDocument();
         expect(router.state.location.pathname).toBe(PATH);

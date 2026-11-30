@@ -1,19 +1,6 @@
 {
   "layout": {
-    "title": "Portfolio",
-    "tabsLabel": "Portfolio sections",
-    "tabs": {
-      "overview": "Overview",
-      "evolution": "Evolution",
-      "targets": "Target portfolio",
-      "contribution": "Where to invest",
-      "goals": "Goals",
-      "assets": "My assets",
-      "agenda": "Agenda",
-      "changes": "What changed",
-      "review": "Month X-ray",
-      "taxReport": "Income tax"
-    }
+    "title": "Portfolio"
   },
   "underConstruction": {
     "title": "Under construction",

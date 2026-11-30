@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { Outlet, createFileRoute } from '@tanstack/react-router';
 import { AppBillingBanner } from '@/app/layouts/app-billing-banner';
 import { AppShell } from '@/app/layouts/app-shell';
-import { APP_NAV_ITEMS, navItemsFor } from '@/app/layouts/app-nav';
+import { APP_NAV_AREAS, navAreasFor } from '@/app/layouts/app-nav';
 import { useModules } from '@/app/providers/use-modules';
 import { NoticeFeedStrip } from '@/features/notices/components/notice-feed-strip';
 import { useInboxAvailability } from '@/features/spending/inbox/lib/use-inbox-availability';
@@ -14,7 +14,7 @@ function AppLayout(): ReactElement {
     const studyLibrary: boolean = useStudyMaterials().isSuccess;
     const spendingInbox: boolean = useInboxAvailability(modules.spending);
     return (
-        <AppShell items={navItemsFor(APP_NAV_ITEMS, modules, { studyLibrary, spendingInbox })}>
+        <AppShell areas={navAreasFor(APP_NAV_AREAS, modules, { studyLibrary, spendingInbox })}>
             <AppBillingBanner />
             <SampleDataBanner />
             <NoticeFeedStrip />

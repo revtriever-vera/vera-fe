@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { SidebarContent, type SidebarContentProps } from './sidebar';
+import { navAreaItems } from './app-nav';
 import { useNavBadgeCount } from './use-nav-badge-count';
 import { UserMenu } from './user-menu';
 
@@ -55,11 +56,11 @@ function useDrawerBehavior(panelRef: RefObject<HTMLDivElement | null>, onClose: 
     }, [pathname, onClose]);
 }
 
-interface DrawerProps extends SidebarContentProps {
+interface DrawerProps extends Pick<SidebarContentProps, 'areas'> {
     readonly onClose: () => void;
 }
 
-function Drawer({ items, topSlot, onClose }: DrawerProps): ReactElement {
+function Drawer({ areas, onClose }: DrawerProps): ReactElement {
     const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     const panelRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
     useDrawerBehavior(panelRef, onClose);
@@ -84,13 +85,13 @@ function Drawer({ items, topSlot, onClose }: DrawerProps): ReactElement {
                 >
                     <X className="size-5" aria-hidden="true" />
                 </button>
-                <SidebarContent items={items} topSlot={topSlot} />
+                <SidebarContent areas={areas} />
             </div>
         </div>
     );
 }
 
-export interface MobileTopBarProps extends SidebarContentProps {
+export interface MobileTopBarProps extends Pick<SidebarContentProps, 'areas'> {
     readonly notices?: ReactNode;
 }
 
@@ -98,7 +99,7 @@ export function MobileTopBar({ notices, ...props }: MobileTopBarProps): ReactEle
     const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     const [open, setOpen] = useState<boolean>(false);
     const triggerRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-    const pending: number = useNavBadgeCount(props.items);
+    const pending: number = useNavBadgeCount(navAreaItems(props.areas));
 
     const close = (): void => {
         setOpen(false);
@@ -106,7 +107,7 @@ export function MobileTopBar({ notices, ...props }: MobileTopBarProps): ReactEle
     };
 
     return (
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-[861px]:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface px-page-x py-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-[861px]:hidden">
             <BrandLogo />
             <div className="flex items-center gap-1">
                 {notices}

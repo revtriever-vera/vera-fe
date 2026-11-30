@@ -1,34 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
+import { currentNavPages, goToNavPage } from '../../../test/helpers/app-nav';
 import { installContributionApi } from '../../../test/helpers/contribution-api';
 import { renderRouterAt } from '../../../test/router';
 
 describe('rotas de /portfolio', () => {
     it.each([
-        ['/portfolio', 'Visão geral'],
+        ['/portfolio', 'Patrimônio'],
         ['/portfolio/targets', 'Carteira-alvo'],
         ['/portfolio/contribution', 'Onde aportar'],
         ['/portfolio/goals', 'Objetivos'],
         ['/portfolio/assets', 'Meus ativos']
-    ])('em %s só a aba %s fica marcada', async (path: string, active: string) => {
+    ])('em %s só a subpágina %s fica marcada no menu Patrimônio', async (path: string, active: string) => {
+        const user: UserEvent = userEvent.setup();
         renderRouterAt(path, { signedIn: true });
 
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        const links: HTMLElement[] = Array.from(tabs.querySelectorAll('a'));
-        const marked: string[] = links
-            .filter((link: HTMLElement): boolean => link.classList.contains('bg-surface'))
-            .map((link: HTMLElement): string => link.textContent ?? '');
-
-        expect(marked).toEqual([active]);
+        expect(await screen.findByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
+        expect(screen.queryByRole('navigation', { name: 'Seções da carteira' })).not.toBeInTheDocument();
+        expect(await currentNavPages(user, 'Patrimônio')).toEqual([active]);
     });
 
-    it('as abas navegam entre as telas', async () => {
+    it('o menu lateral navega entre as telas', async () => {
+        const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
-        const tabs: HTMLElement = await screen.findByRole('navigation', { name: 'Seções da carteira' });
-        const link: HTMLElement = within(tabs).getByRole('link', { name: 'Meus ativos' });
+        await screen.findByRole('heading', { name: 'Carteira', level: 1 });
 
-        link.click();
+        await goToNavPage(user, 'Patrimônio', 'Meus ativos');
 
         await screen.findByRole('heading', { name: 'Meus ativos', level: 2 });
         expect(router.state.location.pathname).toBe('/portfolio/assets');
