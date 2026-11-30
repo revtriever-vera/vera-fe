@@ -3,12 +3,14 @@ import { useSentinel } from '@/shared/lib/use-sentinel';
 import { Button } from './button';
 import { type UiText, useUiText } from './ui-text';
 
+export type LoadMoreTrigger = 'button' | 'sentinel';
+
 export interface InfiniteListFooterProps {
     readonly itemCount: number;
     readonly hasMore: boolean;
     readonly isLoadingMore: boolean;
     readonly isError: boolean;
-    readonly onLoadMore: () => void;
+    readonly onLoadMore: (trigger: LoadMoreTrigger) => void;
 }
 
 function useNewItems(itemCount: number): number {
@@ -23,7 +25,15 @@ function useNewItems(itemCount: number): number {
 
 function FooterAction({ hasMore, isLoadingMore, isError, onLoadMore }: Omit<InfiniteListFooterProps, 'itemCount'>): ReactElement | null {
     const t: UiText = useUiText();
-    const sentinel: (node: Element | null) => void = useSentinel({ onVisible: onLoadMore, enabled: hasMore && !isLoadingMore && !isError });
+    const sentinel: (node: Element | null) => void = useSentinel({
+        onVisible: (): void => {
+            onLoadMore('sentinel');
+        },
+        enabled: hasMore && !isLoadingMore && !isError
+    });
+    const pressed: () => void = (): void => {
+        onLoadMore('button');
+    };
 
     if (!hasMore) {
         return <p className="text-sm text-content-muted">{t.endOfList}</p>;
@@ -32,7 +42,7 @@ function FooterAction({ hasMore, isLoadingMore, isError, onLoadMore }: Omit<Infi
         return (
             <div role="alert" className="flex flex-col items-center gap-2">
                 <p className="text-sm text-content-muted">{t.loadMoreError}</p>
-                <Button variant="secondary" onClick={onLoadMore}>
+                <Button variant="secondary" onClick={pressed}>
                     {t.tryAgain}
                 </Button>
             </div>
@@ -40,7 +50,7 @@ function FooterAction({ hasMore, isLoadingMore, isError, onLoadMore }: Omit<Infi
     }
     return (
         <div ref={sentinel} className="flex justify-center">
-            <Button variant="secondary" loading={isLoadingMore} onClick={onLoadMore}>
+            <Button variant="secondary" loading={isLoadingMore} onClick={pressed}>
                 {isLoadingMore ? t.loadingMore : t.loadMore}
             </Button>
         </div>

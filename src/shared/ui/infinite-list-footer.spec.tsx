@@ -3,7 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/lib/i18n';
 import { observedElements, triggerIntersection } from '../../../test/intersection-observer';
-import { InfiniteListFooter, type InfiniteListFooterProps } from './infinite-list-footer';
+import { InfiniteListFooter, type InfiniteListFooterProps, type LoadMoreTrigger } from './infinite-list-footer';
 
 const BASE: InfiniteListFooterProps = {
     itemCount: 10,
@@ -16,7 +16,7 @@ const BASE: InfiniteListFooterProps = {
 describe('InfiniteListFooter', () => {
     it('mostra o botão Carregar mais e o aciona pelo teclado', async () => {
         const user: UserEvent = userEvent.setup();
-        const onLoadMore: () => void = vi.fn();
+        const onLoadMore: (trigger: LoadMoreTrigger) => void = vi.fn();
         render(<InfiniteListFooter {...BASE} onLoadMore={onLoadMore} />);
 
         await user.tab();
@@ -24,10 +24,11 @@ describe('InfiniteListFooter', () => {
         await user.keyboard('{Enter}');
 
         expect(onLoadMore).toHaveBeenCalledTimes(1);
+        expect(onLoadMore).toHaveBeenCalledWith('button');
     });
 
     it('carrega mais quando a sentinela entra na tela', () => {
-        const onLoadMore: () => void = vi.fn();
+        const onLoadMore: (trigger: LoadMoreTrigger) => void = vi.fn();
         render(<InfiniteListFooter {...BASE} onLoadMore={onLoadMore} />);
 
         act((): void => {
@@ -35,6 +36,7 @@ describe('InfiniteListFooter', () => {
         });
 
         expect(onLoadMore).toHaveBeenCalledTimes(1);
+        expect(onLoadMore).toHaveBeenCalledWith('sentinel');
     });
 
     it('marca o carregamento com aria-busy e não observa a sentinela', () => {
@@ -47,7 +49,7 @@ describe('InfiniteListFooter', () => {
 
     it('mostra o erro com Tentar de novo e deixa a lista como está', async () => {
         const user: UserEvent = userEvent.setup();
-        const onLoadMore: () => void = vi.fn();
+        const onLoadMore: (trigger: LoadMoreTrigger) => void = vi.fn();
         render(<InfiniteListFooter {...BASE} isError onLoadMore={onLoadMore} />);
 
         expect(screen.getByRole('alert')).toHaveTextContent('Não deu para carregar mais itens.');

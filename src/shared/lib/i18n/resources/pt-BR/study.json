@@ -30,21 +30,43 @@
   },
   "learn": {
     "title": "Aprender",
-    "description": "Material público escolhido pelo que a sua carteira e os seus gastos mostram hoje.",
+    "description": "O que saiu sobre os seus ativos e o que estudar, do mais novo para o mais antigo.",
     "focusTitle": "Material indicado",
     "focusInfo": "É o material que trouxe você até aqui, aberto por um link da Vera. Leia este primeiro; o resto continua abaixo.",
-    "suggestionsTitle": "Para a sua situação",
-    "suggestionsInfo": "Materiais escolhidos pelo que a sua carteira e os seus gastos mostram hoje, cada um com o motivo da escolha. Use para começar pelo que mais tem a ver com você.",
-    "suggestionsError": "Não foi possível ler a sua situação agora. A biblioteca continua abaixo.",
     "retry": "Tentar de novo",
-    "libraryTitle": "Biblioteca",
-    "libraryInfo": "Todo o material público da CVM, do Banco Central, do Tesouro Direto e da B3 que a Vera resume, separado por tema. Use o filtro para ir direto a um assunto.",
-    "themeLabel": "Tema",
-    "allThemes": "Todos os temas",
-    "loading": "Carregando o material",
-    "loadError": "Não foi possível carregar a biblioteca.",
     "empty": "Nenhum material para os módulos ligados nesta conta.",
     "disclaimer": "Material público da CVM, do Banco Central, do Tesouro Direto e da B3. A Vera resume e linka. Isto não é uma recomendação de compra ou venda."
+  },
+  "feed": {
+    "label": "Novidades e estudo",
+    "loading": "Carregando o feed",
+    "loadError": "Não foi possível carregar o feed.",
+    "aiNotice": "Os resumos dos documentos são escritos por IA a partir do documento oficial. Confira no documento antes de decidir.",
+    "kinds": {
+      "result": "Resultado",
+      "income": "Proventos",
+      "relevant_fact": "Fato relevante",
+      "meeting": "Assembleia",
+      "management": "Gestão",
+      "routine": "Rotina",
+      "other": "Documento"
+    },
+    "document": {
+      "unavailable": "Resumo indisponível",
+      "open": "Ver documento de {{symbol}}"
+    },
+    "study": {
+      "forYou": "Para você"
+    },
+    "empty": {
+      "assetsTitle": "Nenhum documento sobre os seus ativos ainda",
+      "assetsDescription": "Quando sair um fato relevante, um resultado ou um informe de um ativo que você tem, ele aparece aqui com um resumo.",
+      "addAssets": "Adicionar ativos",
+      "studyTitle": "Nenhum material por aqui",
+      "searchTitle": "Nada encontrado para “{{q}}”",
+      "searchDescription": "Tente o ticker, o nome do ativo ou outro assunto.",
+      "clearSearch": "Limpar busca"
+    }
   },
   "themes": {
     "comecar": "Para começar",

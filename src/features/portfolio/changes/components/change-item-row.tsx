@@ -4,7 +4,7 @@ import { formatIsoDate } from '@/shared/lib/format/date';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
-import { safeDocumentUrl } from '../../lib/safe-document-url';
+import { safeDocumentUrl } from '@/shared/lib/safe-document-url';
 import type { ChangeItem } from '../types';
 
 const LINK_CLASS: string = 'text-sm font-semibold text-accent-strong underline underline-offset-2';

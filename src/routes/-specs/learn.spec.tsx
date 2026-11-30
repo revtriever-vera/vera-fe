@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { MemberRoleName } from '@/shared/lib/analytics/events';
 import { sessionIdentity } from '../../../test/fixtures/auth';
-import { studyCatalog, studyMaterials, studySuggestion, studySuggestions } from '../../../test/fixtures/study';
+import { feedSuggestion, learnFeedPage, studyCatalog, studyMaterials } from '../../../test/fixtures/study';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
@@ -13,7 +13,7 @@ import { openNavArea } from '../../../test/helpers/app-nav';
 function serveStudy(): void {
     server.use(
         http.get('*/study/materials', () => HttpResponse.json(studyMaterials(studyCatalog()))),
-        http.get('*/study/suggestions', () => HttpResponse.json(studySuggestions([studySuggestion()])))
+        http.get('*/learn/feed', () => HttpResponse.json(learnFeedPage([feedSuggestion()])))
     );
 }
 
@@ -34,13 +34,14 @@ async function menu(): Promise<HTMLElement> {
 }
 
 describe('rota /learn', () => {
-    it('abre Aprender com a situação e a biblioteca, e o item do menu fica marcado', async () => {
+    it('abre Aprender com o feed e a sugestão no topo, e o item do menu fica marcado', async () => {
         serveStudy();
         renderRouterAt('/learn', { signedIn: true });
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Aprender' })).toBeInTheDocument();
-        expect(await screen.findByText('Seus FIIs são 42% do patrimônio.')).toBeInTheDocument();
-        expect(await screen.findByRole('region', { name: 'Biblioteca' })).toBeInTheDocument();
+        const feed: HTMLElement = await screen.findByRole('feed', { name: 'Novidades e estudo' });
+        expect(await within(feed).findByText('Seus FIIs são 42% do patrimônio.')).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Para a sua situação' })).not.toBeInTheDocument();
         const link: HTMLElement = await within(await menu()).findByRole('link', { name: 'Aprender' });
         expect(link).toHaveAttribute('href', '/learn');
         expect(link).toHaveClass('bg-accent-soft');
@@ -58,7 +59,7 @@ describe('rota /learn', () => {
         serveStudy();
         renderRouterAt('/learn/nao-existe', { signedIn: true });
 
-        expect(await screen.findByRole('region', { name: 'Biblioteca' })).toBeInTheDocument();
+        expect(await screen.findByRole('feed', { name: 'Novidades e estudo' })).toBeInTheDocument();
         expect(screen.queryByRole('region', { name: 'Material indicado' })).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });

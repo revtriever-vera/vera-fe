@@ -4048,6 +4048,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/learn/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Learn feed: documents of the assets held and study materials, newest first
+         * @description One page of the Learn screen. On the first page of all and study without search, up to 3 study materials suggested for the state of the account come first, with the reason. Then the official documents about the assets the account holds today (the whole history Vera keeps, a resend of the same document on the same day once), newest first, with one study material after every 4 of them; when they run out the remaining materials follow. A suggested material does not come back. With `q` the documents, materials and posts that match, in the same rhythm, without suggestions. `filter=assets` brings only the documents, `filter=study` only suggestions and materials. With `holder` the documents follow the portfolio of that holder. With Investments turned off there are no documents and the Investments materials are left out. Page with `nextCursor`, null at the end. Available on every plan.
+         */
+        get: operations["LearnFeedController_feedOf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -38269,6 +38289,8 @@ export interface operations {
                             source: "cvm" | "bcb" | "tesouro_direto" | "b3";
                             /** @description Official https page of the source; the app links to it and never embeds or copies the content */
                             url: string;
+                            /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                            imageUrl: string | null;
                             /**
                              * @description page for a web page, pdf for a PDF file served by the source
                              * @enum {string}
@@ -38365,6 +38387,8 @@ export interface operations {
                                 source: "cvm" | "bcb" | "tesouro_direto" | "b3";
                                 /** @description Official https page of the source; the app links to it and never embeds or copies the content */
                                 url: string;
+                                /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                                imageUrl: string | null;
                                 /**
                                  * @description page for a web page, pdf for a PDF file served by the source
                                  * @enum {string}
@@ -38392,6 +38416,220 @@ export interface operations {
                                 summary: string;
                             };
                         }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LearnFeedController_feedOf: {
+        parameters: {
+            query?: {
+                /** @description nextCursor of the previous page, as returned; leave out for the first page. A cursor not issued here is a 400 */
+                cursor?: string;
+                /** @description Items per page, 1 to 50, default 20 */
+                limit?: number;
+                /** @description Search by asset, ticker or subject, 2 to 80 characters after trimming, without case or accent differences; empty is no search. Matches the ticker and name of the assets held, the title and summary of the documents, the study materials and the monthly posts. With a search there are no suggestions on top */
+                q?: string;
+                /** @description all (default): everything; assets: only documents and monthly posts; study: only suggestions and study materials */
+                filter?: "all" | "assets" | "study";
+                /** @description Holder filter: `any` (default) is everything, `all` is only what belongs to the whole account ("Conta toda"), or the id of a person to see only what is theirs */
+                holder?: ("any" | "all") | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the feed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Fixed line, written by the code, that this is not a recommendation to buy or sell */
+                        notice: string;
+                        /** @description Page of the feed: suggestions first on the first page, then the dated items (documents and monthly posts) newest first with one study material after every 4, then the remaining materials. Tell the kinds apart by type */
+                        items: ({
+                            /**
+                             * @description An official document about an asset the account holds
+                             * @enum {string}
+                             */
+                            type: "document";
+                            /**
+                             * Format: uuid
+                             * @description Id of the document
+                             */
+                            id: string;
+                            /** @description Publication moment, ISO 8601 in UTC; the feed is ordered by it, newest first */
+                            date: string;
+                            /**
+                             * Format: uuid
+                             * @description Catalog asset the document is about, the heaviest in the portfolio when it covers more than one
+                             */
+                            assetId: string;
+                            /** @description Ticker of the asset. Untrusted text */
+                            symbol: string;
+                            /** @description Name of the asset as held. Untrusted text */
+                            assetName: string;
+                            /** @description https logo of the company or fund (brapi), loaded straight from its host; null when there is none and the app draws the cover */
+                            logoUrl: string | null;
+                            /**
+                             * @description What the document is, from the summary; null when there is no summary
+                             * @enum {string|null}
+                             */
+                            kind: "result" | "income" | "relevant_fact" | "meeting" | "management" | "routine" | null;
+                            /** @description Category of the document as published, for example relevant_fact, the type badge of the card */
+                            category: string;
+                            /** @description Title of the document as published. Untrusted text */
+                            title: string;
+                            /** @description Summary of 2 to 3 sentences in the language of the account, or "Resumo indisponível" when there is none. Untrusted text */
+                            summary: string;
+                            /** @description False when the document has only its title and link */
+                            summaryAvailable: boolean;
+                            /** @description Sentence written by the code, for example "XPLG11 é 8% da sua carteira." */
+                            weightLine: string | null;
+                            /** @description Link to the official document */
+                            documentUrl: string;
+                            /** @description Where the document comes from: cvm_ipe, cvm_itr or b3_fnet */
+                            source: string;
+                        } | {
+                            /**
+                             * @description The monthly review of the portfolio as a post; the title and the headline are written by the app
+                             * @enum {string}
+                             */
+                            type: "review";
+                            /**
+                             * Format: uuid
+                             * @description Id of the stored monthly review
+                             */
+                            id: string;
+                            /** @description Month reviewed, YYYY-MM; the detail is GET /portfolio-watch/monthly-reviews/{month} */
+                            month: string;
+                            /** @description Moment the review was produced, ISO 8601 in UTC; the feed is ordered by it */
+                            date: string;
+                            /** @description Base currency of the amounts, ISO 4217 */
+                            baseCurrency: string;
+                            /** @description Return of the whole portfolio in the month, in percent; null when the operations do not explain it */
+                            returnPct: number | null;
+                            /** @description The asset that moved the most in price in the month, up or down; null when there is none */
+                            topMover: {
+                                /** @description Ticker of the asset. Untrusted text */
+                                symbol: string;
+                                /** @description Price variation in the month, in percent */
+                                variationPct: number;
+                            } | null;
+                            /** @description Income of the month, minor units of the base currency */
+                            incomeMinor: number;
+                        } | {
+                            /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
+                            id: string;
+                            /**
+                             * @description Public source of the content: cvm (Portal do Investidor), bcb (Banco Central), tesouro_direto or b3 (Bora Investir)
+                             * @enum {string}
+                             */
+                            source: "cvm" | "bcb" | "tesouro_direto" | "b3";
+                            /** @description Official https page of the source; the app links to it and never embeds or copies the content */
+                            url: string;
+                            /** @description Share image (og:image) the source publishes for the page, https on a host of the source (only B3 Bora Investir today), shown as a link preview with the source name and loaded straight from the source; null when there is none, and the app draws the Vera cover */
+                            imageUrl: string | null;
+                            /**
+                             * @description page for a web page, pdf for a PDF file served by the source
+                             * @enum {string}
+                             */
+                            format: "page" | "pdf";
+                            /**
+                             * @description Language of the content at the source; always pt-BR, even when title and summary come in en
+                             * @enum {string}
+                             */
+                            contentLocale: "pt-BR";
+                            /**
+                             * @description Theme of the material. orcamento and dividas belong to Spending, objetivos and reserva to both modules, the rest to Investments
+                             * @enum {string}
+                             */
+                            theme: "comecar" | "renda_fixa" | "tesouro" | "vencimento" | "fgc" | "fiis" | "acoes" | "cripto" | "fundos" | "diversificacao" | "carteira_alvo" | "orcamento" | "dividas" | "reserva" | "objetivos" | "impostos" | "golpes";
+                            /** @description Account states the material explains (fgc_over_limit, maturity_soon, ...); empty when the material is library only */
+                            triggers: ("fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind")[];
+                            /** @description System asset classes of allocation the material is about (fii, rf_ipca, ...); empty when it is not about a class */
+                            classKeys: ("rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto")[];
+                            /** @description Date the link was last checked in a browser, YYYY-MM-DD */
+                            checkedAt: string;
+                            /** @description Title of the material in the account language (pt-BR or en) */
+                            title: string;
+                            /** @description Short summary written by Vera, one or two sentences, up to 240 characters, in the account language */
+                            summary: string;
+                            /**
+                             * @description A study material of the library
+                             * @enum {string}
+                             */
+                            type: "study";
+                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do patrimônio."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
+                            suggestion: {
+                                /**
+                                 * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
+                                 * @enum {string}
+                                 */
+                                trigger: "fgc_over_limit" | "maturity_soon" | "class_concentration" | "issuer_concentration" | "target_deviation" | "spending_above_average" | "cut_suggested" | "goal_behind";
+                                /**
+                                 * @description System asset class behind the state (the class of the maturing title, or the concentrated class); null for the other states
+                                 * @enum {string|null}
+                                 */
+                                classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
+                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                                reason: string;
+                            } | null;
+                        })[];
+                        /** @description Cursor of the next page; null at the end of the feed */
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Invalid query (zod validation details in meta.errors) or a cursor this endpoint did not issue (learn_feed.invalid_cursor) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
