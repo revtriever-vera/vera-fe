@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -13,22 +13,41 @@ import {
     sustainIncome,
     unsupportedSustain
 } from '../../../../test/fixtures/sustain';
-import { installOverviewApi } from '../../../../test/helpers/overview-api';
+import { PortfolioSustain } from '../../../../test/helpers/portfolio-sustain';
+import { renderSignedIn } from '../../../../test/helpers/render-signed-in';
 import { server } from '../../../../test/msw/server';
 import { renderRouterAt } from '../../../../test/router';
 
 const TITLE: string = 'Seu dinheiro te sustenta?';
-const OVERVIEW_TOTAL: string = 'R$ 1.773.100,40';
+let sustainResponses: number = 0;
+
+beforeEach(() => {
+    sustainResponses = 0;
+    server.events.on('request:end', ({ request }: { readonly request: Request }): void => {
+        if (new URL(request.url).pathname.endsWith('/sustain')) {
+            sustainResponses += 1;
+        }
+    });
+});
+
+afterEach(() => {
+    server.events.removeAllListeners();
+});
+
+async function sustainSettled(): Promise<void> {
+    await waitFor(() => {
+        expect(sustainResponses).toBeGreaterThan(0);
+    });
+}
 
 function serveSustain(sustain: Sustain): void {
     server.use(http.get('*/sustain', (): Response => HttpResponse.json(sustain)));
 }
 
 async function openOverview(sustain: Sustain): Promise<void> {
-    installOverviewApi();
     serveSustain(sustain);
-    renderRouterAt('/portfolio', { signedIn: true });
-    await screen.findByText(OVERVIEW_TOTAL);
+    renderSignedIn(<PortfolioSustain />);
+    await sustainSettled();
 }
 
 function openSpending(sustain: Sustain): void {
@@ -142,9 +161,8 @@ describe('cartão do sustento: falta dado', () => {
     });
 
     it('quem só lê vê o que falta sem o botão', async () => {
-        installOverviewApi();
         serveSustain(needsSpendingDataSustain());
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderSignedIn(<PortfolioSustain />);
         server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role: 'viewer' }))));
 
         const region: HTMLElement = await screen.findByRole('region', { name: TITLE });
@@ -179,24 +197,22 @@ describe('cartão do sustento: onde não aparece', () => {
     });
 
     it('contra uma API sem a rota a tela segue como antes', async () => {
-        installOverviewApi();
         server.use(
             http.get('*/sustain', (): Response =>
                 HttpResponse.json({ type: 'not_found', title: 'NotFound', status: 404, detail: 'x', requestId: null }, { status: 404 })
             )
         );
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderSignedIn(<PortfolioSustain />);
 
-        expect(await screen.findByText(OVERVIEW_TOTAL)).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 
     it('em erro de rede a tela segue como antes', async () => {
-        installOverviewApi();
         server.use(http.get('*/sustain', (): Response => HttpResponse.error()));
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderSignedIn(<PortfolioSustain />);
 
-        expect(await screen.findByText(OVERVIEW_TOTAL)).toBeInTheDocument();
+        await sustainSettled();
         expect(screen.queryByRole('region', { name: TITLE })).not.toBeInTheDocument();
     });
 });

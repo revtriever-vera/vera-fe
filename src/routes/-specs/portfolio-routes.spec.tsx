@@ -25,7 +25,7 @@ describe('rotas de /portfolio', () => {
     it('o menu lateral navega entre as telas', async () => {
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Carteira', level: 1 });
+        await screen.findByRole('heading', { name: 'Patrimônio', level: 1 });
 
         await goToNavPage(user, 'Patrimônio', 'Meus ativos');
 

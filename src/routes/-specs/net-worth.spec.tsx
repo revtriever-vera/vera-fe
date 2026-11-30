@@ -27,6 +27,10 @@ function serve(body: ReturnType<typeof netWorthOverview>): void {
     server.use(http.get('*/net-worth', (): Response => HttpResponse.json(body)));
 }
 
+function plainText(element: HTMLElement): string {
+    return (element.textContent ?? '').replace(/\u00a0/g, ' ');
+}
+
 async function section(name: string): Promise<HTMLElement> {
     return screen.findByRole('region', { name });
 }
@@ -37,10 +41,9 @@ describe('patrimônio: conteúdo', () => {
         serve(overviewWith([netWorthItem(), apartment(), mortgage()]));
         openAs('owner');
 
-        const summary: HTMLElement = await section('Patrimônio líquido');
+        const summary: HTMLElement = await section('Quanto você tem');
         expect(within(summary).getByText('R$ 215.000,00')).toBeInTheDocument();
-        expect(summary).toHaveTextContent('Você tem R$ 465.000,00');
-        expect(summary).toHaveTextContent('Você deve R$ 250.000,00');
+        expect(plainText(summary)).toContain('InvestimentosR$ 40.000,00BensR$ 425.000,00DívidasR$ 250.000,00');
 
         const have: HTMLElement = await section('O que você tem');
         const rows: HTMLElement[] = within(have).getAllByRole('listitem');
@@ -49,7 +52,7 @@ describe('patrimônio: conteúdo', () => {
             expect.stringContaining('FGTS'),
             expect.stringContaining('Apartamento')
         ]);
-        expect(within(have).getByRole('link', { name: 'Ver carteira' })).toHaveAttribute('href', '/portfolio');
+        expect(within(have).getByRole('link', { name: 'Ver ativos' })).toHaveAttribute('href', '/portfolio/assets');
         expect(rows[1]).toHaveTextContent('informado em 20/11/2026');
         expect(within(await section('O que você deve')).getByText('Financiamento do imóvel')).toBeInTheDocument();
     });

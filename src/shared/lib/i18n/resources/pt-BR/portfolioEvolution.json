@@ -97,5 +97,6 @@
     "value": "Valor da carteira",
     "estimated": "Parte estimada"
   },
-  "unclassified": "Sem classe"
+  "unclassified": "Sem classe",
+  "periodLine": "Na carteira, no período: {{contribution}} vieram de aportes e {{appreciation}} de valorização, proventos incluídos."
 }

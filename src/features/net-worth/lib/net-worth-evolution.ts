@@ -148,3 +148,10 @@ export function changedIndexes(rows: readonly EvolutionRow[]): readonly number[]
         hasNet(row) && row.added.length + row.ended.length > 0 ? [index] : []
     );
 }
+
+export function historySince(history: NetWorthHistory, fromMonth: string | undefined): NetWorthHistory {
+    if (fromMonth === undefined) {
+        return history;
+    }
+    return { ...history, points: history.points.filter((point: NetWorthHistoryPoint): boolean => point.month >= fromMonth) };
+}

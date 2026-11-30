@@ -46,6 +46,9 @@ function valueText(slider: HTMLElement): string {
 }
 
 async function table(): Promise<HTMLElement> {
+    const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver em tabela' });
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    await userEvent.setup().click(toggle);
     return screen.findByRole('table', { name: 'Patrimônio líquido mês a mês' });
 }
 
@@ -143,5 +146,44 @@ describe('evolução do patrimônio', () => {
         expect(await screen.findByText('Não deu para carregar a evolução.')).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
         expect(await screen.findByText('A evolução aparece a partir do mês que vem.')).toBeInTheDocument();
+    });
+});
+
+describe('evolução do patrimônio: período e carteira', () => {
+    it('o período corta os meses anteriores a ele', async () => {
+        serve(threeMonths());
+        renderWithProviders(<NetWorthEvolution fromMonth="2026-11" />);
+
+        expect(await screen.findByText('Caiu R$ 249.000,00 desde 11/2026.')).toBeInTheDocument();
+        const rows: HTMLElement[] = within(await table()).getAllByRole('row');
+        expect(rows).toHaveLength(3);
+    });
+
+    it('alterna entre o patrimônio e a carteira por classe, com a linha do período no patrimônio', async () => {
+        const user: UserEvent = userEvent.setup();
+        serve(threeMonths());
+        renderWithProviders(
+            <NetWorthEvolution
+                rangeControl={<span>período</span>}
+                byClassSlot={<p>gráfico por classe</p>}
+                periodSlot={<p>linha do período</p>}
+            />
+        );
+
+        expect(await screen.findByRole('slider', { name: 'Mês do gráfico' })).toBeInTheDocument();
+        expect(screen.getByText('linha do período')).toBeInTheDocument();
+        expect(screen.getByText('período')).toBeInTheDocument();
+        await user.click(screen.getByRole('radio', { name: 'Por classe' }));
+        expect(screen.getByText('gráfico por classe')).toBeInTheDocument();
+        expect(screen.queryByRole('slider', { name: 'Mês do gráfico' })).not.toBeInTheDocument();
+        expect(screen.queryByText('linha do período')).not.toBeInTheDocument();
+    });
+
+    it('sem a carteira, não oferece a troca de visão', async () => {
+        serve(threeMonths());
+        renderWithProviders(<NetWorthEvolution />);
+
+        await screen.findByRole('slider', { name: 'Mês do gráfico' });
+        expect(screen.queryByRole('radio', { name: 'Por classe' })).not.toBeInTheDocument();
     });
 });

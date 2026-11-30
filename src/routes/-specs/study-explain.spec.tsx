@@ -42,10 +42,19 @@ describe('Entenda na carteira', () => {
 
     it('sem alerta e sem desvio, nenhum Entenda na visão geral', async () => {
         serveCatalog();
-        installOverviewApi({ overview: allWithinOverview() });
-        renderRouterAt('/portfolio', { signedIn: true });
+        const calm: ReturnType<typeof allWithinOverview> = allWithinOverview();
+        installOverviewApi({
+            overview: {
+                ...calm,
+                classes: calm.classes.map((item: (typeof calm.classes)[number]): (typeof calm.classes)[number] => ({
+                    ...item,
+                    deviationBps: 0
+                }))
+            }
+        });
+        renderRouterAt('/net-worth', { signedIn: true });
 
-        await screen.findByRole('heading', { name: 'Sua carteira' });
+        await screen.findByRole('heading', { name: 'Sua carteira × meta' });
         expect(screen.queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
     });
 

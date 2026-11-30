@@ -1,4 +1,4 @@
-import { useRef, type ReactElement, type RefObject } from 'react';
+import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -10,7 +10,7 @@ import { useNetWorth } from '../api/use-net-worth.query';
 import { FollowUpCallout } from '../components/follow-up-callout';
 import { NetWorthDialogHost } from '../components/net-worth-dialog-host';
 import { NetWorthEmpty } from '../components/net-worth-empty';
-import { NetWorthEvolution } from '../components/net-worth-evolution';
+import { NetWorthEvolution, type NetWorthEvolutionProps } from '../components/net-worth-evolution';
 import { NetWorthSections } from '../components/net-worth-sections';
 import { NetWorthSummary } from '../components/net-worth-summary';
 import { groupItems, type NetWorthGroups } from '../lib/net-worth-groups';
@@ -20,28 +20,39 @@ import { useReopenItem } from '../lib/use-reopen-item';
 import { FINANCING_OF, type NetWorthKind, type NetWorthOverview, type NetWorthPerson } from '../types';
 import { PageContainer } from '@/shared/ui/page-container';
 
-export interface NetWorthPageProps {
+export interface NetWorthSlots {
+    readonly headerActions?: ReactNode;
+    readonly portfolioSlot?: ReactNode;
+    readonly evolution?: NetWorthEvolutionProps;
+}
+
+export interface NetWorthPageProps extends NetWorthSlots {
     readonly people: readonly NetWorthPerson[];
+    readonly holder?: string;
 }
 
 interface HeaderProps {
     readonly onAdd: (() => void) | null;
+    readonly actions: ReactNode;
     readonly headingRef?: RefObject<HTMLHeadingElement | null>;
 }
 
-function Header({ onAdd, headingRef }: HeaderProps): ReactElement {
+function Header({ onAdd, actions, headingRef }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold outline-none">
                 {t('title')}
             </h1>
-            {onAdd === null ? null : (
-                <Button onClick={onAdd}>
-                    <Plus aria-hidden="true" className="size-4" />
-                    {t('add')}
-                </Button>
-            )}
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                {actions}
+                {onAdd === null ? null : (
+                    <Button onClick={onAdd}>
+                        <Plus aria-hidden="true" className="size-4" />
+                        {t('add')}
+                    </Button>
+                )}
+            </div>
         </div>
     );
 }
@@ -86,26 +97,28 @@ function useHeadingFallback(): { readonly headingRef: RefObject<HTMLHeadingEleme
     return { headingRef, refocus };
 }
 
-function Content({ overview }: { readonly overview: NetWorthOverview }): ReactElement {
+interface ContentProps {
+    readonly overview: NetWorthOverview;
+    readonly slots: NetWorthSlots;
+}
+
+function Content({ overview, slots }: ContentProps): ReactElement {
     const { canEdit } = useRole();
     const { headingRef, refocus } = useHeadingFallback();
     const dialogs: NetWorthDialogs = useNetWorthDialogs(refocus);
     const reopen: ReturnType<typeof useReopenItem> = useReopenItem();
     const groups: NetWorthGroups = groupItems(overview.items);
     const financing: NetWorthKind | undefined = dialogs.followUp === null ? undefined : FINANCING_OF[dialogs.followUp];
+    const openAdd: (() => void) | null = canEdit
+        ? (): void => {
+              dialogs.openAdd(null);
+          }
+        : null;
     return (
         <>
-            <Header
-                headingRef={headingRef}
-                onAdd={
-                    canEdit
-                        ? (): void => {
-                              dialogs.openAdd(null);
-                          }
-                        : null
-                }
-            />
+            <Header headingRef={headingRef} actions={slots.headerActions} onAdd={openAdd} />
             <NetWorthSummary overview={overview} />
+            {slots.portfolioSlot}
             <FollowUpCallout
                 kind={dialogs.followUp}
                 onAccept={(): void => {
@@ -113,22 +126,27 @@ function Content({ overview }: { readonly overview: NetWorthOverview }): ReactEl
                 }}
                 onDismiss={dialogs.dismissFollowUp}
             />
-            {groups.assets.length + groups.debts.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
-            <NetWorthSections overview={overview} groups={groups} onAction={dialogs.openItem} onReopen={reopen} />
-            <NetWorthEvolution />
+            <NetWorthSections
+                overview={overview}
+                groups={groups}
+                onAction={dialogs.openItem}
+                onReopen={reopen}
+                emptySlot={groups.assets.length + groups.debts.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
+            />
+            <NetWorthEvolution {...slots.evolution} />
             <NetWorthDialogHost dialogs={dialogs} today={overview.asOf} />
         </>
     );
 }
 
-function Body(): ReactElement {
-    const netWorth: UseQueryResult<NetWorthOverview> = useNetWorth();
+function Body({ holder, slots }: { readonly holder: string | undefined; readonly slots: NetWorthSlots }): ReactElement {
+    const netWorth: UseQueryResult<NetWorthOverview> = useNetWorth(holder);
     if (netWorth.data !== undefined) {
-        return <Content overview={netWorth.data} />;
+        return <Content overview={netWorth.data} slots={slots} />;
     }
     return (
         <>
-            <Header onAdd={null} />
+            <Header onAdd={null} actions={slots.headerActions} />
             {netWorth.error === null ? (
                 <PageLoading />
             ) : (
@@ -138,11 +156,11 @@ function Body(): ReactElement {
     );
 }
 
-export function NetWorthPage({ people }: NetWorthPageProps): ReactElement {
+export function NetWorthPage({ people, holder, ...slots }: NetWorthPageProps): ReactElement {
     return (
         <NetWorthPeopleContext.Provider value={people}>
             <PageContainer as="main">
-                <Body />
+                <Body holder={holder} slots={slots} />
             </PageContainer>
         </NetWorthPeopleContext.Provider>
     );

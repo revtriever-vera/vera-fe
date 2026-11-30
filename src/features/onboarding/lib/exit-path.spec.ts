@@ -3,8 +3,8 @@ import { exitPathFor, homePathFor } from './exit-path';
 
 describe('exitPathFor', () => {
     it.each([
-        [{ portfolio: true, spending: true }, '/portfolio'],
-        [{ portfolio: true, spending: false }, '/portfolio'],
+        [{ portfolio: true, spending: true }, '/net-worth'],
+        [{ portfolio: true, spending: false }, '/net-worth'],
         [{ portfolio: false, spending: true }, '/spending'],
         [{ portfolio: false, spending: false }, '/']
     ])('módulos %o levam a %s', (modules, path: string) => {
@@ -14,8 +14,8 @@ describe('exitPathFor', () => {
 
 describe('homePathFor', () => {
     it.each([
-        [{ portfolio: true, spending: true }, '/portfolio'],
-        [{ portfolio: true, spending: false }, '/portfolio'],
+        [{ portfolio: true, spending: true }, '/net-worth'],
+        [{ portfolio: true, spending: false }, '/net-worth'],
         [{ portfolio: false, spending: true }, '/spending'],
         [{ portfolio: false, spending: false }, '/net-worth']
     ])('módulos %o abrem %s, nunca a própria raiz', (modules, path: string) => {

@@ -33,7 +33,7 @@ describe('portão do onboarding', () => {
         expect(screen.getByRole('main', { name: 'Configuração inicial' })).toBeInTheDocument();
     });
 
-    it('com a conversa em pausa, / abre a Carteira, com Continuar configuração no sino', async () => {
+    it('com a conversa em pausa, / abre o Patrimônio, com Continuar configuração no sino', async () => {
         serve(
             onboardingState({ script: { status: 'paused', step: 'sources', remainingSteps: 3, pending: [] } }),
             conversation({ status: 'paused', remainingSteps: 3 })
@@ -44,14 +44,14 @@ describe('portão do onboarding', () => {
         const list: HTMLElement = await openNotices(user);
         expect(within(list).getByRole('button', { name: /Continuar configuração · 3 etapas pela frente/ })).toBeInTheDocument();
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
     });
 
     it('não desvia outras rotas com a conversa em andamento e o sino só abre o chat', async () => {
         serve(onboardingState({ script: { status: 'active', step: 'sources', remainingSteps: 2, pending: [] } }));
         const user: UserEvent = userEvent.setup();
-        const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
+        const router: AnyRouter = renderRouterAt('/net-worth', { signedIn: true });
 
         const list: HTMLElement = await openNotices(user);
         await user.click(within(list).getByRole('button', { name: /Continuar configuração · 2 etapas pela frente/ }));
@@ -61,13 +61,13 @@ describe('portão do onboarding', () => {
         });
     });
 
-    it('com o onboarding concluído, / abre a Carteira, sem aviso no sino e sem abrir a conversa', async () => {
+    it('com o onboarding concluído, / abre o Patrimônio, sem aviso no sino e sem abrir a conversa', async () => {
         const calls: { conversationCalls: number } = serve(closedState());
         const router: AnyRouter = renderRouterAt('/', { signedIn: true });
 
         await screen.findByRole('navigation', { name: 'Navegação principal' });
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(screen.getByRole('button', { name: NOTICES_TRIGGER })).toHaveAccessibleName('Avisos');
         expect(calls.conversationCalls).toBe(0);
@@ -87,7 +87,7 @@ describe('portão do onboarding', () => {
         server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role: 'viewer' }))));
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
     });
 
@@ -117,7 +117,7 @@ describe('portão do onboarding', () => {
 
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
     });
 });

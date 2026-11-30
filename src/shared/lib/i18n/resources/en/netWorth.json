@@ -9,7 +9,13 @@
     "info": "What you have minus what you owe: investments and belongings such as a home, a car or FGTS, minus your debts, in your currency. Use it to follow everything you own, not only the portfolio.",
     "have": "You have <amount/>",
     "owe": "You owe <amount/>",
-    "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now."
+    "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now.",
+    "title": "What you have",
+    "netHint": "Net worth: what you have minus what you owe.",
+    "investments": "Investments",
+    "assets": "Belongings",
+    "debts": "Debts",
+    "figures": "Net worth breakdown"
   },
   "sections": {
     "assets": "What you have",
@@ -17,11 +23,13 @@
     "debts": "What you owe",
     "debtsInfo": "Lists the debts you added, such as financing, loans and card installments, with how much is left to pay on each.",
     "ended_one": "Ended ({{count}})",
-    "ended_other": "Ended ({{count}})"
+    "ended_other": "Ended ({{count}})",
+    "title": "Belongings and debts",
+    "info": "Lists what you have and what you owe outside the portfolio, such as a home, a car, FGTS and financing, with today's value of each. Update a value when it changes."
   },
   "investments": {
     "name": "Investments",
-    "link": "View portfolio",
+    "link": "View assets",
     "missingQuotes_one": "{{count}} asset without a quote is left out of the sum.",
     "missingQuotes_other": "{{count}} assets without a quote are left out of the sum."
   },
@@ -204,7 +212,13 @@
       "have": "You had",
       "owe": "You owed",
       "net": "Net"
-    }
+    },
+    "view": {
+      "label": "Show",
+      "netWorth": "Net worth",
+      "byClass": "By class"
+    },
+    "showTable": "View as table"
   },
   "overviewLine": {
     "net": "Net worth: {{value}}",

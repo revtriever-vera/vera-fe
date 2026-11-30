@@ -97,5 +97,6 @@
     "value": "Portfolio value",
     "estimated": "Estimated share"
   },
-  "unclassified": "No class"
+  "unclassified": "No class",
+  "periodLine": "In the portfolio, over the period: {{contribution}} came from contributions and {{appreciation}} from appreciation, income included."
 }

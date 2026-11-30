@@ -14,6 +14,7 @@ export interface NetWorthSectionsProps {
     readonly groups: NetWorthGroups;
     readonly onAction: (action: ItemAction, item: NetWorthItem) => void;
     readonly onReopen: (item: NetWorthItem) => void;
+    readonly emptySlot?: ReactNode;
 }
 
 type RowHandlers = Pick<NetWorthSectionsProps, 'onAction' | 'onReopen'> & { readonly overview: NetWorthOverview };
@@ -36,9 +37,9 @@ function Group({ title, info, children }: { readonly title: string; readonly inf
     return (
         <section aria-labelledby={headingId} className="surface-card flex flex-col px-4 pt-3 pb-1">
             <div className="flex items-center gap-1.5">
-                <h2 id={headingId} className="text-sm font-semibold text-content">
+                <h3 id={headingId} className="text-sm font-semibold text-content">
                     {title}
-                </h2>
+                </h3>
                 <InfoHint title={title} text={info} />
             </div>
             <ul aria-labelledby={headingId} className="divide-y divide-border">
@@ -76,12 +77,27 @@ function EndedGroup({ items, ...handlers }: RowHandlers & { readonly items: read
     );
 }
 
-export function NetWorthSections({ overview, groups, onAction, onReopen }: NetWorthSectionsProps): ReactElement {
+function SectionsHeading({ id }: { readonly id: string }): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
+    return (
+        <div className="flex items-center gap-1.5">
+            <h2 id={id} className="text-base font-semibold text-content">
+                {t('sections.title')}
+            </h2>
+            <InfoHint title={t('sections.title')} text={t('sections.info')} />
+        </div>
+    );
+}
+
+export function NetWorthSections({ overview, groups, onAction, onReopen, emptySlot = null }: NetWorthSectionsProps): ReactElement {
+    const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
+    const headingId: string = useId();
     const handlers: RowHandlers = { overview, onAction, onReopen };
     const hasAssets: boolean = overview.investments.included || groups.assets.length > 0;
     return (
-        <div className="flex flex-col gap-4">
+        <section aria-labelledby={headingId} className="flex flex-col gap-4">
+            <SectionsHeading id={headingId} />
+            {emptySlot}
             {hasAssets ? (
                 <Group title={t('sections.assets')} info={t('sections.assetsInfo')}>
                     {overview.investments.included ? <InvestmentsRow overview={overview} /> : null}
@@ -94,6 +110,6 @@ export function NetWorthSections({ overview, groups, onAction, onReopen }: NetWo
                 </Group>
             ) : null}
             {groups.ended.length > 0 ? <EndedGroup items={groups.ended} {...handlers} /> : null}
-        </div>
+        </section>
     );
 }

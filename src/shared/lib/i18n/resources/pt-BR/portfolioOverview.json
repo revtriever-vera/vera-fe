@@ -18,7 +18,7 @@
     "label": "Maior desvio",
     "above": "Maior desvio: {{name}}, {{pp}} acima da meta.",
     "below": "Maior desvio: {{name}}, {{pp}} abaixo da meta.",
-    "action": "Onde aportar"
+    "action": "Aportar"
   },
   "chart": {
     "title": "Atual × meta",
@@ -74,5 +74,15 @@
     "action": "Cadastrar meu primeiro ativo",
     "viewerTitle": "Nenhum ativo cadastrado",
     "viewerDescription": "Peça a quem edita a conta para cadastrar."
+  },
+  "block": {
+    "title": "Sua carteira × meta",
+    "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Use para decidir onde aportar.",
+    "sources": "De onde vêm os dados:",
+    "barsLabel": "Classes da carteira: atual e meta",
+    "barShares": "hoje {{actual}} · meta {{target}}",
+    "onTarget": "Na meta",
+    "distanceAbove": "{{pp}} da meta · {{amount}} acima",
+    "distanceBelow": "{{pp}} da meta · faltam {{amount}}"
   }
 }

@@ -20,7 +20,7 @@ export function InvestmentsRow({ overview }: InvestmentsRowProps): ReactElement 
             meta={
                 <>
                     <Link
-                        to="/portfolio"
+                        to="/portfolio/assets"
                         className="inline-flex items-center gap-0.5 font-semibold text-accent-strong underline-offset-4 hover:underline"
                     >
                         {t('investments.link')}

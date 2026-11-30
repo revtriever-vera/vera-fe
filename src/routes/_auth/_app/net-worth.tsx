@@ -1,20 +1,70 @@
 import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { z } from 'zod';
+import { useModules } from '@/app/providers/use-modules';
 import { useMembers } from '@/features/members/api/use-members.query';
 import type { MemberView, MembersList } from '@/features/members/types';
+import type { NetWorthEvolutionProps } from '@/features/net-worth/components/net-worth-evolution';
 import { NetWorthPage } from '@/features/net-worth/pages/net-worth-page';
 import type { NetWorthPerson } from '@/features/net-worth/types';
+import { BaseCurrencySwitch } from '@/features/portfolio/components/base-currency-switch';
+import { HolderFilter } from '@/features/portfolio/components/holder-filter';
+import { PeopleProvider } from '@/features/portfolio/components/people-provider';
+import { EvolutionByClass } from '@/features/portfolio/evolution/components/evolution-by-class';
+import { EvolutionPeriodSlot } from '@/features/portfolio/evolution/components/evolution-period-line';
+import { RangeSelect } from '@/features/portfolio/evolution/components/range-select';
+import { rangeFromMonth } from '@/features/portfolio/evolution/lib/evolution-range';
+import { evolutionRangeSchema } from '@/features/portfolio/evolution/schemas/evolution-range.schema';
+import { DEFAULT_RANGE, type EvolutionRange } from '@/features/portfolio/evolution/types';
+import { PortfolioTargetBlock } from '@/features/portfolio/overview/components/portfolio-target-block';
+import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
-function NetWorthRoute(): ReactElement {
+const netWorthSearchSchema = z.object({
+    holder: holderSearchSchema,
+    range: evolutionRangeSchema
+});
+
+function usePeople(): readonly NetWorthPerson[] {
     const members: UseQueryResult<MembersList> = useMembers();
-    const people: readonly NetWorthPerson[] = (members.data?.members ?? []).map((member: MemberView): NetWorthPerson => ({
+    return (members.data?.members ?? []).map((member: MemberView): NetWorthPerson => ({
         userId: member.userId,
         name: member.name
     }));
-    return <NetWorthPage people={people} />;
+}
+
+function evolutionSlots(range: EvolutionRange, portfolio: boolean): NetWorthEvolutionProps {
+    return {
+        fromMonth: rangeFromMonth(range, new Date()),
+        rangeControl: <RangeSelect value={range} />,
+        byClassSlot: portfolio ? <EvolutionByClass range={range} /> : null,
+        periodSlot: portfolio ? <EvolutionPeriodSlot range={range} /> : null
+    };
+}
+
+function NetWorthRoute(): ReactElement {
+    const { holder, range = DEFAULT_RANGE } = Route.useSearch();
+    const { modules } = useModules();
+    const people: readonly NetWorthPerson[] = usePeople();
+    return (
+        <PeopleProvider people={people}>
+            <NetWorthPage
+                people={people}
+                holder={holder}
+                headerActions={
+                    <>
+                        <HolderFilter />
+                        <BaseCurrencySwitch />
+                    </>
+                }
+                portfolioSlot={modules.portfolio ? <PortfolioTargetBlock /> : null}
+                evolution={evolutionSlots(range, modules.portfolio)}
+            />
+        </PeopleProvider>
+    );
 }
 
 export const Route = createFileRoute('/_auth/_app/net-worth')({
+    validateSearch: netWorthSearchSchema,
     component: NetWorthRoute
 });

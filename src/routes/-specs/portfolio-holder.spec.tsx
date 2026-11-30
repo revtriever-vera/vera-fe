@@ -7,6 +7,7 @@ import { track } from '@/shared/lib/analytics';
 import { sessionIdentity } from '../../../test/fixtures/auth';
 import type { FgcHolderBlock } from '@/features/portfolio/fixed-income/types';
 import { fgcCoverage } from '../../../test/fixtures/fixed-income';
+import { netWorthOverview } from '../../../test/fixtures/net-worth';
 import { member, membersList } from '../../../test/fixtures/members';
 import { ANA } from '../../../test/fixtures/people';
 import { holding, sampleHoldings, sampleOverview } from '../../../test/fixtures/portfolio';
@@ -60,10 +61,22 @@ describe('titular: com duas pessoas', () => {
         expect(screen.getByRole('combobox', { name: 'Titular de ITUB4' })).toHaveTextContent('Conta toda');
     });
 
-    it('a Visão geral mostra o filtro', async () => {
-        server.use(http.get('*/portfolio/overview', (): Response => HttpResponse.json(sampleOverview())));
-        renderRouterAt('/portfolio', { signedIn: true });
+    it('o Patrimônio mostra o filtro e o aplica ao patrimônio e à carteira', async () => {
+        const overviewHolders: string[] = seen('*/portfolio/overview');
+        const netWorthHolders: string[] = [];
+        server.use(
+            http.get('*/net-worth', ({ request }): Response => {
+                netWorthHolders.push(new URL(request.url).searchParams.get('holder') ?? '');
+                return HttpResponse.json(netWorthOverview());
+            })
+        );
+        renderRouterAt('/net-worth?holder=all', { signedIn: true });
+
         expect(await screen.findByRole('radiogroup', { name: FILTER })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(overviewHolders).toContain('all');
+        });
+        expect(netWorthHolders).toContain('all');
     });
 
     it('a tela da classe mostra o filtro', async () => {
@@ -128,13 +141,13 @@ describe('titular: com duas pessoas', () => {
         expect(holders).not.toContain('lixo');
     });
 
-    it('a Visão geral com a Ana sem ativos mostra o estado vazio filtrado', async () => {
+    it('o Patrimônio com a Ana sem ativos mostra o estado vazio filtrado na carteira', async () => {
         server.use(
             http.get('*/portfolio/overview', (): Response =>
                 HttpResponse.json({ ...sampleOverview(), empty: true, classes: [], largestDeviation: null })
             )
         );
-        renderRouterAt(`/portfolio?holder=${ANA.userId}`, { signedIn: true });
+        renderRouterAt(`/net-worth?holder=${ANA.userId}`, { signedIn: true });
 
         expect(await screen.findByText('Nenhum ativo de Ana Souza')).toBeInTheDocument();
         expect(screen.getByText('Troque o filtro de titular ou marque o titular de cada ativo em Meus ativos.')).toBeInTheDocument();

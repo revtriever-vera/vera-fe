@@ -17,6 +17,7 @@ import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Field } from '@/shared/ui/field';
 import { FileDrop } from '@/shared/ui/file-drop';
 import { IconTile } from '@/shared/ui/icon-tile';
+import { Disclosure } from '@/shared/ui/disclosure';
 import { InfoHint } from '@/shared/ui/info-hint';
 import { KpiTile } from '@/shared/ui/kpi';
 import { Modal } from '@/shared/ui/modal';
@@ -335,6 +336,9 @@ function InfoHintDemo(): ReactElement {
                     <InfoHint title="Evolução" text="Mostra como o valor mudou mês a mês." />
                 </div>
             </Card>
+            <Disclosure label="Ver detalhes">
+                <p className="text-sm text-content-muted">Conteúdo que só aparece quando a pessoa pede.</p>
+            </Disclosure>
         </>
     );
 }

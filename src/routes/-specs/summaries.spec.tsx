@@ -3,11 +3,12 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { installCutsApi } from '../../../test/helpers/cuts-api';
-import { installOverviewApi } from '../../../test/helpers/overview-api';
 import { canonicalSummary } from '../../../test/fixtures/spending';
 import { consentState, grantedConsent, summaryView } from '../../../test/fixtures/summaries';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
+import { renderSignedIn } from '../../../test/helpers/render-signed-in';
+import { SummaryCard } from '@/features/summaries/components/summary-card';
 
 vi.mock('@/shared/lib/analytics', () => ({ track: vi.fn(), initAnalytics: vi.fn(), resetAnalytics: vi.fn(), identify: vi.fn() }));
 
@@ -59,11 +60,10 @@ describe('cartões de resumo nas telas', () => {
         });
     });
 
-    it('Visão geral: o cartão da carteira aparece na tela', async () => {
-        installOverviewApi();
+    it('o cartão da carteira mostra o resumo', async () => {
         installAi('portfolio', 'Texto da carteira');
         server.use(http.get('*/ai/consent', (): Response => HttpResponse.json(grantedConsent())));
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderSignedIn(<SummaryCard kind="portfolio" />);
 
         expect(await screen.findByText('Texto da carteira')).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Resumo da carteira' })).toBeInTheDocument();

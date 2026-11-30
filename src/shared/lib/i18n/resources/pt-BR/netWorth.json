@@ -9,7 +9,13 @@
     "info": "É o que você tem menos o que você deve: investimentos e bens, como imóvel, carro e FGTS, menos as dívidas, na sua moeda. Use para acompanhar tudo o que é seu, não só a carteira.",
     "have": "Você tem <amount/>",
     "owe": "Você deve <amount/>",
-    "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto."
+    "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto.",
+    "title": "Quanto você tem",
+    "netHint": "Patrimônio líquido: o que você tem menos o que você deve.",
+    "investments": "Investimentos",
+    "assets": "Bens",
+    "debts": "Dívidas",
+    "figures": "Composição do patrimônio"
   },
   "sections": {
     "assets": "O que você tem",
@@ -17,11 +23,13 @@
     "debts": "O que você deve",
     "debtsInfo": "Lista as dívidas que você informou, como financiamentos, empréstimos e cartão parcelado, com quanto falta pagar em cada uma.",
     "ended_one": "Encerrado ({{count}})",
-    "ended_other": "Encerrados ({{count}})"
+    "ended_other": "Encerrados ({{count}})",
+    "title": "Bens e dívidas",
+    "info": "Lista o que você tem e o que você deve fora da carteira, como imóvel, carro, FGTS e financiamentos, com o valor de hoje de cada um. Atualize o valor quando ele mudar."
   },
   "investments": {
     "name": "Investimentos",
-    "link": "Ver carteira",
+    "link": "Ver ativos",
     "missingQuotes_one": "{{count}} ativo sem cotação fica fora da soma.",
     "missingQuotes_other": "{{count}} ativos sem cotação ficam fora da soma."
   },
@@ -204,7 +212,13 @@
       "have": "Você tinha",
       "owe": "Você devia",
       "net": "Líquido"
-    }
+    },
+    "view": {
+      "label": "Mostrar",
+      "netWorth": "Patrimônio líquido",
+      "byClass": "Por classe"
+    },
+    "showTable": "Ver em tabela"
   },
   "overviewLine": {
     "net": "Patrimônio líquido: {{value}}",
