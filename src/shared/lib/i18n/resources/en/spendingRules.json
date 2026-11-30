@@ -1,7 +1,7 @@
 {
   "rules": {
     "title": "Your rules",
-    "info": "The rules that let Vera classify similar transactions on its own. A rule is created when you fix a transaction and tick \"always\".",
+    "info": "The rules Vera uses to classify similar transactions, so you don't have to fix each one. A rule is created when you fix a transaction and tick \"always\".",
     "description": "A rule always sends similar transactions to the same category. It beats the dictionary and Pluggy, and loses only to a correction you made.",
     "listLabel": "Categorization rules",
     "searchLabel": "Search rules by name",

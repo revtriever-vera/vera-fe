@@ -1,7 +1,7 @@
 {
   "rules": {
     "title": "Suas regras",
-    "info": "As regras que fazem a Vera classificar sozinha as transações parecidas. Uma regra nasce quando você corrige uma transação e marca \"sempre\".",
+    "info": "As regras que a Vera usa para classificar as transações parecidas, sem você ter de corrigir cada uma. Uma regra nasce quando você corrige uma transação e marca \"sempre\".",
     "description": "Uma regra manda as transações parecidas sempre para a mesma categoria. Ela vale mais que o dicionário e que a Pluggy, e menos que uma correção sua.",
     "listLabel": "Regras de categorização",
     "searchLabel": "Buscar regra pelo nome",

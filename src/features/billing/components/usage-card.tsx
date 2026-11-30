@@ -7,6 +7,7 @@ import { Card } from '@/shared/ui/card';
 import { QuotaMeter } from '@/shared/ui/quota-meter';
 import { usageCapCents } from '../lib/plan-limits';
 import type { BillingMe, BillingUsage } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface UsageCardProps {
     readonly me: BillingMe;
@@ -33,7 +34,10 @@ export function UsageCard({ me, usage }: UsageCardProps): ReactElement {
     return (
         <Card className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-                <h2 className="m-0 text-base font-semibold text-content">{t('planTab.usage.title')}</h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 className="m-0 text-base font-semibold text-content">{t('planTab.usage.title')}</h2>
+                    <InfoHint title={t('planTab.usage.title')} text={t('planTab.usage.info')} />
+                </div>
                 <CapLine me={me} usage={usage} />
                 <p className="m-0 text-sm text-content-muted">{t(free ? 'planTab.usage.descriptionFree' : 'planTab.usage.description')}</p>
             </div>

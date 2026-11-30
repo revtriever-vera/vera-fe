@@ -176,6 +176,7 @@
     },
     "usage": {
       "title": "Uso do mês",
+      "info": "Mostra quanto do limite de IA do mês você já usou e quando ele renova. Use para saber se o copiloto e os resumos vão continuar respondendo até o fim do mês.",
       "description": "O copiloto, os resumos em texto e o WhatsApp usam este limite.",
       "descriptionFree": "O copiloto e os resumos em texto usam este limite.",
       "cap": "{{plan}}: até {{amount}} de IA por mês."
