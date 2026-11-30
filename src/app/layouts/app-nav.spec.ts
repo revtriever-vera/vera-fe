@@ -55,8 +55,8 @@ describe('APP_NAV_AREAS', () => {
         expect(area('spending')?.to).toBe('/spending');
     });
 
-    it('Patrimônio reúne o patrimônio e as telas da carteira, sem Visão geral e Evolução, que viraram a própria tela Patrimônio, e com Carteira-alvo e Onde aportar numa só, Aportar', () => {
-        expect(paths('net-worth')).toEqual(['/net-worth', '/portfolio/contribution', '/portfolio/goals', '/portfolio/assets']);
+    it('Patrimônio reúne a Visão geral, Objetivos e Meus ativos; aportar e ajustar metas viraram janelas da Visão geral', () => {
+        expect(paths('net-worth')).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets']);
     });
 
     it('Gastos tem as cinco subpáginas, sem Regras (dentro de Transações) e sem Conexões', () => {
@@ -109,9 +109,7 @@ describe('activeAreaId', () => {
         const items: readonly NavItem[] = navAreaItems(APP_NAV_AREAS);
         expect(activeNavId('/spending', items)).toBe('spending-summary');
         expect(activeNavId('/spending/transactions', items)).toBe('spending-transactions');
-        expect(activeNavId('/portfolio/contribution', items)).toBe('portfolio-contribution');
-        expect(activeNavId('/portfolio/targets', items)).toBe('portfolio-contribution');
-        expect(activeNavId('/portfolio/classes/42', items)).toBe('portfolio-contribution');
+        expect(activeNavId('/portfolio/classes/42', items)).toBe('net-worth');
         expect(activeNavId('/portfolio/classesx', items)).toBeNull();
         expect(activeNavId('/portfolio', items)).toBe('net-worth');
         expect(activeNavId('/portfolio/evolution', items)).toBe('net-worth');

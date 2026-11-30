@@ -26,7 +26,7 @@ function useClassTitle(query: UseQueryResult<ClassDetail>): ReactNode {
     if (query.isPending) {
         return <Skeleton className="h-6 w-40" />;
     }
-    return tc('navPortfolioContribution');
+    return tc('navNetWorthOverview');
 }
 
 function ClassExplain({ systemKey }: { readonly systemKey: string | null }): ReactElement | null {

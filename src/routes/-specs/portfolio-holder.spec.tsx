@@ -16,7 +16,7 @@ import { mockHoldingsApi, type HoldingsApi } from '../../../test/helpers/holding
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
-import { goToNavPage, openNavArea } from '../../../test/helpers/app-nav';
+import { openNavArea } from '../../../test/helpers/app-nav';
 
 const FILTER: string = 'Filtrar por titular';
 
@@ -83,13 +83,6 @@ describe('titular: com duas pessoas', () => {
         installClassDetailApi();
         renderRouterAt('/portfolio/classes/class-acoes-br', { signedIn: true });
         expect(await screen.findByRole('radiogroup', { name: FILTER })).toBeInTheDocument();
-    });
-
-    it('Aportar não tem o filtro', async () => {
-        renderRouterAt('/portfolio/contribution', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Aportar', level: 1 });
-
-        expect(screen.queryByRole('radiogroup', { name: FILTER })).toBeNull();
     });
 
     it('trocar o filtro vai para ?holder= e a leitura sai filtrada; Todos limpa', async () => {
@@ -160,7 +153,7 @@ describe('titular: com duas pessoas', () => {
         expect(await screen.findByText('Nenhum ativo de Conta toda')).toBeInTheDocument();
     });
 
-    it('o menu leva o filtro para Patrimônio e Meus ativos; Aportar o solta', async () => {
+    it('o menu leva o filtro para Patrimônio e Meus ativos', async () => {
         mockHoldingsApi();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt(`/portfolio/assets?holder=${ANA.userId}`, { signedIn: true });
@@ -170,12 +163,8 @@ describe('titular: com duas pessoas', () => {
         expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute('href', `/net-worth?holder=${ANA.userId}`);
         expect(within(nav).getByRole('link', { name: 'Meus ativos' })).toHaveAttribute('href', `/portfolio/assets?holder=${ANA.userId}`);
         expect(within(nav).queryByRole('link', { name: 'Imposto de Renda' })).toBeNull();
-        await goToNavPage(user, 'Patrimônio', 'Aportar');
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio/contribution');
-        });
-        expect(router.state.location.search).not.toHaveProperty('holder');
+        expect(within(nav).queryByRole('link', { name: 'Aportar' })).toBeNull();
+        expect(router.state.location.pathname).toBe('/portfolio/assets');
     });
 });
 

@@ -9,10 +9,10 @@ import { renderRouterAt } from '../../../test/router';
 
 describe('rotas de /portfolio', () => {
     it.each([
-        ['/portfolio', 'Visão geral', 'Patrimônio'],
-        ['/portfolio/targets', 'Aportar', 'Aportar'],
-        ['/portfolio/contribution', 'Aportar', 'Aportar'],
-        ['/portfolio/classes/class-acoes-br', 'Aportar', 'Ações Brasil'],
+        ['/portfolio', 'Visão geral', 'Visão geral'],
+        ['/portfolio/targets', 'Visão geral', 'Visão geral'],
+        ['/portfolio/contribution', 'Visão geral', 'Visão geral'],
+        ['/portfolio/classes/class-acoes-br', 'Visão geral', 'Ações Brasil'],
         ['/portfolio/goals', 'Objetivos', 'Objetivos'],
         ['/portfolio/assets', 'Meus ativos', 'Meus ativos']
     ])('em %s só a subpágina %s fica marcada no menu Patrimônio', async (path: string, active: string, title: string) => {
@@ -28,7 +28,7 @@ describe('rotas de /portfolio', () => {
     it('o menu lateral navega entre as telas', async () => {
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Patrimônio', level: 1 });
+        await screen.findByRole('heading', { name: 'Visão geral', level: 1 });
 
         await goToNavPage(user, 'Patrimônio', 'Meus ativos');
 
@@ -50,21 +50,13 @@ describe('rotas de /portfolio', () => {
         expect(router.state.location.search).toEqual({});
     });
 
-    it('lê o valor do aporte como número', async () => {
-        installContributionApi();
-        const router: AnyRouter = renderRouterAt('/portfolio/contribution?amount=1500', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Aportar', level: 1 });
-
-        expect(router.state.location.search).toEqual({ amount: 1500 });
-    });
-
-    it('degrada /portfolio/contribution?amount=abc sem lançar', async () => {
+    it('/portfolio/contribution com valor inválido leva à Visão geral sem lançar', async () => {
         installContributionApi();
         const router: AnyRouter = renderRouterAt('/portfolio/contribution?amount=abc', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Aportar', level: 1 });
 
         await waitFor(() => {
-            expect(router.state.location.search).toEqual({ amount: 10000 });
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
+        expect(router.state.location.search).not.toHaveProperty('amount');
     });
 });
