@@ -24,20 +24,13 @@
     "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now."
   },
   "sections": {
-    "assets": "What you have",
-    "assetsInfo": "Lists your investments and the belongings you added, with today's value of each. Update a belonging's value when it changes.",
-    "debts": "What you owe",
-    "debtsInfo": "Lists the debts you added, such as financing, loans and card installments, with how much is left to pay on each.",
-    "ended_one": "Ended ({{count}})",
-    "ended_other": "Ended ({{count}})",
     "title": "Belongings and debts",
-    "info": "Lists what you have and what you owe outside the portfolio, such as a home, a car, FGTS and financing, with today's value of each. Update a value when it changes."
-  },
-  "investments": {
-    "name": "Investments",
-    "link": "View assets",
-    "missingQuotes_one": "{{count}} asset without a quote is left out of the sum.",
-    "missingQuotes_other": "{{count}} assets without a quote are left out of the sum."
+    "info": "Lists your belongings, such as a home, a car or FGTS, and your debts, such as mortgages and loans, with today's value. Select an item to edit it; its menu lets you update the value, mark that you no longer have it or delete it. Investments are shown under What you have.",
+    "ended_one": "See ended ({{count}})",
+    "ended_other": "See ended ({{count}})",
+    "hideEnded_one": "Hide ended ({{count}})",
+    "hideEnded_other": "Hide ended ({{count}})",
+    "endedLabel": "Ended"
   },
   "row": {
     "informedOn": "as of {{date}}",
@@ -109,10 +102,8 @@
   },
   "fipeLink": "Check the Fipe table",
   "empty": {
-    "title": "Your net worth goes beyond your investments",
-    "description": "Pick what you have or owe. Only the value is required.",
-    "viewer": "No assets or debts informed yet.",
-    "shortcuts": "Types to add"
+    "line": "Home, car, FGTS, mortgages: add them to see your full net worth.",
+    "viewer": "No assets or debts informed yet."
   },
   "followUp": {
     "real_estate": "Property saved. Is there a mortgage on it?",

@@ -24,20 +24,13 @@
     "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto."
   },
   "sections": {
-    "assets": "O que você tem",
-    "assetsInfo": "Lista seus investimentos e os bens que você informou, com o valor de hoje de cada um. Atualize o valor de um bem quando ele mudar.",
-    "debts": "O que você deve",
-    "debtsInfo": "Lista as dívidas que você informou, como financiamentos, empréstimos e cartão parcelado, com quanto falta pagar em cada uma.",
-    "ended_one": "Encerrado ({{count}})",
-    "ended_other": "Encerrados ({{count}})",
     "title": "Bens e dívidas",
-    "info": "Lista o que você tem e o que você deve fora da carteira, como imóvel, carro, FGTS e financiamentos, com o valor de hoje de cada um. Atualize o valor quando ele mudar."
-  },
-  "investments": {
-    "name": "Investimentos",
-    "link": "Ver ativos",
-    "missingQuotes_one": "{{count}} ativo sem cotação fica fora da soma.",
-    "missingQuotes_other": "{{count}} ativos sem cotação ficam fora da soma."
+    "info": "Lista seus bens, como imóvel, carro e FGTS, e suas dívidas, como financiamentos e empréstimos, com o valor de hoje. Selecione um item para editar; no menu de cada um você atualiza o valor, marca que não tem mais ou exclui. Os investimentos aparecem em Quanto você tem.",
+    "ended_one": "Ver encerrado ({{count}})",
+    "ended_other": "Ver encerrados ({{count}})",
+    "hideEnded_one": "Ocultar encerrado ({{count}})",
+    "hideEnded_other": "Ocultar encerrados ({{count}})",
+    "endedLabel": "Encerrados"
   },
   "row": {
     "informedOn": "informado em {{date}}",
@@ -109,10 +102,8 @@
   },
   "fipeLink": "Consultar a Tabela Fipe",
   "empty": {
-    "title": "Seu patrimônio vai além dos investimentos",
-    "description": "Escolha o que você tem ou deve. Só o valor é obrigatório.",
-    "viewer": "Nenhum bem ou dívida informado ainda.",
-    "shortcuts": "Tipos para adicionar"
+    "line": "Imóvel, carro, FGTS, financiamentos: adicione para ver seu patrimônio completo.",
+    "viewer": "Nenhum bem ou dívida informado ainda."
   },
   "followUp": {
     "real_estate": "Imóvel salvo. Tem financiamento dele?",

@@ -35,122 +35,106 @@ async function section(name: string): Promise<HTMLElement> {
     return screen.findByRole('region', { name });
 }
 
-describe('patrimônio: conteúdo', () => {
-    it('mostra o líquido, o que tem e o que deve, com cada linha e a data', async () => {
+const LIST: string = 'Bens e dívidas';
+
+function rows(region: HTMLElement): string[] {
+    return within(within(region).getByRole('list', { name: LIST }))
+        .getAllByRole('listitem')
+        .map((row: HTMLElement): string => plainText(row));
+}
+
+describe('patrimônio: bens e dívidas', () => {
+    it('uma lista só, com ícone, nome e valor; a dívida em vermelho com sinal de menos', async () => {
         alone();
         serve(overviewWith([netWorthItem(), apartment(), mortgage()]));
         openAs('owner');
 
         const summary: HTMLElement = await section('Quanto você tem');
         expect(plainText(summary)).toContain('Com R$ 250.000,00 em dívidas, seu patrimônio líquido é R$ 215.000,00.');
-
-        const have: HTMLElement = await section('O que você tem');
-        const rows: HTMLElement[] = within(have).getAllByRole('listitem');
-        expect(rows.map((row: HTMLElement): string => row.textContent ?? '')).toEqual([
-            expect.stringContaining('Investimentos'),
-            expect.stringContaining('FGTS'),
-            expect.stringContaining('Apartamento')
-        ]);
-        expect(within(have).getByRole('link', { name: 'Ver ativos' })).toHaveAttribute('href', '/portfolio/assets');
-        expect(rows[1]).toHaveTextContent('informado em 20/11/2026');
-        expect(within(await section('O que você deve')).getByText('Financiamento do imóvel')).toBeInTheDocument();
+        const list: HTMLElement = await section(LIST);
+        expect(rows(list)).toEqual(['FGTSR$ 25.000,00', 'ApartamentoR$ 400.000,00', 'Financiamento do imóvel-R$ 250.000,00']);
+        expect(within(list).getByText('-R$ 250.000,00')).toHaveClass('text-critical');
+        expect(within(list).queryByText('Investimentos')).not.toBeInTheDocument();
+        expect(within(list).queryByText(/informado em/)).not.toBeInTheDocument();
     });
 
-    it('avisa os ativos sem cotação na linha dos investimentos', async () => {
-        alone();
-        serve(netWorthOverview({ investments: { included: true, valueMinor: 4000000, missingQuotes: 2 } }));
-        openAs('owner');
-        expect(await screen.findByText('2 ativos sem cotação ficam fora da soma.')).toBeInTheDocument();
-    });
-
-    it('sem o módulo Investimentos, não mostra a linha da carteira', async () => {
+    it('o Adicionar fica no título da lista, não no topo da página', async () => {
         alone();
         serve(overviewWith([netWorthItem()]));
-        server.use(
-            http.get('*/net-worth', (): Response =>
-                HttpResponse.json({
-                    ...overviewWith([netWorthItem()], 0),
-                    investments: { included: false, valueMinor: 0, missingQuotes: 0 }
-                })
-            )
-        );
-        openAs('owner', { portfolio: false, spending: true });
-        const have: HTMLElement = await section('O que você tem');
-        expect(within(have).queryByText('Investimentos')).not.toBeInTheDocument();
-        expect(within(have).getByText('FGTS')).toBeInTheDocument();
+        openAs('owner');
+        const list: HTMLElement = await section(LIST);
+
+        expect(within(list).getByRole('button', { name: 'Adicionar' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Adicionar' })).toHaveLength(1);
     });
 
-    it('marca o valor velho com há quantos meses e o botão Atualizar', async () => {
+    it('clicar na linha abre a edição do item', async () => {
+        const user: UserEvent = userEvent.setup();
+        alone();
+        serve(overviewWith([apartment()]));
+        openAs('owner');
+        const list: HTMLElement = await section(LIST);
+
+        await user.click(within(list).getByRole('button', { name: /^Apartamento/ }));
+
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('marca o valor velho com há quantos meses', async () => {
         alone();
         serve(overviewWith([netWorthItem({ valueDate: '2026-07-20', stale: true })]));
         openAs('owner');
         expect(await screen.findByText('atualizado há 4 meses')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Atualizar FGTS' })).toBeInTheDocument();
     });
 
     it('com duas pessoas, diz de quem é cada item', async () => {
         serve(overviewWith([netWorthItem({ holderUserId: '00000000-0000-4000-8000-000000000002' }), apartment()]));
         openAs('owner');
-        const have: HTMLElement = await section('O que você tem');
-        expect(within(have).getByText('Ana Souza')).toBeInTheDocument();
-        expect(within(have).getByText('Conta toda')).toBeInTheDocument();
+        const list: HTMLElement = await section(LIST);
+        expect(within(list).getByText('Ana Souza')).toBeInTheDocument();
+        expect(within(list).getByText('Conta toda')).toBeInTheDocument();
     });
 
-    it('guarda os encerrados numa lista recolhida', async () => {
+    it('guarda os encerrados atrás de um link no fim', async () => {
         const user: UserEvent = userEvent.setup();
         alone();
         serve(overviewWith([netWorthItem(), apartment({ name: 'Casa antiga', endedOn: '2026-11-01' })]));
         openAs('owner');
-        const toggle: HTMLElement = await screen.findByRole('button', { name: 'Encerrado (1)' });
+        const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver encerrado (1)' });
         expect(screen.getByText('Casa antiga')).not.toBeVisible();
         await user.click(toggle);
         expect(screen.getByText('Casa antiga')).toBeVisible();
         expect(screen.getByText('encerrado em 01/11/2026')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ocultar encerrado (1)' })).toBeInTheDocument();
     });
 });
 
 describe('patrimônio: estados', () => {
-    it('sem itens, mostra a frase e os tipos como atalhos', async () => {
+    it('sem itens, só o título com Adicionar e uma frase, sem atalhos', async () => {
         alone();
         openAs('owner');
-        expect(await screen.findByRole('heading', { name: 'Seu patrimônio vai além dos investimentos' })).toBeInTheDocument();
-        const shortcuts: HTMLElement = screen.getByRole('list', { name: 'Tipos para adicionar' });
+        const list: HTMLElement = await section(LIST);
         expect(
-            within(shortcuts)
-                .getAllByRole('button')
-                .map((button: HTMLElement): string => button.textContent ?? '')
-        ).toEqual([
-            'FGTS',
-            'Imóvel',
-            'Carro',
-            'Financiamento do imóvel',
-            'Financiamento do carro',
-            'Empréstimo',
-            'Cartão parcelado',
-            'Previdência PGBL',
-            'Previdência VGBL',
-            'Outro bem',
-            'Outra dívida'
-        ]);
-        expect(within(await section('O que você tem')).getByText('Investimentos')).toBeInTheDocument();
+            within(list).getByText('Imóvel, carro, FGTS, financiamentos: adicione para ver seu patrimônio completo.')
+        ).toBeInTheDocument();
+        expect(within(list).getByRole('button', { name: 'Adicionar' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'FGTS' })).not.toBeInTheDocument();
     });
 
-    it('o Leitor vê tudo, sem Adicionar, Atualizar nem o menu da linha', async () => {
+    it('o Leitor vê tudo, sem Adicionar, sem editar e sem o menu da linha', async () => {
         alone();
         serve(overviewWith([netWorthItem({ stale: true, valueDate: '2026-07-20' }), mortgage()]));
         openAs('viewer');
-        await section('O que você deve');
+        const list: HTMLElement = await section(LIST);
         expect(screen.getByText('atualizado há 4 meses')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Adicionar' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Atualizar/ })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Ações de/ })).not.toBeInTheDocument();
+        expect(within(within(list).getByRole('list', { name: LIST })).queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('o Leitor sem itens vê a frase sem os atalhos', async () => {
+    it('o Leitor sem itens vê a frase', async () => {
         alone();
         openAs('viewer');
         expect(await screen.findByText('Nenhum bem ou dívida informado ainda.')).toBeInTheDocument();
-        expect(screen.queryByRole('list', { name: 'Tipos para adicionar' })).not.toBeInTheDocument();
     });
 
     it('numa API sem a rota, mostra o erro e deixa tentar de novo', async () => {

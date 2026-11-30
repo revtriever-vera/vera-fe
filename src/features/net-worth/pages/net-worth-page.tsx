@@ -1,8 +1,6 @@
 import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { useRole } from '@/app/providers/use-role';
 import type { InvestmentsComposition } from '@/shared/lib/composition/composition.types';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
@@ -10,7 +8,6 @@ import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useNetWorth } from '../api/use-net-worth.query';
 import { FollowUpCallout } from '../components/follow-up-callout';
 import { NetWorthDialogHost } from '../components/net-worth-dialog-host';
-import { NetWorthEmpty } from '../components/net-worth-empty';
 import { NetWorthComposition } from '../components/net-worth-composition';
 import { NetWorthEvolution, type NetWorthEvolutionProps } from '../components/net-worth-evolution';
 import { NetWorthSections } from '../components/net-worth-sections';
@@ -34,27 +31,18 @@ export interface NetWorthPageProps extends NetWorthSlots {
 }
 
 interface HeaderProps {
-    readonly onAdd: (() => void) | null;
     readonly actions: ReactNode;
     readonly headingRef?: RefObject<HTMLHeadingElement | null>;
 }
 
-function Header({ onAdd, actions, headingRef }: HeaderProps): ReactElement {
+function Header({ actions, headingRef }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold outline-none">
                 {t('title')}
             </h1>
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-                {actions}
-                {onAdd === null ? null : (
-                    <Button onClick={onAdd}>
-                        <Plus aria-hidden="true" className="size-4" />
-                        {t('add')}
-                    </Button>
-                )}
-            </div>
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>
         </div>
     );
 }
@@ -105,20 +93,14 @@ interface ContentProps {
 }
 
 function Content({ overview, slots }: ContentProps): ReactElement {
-    const { canEdit } = useRole();
     const { headingRef, refocus } = useHeadingFallback();
     const dialogs: NetWorthDialogs = useNetWorthDialogs(refocus);
     const reopen: ReturnType<typeof useReopenItem> = useReopenItem();
     const groups: NetWorthGroups = groupItems(overview.items);
     const financing: NetWorthKind | undefined = dialogs.followUp === null ? undefined : FINANCING_OF[dialogs.followUp];
-    const openAdd: (() => void) | null = canEdit
-        ? (): void => {
-              dialogs.openAdd(null);
-          }
-        : null;
     return (
         <>
-            <Header headingRef={headingRef} actions={slots.headerActions} onAdd={openAdd} />
+            <Header headingRef={headingRef} actions={slots.headerActions} />
             <div className="flex min-w-0 flex-col gap-section lg:flex-row lg:items-start">
                 <div className="min-w-0 lg:flex-[3]">
                     <NetWorthComposition overview={overview} investments={slots.investments ?? null} />
@@ -137,7 +119,9 @@ function Content({ overview, slots }: ContentProps): ReactElement {
                 groups={groups}
                 onAction={dialogs.openItem}
                 onReopen={reopen}
-                emptySlot={groups.assets.length + groups.debts.length === 0 ? <NetWorthEmpty onPick={dialogs.openAdd} /> : null}
+                onAdd={(): void => {
+                    dialogs.openAdd(null);
+                }}
             />
             <NetWorthEvolution {...slots.evolution} />
             <NetWorthDialogHost dialogs={dialogs} today={overview.asOf} />
@@ -152,7 +136,7 @@ function Body({ holder, slots }: { readonly holder: string | undefined; readonly
     }
     return (
         <>
-            <Header onAdd={null} actions={slots.headerActions} />
+            <Header actions={slots.headerActions} />
             {netWorth.error === null ? (
                 <PageLoading />
             ) : (

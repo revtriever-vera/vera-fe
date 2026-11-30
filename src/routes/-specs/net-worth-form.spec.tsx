@@ -26,6 +26,11 @@ function writes(fake: FakeNetWorth): readonly NetWorthRequest[] {
     return fake.requests;
 }
 
+async function pickKind(user: UserEvent, kind: string): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: 'Adicionar' }));
+    await user.click(within(screen.getByRole('list', { name: 'Tipo' })).getByRole('button', { name: kind }));
+}
+
 async function addItem(user: UserEvent, kind: string, value: string): Promise<void> {
     await user.click(await screen.findByRole('button', { name: 'Adicionar' }));
     await user.click(within(screen.getByRole('list', { name: 'Tipo' })).getByRole('button', { name: kind }));
@@ -54,7 +59,7 @@ describe('patrimônio: informar um item', () => {
     it('mostra a dica do tipo e o link da Fipe para o carro', async () => {
         fakeNetWorth([]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Carro' }));
+        await pickKind(user, 'Carro');
         const dialog: HTMLElement = screen.getByRole('dialog', { name: 'Carro' });
         expect(within(dialog).getByText('O preço na Tabela Fipe.')).toBeInTheDocument();
         expect(within(dialog).getByRole('link', { name: 'Consultar a Tabela Fipe' })).toHaveAttribute('target', '_blank');
@@ -64,7 +69,7 @@ describe('patrimônio: informar um item', () => {
     it('não salva sem o valor e diz o que falta', async () => {
         const fake: FakeNetWorth = fakeNetWorth([]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'FGTS' }));
+        await pickKind(user, 'FGTS');
         await user.click(screen.getByRole('button', { name: 'Salvar' }));
         expect(await screen.findByText('Informe um valor maior que zero.')).toBeInTheDocument();
         expect(writes(fake)).toEqual([]);
@@ -84,7 +89,7 @@ describe('patrimônio: informar um item', () => {
     it('em Mais opções, troca o nome e a data; o nome igual ao tipo não vai para a API', async () => {
         const fake: FakeNetWorth = fakeNetWorth([]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Imóvel' }));
+        await pickKind(user, 'Imóvel');
         await user.click(screen.getByRole('button', { name: 'Mais opções' }));
         expect(screen.getByLabelText('Nome')).toHaveValue('Imóvel');
         expect(screen.queryByText('De quem é')).not.toBeInTheDocument();
@@ -99,7 +104,7 @@ describe('patrimônio: informar um item', () => {
     it('com duas pessoas, mostra De quem é e manda a Conta toda como nulo', async () => {
         const fake: FakeNetWorth = fakeNetWorth([]);
         const user: UserEvent = open(true);
-        await user.click(await screen.findByRole('button', { name: 'FGTS' }));
+        await pickKind(user, 'FGTS');
         await user.click(screen.getByRole('button', { name: 'Mais opções' }));
         expect(screen.getByText('De quem é')).toBeInTheDocument();
         await user.type(screen.getByLabelText('Valor'), '100');
@@ -131,7 +136,8 @@ describe('patrimônio: mudar um item', () => {
     it('Atualizar grava o valor novo e o aviso some', async () => {
         const fake: FakeNetWorth = fakeNetWorth([netWorthItem({ valueDate: '2026-07-20', stale: true })]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Atualizar FGTS' }));
+        await user.click(await screen.findByRole('button', { name: 'Ações de FGTS' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Atualizar valor' }));
         expect(screen.getByRole('dialog', { name: 'Atualizar FGTS' })).toHaveTextContent(
             'Último valor: R$ 25.000,00, informado em 20/07/2026.'
         );
@@ -153,7 +159,7 @@ describe('patrimônio: mudar um item', () => {
         expect(screen.getByRole('dialog', { name: 'Não tenho mais: Apartamento' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Tirar da soma' }));
 
-        expect(await screen.findByRole('button', { name: 'Encerrado (1)' })).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Ver encerrado (1)' })).toBeInTheDocument();
         expect(writes(fake)[0]).toEqual({
             method: 'PATCH',
             path: '/net-worth/items/00000000-0000-4000-8000-0000000000f2',
@@ -165,7 +171,7 @@ describe('patrimônio: mudar um item', () => {
     it('Voltar a somar reabre um encerrado', async () => {
         const fake: FakeNetWorth = fakeNetWorth([apartment({ endedOn: '2026-11-01' })]);
         const user: UserEvent = open();
-        await user.click(await screen.findByRole('button', { name: 'Encerrado (1)' }));
+        await user.click(await screen.findByRole('button', { name: 'Ver encerrado (1)' }));
         await user.click(screen.getByRole('button', { name: 'Ações de Apartamento' }));
         await user.click(screen.getByRole('menuitem', { name: 'Voltar a somar' }));
         expect(await screen.findByText('Item de volta na soma.')).toBeInTheDocument();
