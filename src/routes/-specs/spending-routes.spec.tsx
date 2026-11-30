@@ -11,8 +11,7 @@ import { currentNavPages, goToNavPage, openNavArea } from '../../../test/helpers
 describe('rotas de /spending', () => {
     it.each([
         ['/spending', 'Resumo do mês'],
-        ['/spending/transactions', 'Transações'],
-        ['/spending/cuts', 'Onde cortar']
+        ['/spending/transactions', 'Transações']
     ])('%s abre sob o título Gastos e só a subpágina %s fica marcada no menu', async (path: string, active: string) => {
         const user: UserEvent = userEvent.setup();
         renderRouterAt(path, { signedIn: true });
@@ -20,6 +19,15 @@ describe('rotas de /spending', () => {
         expect(await screen.findByRole('heading', { name: 'Gastos', level: 1 })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Seções dos gastos' })).not.toBeInTheDocument();
         expect(await currentNavPages(user, 'Gastos')).toEqual([active]);
+    });
+
+    it('/spending/cuts abre com o próprio título e fica marcada no menu', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/spending/cuts', { signedIn: true });
+
+        expect(await screen.findByRole('heading', { name: 'Onde cortar', level: 1 })).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Gastos', level: 1 })).not.toBeInTheDocument();
+        expect(await currentNavPages(user, 'Gastos')).toEqual(['Onde cortar']);
     });
 
     it('o menu lateral navega entre as telas', async () => {

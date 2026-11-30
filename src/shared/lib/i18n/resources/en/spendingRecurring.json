@@ -223,10 +223,6 @@
     "summaryNoTotal": "Nothing confirmed yet",
     "summaryReview_one": "{{count}} to review",
     "summaryReview_other": "{{count}} to review",
-    "summaryLink": "See subscriptions and bills",
-    "cutsNote": "Subscriptions add up to {{amount}} a month.",
-    "cutsRaised_one": "{{count}} went up in price.",
-    "cutsRaised_other": "{{count}} went up in price.",
-    "cutsLink": "See subscriptions and bills"
+    "summaryLink": "See subscriptions and bills"
   }
 }

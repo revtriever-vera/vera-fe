@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { installCutsApi } from '../../../test/helpers/cuts-api';
 import { canonicalSummary } from '../../../test/fixtures/spending';
@@ -41,17 +41,15 @@ describe('cartões de resumo nas telas', () => {
         expect(requests).toEqual([]);
     });
 
-    it('Onde cortar: o cartão fecha a tela e manda o mês', async () => {
+    it('Onde cortar: o cartão não aparece e a tela não pede resumo', async () => {
         installCutsApi();
         const { requests } = installAi('cuts', 'Texto dos cortes');
         server.use(http.get('*/ai/consent', (): Response => HttpResponse.json(grantedConsent())));
         renderRouterAt('/spending/cuts?month=2026-09', { signedIn: true });
 
-        expect(await screen.findByText('Texto dos cortes')).toBeInTheDocument();
-        expect(screen.getByRole('region', { name: 'Como chegar à meta de economia' })).toBeInTheDocument();
-        await waitFor(() => {
-            expect(requests[0]?.get('month')).toBe('2026-09');
-        });
+        expect(await screen.findByRole('heading', { name: 'Limites para outubro' })).toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Como chegar à meta de economia' })).not.toBeInTheDocument();
+        expect(requests).toEqual([]);
     });
 
     it('o cartão da carteira mostra o resumo', async () => {

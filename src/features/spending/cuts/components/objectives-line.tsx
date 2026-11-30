@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react';
-import { Link } from '@tanstack/react-router';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
@@ -8,16 +7,15 @@ import type { ApiError } from '@/shared/lib/api/api-error';
 import { track } from '@/shared/lib/analytics';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
-import { Button, buttonVariants } from '@/shared/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useUpdateSpendingSettings } from '../../api/use-spending-settings.mutation';
 import { formatRateBps } from '../../lib/format-bps';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { CutsResponse, SpendingSettings, UpdateSpendingSettings } from '../../types';
 import { formatWhole } from '../lib/format-reais';
 import type { GoalDraftControls } from '../lib/goal-draft';
-import { InfoHint } from '@/shared/ui/info-hint';
 
-export interface ObjectivesCardProps {
+export interface ObjectivesLineProps {
     readonly cuts: CutsResponse;
     readonly draft: GoalDraftControls;
 }
@@ -53,16 +51,11 @@ function useAdoptGoal(
     return { adopt, pending: update.isPending };
 }
 
-function AdoptButton({ cuts, draft }: ObjectivesCardProps): ReactElement | null {
+function AdoptButton({ cuts, draft, bps }: ObjectivesLineProps & { readonly bps: number }): ReactElement {
     const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
     const locale: SupportedLocale = useLocale();
-    const { canEdit } = useRole();
-    const bps: number | null = cuts.objectives.asGoalBps;
-    const capped: boolean = bps !== null && isCapped(cuts, bps);
+    const capped: boolean = isCapped(cuts, bps);
     const { adopt, pending } = useAdoptGoal(draft, capped);
-    if (!canEdit || bps === null || bps === draft.savedBps) {
-        return null;
-    }
     const label: string = capped
         ? t('objectives.adoptCapped', {
               amount: formatWhole(Math.round((cuts.incomeMinor * bps) / BPS_BASE), locale),
@@ -71,6 +64,8 @@ function AdoptButton({ cuts, draft }: ObjectivesCardProps): ReactElement | null 
         : t('objectives.adopt', { amount: formatWhole(cuts.objectives.monthlyNeededMinor, locale) });
     return (
         <Button
+            variant="secondary"
+            size="sm"
             loading={pending}
             onClick={(): void => {
                 void adopt(bps);
@@ -81,52 +76,20 @@ function AdoptButton({ cuts, draft }: ObjectivesCardProps): ReactElement | null 
     );
 }
 
-function CappedNotice({ cuts }: { readonly cuts: CutsResponse }): ReactElement | null {
+export function ObjectivesLine({ cuts, draft }: ObjectivesLineProps): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
     const locale: SupportedLocale = useLocale();
+    const { canEdit } = useRole();
     const bps: number | null = cuts.objectives.asGoalBps;
-    if (bps === null || !isCapped(cuts, bps)) {
+    if (cuts.objectives.monthlyNeededMinor <= 0) {
         return null;
     }
-    return <p className="text-sm font-medium text-caution">{t('objectives.exceedsIncome', { rate: formatRateBps(bps, locale) })}</p>;
-}
-
-export function ObjectivesCard({ cuts, draft }: ObjectivesCardProps): ReactElement | null {
-    const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
-    const locale: SupportedLocale = useLocale();
-    const { monthlyNeededMinor, behindCount } = cuts.objectives;
-    if (monthlyNeededMinor <= 0) {
-        return null;
-    }
-    const needed: string = formatWhole(monthlyNeededMinor, locale);
     return (
-        <section aria-labelledby="objectives-card-title" className="surface-card flex flex-col gap-3 p-5">
-            <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-1.5">
-                    <h2 id="objectives-card-title" className="text-lg font-bold">
-                        {t('objectives.title', { amount: needed })}
-                    </h2>
-                    <InfoHint title={t('objectives.title', { amount: needed })} text={t('objectives.info')} />
-                </div>
-                <p className="text-sm text-content-muted">
-                    {cuts.status === 'no_income'
-                        ? t('objectives.noIncome')
-                        : t('objectives.goalLine', {
-                              rate: formatRateBps(cuts.goal.bps, locale),
-                              amount: formatWhole(cuts.goal.minor, locale)
-                          })}
-                </p>
-                <CappedNotice cuts={cuts} />
-                {behindCount > 0 ? (
-                    <p className="text-sm font-medium text-caution">{t('objectives.behind', { count: behindCount })}</p>
-                ) : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-                <AdoptButton cuts={cuts} draft={draft} />
-                <Link to="/portfolio/goals" className={buttonVariants({ variant: 'secondary' })}>
-                    {t('objectives.view')}
-                </Link>
-            </div>
-        </section>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <p className="numeric text-sm text-content-muted">
+                {t('objectives.line', { amount: formatWhole(cuts.objectives.monthlyNeededMinor, locale) })}
+            </p>
+            {canEdit && bps !== null && bps !== draft.savedBps ? <AdoptButton cuts={cuts} draft={draft} bps={bps} /> : null}
+        </div>
     );
 }

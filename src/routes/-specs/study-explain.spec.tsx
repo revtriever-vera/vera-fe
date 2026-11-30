@@ -9,7 +9,6 @@ import { behindTravel, goal, goalsList } from '../../../test/fixtures/goals';
 import { canonicalSummary } from '../../../test/fixtures/spending';
 import { studyCatalog, studyMaterials } from '../../../test/fixtures/study';
 import { installClassDetailApi } from '../../../test/helpers/class-detail-api';
-import { installCutsApi } from '../../../test/helpers/cuts-api';
 import { installOverviewApi } from '../../../test/helpers/overview-api';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
@@ -108,13 +107,5 @@ describe('Entenda nos gastos', () => {
         });
         const plain: HTMLElement = await screen.findByRole('tooltip', { name: /Mercado/ });
         expect(within(plain).queryByRole('button', { name: /^Entenda/ })).not.toBeInTheDocument();
-    });
-
-    it('o cartão de status de Onde cortar com corte sugerido tem Entenda', async () => {
-        serveCatalog();
-        installCutsApi();
-        renderRouterAt('/spending/cuts?month=2026-09', { signedIn: true });
-
-        expect(await explainButton('Sair do sufoco')).toBeInTheDocument();
     });
 });

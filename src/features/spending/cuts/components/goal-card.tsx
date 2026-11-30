@@ -1,42 +1,28 @@
-import { useRole } from '@/app/providers/use-role';
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { useRole } from '@/app/providers/use-role';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
-import { ApiError } from '@/shared/lib/api/api-error';
+import type { ApiError } from '@/shared/lib/api/api-error';
 import { track } from '@/shared/lib/analytics';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { useUpdateSpendingSettings } from '../../api/use-spending-settings.mutation';
-import { formatRateBps } from '../../lib/format-bps';
+import { formatMonthName } from '../../lib/format-month';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { CutsResponse, SpendingSettings, UpdateSpendingSettings } from '../../types';
 import { formatWhole } from '../lib/format-reais';
 import type { GoalDraftControls } from '../lib/goal-draft';
+import { GoalMet } from './goal-met';
+import { GoalResult } from './goal-result';
 import { GoalSlider } from './goal-slider';
-import { InfoHint } from '@/shared/ui/info-hint';
+import { ObjectivesLine } from './objectives-line';
 
 export interface GoalCardProps {
     readonly cuts: CutsResponse;
     readonly draft: GoalDraftControls;
-}
-
-function GoalPills({ cuts }: { readonly cuts: CutsResponse }): ReactElement {
-    const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
-    const locale: SupportedLocale = useLocale();
-    const saved: string = formatWhole(cuts.savedMinor, locale);
-    return (
-        <div className="flex flex-wrap gap-2">
-            <Badge tone="neutral">{t('goal.goalPill', { amount: formatWhole(cuts.goal.minor, locale) })}</Badge>
-            <Badge tone={cuts.savedMinor >= cuts.goal.minor ? 'positive' : 'caution'}>
-                {cuts.savingsRateBps === null
-                    ? t('goal.savedPillNoRate', { amount: saved })
-                    : t('goal.savedPill', { amount: saved, rate: formatRateBps(cuts.savingsRateBps, locale) })}
-            </Badge>
-        </div>
-    );
 }
 
 function useSaveGoal(draft: GoalDraftControls): { readonly save: () => Promise<void>; readonly pending: boolean } {
@@ -57,35 +43,51 @@ function useSaveGoal(draft: GoalDraftControls): { readonly save: () => Promise<v
     return { save, pending: update.isPending };
 }
 
-export function GoalCard({ cuts, draft }: GoalCardProps): ReactElement {
+function SaveGoal({ draft }: { readonly draft: GoalDraftControls }): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
     const { save, pending } = useSaveGoal(draft);
     const { canEdit } = useRole();
+    if (!draft.dirty || !canEdit) {
+        return null;
+    }
+    return (
+        <Button
+            loading={pending}
+            onClick={(): void => {
+                void save();
+            }}
+        >
+            {t('goal.save')}
+        </Button>
+    );
+}
+
+function GoalTitle({ cuts }: { readonly cuts: CutsResponse }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingCuts', undefined> = useTranslation('spendingCuts');
+    const locale: SupportedLocale = useLocale();
+    const info: string = t('goal.info', { month: formatMonthName(cuts.month, locale), income: formatWhole(cuts.incomeMinor, locale) });
+    return (
+        <div className="flex items-center gap-1.5">
+            <h2 id="goal-card-title" className="text-base font-bold">
+                {t('goal.title')}
+            </h2>
+            <InfoHint title={t('goal.title')} text={info} />
+        </div>
+    );
+}
+
+export function GoalCard({ cuts, draft }: GoalCardProps): ReactElement {
+    const resultId: string = useId();
     return (
         <section aria-labelledby="goal-card-title" className="surface-card flex flex-col gap-4 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                    <h2 id="goal-card-title" className="text-lg font-bold">
-                        {t('goal.title')}
-                    </h2>
-                    <InfoHint title={t('goal.title')} text={t('goal.info')} />
-                </div>
-                <GoalPills cuts={cuts} />
+            <GoalTitle cuts={cuts} />
+            <GoalSlider valueBps={draft.draftBps} onChange={draft.set} describedBy={resultId} />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <GoalResult cuts={cuts} id={resultId} />
+                <SaveGoal draft={draft} />
             </div>
-            <GoalSlider valueBps={draft.draftBps} onChange={draft.set} />
-            {draft.dirty && canEdit ? (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-content-muted">{t('goal.simulating')}</p>
-                    <Button
-                        loading={pending}
-                        onClick={(): void => {
-                            void save();
-                        }}
-                    >
-                        {t('goal.save')}
-                    </Button>
-                </div>
-            ) : null}
+            <GoalMet cuts={cuts} />
+            <ObjectivesLine cuts={cuts} draft={draft} />
         </section>
     );
 }

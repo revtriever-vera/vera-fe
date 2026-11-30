@@ -1,14 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
-import type { CutsResponse } from '@/features/spending/types';
+import type { CutSuggestion, CutsResponse } from '@/features/spending/types';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
 import { emptyCuts, canonicalCuts } from '../../../../../test/fixtures/spending';
-import { goToNavPage } from '../../../../../test/helpers/app-nav';
 import { installCutsApi, noIncomeCuts, type CutsApi } from '../../../../../test/helpers/cuts-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
@@ -18,21 +17,11 @@ vi.mock('@/shared/lib/analytics', () => ({ track: vi.fn() }));
 const PATH: string = '/spending/cuts?month=2026-09';
 const SPACES: RegExp = /\s/g;
 
-function stubNarrow(narrow: boolean): void {
-    window.matchMedia = (query: string): MediaQueryList =>
-        ({
-            matches: narrow,
-            media: query,
-            addEventListener: (): void => undefined,
-            removeEventListener: (): void => undefined
-        }) as unknown as MediaQueryList;
-}
-
 function viewedCalls(): unknown[][] {
     return vi.mocked(track).mock.calls.filter((call: unknown[]): boolean => call[0] === 'spending_cuts_viewed');
 }
 
-function text(element: HTMLElement | null): string {
+function text(element: Element | null): string {
     return (element?.textContent ?? '').replace(SPACES, ' ');
 }
 
@@ -43,10 +32,13 @@ async function openPage(path: string = PATH): Promise<{ user: UserEvent; router:
     return { user, router };
 }
 
-function slideTo(percent: number): HTMLElement {
+function cutRows(): HTMLElement[] {
+    return within(screen.getByRole('list', { name: 'Categorias com corte' })).getAllByRole('listitem');
+}
+
+function result(): string {
     const slider: HTMLElement = screen.getByRole('slider', { name: 'Meta de economia' });
-    fireEvent.change(slider, { target: { value: String(percent) } });
-    return slider;
+    return text(document.getElementById(slider.getAttribute('aria-describedby') ?? ''));
 }
 
 beforeEach(() => {
@@ -54,250 +46,146 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-    Reflect.deleteProperty(window, 'matchMedia');
     await i18n.changeLanguage('pt-BR');
 });
 
 describe('CutsPage: meta de 20%', () => {
-    it('mostra o que falta, a frase e a tabela em ordem, sem mandar goalBps', async () => {
+    it('título, frase do resultado e só as categorias com corte, em ordem, sem mandar goalBps', async () => {
         const api: CutsApi = installCutsApi();
         await openPage();
 
-        expect(await screen.findByText('Falta por mês')).toBeInTheDocument();
-        expect(text(screen.getByText('R$ 2.240', { selector: 'span.numeric' }))).toBe('R$ 2.240');
-        expect(
-            screen.getByText('Dá pra chegar lá cortando R$ 2.240 em 6 categorias flexíveis.', {
-                normalizer: (value: string) => value.replace(SPACES, ' ')
-            })
-        ).toBeInTheDocument();
-        const table: HTMLElement = screen.getByRole('table', { name: 'Sugestão de limites por categoria' });
-        const rows: HTMLElement[] = within(table).getAllByRole('row');
-        expect(text(rows[1] ?? null)).toContain('Compras');
-        expect(text(rows[1] ?? null)).toContain('−R$ 721');
-        expect(text(rows[1] ?? null)).toContain('R$ 1.629');
-        expect(text(rows[6] ?? null)).toContain('Assinaturas');
-        expect(text(rows[6] ?? null)).toContain('−R$ 29');
+        expect(await screen.findByRole('heading', { name: 'Onde cortar', level: 1 })).toBeInTheDocument();
+        await waitFor(() => {
+            expect(result()).toBe('Guardar 20% = R$ 5.600 por mês · em setembro você guardou R$ 3.360 (12%) · faltam R$ 2.240');
+        });
+        expect(screen.getByRole('heading', { name: 'Limites para outubro' })).toBeInTheDocument();
+        const rows: HTMLElement[] = cutRows();
+        expect(rows).toHaveLength(6);
+        expect(text(rows[0] ?? null)).toBe('Compras−R$ 721até R$ 1.629');
+        expect(text(rows[5] ?? null)).toContain('Assinaturas');
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /sem corte/ })).not.toBeInTheDocument();
         expect(api.requests.every((query: URLSearchParams): boolean => !query.has('goalBps'))).toBe(true);
     });
 
-    it('mostra o título com o mês seguinte, o apoio e os cabeçalhos', async () => {
+    it('o foco numa categoria mostra o mês, a média, o limite e quanto subiu', async () => {
         installCutsApi();
         await openPage();
 
-        expect(await screen.findByRole('heading', { name: 'Sugestão de limites para outubro de 2026' })).toBeInTheDocument();
-        expect(screen.getByText('Começa pelo que subiu acima da sua média; só passa disso se ainda faltar.')).toBeInTheDocument();
-        const headers: string[] = screen.getAllByRole('columnheader').map((cell: HTMLElement): string => cell.textContent ?? '');
-        expect(headers).toEqual(['Categoria', 'Setembro de 2026', 'Sua média', 'Cortar', 'Limite sugerido']);
+        act(() => {
+            screen.getByRole('button', { name: /^Compras/ }).focus();
+        });
+
+        const tip: HTMLElement = (await screen.findAllByRole('tooltip'))[0] as HTMLElement;
+        expect(text(tip)).toContain('Em setembroR$ 2.350');
+        expect(text(tip)).toContain('Sua média de 3 mesesR$ 1.600');
+        expect(text(tip)).toContain('Limite em outubroR$ 1.629 (−R$ 721)');
+        expect(text(tip)).toContain('Subiu 47% sobre a sua média.');
     });
 
-    it('mostra as pílulas de meta e de guardado', async () => {
+    it('categoria com corte abaixo de R$ 1 fica no grupo sem corte, recolhido', async () => {
+        const base: CutsResponse = canonicalCuts('goal20');
+        const [first, ...rest] = base.suggestions;
+        const tiny: CutSuggestion = { ...(first as CutSuggestion), cutMinor: 50 };
+        installCutsApi({ override: { ...base, suggestions: [...rest, tiny] } });
+        const { user } = await openPage();
+
+        expect(cutRows()).toHaveLength(5);
+        const toggle: HTMLElement = screen.getByRole('button', { name: '1 categoria sem corte' });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await user.click(toggle);
+
+        const restList: HTMLElement = screen.getByRole('list', { name: 'Categorias sem corte' });
+        expect(text(within(restList).getByRole('listitem'))).toBe('ComprasR$ 2.350');
+    });
+
+    it('avisa o que ficou sem categoria numa linha e leva à lista filtrada', async () => {
         installCutsApi();
         await openPage();
 
-        expect(text(await screen.findByText(/^Meta R\$/))).toBe('Meta R$ 5.600');
-        expect(text(screen.getByText(/^Guardado/))).toBe('Guardado R$ 3.360 (12%)');
-    });
-
-    it('avisa o que ficou sem categoria e leva à lista filtrada', async () => {
-        installCutsApi();
-        const { router } = await openPage();
-
-        expect(text(await screen.findByText(/sem categoria ficaram de fora da conta/))).toBe(
-            'R$ 800 sem categoria ficaram de fora da conta.'
+        expect(text(screen.getByText(/sem categoria ficaram fora da conta/))).toBe('R$ 800 sem categoria ficaram fora da conta.');
+        expect(screen.getByRole('link', { name: 'Categorizar' })).toHaveAttribute(
+            'href',
+            '/spending/transactions?month=2026-09&uncategorized=true'
         );
-        const link: HTMLElement = screen.getByRole('link', { name: 'Categorizar' });
-        expect(link).toHaveAttribute('href', '/spending/transactions?month=2026-09&uncategorized=true');
-        expect(router.state.location.pathname).toBe('/spending/cuts');
     });
 
     it('sem valor sem categoria, não mostra o aviso', async () => {
         installCutsApi({ override: { ...canonicalCuts('goal20'), uncategorizedMinor: 0 } });
         await openPage();
 
-        await screen.findByText('Falta por mês');
         expect(screen.queryByRole('link', { name: 'Categorizar' })).not.toBeInTheDocument();
-    });
-
-    it('mês em andamento mostra a nota de que os números podem mudar', async () => {
-        installCutsApi({ override: { ...canonicalCuts('goal20'), isPartial: true } });
-        await openPage();
-
-        expect(await screen.findByText('O mês ainda não fechou; os números podem mudar.')).toBeInTheDocument();
-    });
-
-    it('média de menos de três meses diz de quantos meses e corte pequeno vira traço', async () => {
-        const base: CutsResponse = canonicalCuts('goal20');
-        const [first, ...rest] = base.suggestions;
-        installCutsApi({
-            override: {
-                ...base,
-                averageMonths: 2,
-                suggestions: [{ ...(first as (typeof base.suggestions)[number]), cutMinor: 50, averageMinor: null }, ...rest]
-            }
-        });
-        await openPage();
-
-        expect(await screen.findAllByText('média de 2 meses')).not.toHaveLength(0);
-        const table: HTMLElement = screen.getByRole('table', { name: 'Sugestão de limites por categoria' });
-        const firstRow: HTMLElement = within(table).getAllByRole('row')[1] as HTMLElement;
-        expect(text(firstRow)).not.toContain('−R$');
-        expect(within(firstRow).getAllByText('—')).toHaveLength(2);
     });
 
     it('envia spending_cuts_viewed uma vez, com o status', async () => {
         installCutsApi();
         await openPage();
-        await screen.findByText('Falta por mês');
 
-        expect(viewedCalls()).toEqual([['spending_cuts_viewed', { status: 'cut_suggested' }]]);
+        await waitFor(() => {
+            expect(viewedCalls()).toEqual([['spending_cuts_viewed', { status: 'cut_suggested' }]]);
+        });
     });
 });
 
-describe('CutsPage: slider', () => {
-    it('arrastar para 35% faz uma chamada com goalBps=3500 depois do debounce', async () => {
+describe('CutsPage: mês', () => {
+    it('as setas trocam o mês na URL e pedem o mês novo', async () => {
         const api: CutsApi = installCutsApi();
-        await openPage();
-        await screen.findByText('Falta por mês');
-        const before: number = api.requests.length;
+        const { user, router } = await openPage();
 
-        slideTo(30);
-        slideTo(35);
-        expect(api.requests).toHaveLength(before);
+        await user.click(screen.getByRole('button', { name: 'Mês anterior' }));
 
         await waitFor(() => {
-            expect(api.requests).toHaveLength(before + 1);
+            expect(router.state.location.search).toEqual({ month: '2026-08' });
         });
-        expect(api.requests.at(-1)?.get('goalBps')).toBe('3500');
-        expect(await screen.findByText('R$ 6.440', { selector: 'span.numeric' })).toBeInTheDocument();
-        const table: HTMLElement = screen.getByRole('table', { name: 'Sugestão de limites por categoria' });
-        expect(text(within(table).getAllByRole('row')[1] ?? null)).toContain('−R$ 1.587');
-        expect(viewedCalls()).toHaveLength(1);
+        await waitFor(() => {
+            expect(api.requests.at(-1)?.get('month')).toBe('2026-08');
+        });
     });
 
-    it('expõe valor e texto de valor, com limites e passo de 1 ponto para as setas', async () => {
-        installCutsApi();
+    it('no mês em andamento, não avança e marca o mês', async () => {
+        installCutsApi({ override: { ...canonicalCuts('goal20'), isPartial: true } });
         await openPage();
 
-        const slider: HTMLElement = screen.getByRole('slider', { name: 'Meta de economia' });
-        expect(slider).toHaveValue('20');
-        expect(slider).toHaveAttribute('aria-valuetext', '20% da renda');
-        expect(slider).toHaveAttribute('min', '5');
-        expect(slider).toHaveAttribute('max', '60');
-        expect(slider).toHaveAttribute('step', '1');
-        slider.focus();
-        expect(slider).toHaveFocus();
-        slideTo(21);
-        expect(screen.getByRole('slider', { name: 'Meta de economia' })).toHaveAttribute('aria-valuetext', '21% da renda');
-    });
-
-    it('o botão Salvar meta só aparece com a meta alterada e grava com PUT', async () => {
-        const api: CutsApi = installCutsApi();
-        const { user } = await openPage();
-        await screen.findByText('Falta por mês');
-        expect(screen.queryByRole('button', { name: 'Salvar meta' })).not.toBeInTheDocument();
-
-        slideTo(35);
-        await user.click(await screen.findByRole('button', { name: 'Salvar meta' }));
-
-        await waitFor(() => {
-            expect(api.puts).toEqual([{ savingsGoalBps: 3500 }]);
-        });
-        expect(await screen.findByText('Meta salva')).toBeInTheDocument();
-        expect(track).toHaveBeenCalledWith('spending_goal_saved');
-        await waitFor(() => {
-            expect(screen.queryByRole('button', { name: 'Salvar meta' })).not.toBeInTheDocument();
-        });
-        expect(screen.getByRole('slider', { name: 'Meta de economia' })).toHaveValue('35');
-    });
-
-    it('falha ao salvar mostra o erro e mantém o rascunho', async () => {
-        installCutsApi();
-        server.use(
-            http.put('*/spending/settings', () =>
-                HttpResponse.json({ type: 'validation_failed', title: 'x', status: 422, detail: 'd', requestId: null }, { status: 422 })
-            )
-        );
-        const { user } = await openPage();
-        await screen.findByText('Falta por mês');
-
-        slideTo(35);
-        await user.click(await screen.findByRole('button', { name: 'Salvar meta' }));
-
-        expect(await screen.findByText('Confira os dados informados e tente de novo.')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Salvar meta' })).toBeInTheDocument();
-        expect(track).not.toHaveBeenCalledWith('spending_goal_saved');
-    });
-
-    it('sair com a meta alterada pede confirmação', async () => {
-        installCutsApi();
-        const { user, router } = await openPage();
-        await screen.findByText('Falta por mês');
-        slideTo(35);
-
-        await goToNavPage(user, 'Gastos', 'Transações');
-
-        expect(await screen.findByText('Sair sem salvar a meta?')).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/spending/cuts');
-        await user.click(screen.getByRole('button', { name: 'Continuar editando' }));
-        expect(screen.queryByText('Sair sem salvar a meta?')).not.toBeInTheDocument();
-
-        await goToNavPage(user, 'Gastos', 'Transações');
-        await user.click(await screen.findByRole('button', { name: 'Sair sem salvar' }));
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/spending/transactions');
-        });
-    });
-
-    it('sem alteração, sai sem perguntar', async () => {
-        installCutsApi();
-        const { user, router } = await openPage();
-        await screen.findByText('Falta por mês');
-
-        await goToNavPage(user, 'Gastos', 'Transações');
-
-        await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/spending/transactions');
-        });
-        expect(screen.queryByText('Sair sem salvar a meta?')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled();
+        expect(screen.getByText('mês em andamento')).toBeInTheDocument();
     });
 });
 
-describe('CutsPage: status', () => {
-    it('meta de 60%: passa do total flexível e mostra os limites zerados', async () => {
+describe('CutsPage: situações', () => {
+    it('meta de 60%: nem zerando os flexíveis chega, sem lista de limites', async () => {
         installCutsApi({ savedBps: 6000 });
         await openPage();
 
         expect(
             await screen.findByText(
-                'Mais do que todos os gastos flexíveis somados. Para essa meta, seria preciso rever algum gasto fixo ou a renda.'
+                'Nem zerando os gastos flexíveis (R$ 11.540) chega aos R$ 13.440 que faltam. Para essa meta, só revendo um gasto fixo ou a renda.',
+                { normalizer: (value: string): string => value.replace(SPACES, ' ') }
             )
         ).toBeInTheDocument();
-        const table: HTMLElement = screen.getByRole('table', { name: 'Sugestão de limites por categoria' });
-        const rows: HTMLElement[] = within(table).getAllByRole('row').slice(1);
-        expect(rows.every((row: HTMLElement): boolean => text(row).trimEnd().endsWith('R$ 0'))).toBe(true);
+        expect(screen.queryByRole('list', { name: 'Categorias com corte' })).not.toBeInTheDocument();
     });
 
-    it('meta de 10%: meta atingida com o excedente e o atalho para o aporte', async () => {
-        installCutsApi({ savedBps: 1000 });
-        const { user } = await openPage();
+    it('meta de 35%: cortar o que subiu não basta e a nota diz isso', async () => {
+        installCutsApi({ savedBps: 3500 });
+        await openPage();
 
-        expect(await screen.findByText('Meta atingida')).toBeInTheDocument();
-        expect(screen.getByText('R$ 560', { selector: 'span.numeric.text-3xl' })).toBeInTheDocument();
-        expect(screen.getByText('Você guardou mais do que a meta. Esse valor pode ir direto para Aportar.')).toBeInTheDocument();
-        const link: HTMLElement = screen.getByRole('link', { name: 'Ir para Aportar' });
-        expect(link).toHaveAttribute('href', '/portfolio/contribution?amount=560');
-        await user.click(link);
-        expect(track).toHaveBeenCalledWith('spending_contribution_shortcut');
+        expect(
+            await screen.findByText(
+                'Cortar tudo o que subiu (R$ 2.330) não basta para essa meta, então alguns limites ficam abaixo da sua média.',
+                { normalizer: (value: string): string => value.replace(SPACES, ' ') }
+            )
+        ).toBeInTheDocument();
     });
 
-    it('sem renda e com a meta gravada: mostra a meta, o pedido da renda e o botão abre o diálogo da origem', async () => {
+    it('sem renda e com a meta gravada: pede a renda e o botão abre o diálogo da origem', async () => {
         installCutsApi({ override: noIncomeCuts() });
         const user: UserEvent = userEvent.setup();
         renderRouterAt(PATH, { signedIn: true });
 
-        expect(await screen.findByText('Sua meta: guardar 20% da renda')).toBeInTheDocument();
         expect(
-            screen.getByText('Sem renda registrada neste mês, ainda não dá para calcular quanto guardar. Informe a renda para ver o valor.')
+            await screen.findByText(
+                'Sua meta é guardar 20% da renda. Sem renda registrada neste mês, ainda não dá para calcular quanto. Informe a renda para ver o valor.'
+            )
         ).toBeInTheDocument();
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Definir a renda' }));
@@ -310,15 +198,15 @@ describe('CutsPage: status', () => {
         renderRouterAt(PATH, { signedIn: true });
 
         expect(await screen.findByText('Sem renda registrada neste mês, não dá para calcular a meta.')).toBeInTheDocument();
-        expect(screen.queryByText(/Sua meta: guardar/)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Definir a renda' })).toBeInTheDocument();
     });
 
-    it('sem dados: mostra o estado vazio', async () => {
+    it('sem dados: mostra o estado vazio com a troca de mês', async () => {
         installCutsApi({ override: emptyCuts('2026-09') });
         renderRouterAt(PATH, { signedIn: true });
 
         expect(await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeInTheDocument();
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
     });
 
@@ -333,29 +221,15 @@ describe('CutsPage: status', () => {
 
         expect(await screen.findByText('Não foi possível carregar a sugestão de cortes')).toBeInTheDocument();
     });
-});
 
-describe('CutsPage: idioma e largura', () => {
     it('em inglês, traduz a tela e usa o formato da moeda', async () => {
         installCutsApi();
         renderRouterAt(PATH, { signedIn: true });
         server.use(http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ locale: 'en' }))));
 
-        expect(await screen.findByText('Missing per month')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Limits for October' })).toBeInTheDocument();
         expect(screen.getByRole('slider', { name: 'Savings goal' })).toHaveAttribute('aria-valuetext', '20% of income');
-        expect(screen.getByText('You can get there by cutting R$2,240 in 6 flexible categories.')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Suggested limits for October 2026' })).toBeInTheDocument();
+        expect(screen.getByText('R$2,240 to go')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Categorize' })).toBeInTheDocument();
-    });
-
-    it('em 390 px, vira lista de cartões sem tabela', async () => {
-        stubNarrow(true);
-        installCutsApi();
-        await openPage();
-
-        const list: HTMLElement = await screen.findByRole('list', { name: 'Limites sugeridos' });
-        expect(within(list).getAllByRole('listitem')).toHaveLength(6);
-        expect(screen.queryByRole('table')).not.toBeInTheDocument();
-        expect(text(within(list).getAllByRole('listitem')[0] ?? null)).toContain('−R$ 721');
     });
 });
