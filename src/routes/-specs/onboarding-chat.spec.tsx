@@ -155,7 +155,9 @@ describe('/onboarding: sair, voltar e concluir', () => {
         });
         await router.navigate({ to: '/' });
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/');
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/portfolio');
+        });
         expect(screen.queryByRole('region', { name: 'Continuar configuração' })).not.toBeInTheDocument();
     });
 
