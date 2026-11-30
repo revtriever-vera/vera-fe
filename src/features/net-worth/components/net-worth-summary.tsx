@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from 'react';
 import { Trans, useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { Money } from '@/shared/ui/money';
 import type { NetWorthOverview } from '../types';
 
@@ -34,9 +35,12 @@ export function NetWorthSummary({ overview }: NetWorthSummaryProps): ReactElemen
     return (
         <section aria-labelledby={labelId} className="surface-card flex flex-col gap-3 p-5">
             <div className="flex flex-col gap-1">
-                <h2 id={labelId} className="text-sm font-medium text-content-muted">
-                    {t('summary.net')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id={labelId} className="text-sm font-medium text-content-muted">
+                        {t('summary.net')}
+                    </h2>
+                    <InfoHint title={t('summary.net')} text={t('summary.info')} />
+                </div>
                 <Money
                     amountMinor={overview.netMinor}
                     currency={overview.baseCurrency}

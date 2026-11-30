@@ -7,6 +7,7 @@
   "total": {
     "evolutionLink": "Ver a evolução",
     "label": "Total investido",
+    "info": "Soma o valor de hoje de todos os seus investimentos na moeda escolhida. As etiquetas mostram quanto está em dólar e quantas classes saíram da faixa de tolerância.",
     "dollarExposure": "Exposição ao dólar",
     "outside": "Fora da faixa",
     "outsideValue": "{{outside}} de {{total}}",
@@ -21,6 +22,7 @@
   },
   "chart": {
     "title": "Atual × meta",
+    "info": "Compara a fatia de cada classe na carteira hoje com a fatia que você definiu como meta. Use para ver de relance onde a carteira se afastou do plano.",
     "hint": "Passe o mouse sobre as barras para ver os valores.",
     "actual": "Atual",
     "target": "Meta",
@@ -39,6 +41,7 @@
   },
   "table": {
     "title": "Distribuição por classe",
+    "info": "Mostra, para cada classe, o valor, a fatia atual, a meta e se ela está dentro da faixa de tolerância. Use para decidir qual classe ajustar primeiro.",
     "hint": "Clique numa classe para calibrar os ativos dentro dela. Faixa de tolerância: ±{{tolerance}} pp.",
     "label": "Distribuição por classe",
     "listLabel": "Classes da carteira",

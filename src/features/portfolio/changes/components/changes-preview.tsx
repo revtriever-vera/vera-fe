@@ -2,6 +2,7 @@ import { useId, type ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Card } from '@/shared/ui/card';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { useChanges } from '../api/use-changes.query';
 import { changesLockOf } from '../lib/locked-count';
 import { PREVIEW_SIZE, type ChangeItem } from '../types';
@@ -27,9 +28,12 @@ export function ChangesPreview(): ReactElement | null {
     return (
         <Card role="region" aria-labelledby={titleId} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 id={titleId} className="text-base font-semibold">
-                    {t('title')}
-                </h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 id={titleId} className="text-base font-semibold">
+                        {t('title')}
+                    </h3>
+                    <InfoHint title={t('title')} text={t('previewInfo')} />
+                </div>
                 <Link
                     to="/portfolio/changes"
                     search={{ holder }}

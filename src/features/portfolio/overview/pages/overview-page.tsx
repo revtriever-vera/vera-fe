@@ -9,6 +9,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FailureAlert } from '@/shared/ui/failure-alert';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { ChangesPreview } from '../../changes/components/changes-preview';
 import { GoalsOverviewCard } from '../../goals/components/goals-overview-card';
@@ -106,7 +107,10 @@ function DistributionCard({ model, overview }: { readonly model: OverviewViewMod
     return (
         <section className="flex flex-col gap-3">
             <div>
-                <h3 className="text-base font-semibold">{t('table.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('table.title')}</h3>
+                    <InfoHint title={t('table.title')} text={t('table.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('table.hint', { tolerance })}</p>
             </div>
             <div className="hidden sm:block">

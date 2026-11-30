@@ -2,6 +2,7 @@ import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { InfoHint } from '@/shared/ui/info-hint';
 import type { NetWorthGroups } from '../lib/net-worth-groups';
 import type { ItemAction } from '../lib/use-net-worth-dialogs';
 import type { NetWorthItem, NetWorthOverview } from '../types';
@@ -30,13 +31,16 @@ function Rows({ items, overview, onAction, onReopen }: RowHandlers & { readonly 
     ));
 }
 
-function Group({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
+function Group({ title, info, children }: { readonly title: string; readonly info: string; readonly children: ReactNode }): ReactElement {
     const headingId: string = useId();
     return (
         <section aria-labelledby={headingId} className="surface-card flex flex-col px-4 pt-3 pb-1">
-            <h2 id={headingId} className="text-sm font-semibold text-content">
-                {title}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={headingId} className="text-sm font-semibold text-content">
+                    {title}
+                </h2>
+                <InfoHint title={title} text={info} />
+            </div>
             <ul aria-labelledby={headingId} className="divide-y divide-border">
                 {children}
             </ul>
@@ -79,13 +83,13 @@ export function NetWorthSections({ overview, groups, onAction, onReopen }: NetWo
     return (
         <div className="flex flex-col gap-4">
             {hasAssets ? (
-                <Group title={t('sections.assets')}>
+                <Group title={t('sections.assets')} info={t('sections.assetsInfo')}>
                     {overview.investments.included ? <InvestmentsRow overview={overview} /> : null}
                     <Rows items={groups.assets} {...handlers} />
                 </Group>
             ) : null}
             {groups.debts.length > 0 ? (
-                <Group title={t('sections.debts')}>
+                <Group title={t('sections.debts')} info={t('sections.debtsInfo')}>
                     <Rows items={groups.debts} {...handlers} />
                 </Group>
             ) : null}

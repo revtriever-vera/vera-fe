@@ -5,6 +5,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { useNetWorthHistory } from '../api/use-net-worth-history.query';
 import { evolutionRows, periodChange, type EvolutionRow, type PeriodChange } from '../lib/net-worth-evolution';
 import { useHistoryFormat, type HistoryFormat } from '../lib/use-history-format';
@@ -70,9 +71,12 @@ export function NetWorthEvolution(): ReactElement {
     const history: UseQueryResult<NetWorthHistory> = useNetWorthHistory();
     return (
         <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3">
-            <h2 id={headingId} className="text-base font-semibold text-content">
-                {t('evolution.title')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={headingId} className="text-base font-semibold text-content">
+                    {t('evolution.title')}
+                </h2>
+                <InfoHint title={t('evolution.title')} text={t('evolution.info')} />
+            </div>
             <Body query={history} />
         </section>
     );

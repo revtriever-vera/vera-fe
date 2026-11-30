@@ -5,6 +5,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { Money } from '@/shared/ui/money';
 import { RichBalloon } from '@/shared/ui/tooltip';
 import { ManualTotalLine } from '../../components/manual-total-line';
@@ -67,6 +68,7 @@ export function TotalCard({ overview, callout, netWorthSlot = null }: TotalCardP
                 <span className="flex items-center gap-2 text-sm font-medium text-content-muted">
                     <Wallet aria-hidden="true" className="size-4" />
                     {t('total.label')}
+                    <InfoHint title={t('total.label')} text={t('total.info')} />
                 </span>
                 <Money
                     amountMinor={overview.totalMinor}

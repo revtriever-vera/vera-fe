@@ -5,6 +5,7 @@ import { useThemeFilter, type ThemeFilterState } from '../lib/use-theme-filter';
 import type { StudyMaterial, ThemeGroup } from '../types';
 import { LearnMaterial } from './learn-material';
 import { ThemeFilter } from './theme-filter';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 function ThemeSection({ group }: { readonly group: ThemeGroup }): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
@@ -37,9 +38,12 @@ export function LearnLibrary({ items }: LearnLibraryProps): ReactElement {
     return (
         <section aria-labelledby={headingId} className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id={headingId} className="text-lg font-bold">
-                    {t('learn.libraryTitle')}
-                </h2>
+                <div className="flex items-center gap-1.5">
+                    <h2 id={headingId} className="text-lg font-bold">
+                        {t('learn.libraryTitle')}
+                    </h2>
+                    <InfoHint title={t('learn.libraryTitle')} text={t('learn.libraryInfo')} />
+                </div>
                 <ThemeFilter groups={groups} value={filter} onChange={choose} />
             </div>
             <div className="flex flex-col gap-10">

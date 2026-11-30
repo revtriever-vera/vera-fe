@@ -1,6 +1,7 @@
 {
   "title": "What changed",
   "subtitle": "New official documents about the assets you hold, with a short summary and the weight of each asset in your portfolio.",
+  "previewInfo": "Gathers the new official documents from the last 7 days about the assets you hold, with a summary of each. Use it to keep up without checking asset by asset.",
   "seeAll": "See all",
   "loading": "Loading what changed",
   "loadError": "Could not load what changed.",

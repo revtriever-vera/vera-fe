@@ -6,13 +6,16 @@
   "add": "Add",
   "summary": {
     "net": "Net worth",
+    "info": "What you have minus what you owe: investments and belongings such as a home, a car or FGTS, minus your debts, in your currency. Use it to follow everything you own, not only the portfolio.",
     "have": "You have <amount/>",
     "owe": "You owe <amount/>",
     "missingRate": "Without today's dollar rate, assets and debts are left out of the sum for now."
   },
   "sections": {
     "assets": "What you have",
+    "assetsInfo": "Lists your investments and the belongings you added, with today's value of each. Update a belonging's value when it changes.",
     "debts": "What you owe",
+    "debtsInfo": "Lists the debts you added, such as financing, loans and card installments, with how much is left to pay on each.",
     "ended_one": "Ended ({{count}})",
     "ended_other": "Ended ({{count}})"
   },
@@ -167,6 +170,7 @@
   },
   "evolution": {
     "title": "Over time",
+    "info": "Shows your net worth month by month and marks the months when an item came in or went out. Use it to see whether it grows over time.",
     "loading": "Loading the history",
     "loadError": "Unable to load the history.",
     "waiting": "The history starts showing next month.",

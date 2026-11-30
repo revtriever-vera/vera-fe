@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
 import { CLASS_BAR_COLORS } from '../lib/class-bar-color';
 import type { OverviewViewModel, ClassRow } from '../lib/overview-view-model';
@@ -41,10 +42,13 @@ export function ActualVsTargetCard({ model, currency }: ActualVsTargetCardProps)
     return (
         <section className="surface-card flex flex-col gap-4 p-5">
             <div>
-                <h3 className="flex items-center gap-2 text-base font-semibold">
-                    <SlidersHorizontal aria-hidden="true" className="size-4 text-accent-strong" />
-                    {t('chart.title')}
-                </h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="flex items-center gap-2 text-base font-semibold">
+                        <SlidersHorizontal aria-hidden="true" className="size-4 text-accent-strong" />
+                        {t('chart.title')}
+                    </h3>
+                    <InfoHint title={t('chart.title')} text={t('chart.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('chart.hint')}</p>
             </div>
             <div className="flex flex-col gap-3">

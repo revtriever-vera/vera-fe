@@ -6,13 +6,16 @@
   "add": "Adicionar",
   "summary": {
     "net": "Patrimônio líquido",
+    "info": "É o que você tem menos o que você deve: investimentos e bens, como imóvel, carro e FGTS, menos as dívidas, na sua moeda. Use para acompanhar tudo o que é seu, não só a carteira.",
     "have": "Você tem <amount/>",
     "owe": "Você deve <amount/>",
     "missingRate": "Sem a cotação do dólar de hoje, bens e dívidas ficam fora da soma por enquanto."
   },
   "sections": {
     "assets": "O que você tem",
+    "assetsInfo": "Lista seus investimentos e os bens que você informou, com o valor de hoje de cada um. Atualize o valor de um bem quando ele mudar.",
     "debts": "O que você deve",
+    "debtsInfo": "Lista as dívidas que você informou, como financiamentos, empréstimos e cartão parcelado, com quanto falta pagar em cada uma.",
     "ended_one": "Encerrado ({{count}})",
     "ended_other": "Encerrados ({{count}})"
   },
@@ -167,6 +170,7 @@
   },
   "evolution": {
     "title": "Evolução",
+    "info": "Mostra o seu patrimônio líquido mês a mês e marca os meses em que um item entrou ou saiu. Use para ver se ele está crescendo ao longo do tempo.",
     "loading": "Carregando a evolução",
     "loadError": "Não deu para carregar a evolução.",
     "waiting": "A evolução aparece a partir do mês que vem.",

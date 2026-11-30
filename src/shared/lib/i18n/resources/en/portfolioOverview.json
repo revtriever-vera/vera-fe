@@ -7,6 +7,7 @@
   "total": {
     "evolutionLink": "See the evolution",
     "label": "Total invested",
+    "info": "Adds up today's value of all your investments in the chosen currency. The tags show how much is in dollars and how many classes are outside the tolerance range.",
     "dollarExposure": "Dollar exposure",
     "outside": "Out of range",
     "outsideValue": "{{outside}} of {{total}}",
@@ -21,6 +22,7 @@
   },
   "chart": {
     "title": "Current × target",
+    "info": "Compares each class's share of the portfolio today with the share you set as its target. Use it to see at a glance where the portfolio drifted from the plan.",
     "hint": "Hover over the bars to see the values.",
     "actual": "Current",
     "target": "Target",
@@ -39,6 +41,7 @@
   },
   "table": {
     "title": "Distribution by class",
+    "info": "Shows each class's value, current share, target and whether it is within the tolerance range. Use it to decide which class to adjust first.",
     "hint": "Click a class to fine-tune the assets inside it. Tolerance range: ±{{tolerance}} pp.",
     "label": "Distribution by class",
     "listLabel": "Portfolio classes",

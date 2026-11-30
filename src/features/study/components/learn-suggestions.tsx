@@ -2,6 +2,7 @@ import { useId, type ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
+import { InfoHint } from '@/shared/ui/info-hint';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useStudySuggestions } from '../api/use-study-suggestions.query';
 import { suggestionsWithout } from '../lib/learn-materials';
@@ -25,9 +26,12 @@ function SuggestionList({ items }: { readonly items: readonly StudySuggestion[] 
     const headingId: string = useId();
     return (
         <section aria-labelledby={headingId} className="flex flex-col gap-3">
-            <h2 id={headingId} className="text-lg font-bold">
-                {t('learn.suggestionsTitle')}
-            </h2>
+            <div className="flex items-center gap-1.5">
+                <h2 id={headingId} className="text-lg font-bold">
+                    {t('learn.suggestionsTitle')}
+                </h2>
+                <InfoHint title={t('learn.suggestionsTitle')} text={t('learn.suggestionsInfo')} />
+            </div>
             <ol className="m-0 flex list-none flex-col divide-y divide-border rounded-card border border-border bg-surface p-0 shadow-card">
                 {items.map((suggestion: StudySuggestion): ReactElement => (
                     <li key={suggestion.material.id} className="flex flex-col gap-2 p-4 sm:p-5">

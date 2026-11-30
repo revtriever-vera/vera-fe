@@ -1,6 +1,7 @@
 {
   "title": "O que mudou",
   "subtitle": "Documentos oficiais novos sobre os ativos que você tem, com um resumo curto e o peso de cada ativo na carteira.",
+  "previewInfo": "Reúne os documentos oficiais novos dos últimos 7 dias sobre os ativos que você tem, com um resumo de cada um. Use para saber o que aconteceu sem procurar ativo por ativo.",
   "seeAll": "Ver tudo",
   "loading": "Carregando o que mudou",
   "loadError": "Não foi possível carregar o que mudou.",
