@@ -61,7 +61,6 @@ describe('APP_NAV_AREAS', () => {
             '/portfolio/contribution',
             '/portfolio/goals',
             '/portfolio/assets',
-            '/portfolio/changes',
             '/portfolio/review',
             '/portfolio/tax-report'
         ]);
@@ -87,14 +86,7 @@ describe('APP_NAV_AREAS', () => {
         const carrying: readonly string[] = navAreaItems(APP_NAV_AREAS)
             .filter((item: NavItem): boolean => item.carrySearch?.includes('holder') === true)
             .map((item: NavItem): string => item.to);
-        expect(carrying).toEqual([
-            '/net-worth',
-            '/portfolio/goals',
-            '/portfolio/assets',
-            '/portfolio/changes',
-            '/portfolio/review',
-            '/portfolio/tax-report'
-        ]);
+        expect(carrying).toEqual(['/net-worth', '/portfolio/goals', '/portfolio/assets', '/portfolio/review', '/portfolio/tax-report']);
     });
 
     it('has unique ids and paths', () => {

@@ -3,7 +3,6 @@ import type ptBRCommon from '@/shared/lib/i18n/resources/pt-BR/common.json';
 import {
     BookOpen,
     Flag,
-    History,
     Landmark,
     List,
     Mail,
@@ -76,7 +75,6 @@ const NET_WORTH_ITEMS: readonly NavItem[] = [
     },
     portfolioItem('portfolio-goals', '/portfolio/goals', 'navPortfolioGoals', Flag, true),
     portfolioItem('portfolio-assets', '/portfolio/assets', 'navPortfolioAssets', Wallet, true),
-    portfolioItem('portfolio-changes', '/portfolio/changes', 'navPortfolioChanges', History, true),
     portfolioItem('portfolio-review', '/portfolio/review', 'navPortfolioReview', ScanSearch, true),
     portfolioItem('portfolio-tax-report', '/portfolio/tax-report', 'navPortfolioTaxReport', Landmark, true)
 ];

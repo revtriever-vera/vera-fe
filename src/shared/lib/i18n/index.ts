@@ -34,9 +34,7 @@ import ptBRPortfolioGoals from './resources/pt-BR/portfolioGoals.json';
 import enPortfolioGoals from './resources/en/portfolioGoals.json';
 import ptBRPortfolioTaxReport from './resources/pt-BR/portfolioTaxReport.json';
 import enPortfolioTaxReport from './resources/en/portfolioTaxReport.json';
-import ptBRPortfolioChanges from './resources/pt-BR/portfolioChanges.json';
 import ptBRPortfolioReview from './resources/pt-BR/portfolioReview.json';
-import enPortfolioChanges from './resources/en/portfolioChanges.json';
 import enPortfolioReview from './resources/en/portfolioReview.json';
 import ptBRPortfolioEvolution from './resources/pt-BR/portfolioEvolution.json';
 import enPortfolioEvolution from './resources/en/portfolioEvolution.json';
@@ -99,7 +97,6 @@ type LocaleResources = {
     readonly portfolioContribution: typeof ptBRPortfolioContribution;
     readonly portfolioGoals: typeof ptBRPortfolioGoals;
     readonly portfolioTaxReport: typeof ptBRPortfolioTaxReport;
-    readonly portfolioChanges: typeof ptBRPortfolioChanges;
     readonly portfolioReview: typeof ptBRPortfolioReview;
     readonly portfolioEvolution: typeof ptBRPortfolioEvolution;
     readonly netWorth: typeof ptBRNetWorth;
@@ -141,7 +138,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioContribution: ptBRPortfolioContribution,
         portfolioGoals: ptBRPortfolioGoals,
         portfolioTaxReport: ptBRPortfolioTaxReport,
-        portfolioChanges: ptBRPortfolioChanges,
         portfolioReview: ptBRPortfolioReview,
         portfolioEvolution: ptBRPortfolioEvolution,
         netWorth: ptBRNetWorth,
@@ -181,7 +177,6 @@ const resources: Record<SupportedLocale, LocaleResources> = {
         portfolioContribution: enPortfolioContribution,
         portfolioGoals: enPortfolioGoals,
         portfolioTaxReport: enPortfolioTaxReport,
-        portfolioChanges: enPortfolioChanges,
         portfolioReview: enPortfolioReview,
         portfolioEvolution: enPortfolioEvolution,
         netWorth: enNetWorth,
@@ -232,7 +227,6 @@ void i18next.use(initReactI18next).init({
         'portfolioContribution',
         'portfolioGoals',
         'portfolioTaxReport',
-        'portfolioChanges',
         'portfolioReview',
         'portfolioEvolution',
         'netWorth',

@@ -1,15 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
-import { ChangesPage } from '@/features/portfolio/changes/pages/changes-page';
-import { changesWindowSchema } from '@/features/portfolio/changes/schemas/changes-window.schema';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
 const changesSearchSchema = z.object({
-    holder: holderSearchSchema,
-    days: changesWindowSchema
+    holder: holderSearchSchema
 });
 
 export const Route = createFileRoute('/_auth/_app/portfolio/changes')({
     validateSearch: changesSearchSchema,
-    component: ChangesPage
+    beforeLoad: ({ search }): never => {
+        throw redirect({ to: '/learn', search: { filter: 'assets', holder: search.holder }, replace: true });
+    }
 });
