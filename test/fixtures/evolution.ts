@@ -1,4 +1,4 @@
-import type { Evolution, EvolutionPoint } from '@/features/portfolio/evolution/types';
+import type { Evolution, EvolutionPoint, Simulation, SimulationExclusion, SimulationPoint } from '@/features/portfolio/evolution/types';
 
 export const RF_ID: string = 'class-rf-pos';
 export const STOCKS_ID: string = 'class-acoes-br';
@@ -120,6 +120,7 @@ export function readyEvolution(overrides: Partial<Evolution> = {}): Evolution {
             }
         ],
         firstContribution: { month: '2019-11', totalMinor: 9_000_000 },
+        simulation: null,
         ...overrides
     };
 }
@@ -184,6 +185,7 @@ export function evolutionOf(points: EvolutionPoint[], overrides: Partial<Evoluti
         period: null,
         ranking: [],
         firstContribution: null,
+        simulation: null,
         ...overrides
     };
 }
@@ -201,4 +203,80 @@ export function sixMonthEvolution(estimatedShareBps: number = 0): Evolution {
         monthPoint('2026-09', { date: '2026-08-31', shares: { 'class-rf-ipca': 800, 'class-acoes-eua': 2050, 'class-acoes-br': 1100 } }),
         todayPoint({ date: '2026-11-28', shares: TODAY_SHARES })
     ]);
+}
+
+export const SIMULATION_FRIDAYS: readonly string[] = [
+    '2026-09-11',
+    '2026-09-18',
+    '2026-09-25',
+    '2026-10-02',
+    '2026-10-09',
+    '2026-10-16',
+    '2026-10-23',
+    '2026-10-30',
+    '2026-11-06',
+    '2026-11-13',
+    '2026-11-20',
+    '2026-11-27'
+];
+
+const SIMULATION_TODAY: string = '2026-11-28';
+
+function simulatedPoint(kind: SimulationPoint['kind'], date: string, totalMinor: number): SimulationPoint {
+    const rf: number = Math.round(totalMinor * 0.4);
+    return {
+        kind,
+        date,
+        totalMinor,
+        byClass: [
+            { classId: RF_ID, valueMinor: rf, shareBps: 4000 },
+            { classId: STOCKS_ID, valueMinor: totalMinor - rf, shareBps: 6000 }
+        ],
+        estimated: false
+    };
+}
+
+export function excludedHolding(key: string, valueMinor: number): SimulationExclusion {
+    return { key, holdingKind: 'position', valueMinor, reason: 'no_free_history' };
+}
+
+export function simulation(overrides: Partial<Simulation> = {}, todayMinor: number = 11_600_000): Simulation {
+    const weeks: SimulationPoint[] = SIMULATION_FRIDAYS.map((date: string, index: number): SimulationPoint =>
+        simulatedPoint('week', date, todayMinor - (12 - index) * 50_000)
+    );
+    return {
+        status: 'ready',
+        fromDate: SIMULATION_FRIDAYS[0] ?? '2026-09-11',
+        toDate: SIMULATION_TODAY,
+        coverageBps: 10000,
+        points: [...weeks, simulatedPoint('today', SIMULATION_TODAY, todayMinor)],
+        excluded: [],
+        ...overrides
+    };
+}
+
+export function shortRealPoints(): EvolutionPoint[] {
+    return [
+        point({ month: '2026-11', date: '2026-10-31', rf: 4_000_000, stocks: 7_000_000, contribution: [0, 0], appreciation: 0 }),
+        point({
+            kind: 'today',
+            month: null,
+            date: SIMULATION_TODAY,
+            rf: 4_600_000,
+            stocks: 7_000_000,
+            contribution: [0, 0],
+            appreciation: 600_000
+        })
+    ];
+}
+
+export function simulatedEvolution(overrides: Partial<Simulation> = {}, todayMinor?: number): Evolution {
+    return readyEvolution({ points: shortRealPoints(), simulation: simulation(overrides, todayMinor) });
+}
+
+export function partialSimulationEvolution(excludedCount: number): Evolution {
+    const excluded: SimulationExclusion[] = Array.from({ length: excludedCount }, (_: unknown, index: number): SimulationExclusion =>
+        excludedHolding(`asset-${String(index)}`, Math.round(2_900_000 / excludedCount))
+    );
+    return simulatedEvolution({ coverageBps: 7500, excluded }, 8_700_000);
 }

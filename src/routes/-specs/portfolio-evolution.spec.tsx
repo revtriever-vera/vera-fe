@@ -72,11 +72,13 @@ describe('Evolução dentro do Patrimônio', () => {
 
 describe('Evolução dentro do Patrimônio: estados', () => {
     it('enquanto monta, mostra o total de aportes e passa sozinha para o gráfico', async () => {
-        serve(buildingEvolution(), readyEvolution());
+        let current: Evolution = buildingEvolution();
+        server.use(http.get('*/portfolio/evolution', (): Response => HttpResponse.json(current)));
         renderRouterAt('/net-worth', { signedIn: true });
 
         expect(await screen.findByText('Montando sua evolução a partir das suas operações…')).toBeInTheDocument();
         expect(screen.getByText('Desde novembro de 2019, você aportou R$ 90.000,00.')).toBeInTheDocument();
+        current = readyEvolution();
         expect(await screen.findByRole('table', { name: CHART }, { timeout: 8000 })).toBeInTheDocument();
     });
 

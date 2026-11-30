@@ -4,7 +4,9 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { portfolioKeys } from '../../api/portfolio-keys';
 import { buildingPollDelay } from '../lib/building-poll';
 import { emptyEvolution } from '../lib/empty-evolution';
-import type { Evolution } from '../types';
+import { rangeFromMonth } from '../lib/evolution-range';
+import { readySimulation } from '../lib/simulation';
+import type { Evolution, EvolutionRange } from '../types';
 
 const NOT_FOUND: number = 404;
 
@@ -25,4 +27,9 @@ export function useEvolution(from: string | undefined): UseQueryResult<Evolution
         queryFn: ({ signal }): Promise<Evolution> => fetchEvolution(from, signal),
         refetchInterval: (query: Query<Evolution>): number | false => buildingPollDelay(query.state.data, query.state.dataUpdateCount)
     });
+}
+
+export function useWeeklyEvolution(range: EvolutionRange): boolean {
+    const query: UseQueryResult<Evolution> = useEvolution(rangeFromMonth(range, new Date()));
+    return readySimulation(query.data) !== null;
 }

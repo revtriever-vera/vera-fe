@@ -96,5 +96,22 @@
     "value": "Portfolio value",
     "estimated": "Estimated share"
   },
+  "simulation": {
+    "legend": "Simulation: today's portfolio",
+    "legendLabel": "Chart lines",
+    "real": "Your investments (actual)",
+    "badge": "Simulated",
+    "week": "Week to {{date}}",
+    "todayReal": "Actual: {{real}}",
+    "todayBasket": "Simulation (basket only): {{basket}}",
+    "explanation": "Dashed line: what the assets you hold today, in today's quantities, would have been worth at the end of each of the last 12 weeks. It is not what you held, nor how much you earned. Once your actual history reaches 3 months, the chart goes back to monthly and the simulation goes away.",
+    "scrubber": "Simulation date",
+    "valueWeek": "{{date}}: simulated, {{value}}",
+    "valueReal": "{{date}}: actual, {{value}}",
+    "valueToday": "{{date}}: actual, {{real}}; simulation of the basket only, {{basket}}",
+    "table": "Simulation and actual values on each date",
+    "tableSimulated": "Simulation",
+    "tableReal": "Actual"
+  },
   "unclassified": "No class"
 }

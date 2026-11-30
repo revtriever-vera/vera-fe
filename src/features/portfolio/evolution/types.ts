@@ -36,3 +36,19 @@ export const PREVIEW_STATE = {
     line: 'line',
     none: 'none'
 } as const;
+
+export type Simulation = NonNullable<Evolution['simulation']>;
+export type SimulationPoint = Simulation['points'][number];
+export type SimulationExclusion = Simulation['excluded'][number];
+
+export const SIMULATION_STATUS = {
+    ready: 'ready',
+    building: 'building'
+} as const satisfies Record<string, Simulation['status']>;
+
+export const SIMULATION_POINT_KIND = {
+    week: 'week',
+    today: 'today'
+} as const satisfies Record<string, SimulationPoint['kind']>;
+
+export const FULL_COVERAGE_BPS: number = 10000;

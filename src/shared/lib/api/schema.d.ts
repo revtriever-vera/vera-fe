@@ -2529,7 +2529,7 @@ export interface paths {
         };
         /**
          * Evolution of the net worth, month by month
-         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. Amounts are integers in minor units of the base currency; shares are basis points.
+         * @description One point per monthly photo of the account (live, rebuilt from the operations or priced by a B3 report) and a last point with the value of the overview today. Every point carries the value by class (the class of today), the net contribution since the previous point, the appreciation (change minus contribution, income included) and how much of the value is estimated or has no price; holdings without price stay out of the value and of the contribution, so every point closes to the cent. Also returns the totals of the window, the classes ranked by variation and the contributions since the first one. Reading an account whose history was never rebuilt asks for the rebuild and answers `building`. While the real history is short (no imported operation and fewer than 3 monthly photos), `simulation` brings a separate weekly series of the last 12 closed weeks: the holdings of today at the closes of each week, from free sources only, never mixed with the real points; reading it may queue the fetch of the weeks still missing. Amounts are integers in minor units of the base currency; shares are basis points.
          */
         get: operations["PortfolioEvolutionController_read"];
         put?: never;
@@ -26741,6 +26741,60 @@ export interface operations {
                             month: string;
                             /** @description Net contributions since then, from the operations and the titles, without depending on any price */
                             totalMinor: number;
+                        } | null;
+                        /** @description Simulated series: the holdings and quantities of today valued at the close of each of the last 12 closed weeks. Never mixed with the real points: it does not feed period, ranking or firstContribution. Present only while the account has fewer than 3 monthly photos in its whole history (operations included), and when at least 80% of the value today has a free price history; null otherwise. Ignores from/to */
+                        simulation: {
+                            /**
+                             * @description `ready`; `building` while past weeks are still being fetched in the background (read again later)
+                             * @enum {string}
+                             */
+                            status: "ready" | "building";
+                            /** @description Friday of the oldest week of the window */
+                            fromDate: string;
+                            /** @description Today */
+                            toDate: string;
+                            /** @description Share of the value today of the holdings that is inside the basket, basis points */
+                            coverageBps: number;
+                            /** @description One point per closed week, oldest first, then the point of today */
+                            points: {
+                                /**
+                                 * @description `week`: the holdings of today valued at the last close of the week; `today`: the value today of the same basket
+                                 * @enum {string}
+                                 */
+                                kind: "week" | "today";
+                                /** @description Friday of the week (the close may be of an earlier day of that week), or today for `today` */
+                                date: string;
+                                /** @description Value of the basket at the point, minor units of the base currency. Simulated: not what the account held */
+                                totalMinor: number;
+                                /** @description Value of every class (the class of today), in the order of `classes`, then the bucket without class when present */
+                                byClass: {
+                                    /**
+                                     * Format: uuid
+                                     * @description Asset class id (the class of today); null for holdings without class
+                                     */
+                                    classId: string | null;
+                                    /** @description Value of the class at the point, minor units of the base currency */
+                                    valueMinor: number;
+                                    /** @description Share of the class in the total of the point, basis points; the shares add up to 10000 when the total is positive */
+                                    shareBps: number;
+                                }[];
+                                /** @description True when part of the value comes from a projected index (fixed income) or an estimated price */
+                                estimated: boolean;
+                            }[];
+                            /** @description Holdings left out of every point of the basket, with the reason */
+                            excluded: {
+                                /** @description Asset id of a position, or title id of a fixed income title */
+                                key: string;
+                                /** @description `position` or `fixed_income` */
+                                holdingKind: string;
+                                /** @description Value today of the holding left out, minor units of the base currency */
+                                valueMinor: number;
+                                /**
+                                 * @description `no_free_history`: no free source of past prices (abroad, crypto); `no_price`: a week without price; `no_rate`: a week without exchange rate; `manual_price`: priced by hand; `corporate_event`: a split or grouping inside the window
+                                 * @enum {string}
+                                 */
+                                reason: "no_free_history" | "no_price" | "no_rate" | "manual_price" | "corporate_event";
+                            }[];
                         } | null;
                     };
                 };

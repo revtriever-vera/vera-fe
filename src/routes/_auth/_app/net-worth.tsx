@@ -12,6 +12,7 @@ import type { NetWorthPerson } from '@/features/net-worth/types';
 import { BaseCurrencySwitch } from '@/features/portfolio/components/base-currency-switch';
 import { HolderFilter } from '@/features/portfolio/components/holder-filter';
 import { PeopleProvider } from '@/features/portfolio/components/people-provider';
+import { useWeeklyEvolution } from '@/features/portfolio/evolution/api/use-evolution.query';
 import { EvolutionByClass } from '@/features/portfolio/evolution/components/evolution-by-class';
 import { RangeSelect } from '@/features/portfolio/evolution/components/range-select';
 import { rangeFromMonth } from '@/features/portfolio/evolution/lib/evolution-range';
@@ -34,10 +35,10 @@ function usePeople(): readonly NetWorthPerson[] {
     }));
 }
 
-function evolutionSlots(range: EvolutionRange, portfolio: boolean): NetWorthEvolutionProps {
+function evolutionSlots(range: EvolutionRange, portfolio: boolean, weekly: boolean): NetWorthEvolutionProps {
     return {
         fromMonth: rangeFromMonth(range, new Date()),
-        rangeControl: <RangeSelect value={range} />,
+        rangeControl: weekly ? null : <RangeSelect value={range} />,
         byClassSlot: portfolio ? <EvolutionByClass range={range} /> : null
     };
 }
@@ -46,9 +47,10 @@ interface ScreenProps {
     readonly people: readonly NetWorthPerson[];
     readonly portfolio: boolean;
     readonly investments: InvestmentsComposition | null;
+    readonly weekly?: boolean;
 }
 
-function Screen({ people, portfolio, investments }: ScreenProps): ReactElement {
+function Screen({ people, portfolio, investments, weekly = false }: ScreenProps): ReactElement {
     const { holder, range = DEFAULT_RANGE } = Route.useSearch();
     return (
         <NetWorthPage
@@ -62,14 +64,16 @@ function Screen({ people, portfolio, investments }: ScreenProps): ReactElement {
             }
             portfolioSlot={portfolio ? <PortfolioTargetBlock /> : null}
             investments={investments}
-            evolution={evolutionSlots(range, portfolio)}
+            evolution={evolutionSlots(range, portfolio, weekly)}
         />
     );
 }
 
 function WithPortfolio({ people }: { readonly people: readonly NetWorthPerson[] }): ReactElement {
+    const { range = DEFAULT_RANGE } = Route.useSearch();
     const investments: InvestmentsComposition = useInvestmentsComposition();
-    return <Screen people={people} portfolio investments={investments} />;
+    const weekly: boolean = useWeeklyEvolution(range);
+    return <Screen people={people} portfolio investments={investments} weekly={weekly} />;
 }
 
 function NetWorthRoute(): ReactElement {

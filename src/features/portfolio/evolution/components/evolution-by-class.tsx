@@ -8,11 +8,13 @@ import { useEvolution } from '../api/use-evolution.query';
 import { rangeFromMonth } from '../lib/evolution-range';
 import { classSeries, type ClassSeries } from '../lib/evolution-series';
 import { clampIndex, historyQuality } from '../lib/evolution-view-model';
+import { readySimulation } from '../lib/simulation';
 import { useEvolutionFormat, type EvolutionFormat } from '../lib/use-evolution-format';
-import { EVOLUTION_STATUS, type Evolution, type EvolutionRange } from '../types';
+import { EVOLUTION_STATUS, type Evolution, type EvolutionRange, type Simulation } from '../types';
 import { ClassAreaChart } from './class-area-chart';
 import { EvolutionBuilding, EvolutionEmpty } from './evolution-states';
 import { HistoryQualityNote } from './history-quality-note';
+import { SimulationChart } from './simulation-chart';
 
 export interface EvolutionByClassProps {
     readonly range: EvolutionRange;
@@ -57,6 +59,10 @@ function Chart({ evolution }: { readonly evolution: Evolution }): ReactElement {
 
 function Ready({ evolution }: { readonly evolution: Evolution }): ReactElement {
     const format: EvolutionFormat = useEvolutionFormat(evolution.baseCurrency);
+    const simulation: Simulation | null = readySimulation(evolution);
+    if (simulation !== null) {
+        return <SimulationChart evolution={evolution} simulation={simulation} />;
+    }
     if (evolution.status === EVOLUTION_STATUS.building) {
         return <EvolutionBuilding firstContribution={evolution.firstContribution} format={format} />;
     }

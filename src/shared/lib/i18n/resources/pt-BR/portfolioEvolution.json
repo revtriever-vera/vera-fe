@@ -96,5 +96,22 @@
     "value": "Valor da carteira",
     "estimated": "Parte estimada"
   },
+  "simulation": {
+    "legend": "Simulação: carteira de hoje",
+    "legendLabel": "Linhas do gráfico",
+    "real": "Seus investimentos (real)",
+    "badge": "Simulado",
+    "week": "Semana até {{date}}",
+    "todayReal": "Real: {{real}}",
+    "todayBasket": "Simulação (só a cesta): {{basket}}",
+    "explanation": "Linha tracejada: quanto os ativos que você tem hoje, nas quantidades de hoje, valeriam no fim de cada uma das últimas 12 semanas. Não é o que você tinha nem quanto você ganhou. Quando a sua evolução real chegar a 3 meses, o gráfico volta a ser mensal e a simulação some.",
+    "scrubber": "Data da simulação",
+    "valueWeek": "{{date}}: simulado, {{value}}",
+    "valueReal": "{{date}}: real, {{value}}",
+    "valueToday": "{{date}}: real, {{real}}; simulação só da cesta, {{basket}}",
+    "table": "Simulação e valores reais em cada data",
+    "tableSimulated": "Simulação",
+    "tableReal": "Real"
+  },
   "unclassified": "Sem classe"
 }
