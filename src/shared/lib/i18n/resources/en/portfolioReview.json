@@ -71,5 +71,11 @@
     "fgcClear": "Nothing above the FGC limit per institution.",
     "fgcOver": "Above the FGC limit: {{amount}}.",
     "fgcGroup": "{{name}}: {{amount}} above the limit"
+  },
+  "post": {
+    "title": "Your {{month}} in numbers",
+    "subtitle": "Monthly review for {{month}}",
+    "back": "Back to Learn",
+    "missingTitle": "Monthly review not found"
   }
 }

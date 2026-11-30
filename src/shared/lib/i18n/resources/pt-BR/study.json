@@ -75,6 +75,16 @@
       "label": "Filtrar o feed",
       "assets": "Seus ativos",
       "study": "Estudo"
+    },
+    "review": {
+      "badge": "Raio-X do mês",
+      "title": "Seu {{month}} em números",
+      "headline": {
+        "full": "A carteira rendeu {{ret}} no mês. {{symbol}} foi o que mais se mexeu ({{variation}}). Proventos: {{income}}.",
+        "returnOnly": "A carteira rendeu {{ret}} no mês. Proventos: {{income}}.",
+        "noReturn": "{{symbol}} foi o que mais se mexeu no mês ({{variation}}). Proventos: {{income}}.",
+        "empty": "Veja como foi o seu mês."
+      }
     }
   },
   "themes": {

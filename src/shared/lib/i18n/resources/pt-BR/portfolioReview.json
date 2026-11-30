@@ -71,5 +71,11 @@
     "fgcClear": "Nenhum valor acima do limite do FGC por instituição.",
     "fgcOver": "Acima do limite do FGC: {{amount}}.",
     "fgcGroup": "{{name}}: {{amount}} acima do limite"
+  },
+  "post": {
+    "title": "Seu {{month}} em números",
+    "subtitle": "Raio-X de {{month}}",
+    "back": "Voltar para Aprender",
+    "missingTitle": "Raio-X não encontrado"
   }
 }

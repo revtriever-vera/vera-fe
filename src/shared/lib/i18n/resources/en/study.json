@@ -75,6 +75,16 @@
       "label": "Filter the feed",
       "assets": "Your assets",
       "study": "Study"
+    },
+    "review": {
+      "badge": "Monthly review",
+      "title": "Your {{month}} in numbers",
+      "headline": {
+        "full": "Your portfolio returned {{ret}} this month. {{symbol}} moved the most ({{variation}}). Income: {{income}}.",
+        "returnOnly": "Your portfolio returned {{ret}} this month. Income: {{income}}.",
+        "noReturn": "{{symbol}} moved the most this month ({{variation}}). Income: {{income}}.",
+        "empty": "See how your month went."
+      }
     }
   },
   "themes": {

@@ -54,6 +54,7 @@ import { Route as AuthAppSpendingInboxRouteImport } from './routes/_auth/_app/sp
 import { Route as AuthAppSpendingRecurringRouteImport } from './routes/_auth/_app/spending.recurring'
 import { Route as AuthAppSpendingRulesRouteImport } from './routes/_auth/_app/spending.rules'
 import { Route as AuthAppSpendingTransactionsRouteImport } from './routes/_auth/_app/spending.transactions'
+import { Route as AuthAppLearnReviewMonthRouteImport } from './routes/_auth/_app/learn.review.$month'
 import { Route as AuthAppPortfolioClassesClassIdRouteImport } from './routes/_auth/_app/portfolio.classes.$classId'
 
 const AuthRoute = AuthRouteImport.update({
@@ -285,6 +286,11 @@ const AuthAppSpendingTransactionsRoute =
     path: '/transactions',
     getParentRoute: () => AuthAppSpendingRoute,
   } as any)
+const AuthAppLearnReviewMonthRoute = AuthAppLearnReviewMonthRouteImport.update({
+  id: '/learn/review/$month',
+  path: '/learn/review/$month',
+  getParentRoute: () => AuthAppRoute,
+} as any)
 const AuthAppPortfolioClassesClassIdRoute =
   AuthAppPortfolioClassesClassIdRouteImport.update({
     id: '/classes/$classId',
@@ -335,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/settings/': typeof AuthAppSettingsIndexRoute
   '/spending/': typeof AuthAppSpendingIndexRoute
+  '/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRoutesByTo {
@@ -377,6 +384,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof AuthAppPortfolioIndexRoute
   '/settings': typeof AuthAppSettingsIndexRoute
   '/spending': typeof AuthAppSpendingIndexRoute
+  '/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRoutesById {
@@ -426,6 +434,7 @@ export interface FileRoutesById {
   '/_auth/_app/portfolio/': typeof AuthAppPortfolioIndexRoute
   '/_auth/_app/settings/': typeof AuthAppSettingsIndexRoute
   '/_auth/_app/spending/': typeof AuthAppSpendingIndexRoute
+  '/_auth/_app/learn/review/$month': typeof AuthAppLearnReviewMonthRoute
   '/_auth/_app/portfolio/classes/$classId': typeof AuthAppPortfolioClassesClassIdRoute
 }
 export interface FileRouteTypes {
@@ -473,6 +482,7 @@ export interface FileRouteTypes {
     | '/portfolio/'
     | '/settings/'
     | '/spending/'
+    | '/learn/review/$month'
     | '/portfolio/classes/$classId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -515,6 +525,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/settings'
     | '/spending'
+    | '/learn/review/$month'
     | '/portfolio/classes/$classId'
   id:
     | '__root__'
@@ -563,6 +574,7 @@ export interface FileRouteTypes {
     | '/_auth/_app/portfolio/'
     | '/_auth/_app/settings/'
     | '/_auth/_app/spending/'
+    | '/_auth/_app/learn/review/$month'
     | '/_auth/_app/portfolio/classes/$classId'
   fileRoutesById: FileRoutesById
 }
@@ -894,6 +906,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppSpendingTransactionsRouteImport
       parentRoute: typeof AuthAppSpendingRoute
     }
+    '/_auth/_app/learn/review/$month': {
+      id: '/_auth/_app/learn/review/$month'
+      path: '/learn/review/$month'
+      fullPath: '/learn/review/$month'
+      preLoaderRoute: typeof AuthAppLearnReviewMonthRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
     '/_auth/_app/portfolio/classes/$classId': {
       id: '/_auth/_app/portfolio/classes/$classId'
       path: '/classes/$classId'
@@ -986,6 +1005,7 @@ interface AuthAppRouteChildren {
   AuthAppIndexRoute: typeof AuthAppIndexRoute
   AuthAppLearnMaterialIdRoute: typeof AuthAppLearnMaterialIdRoute
   AuthAppLearnIndexRoute: typeof AuthAppLearnIndexRoute
+  AuthAppLearnReviewMonthRoute: typeof AuthAppLearnReviewMonthRoute
 }
 
 const AuthAppRouteChildren: AuthAppRouteChildren = {
@@ -999,6 +1019,7 @@ const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppIndexRoute: AuthAppIndexRoute,
   AuthAppLearnMaterialIdRoute: AuthAppLearnMaterialIdRoute,
   AuthAppLearnIndexRoute: AuthAppLearnIndexRoute,
+  AuthAppLearnReviewMonthRoute: AuthAppLearnReviewMonthRoute,
 }
 
 const AuthAppRouteWithChildren =
