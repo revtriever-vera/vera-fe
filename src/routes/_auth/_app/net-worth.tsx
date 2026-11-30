@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import type { InvestmentsComposition } from '@/shared/lib/composition/composition.types';
 import { useModules } from '@/app/providers/use-modules';
 import { useMembers } from '@/features/members/api/use-members.query';
 import type { MemberView, MembersList } from '@/features/members/types';
@@ -18,6 +19,7 @@ import { rangeFromMonth } from '@/features/portfolio/evolution/lib/evolution-ran
 import { evolutionRangeSchema } from '@/features/portfolio/evolution/schemas/evolution-range.schema';
 import { DEFAULT_RANGE, type EvolutionRange } from '@/features/portfolio/evolution/types';
 import { PortfolioTargetBlock } from '@/features/portfolio/overview/components/portfolio-target-block';
+import { useInvestmentsComposition } from '@/features/portfolio/overview/components/use-investments-composition';
 import { holderSearchSchema } from '@/features/portfolio/schemas/holder.schema';
 
 const netWorthSearchSchema = z.object({
@@ -42,24 +44,42 @@ function evolutionSlots(range: EvolutionRange, portfolio: boolean): NetWorthEvol
     };
 }
 
-function NetWorthRoute(): ReactElement {
+interface ScreenProps {
+    readonly people: readonly NetWorthPerson[];
+    readonly portfolio: boolean;
+    readonly investments: InvestmentsComposition | null;
+}
+
+function Screen({ people, portfolio, investments }: ScreenProps): ReactElement {
     const { holder, range = DEFAULT_RANGE } = Route.useSearch();
+    return (
+        <NetWorthPage
+            people={people}
+            holder={holder}
+            headerActions={
+                <>
+                    <HolderFilter />
+                    <BaseCurrencySwitch />
+                </>
+            }
+            portfolioSlot={portfolio ? <PortfolioTargetBlock /> : null}
+            investments={investments}
+            evolution={evolutionSlots(range, portfolio)}
+        />
+    );
+}
+
+function WithPortfolio({ people }: { readonly people: readonly NetWorthPerson[] }): ReactElement {
+    const investments: InvestmentsComposition = useInvestmentsComposition();
+    return <Screen people={people} portfolio investments={investments} />;
+}
+
+function NetWorthRoute(): ReactElement {
     const { modules } = useModules();
     const people: readonly NetWorthPerson[] = usePeople();
     return (
         <PeopleProvider people={people}>
-            <NetWorthPage
-                people={people}
-                holder={holder}
-                headerActions={
-                    <>
-                        <HolderFilter />
-                        <BaseCurrencySwitch />
-                    </>
-                }
-                portfolioSlot={modules.portfolio ? <PortfolioTargetBlock /> : null}
-                evolution={evolutionSlots(range, modules.portfolio)}
-            />
+            {modules.portfolio ? <WithPortfolio people={people} /> : <Screen people={people} portfolio={false} investments={null} />}
         </PeopleProvider>
     );
 }

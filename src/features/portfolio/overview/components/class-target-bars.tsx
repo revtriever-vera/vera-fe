@@ -1,71 +1,96 @@
 import type { ReactElement } from 'react';
-import { Link } from '@tanstack/react-router';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
-import { ClassName } from '../../components/class-name';
-import { formatPpBps, formatShareBps, formatTargetBps } from '../../lib/format-bps';
-import type { HolderParam } from '../../lib/holder-filter';
-import { useHolderParam } from '../../lib/use-holder-param';
+import { RichBalloon } from '@/shared/ui/tooltip';
+import { formatShareBps } from '../../lib/format-bps';
+import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
+import { CLASS_BAR_COLORS } from '../lib/class-bar-color';
 import type { ClassRow } from '../lib/overview-view-model';
-import { Gauge } from './gauge';
+import { percentStyle } from '../lib/percent-style';
+import { ClassSegmentTooltip } from './class-segment-tooltip';
 
 export interface ClassTargetBarsProps {
     readonly rows: readonly ClassRow[];
     readonly currency: string;
-    readonly highlightId: string | null;
+    readonly hasTargets: boolean;
 }
 
-interface BarItemProps {
+const HEADROOM: number = 1.1;
+const MIN_SCALE_BPS: number = 100;
+const PERCENT: number = 100;
+
+function scaleOf(rows: readonly ClassRow[]): number {
+    const largest: number = rows.reduce((max: number, row: ClassRow): number => Math.max(max, row.shareBps, row.targetBps), MIN_SCALE_BPS);
+    return largest * HEADROOM;
+}
+
+function PlainTip({ row, currency }: { readonly row: ClassRow; readonly currency: string }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+    const locale: SupportedLocale = useLocale();
+    const label: ClassLabel = useClassLabel();
+    return (
+        <div className="flex flex-col gap-0.5">
+            <span className="font-semibold">{label(row.systemKey, row.name)}</span>
+            <span>
+                {t('tooltip.actual', {
+                    share: formatShareBps(row.shareBps, locale),
+                    value: formatCurrency(row.valueMinor, currency, locale)
+                })}
+            </span>
+            <span className="text-content-muted">{t('block.noTarget')}</span>
+        </div>
+    );
+}
+
+interface BarRowProps {
     readonly row: ClassRow;
     readonly currency: string;
-    readonly highlighted: boolean;
+    readonly scale: number;
+    readonly hasTargets: boolean;
 }
 
-function useDistance(row: ClassRow, currency: string): string {
-    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
-    const locale: SupportedLocale = useLocale();
-    if (row.deviationBps === 0) {
-        return t('block.onTarget');
-    }
-    const values: { readonly pp: string; readonly amount: string } = {
-        pp: formatPpBps(row.deviationBps, locale),
-        amount: formatCurrency(Math.abs(row.gapMinor), currency, locale)
-    };
-    return row.deviationBps > 0 ? t('block.distanceAbove', values) : t('block.distanceBelow', values);
+function Track({ row, scale, hasTargets }: Omit<BarRowProps, 'currency'>): ReactElement {
+    return (
+        <span aria-hidden="true" className="relative block h-1.5 w-full rounded-full bg-surface-muted">
+            <span
+                className={cn('absolute inset-y-0 left-0 rounded-full', CLASS_BAR_COLORS[row.colorKey])}
+                style={{ width: percentStyle((row.shareBps / scale) * PERCENT) }}
+            />
+            {hasTargets ? (
+                <span
+                    className="absolute -inset-y-1 w-0.5 rounded-full bg-content"
+                    style={{ left: `calc(${percentStyle((row.targetBps / scale) * PERCENT)} - 1px)` }}
+                />
+            ) : null}
+        </span>
+    );
 }
 
-function BarItem({ row, currency, highlighted }: BarItemProps): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+function BarRow({ row, currency, scale, hasTargets }: BarRowProps): ReactElement {
     const locale: SupportedLocale = useLocale();
-    const holder: HolderParam = useHolderParam();
-    const distance: string = useDistance(row, currency);
+    const label: ClassLabel = useClassLabel();
+    const tip: ReactElement = hasTargets ? (
+        <ClassSegmentTooltip row={row} emphasis="actual" currency={currency} />
+    ) : (
+        <PlainTip row={row} currency={currency} />
+    );
     return (
         <li>
-            <Link
-                to="/portfolio/classes/$classId"
-                params={{ classId: row.classId }}
-                search={{ holder }}
-                className={cn('flex flex-col gap-1.5 rounded-control px-2 py-2 hover:bg-surface-muted', highlighted && 'bg-accent-soft')}
-            >
-                <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
-                    <span className="flex min-w-0 items-center gap-0.5">
-                        <ClassName systemKey={row.systemKey} name={row.name} className="min-w-0 truncate text-sm font-semibold" />
-                        <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-content-subtle" />
+            <RichBalloon content={tip}>
+                <button
+                    type="button"
+                    className="flex w-full cursor-help flex-col gap-1.5 rounded-control px-2 py-1.5 text-start hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                >
+                    <span className="flex items-baseline justify-between gap-3 text-xs">
+                        <span className="min-w-0 truncate text-content">{label(row.systemKey, row.name)}</span>
+                        <span className="numeric shrink-0 text-content-muted">{formatShareBps(row.shareBps, locale)}</span>
                     </span>
-                    <span className="numeric text-xs text-content-muted">
-                        {t('block.barShares', {
-                            actual: formatShareBps(row.shareBps, locale),
-                            target: formatTargetBps(row.targetBps, locale)
-                        })}
-                    </span>
-                </span>
-                <Gauge shareBps={row.shareBps} targetBps={row.targetBps} colorKey={row.colorKey} />
-                <span className="numeric text-xs font-medium text-content">{distance}</span>
-            </Link>
+                    <Track row={row} scale={scale} hasTargets={hasTargets} />
+                </button>
+            </RichBalloon>
         </li>
     );
 }
@@ -76,12 +101,13 @@ export function sortByDistance(rows: readonly ClassRow[]): readonly ClassRow[] {
         .sort((a: ClassRow, b: ClassRow): number => Math.abs(b.deviationBps) - Math.abs(a.deviationBps));
 }
 
-export function ClassTargetBars({ rows, currency, highlightId }: ClassTargetBarsProps): ReactElement {
+export function ClassTargetBars({ rows, currency, hasTargets }: ClassTargetBarsProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+    const scale: number = scaleOf(rows);
     return (
-        <ul aria-label={t('block.barsLabel')} className="-mx-2 flex flex-col gap-1">
+        <ul aria-label={t('block.barsLabel')} className="-mx-2 flex flex-col">
             {rows.map((row: ClassRow): ReactElement => (
-                <BarItem key={row.classId} row={row} currency={currency} highlighted={row.classId === highlightId} />
+                <BarRow key={row.classId} row={row} currency={currency} scale={scale} hasTargets={hasTargets} />
             ))}
         </ul>
     );

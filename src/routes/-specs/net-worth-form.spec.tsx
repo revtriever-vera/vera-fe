@@ -34,7 +34,7 @@ async function addItem(user: UserEvent, kind: string, value: string): Promise<vo
 }
 
 async function netValue(): Promise<HTMLElement> {
-    return screen.findByRole('region', { name: 'Patrimônio líquido' });
+    return screen.findByRole('region', { name: 'Quanto você tem' });
 }
 
 describe('patrimônio: informar um item', () => {

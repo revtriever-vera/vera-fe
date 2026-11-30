@@ -135,7 +135,7 @@ describe('dívida: saldo estimado', () => {
         expect(within(owe).getByText('estimado')).toBeInTheDocument();
         expect(within(owe).getByText('3 parcelas pagas desde 10/08 · faltam 97')).toBeInTheDocument();
         expect(within(owe).queryByText(/informado em/)).not.toBeInTheDocument();
-        expect(screen.getByRole('region', { name: 'Patrimônio líquido' })).toHaveTextContent('Você deve R$ 97.000,00');
+        expect(screen.getByRole('region', { name: 'Quanto você tem' })).toHaveTextContent('Com R$ 97.000,00 em dívidas');
     });
 
     it('Confirmar saldo abre com o estimado e as parcelas e grava como informado', async () => {

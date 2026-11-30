@@ -80,9 +80,22 @@
     "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Use para decidir onde aportar.",
     "sources": "De onde vêm os dados:",
     "barsLabel": "Classes da carteira: atual e meta",
-    "barShares": "hoje {{actual}} · meta {{target}}",
-    "onTarget": "Na meta",
-    "distanceAbove": "{{pp}} da meta · {{amount}} acima",
-    "distanceBelow": "{{pp}} da meta · faltam {{amount}}"
+    "totals": "Total investido: {{total}}. Exposição ao dólar: {{exposure}}.",
+    "noTarget": "Sem meta definida para a carteira",
+    "setTarget": "Definir a meta da carteira"
+  },
+  "classTable": {
+    "caption": "Classes da carteira: hoje, meta e distância",
+    "class": "Classe",
+    "value": "Valor",
+    "actual": "Hoje",
+    "target": "Meta",
+    "deviation": "Desvio",
+    "gap": "Distância"
+  },
+  "composition": {
+    "investments": "Investimentos",
+    "unclassified": "Sem classe",
+    "addInvestments": "Adicionar investimentos"
   }
 }

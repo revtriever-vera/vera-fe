@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
+import type { InvestmentsComposition } from '@/shared/lib/composition/composition.types';
 import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
@@ -10,9 +11,9 @@ import { useNetWorth } from '../api/use-net-worth.query';
 import { FollowUpCallout } from '../components/follow-up-callout';
 import { NetWorthDialogHost } from '../components/net-worth-dialog-host';
 import { NetWorthEmpty } from '../components/net-worth-empty';
+import { NetWorthComposition } from '../components/net-worth-composition';
 import { NetWorthEvolution, type NetWorthEvolutionProps } from '../components/net-worth-evolution';
 import { NetWorthSections } from '../components/net-worth-sections';
-import { NetWorthSummary } from '../components/net-worth-summary';
 import { groupItems, type NetWorthGroups } from '../lib/net-worth-groups';
 import { NetWorthPeopleContext } from '../lib/net-worth-people';
 import { useNetWorthDialogs, type NetWorthDialogs } from '../lib/use-net-worth-dialogs';
@@ -23,6 +24,7 @@ import { PageContainer } from '@/shared/ui/page-container';
 export interface NetWorthSlots {
     readonly headerActions?: ReactNode;
     readonly portfolioSlot?: ReactNode;
+    readonly investments?: InvestmentsComposition | null;
     readonly evolution?: NetWorthEvolutionProps;
 }
 
@@ -117,8 +119,12 @@ function Content({ overview, slots }: ContentProps): ReactElement {
     return (
         <>
             <Header headingRef={headingRef} actions={slots.headerActions} onAdd={openAdd} />
-            <NetWorthSummary overview={overview} />
-            {slots.portfolioSlot}
+            <div className="flex min-w-0 flex-col gap-section lg:flex-row lg:items-start">
+                <div className="min-w-0 lg:flex-[3]">
+                    <NetWorthComposition overview={overview} investments={slots.investments ?? null} />
+                </div>
+                {slots.portfolioSlot}
+            </div>
             <FollowUpCallout
                 kind={dialogs.followUp}
                 onAccept={(): void => {

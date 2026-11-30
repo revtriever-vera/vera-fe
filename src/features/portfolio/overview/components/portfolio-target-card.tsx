@@ -1,18 +1,17 @@
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Zap } from 'lucide-react';
+import { Target, Zap } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { buttonVariants } from '@/shared/ui/button';
 import { InfoHint } from '@/shared/ui/info-hint';
-import { Money } from '@/shared/ui/money';
-import { ManualTotalLine } from '../../components/manual-total-line';
-import { formatShareBps } from '../../lib/format-bps';
-import { DEVIATION_STATUS, type Overview } from '../../types';
-import { buildOverviewViewModel, type Callout, type ClassRow } from '../lib/overview-view-model';
+import { formatPpMagnitudeBps } from '../../lib/format-bps';
+import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
+import type { Overview } from '../../types';
+import { buildOverviewViewModel, type ClassRow } from '../lib/overview-view-model';
 import { ClassTargetBars, sortByDistance } from './class-target-bars';
-import { LargestDeviationCallout } from './largest-deviation-callout';
+import { ClassTargetTable } from './class-target-table';
 import { QualityNotice } from './quality-notice';
 
 export interface PortfolioTargetCardProps {
@@ -21,68 +20,66 @@ export interface PortfolioTargetCardProps {
     readonly footer?: ReactNode;
 }
 
-function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }): ReactElement {
-    return (
-        <div className="flex min-w-0 flex-col gap-0.5">
-            <dt className="text-xs font-medium text-content-muted">{label}</dt>
-            <dd className="numeric text-base font-semibold text-content">{children}</dd>
-        </div>
-    );
-}
-
-function Facts({ overview }: { readonly overview: Overview }): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
-    const locale: SupportedLocale = useLocale();
-    return (
-        <dl className="flex flex-wrap gap-x-8 gap-y-3">
-            <Fact label={t('total.label')}>
-                <Money amountMinor={overview.totalMinor} currency={overview.baseCurrency} />
-                <ManualTotalLine amountMinor={overview.quality.manualValueMinor} currency={overview.baseCurrency} />
-            </Fact>
-            <Fact label={t('total.dollarExposure')}>{formatShareBps(overview.dollarExposure.shareBps, locale)}</Fact>
-        </dl>
-    );
-}
-
 function ContributeLink(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     return (
-        <Link to="/portfolio/contribution" className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'self-start' })}>
+        <Link to="/portfolio/contribution" className={buttonVariants({ size: 'sm', className: 'shrink-0 self-start' })}>
             <Zap aria-hidden="true" className="size-3.5" />
             {t('callout.action')}
         </Link>
     );
 }
 
-function largestDistance(row: ClassRow | undefined): Callout | null {
+function SetTargetLink(): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+    return (
+        <Link
+            to="/portfolio/contribution"
+            className="self-start text-xs font-semibold text-accent-strong underline-offset-2 hover:underline"
+        >
+            {t('block.setTarget')}
+        </Link>
+    );
+}
+
+function DeviationLine({ row }: { readonly row: ClassRow | undefined }): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+    const locale: SupportedLocale = useLocale();
+    const label: ClassLabel = useClassLabel();
     if (row === undefined || row.deviationBps === 0) {
-        return null;
+        return <ContributeLink />;
     }
-    return {
-        classId: row.classId,
-        systemKey: row.systemKey,
-        name: row.name,
-        status: row.deviationBps > 0 ? DEVIATION_STATUS.above : DEVIATION_STATUS.below,
-        deviationBps: row.deviationBps
+    const values: { readonly name: string; readonly pp: string } = {
+        name: label(row.systemKey, row.name),
+        pp: formatPpMagnitudeBps(row.deviationBps, locale)
     };
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-content-muted">
+            <span className="flex min-w-0 items-center gap-1.5">
+                <Target aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
+                <span>{row.deviationBps < 0 ? t('callout.below', values) : t('callout.above', values)}</span>
+            </span>
+            <ContributeLink />
+        </div>
+    );
 }
 
 export function PortfolioTargetCard({ overview, info, footer = null }: PortfolioTargetCardProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const headingId: string = useId();
     const rows: readonly ClassRow[] = sortByDistance(buildOverviewViewModel(overview).rows);
-    const callout: Callout | null = largestDistance(rows[0]);
+    const hasTargets: boolean = overview.classes.some((item: Overview['classes'][number]): boolean => item.targetBps > 0);
     return (
-        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-col gap-4 p-5">
+        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-col gap-3 p-5">
             <div className="flex items-center gap-1.5">
                 <h2 id={headingId} className="text-base font-semibold text-content">
                     {t('block.title')}
                 </h2>
                 <InfoHint title={t('block.title')} text={info} />
             </div>
-            <Facts overview={overview} />
-            {callout === null ? <ContributeLink /> : <LargestDeviationCallout callout={callout} />}
-            <ClassTargetBars rows={rows} currency={overview.baseCurrency} highlightId={callout?.classId ?? null} />
+            <ClassTargetBars rows={rows} currency={overview.baseCurrency} hasTargets={hasTargets} />
+            {hasTargets ? <DeviationLine row={rows[0]} /> : <SetTargetLink />}
+            <ClassTargetTable rows={rows} currency={overview.baseCurrency} />
             <QualityNotice quality={overview.quality} />
             {footer}
         </section>

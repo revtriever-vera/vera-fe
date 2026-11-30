@@ -80,9 +80,22 @@
     "info": "Compares each class's share of the portfolio today with the target you set and highlights the one furthest off. Use it to decide where to invest.",
     "sources": "Where the data comes from:",
     "barsLabel": "Portfolio classes: current and target",
-    "barShares": "now {{actual}} · target {{target}}",
-    "onTarget": "On target",
-    "distanceAbove": "{{pp}} from target · {{amount}} over",
-    "distanceBelow": "{{pp}} from target · {{amount}} short"
+    "totals": "Total invested: {{total}}. Dollar exposure: {{exposure}}.",
+    "noTarget": "No target set for the portfolio",
+    "setTarget": "Set the portfolio target"
+  },
+  "classTable": {
+    "caption": "Portfolio classes: now, target and distance",
+    "class": "Class",
+    "value": "Value",
+    "actual": "Now",
+    "target": "Target",
+    "deviation": "Deviation",
+    "gap": "Distance"
+  },
+  "composition": {
+    "investments": "Investments",
+    "unclassified": "Unclassified",
+    "addInvestments": "Add investments"
   }
 }

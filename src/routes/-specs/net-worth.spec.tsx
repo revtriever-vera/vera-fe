@@ -42,8 +42,7 @@ describe('patrimônio: conteúdo', () => {
         openAs('owner');
 
         const summary: HTMLElement = await section('Quanto você tem');
-        expect(within(summary).getByText('R$ 215.000,00')).toBeInTheDocument();
-        expect(plainText(summary)).toContain('InvestimentosR$ 40.000,00BensR$ 425.000,00DívidasR$ 250.000,00');
+        expect(plainText(summary)).toContain('Com R$ 250.000,00 em dívidas, seu patrimônio líquido é R$ 215.000,00.');
 
         const have: HTMLElement = await section('O que você tem');
         const rows: HTMLElement[] = within(have).getAllByRole('listitem');

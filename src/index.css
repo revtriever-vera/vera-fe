@@ -88,6 +88,11 @@
     --color-chart-contribution: #00799e;
     --color-chart-appreciation: #8f7a00;
     --color-chart-unclassified: #93888e;
+    --color-asset-real-estate: #3d5a74;
+    --color-asset-vehicle: #a8925a;
+    --color-asset-fgts: #634a66;
+    --color-asset-pension: #7f9a6c;
+    --color-asset-other: #9c5f45;
 }
 
 @layer base {
