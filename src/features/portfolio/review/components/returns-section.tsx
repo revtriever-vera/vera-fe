@@ -8,6 +8,7 @@ import { COVERAGE_REASON, type MonthlyReview } from '../types';
 import { ClassReturns } from './class-returns';
 import { CoverageNote } from './coverage-note';
 import { ReturnBars } from './return-bars';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export function ReturnsSection({ review }: { readonly review: MonthlyReview }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioReview', undefined> = useTranslation('portfolioReview');
@@ -16,7 +17,10 @@ export function ReturnsSection({ review }: { readonly review: MonthlyReview }): 
     return (
         <div className="flex flex-col gap-4">
             <Card className="flex flex-col gap-2">
-                <h3 className="text-base font-semibold">{t('returns.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('returns.title')}</h3>
+                    <InfoHint title={t('returns.title')} text={t('returns.info')} />
+                </div>
                 <CoverageNote review={review} />
                 <ReturnBars rows={portfolioRows(t, review, locale)} />
                 {noOperations ? null : <p className="text-xs text-content-muted">{t('returns.method')}</p>}

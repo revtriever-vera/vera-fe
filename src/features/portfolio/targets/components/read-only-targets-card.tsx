@@ -7,6 +7,7 @@ import { formatTargetBps } from '../../lib/format-bps';
 import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
 import type { AssetClassView } from '../../types';
 import { sortedClasses } from '../lib/targets-form';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export function ReadOnlyTargetsCard({ classes }: { readonly classes: readonly AssetClassView[] }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
@@ -16,7 +17,10 @@ export function ReadOnlyTargetsCard({ classes }: { readonly classes: readonly As
     return (
         <Card className="flex flex-col gap-4">
             <div>
-                <h3 className="text-base font-semibold">{t('targets.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('targets.title')}</h3>
+                    <InfoHint title={t('targets.title')} text={t('targets.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('targets.viewerDescription')}</p>
             </div>
             <ul aria-label={t('targets.listLabel')} className="divide-y divide-border">

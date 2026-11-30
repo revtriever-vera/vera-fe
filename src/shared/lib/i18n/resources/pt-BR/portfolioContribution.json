@@ -86,6 +86,7 @@
   "settingsError": "Não foi possível carregar a moeda base.",
   "goals": {
     "title": "Objetivos atrasados",
+    "info": "Mostra quanto do aporte vai para os objetivos atrasados e em qual ativo colocar cada parte. Eles recebem antes do restante.",
     "listLabel": "Aportes para os objetivos atrasados",
     "destination": "{{symbol}} · {{name}}",
     "toggleLabel": "Começar pelos objetivos atrasados",

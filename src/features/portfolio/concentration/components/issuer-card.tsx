@@ -18,6 +18,7 @@ export function IssuerCard({ data }: IssuerCardProps): ReactElement {
     return (
         <ConcentrationCard
             title={t('concentration.issuer.title')}
+            info={t('concentration.issuer.info')}
             description={t('concentration.issuer.description')}
             note={t('concentration.issuer.note')}
             action={<Explain topic={{ trigger: 'issuer_concentration', classKey: null }} point={EXPLAIN_POINTS.issuerConcentration} />}

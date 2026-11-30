@@ -42,7 +42,7 @@ export function NetWorthChart({ points, selected, onSelect, format }: NetWorthCh
     const x: number = xAt(selected, points.length);
     const title: string = netWorthTitle(t, first, last, format);
     return (
-        <EvolutionCard title={t('netWorth.title')}>
+        <EvolutionCard title={t('netWorth.title')} info={t('netWorth.info')}>
             <ChartFrame
                 title={title}
                 ticks={valueTicks(max, format)}

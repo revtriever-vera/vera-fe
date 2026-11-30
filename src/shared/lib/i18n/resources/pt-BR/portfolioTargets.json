@@ -3,6 +3,7 @@
   "subtitle": "Quanto da carteira você quer em cada classe.",
   "targets": {
     "title": "Metas por classe",
+    "info": "Define quanto da carteira você quer em cada classe; as metas somam 100%. A tela Onde aportar usa esses percentuais para sugerir o aporte.",
     "description": "Ajuste os percentuais; a visão geral recalcula depois que você salvar.",
     "listLabel": "Metas por classe",
     "columns": {
@@ -95,6 +96,7 @@
   },
   "tolerance": {
     "title": "Faixa de tolerância",
+    "info": "É a folga que você aceita em torno de cada meta, em pontos percentuais. Use um valor maior se não quer ajustar a carteira por diferenças pequenas.",
     "description": "Abaixo desse desvio, a classe aparece como \"na faixa\" e não gera alerta.",
     "inputLabel": "Tolerância em pontos percentuais",
     "decrease": "Diminuir tolerância",

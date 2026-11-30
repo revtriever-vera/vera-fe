@@ -3,6 +3,7 @@
   "subtitle": "How much of your portfolio you want in each class.",
   "targets": {
     "title": "Targets by class",
+    "info": "Sets how much of your portfolio you want in each class; targets add up to 100%. The Where to invest screen uses them to suggest your contribution.",
     "description": "Adjust the percentages; the overview recalculates after you save.",
     "listLabel": "Targets by class",
     "columns": {
@@ -95,6 +96,7 @@
   },
   "tolerance": {
     "title": "Tolerance range",
+    "info": "The margin you accept around each target, in percentage points. Use a larger value if you don't want to rebalance for small differences.",
     "description": "Below this deviation, the class shows as \"within range\" and raises no alert.",
     "inputLabel": "Tolerance in percentage points",
     "decrease": "Decrease tolerance",

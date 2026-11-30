@@ -27,6 +27,7 @@
   },
   "netWorth": {
     "title": "Carteira mês a mês",
+    "info": "Mostra o valor da carteira no fim de cada mês, montado a partir das suas operações. Use para ver o caminho dela ao longo do tempo.",
     "chartTitle": "Carteira de {{start}} em {{from}} para {{end}} em {{to}}",
     "scrubber": "Mês da carteira",
     "legendEstimated": "Trecho com preço estimado",
@@ -34,6 +35,7 @@
   },
   "byClass": {
     "title": "Por classe",
+    "info": "Mostra quanto cada classe valia a cada mês, em valor ou em % da carteira. Use para ver quais classes ganharam ou perderam peso.",
     "chartTitle": "Carteira por classe, de {{from}} a {{to}}",
     "scrubber": "Mês da evolução por classe",
     "modeLabel": "Mostrar em",
@@ -43,6 +45,7 @@
   },
   "flows": {
     "title": "Aportes e valorização",
+    "info": "Separa, mês a mês, o que veio de aporte seu e o que veio de valorização, proventos incluídos. Use para distinguir o que você colocou do que o mercado fez.",
     "chartTitle": "Aporte e valorização de cada mês, de {{from}} a {{to}}",
     "scrubber": "Mês do aporte e da valorização",
     "contribution": "Aporte",
@@ -53,6 +56,7 @@
   },
   "ranking": {
     "title": "Classes que mais e menos cresceram",
+    "info": "Ordena as classes pela variação de valor no período, aportes incluídos, e mostra como o peso de cada uma mudou. Use para ver quais classes mais mexeram na carteira.",
     "top": "Mais cresceram",
     "bottom": "Menos cresceram",
     "share": "{{start}} → {{end}}",

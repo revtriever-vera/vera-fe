@@ -86,6 +86,7 @@
   "settingsError": "We could not load the base currency.",
   "goals": {
     "title": "Goals that are behind",
+    "info": "Shows how much of your contribution goes to your behind-schedule goals and which asset gets each part. They are served before the rest.",
     "listLabel": "Contributions to goals that are behind",
     "destination": "{{symbol}} · {{name}}",
     "toggleLabel": "Start with the goals that are behind",

@@ -12,11 +12,14 @@
   },
   "kpis": {
     "monthly": "Guardar por mês",
+    "monthlyInfo": "Soma o que você precisa guardar por mês para chegar a todos os objetivos no prazo. Use como referência para o seu aporte mensal.",
     "monthlySupport": "A conta não inclui rendimento futuro.",
     "onTrack": "Em dia",
+    "onTrackInfo": "Conta os objetivos que estão em dia para chegar ao valor no prazo. Os já concluídos aparecem à parte.",
     "doneSupport_one": "{{count}} concluído",
     "doneSupport_other": "{{count}} concluídos",
-    "behind": "Atrasados"
+    "behind": "Atrasados",
+    "behindInfo": "Conta os objetivos que estão atrasados para chegar ao valor no prazo. Use para saber onde reforçar o aporte."
   },
   "empty": {
     "title": "Nenhum objetivo criado",

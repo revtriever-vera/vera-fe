@@ -10,6 +10,7 @@ import type { AssetClassView } from '../../types';
 import { classReasonText } from '../lib/return-rows';
 import type { ClassReturn, MonthlyReview } from '../types';
 import { ReturnBars, type ReturnBarRow } from './return-bars';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ClassReturnsProps {
     readonly review: MonthlyReview;
@@ -46,7 +47,10 @@ export function ClassReturns({ review, benchmarks }: ClassReturnsProps): ReactEl
     return (
         <Card className="flex flex-col gap-2">
             <div>
-                <h3 className="text-base font-semibold">{t('returns.byClassTitle')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('returns.byClassTitle')}</h3>
+                    <InfoHint title={t('returns.byClassTitle')} text={t('returns.byClassInfo')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('returns.byClassDescription')}</p>
             </div>
             <ReturnBars rows={[...rows, ...benchmarks]} />

@@ -12,6 +12,7 @@ import { portfolioErrorMessage } from '../../lib/portfolio-error-message';
 import type { PortfolioSettings, UpdatePortfolioSettings } from '../../types';
 import { PercentStepper } from './percent-stepper';
 import { ToleranceExample } from './tolerance-example';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ToleranceCardProps {
     readonly toleranceBps: number;
@@ -64,7 +65,10 @@ export function ToleranceCard({ toleranceBps }: ToleranceCardProps): ReactElemen
     return (
         <Card className="flex flex-col gap-4">
             <div>
-                <h3 className="text-base font-semibold">{t('tolerance.title')}</h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 className="text-base font-semibold">{t('tolerance.title')}</h3>
+                    <InfoHint title={t('tolerance.title')} text={t('tolerance.info')} />
+                </div>
                 <p className="text-sm text-content-muted">{t('tolerance.description')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

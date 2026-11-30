@@ -22,6 +22,7 @@ import { ClassTargetRow } from './class-target-row';
 import { ResetTargetsDialog } from './reset-targets-dialog';
 import { TargetsActions } from './targets-actions';
 import { TargetsTotalChip } from './targets-total-chip';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ClassTargetsCardProps {
     readonly classes: readonly AssetClassView[];
@@ -182,8 +183,20 @@ function TargetsForm({ state, save, classes, overview, onRestore, onReset }: For
     );
 }
 
-export function ClassTargetsCard({ classes, overview }: ClassTargetsCardProps): ReactElement {
+function TargetsHeading(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
+    return (
+        <div>
+            <div className="flex items-center gap-1.5">
+                <h3 className="text-base font-semibold">{t('targets.title')}</h3>
+                <InfoHint title={t('targets.title')} text={t('targets.info')} />
+            </div>
+            <p className="text-sm text-content-muted">{t('targets.description')}</p>
+        </div>
+    );
+}
+
+export function ClassTargetsCard({ classes, overview }: ClassTargetsCardProps): ReactElement {
     const state: ClassTargetsFormState = useClassTargetsForm(classes);
     const save: SaveMutation = useSaveClassTargets();
     const guard: UnsavedGuard = useUnsavedGuard(state.dirty);
@@ -194,10 +207,7 @@ export function ClassTargetsCard({ classes, overview }: ClassTargetsCardProps): 
     };
     return (
         <Card className="flex flex-col gap-4">
-            <div>
-                <h3 className="text-base font-semibold">{t('targets.title')}</h3>
-                <p className="text-sm text-content-muted">{t('targets.description')}</p>
-            </div>
+            <TargetsHeading />
             {save.error === null ? null : <SaveFailure error={save.error} />}
             <TargetsForm
                 state={state}

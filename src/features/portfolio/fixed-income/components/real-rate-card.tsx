@@ -80,7 +80,7 @@ export function RealRateCard({ showBrlNote }: { readonly showBrlNote: boolean })
             ? t('realRate.descriptionNoIpca')
             : t('realRate.description', { ipca: formatShareBps(query.data.reference.ipca12mBps, locale, 1) });
     return (
-        <FixedIncomeCard title={t('realRate.title')} description={description} showBrlNote={showBrlNote}>
+        <FixedIncomeCard title={t('realRate.title')} info={t('realRate.info')} description={description} showBrlNote={showBrlNote}>
             {isIndexDataMissing(query.error) ? (
                 <Alert tone="caution" title={t('realRate.unavailableTitle')} detail={t('realRate.unavailableDetail')} />
             ) : (

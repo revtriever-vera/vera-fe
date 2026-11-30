@@ -12,11 +12,14 @@
   },
   "kpis": {
     "monthly": "Save per month",
+    "monthlyInfo": "Adds up what you need to set aside each month to reach all your goals on time. Use it as a reference for your monthly contribution.",
     "monthlySupport": "The math leaves out future yield.",
     "onTrack": "On track",
+    "onTrackInfo": "Counts the goals that are on track to reach their amount by the deadline. Goals already completed are shown separately.",
     "doneSupport_one": "{{count}} done",
     "doneSupport_other": "{{count}} done",
-    "behind": "Behind"
+    "behind": "Behind",
+    "behindInfo": "Counts the goals that are behind on reaching their amount by the deadline. Use it to see where to contribute more."
   },
   "empty": {
     "title": "No goals yet",

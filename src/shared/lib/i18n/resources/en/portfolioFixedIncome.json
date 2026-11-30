@@ -15,6 +15,7 @@
   },
   "maturities": {
     "title": "Upcoming maturities",
+    "info": "Lists your fixed-income bonds by maturity date, with the value estimated for that day. Use it to plan before the money returns to your account.",
     "description": "Estimated gross value on the date, before income tax. When a security matures, the money goes back to your account: use \"Reallocate\" to see where to invest it.",
     "loading": "Loading the maturities",
     "empty": "No security with a maturity date registered.",
@@ -34,6 +35,7 @@
   },
   "realRate": {
     "title": "Real rate",
+    "info": "Shows how much each bond yields per year above 12-month inflation (IPCA). Use it to compare different kinds of bonds on the same scale.",
     "description": "Each security's rate minus the 12-month IPCA ({{ipca}}), before income tax. LCI and LCA are exempt from income tax.",
     "descriptionNoIpca": "Each security's rate minus the 12-month IPCA, before income tax. LCI and LCA are exempt from income tax.",
     "loading": "Loading the real rate",
@@ -61,6 +63,7 @@
   },
   "fgc": {
     "title": "FGC coverage",
+    "info": "Shows how much of your fixed income falls within FGC coverage at each banking group. Use it to check whether any issuer goes over the limit.",
     "description": "The FGC guarantees up to R$250,000 per CPF at each conglomerate, capped at R$1 million every 4 years. CDB, LCI, LCA and LC are included.",
     "loading": "Loading the FGC coverage",
     "meterLabel": "Covered by the FGC",

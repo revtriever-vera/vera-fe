@@ -80,7 +80,7 @@ export function ClassRanking({ ranking, series, estimated, format }: ClassRankin
     const { t }: UseTranslationResponse<'portfolioEvolution', undefined> = useTranslation('portfolioEvolution');
     const groups: RankingGroups = rankingGroups(ranking);
     return (
-        <EvolutionCard title={t('ranking.title')} aside={estimated ? <EstimatedBadge /> : null}>
+        <EvolutionCard title={t('ranking.title')} info={t('ranking.info')} aside={estimated ? <EstimatedBadge /> : null}>
             {groups.top.length === 0 ? (
                 <p className="text-sm text-content-muted">{t('ranking.empty')}</p>
             ) : (

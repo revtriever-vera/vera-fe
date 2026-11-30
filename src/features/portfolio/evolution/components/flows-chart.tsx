@@ -87,7 +87,7 @@ export function FlowsChart({ points, period, series, selected, onSelect, format 
     const first: EvolutionPoint = months[0] as EvolutionPoint;
     const last: EvolutionPoint = months.at(-1) as EvolutionPoint;
     return (
-        <EvolutionCard title={t('flows.title')} aside={windowEstimated(points) ? <EstimatedBadge /> : null}>
+        <EvolutionCard title={t('flows.title')} info={t('flows.info')} aside={windowEstimated(points) ? <EstimatedBadge /> : null}>
             <FlowsLegend />
             <ChartFrame
                 title={t('flows.chartTitle', { from: format.pointLabel(first), to: format.pointLabel(last) })}

@@ -122,7 +122,7 @@ export function FgcCard({ showBrlNote }: { readonly showBrlNote: boolean }): Rea
     const holder: HolderParam = useHolderParam();
     const query: UseQueryResult<FgcCoverage> = useFgc(holder);
     return (
-        <FixedIncomeCard title={t('fgc.title')} description={t('fgc.description')} showBrlNote={showBrlNote}>
+        <FixedIncomeCard title={t('fgc.title')} info={t('fgc.info')} description={t('fgc.description')} showBrlNote={showBrlNote}>
             <QueryBody query={query} loadingLabel={t('fgc.loading')}>
                 {(coverage: FgcCoverage): ReactElement => <FgcContent coverage={coverage} />}
             </QueryBody>

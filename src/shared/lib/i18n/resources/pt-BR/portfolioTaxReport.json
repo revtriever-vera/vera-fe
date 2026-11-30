@@ -20,6 +20,7 @@
   "holderAll": "Conta toda",
   "assets": {
     "title": "Bens e Direitos",
+    "info": "Lista as ações, FIIs, ETFs e BDRs da B3 que você tinha, com grupo, código e discriminação para copiar na declaração. Confira cada valor antes de enviar.",
     "none": "Nenhuma ação, FII, ETF ou BDR da B3 neste ano."
   },
   "field": {
@@ -54,6 +55,7 @@
   "quantity": "{{quantity}} un.",
   "income": {
     "title": "O que você recebeu em {{year}}",
+    "info": "Agrupa os proventos recebidos no ano pela ficha da declaração onde costumam entrar, como isentos ou tributação exclusiva. Confira com o informe da empresa.",
     "none": "A Vera ainda não tem os seus proventos de {{year}}. Mande a Movimentação da B3.",
     "sheet": {
       "exempt": "Rendimentos Isentos",
@@ -77,6 +79,7 @@
   },
   "sales": {
     "title": "Meses para conferir",
+    "info": "Aponta os meses em que você vendeu ações, FIIs, ETFs ou BDRs e que merecem conferência. A Vera não calcula imposto; o ReVar da Receita faz isso.",
     "none": "Você não vendeu ações, FIIs, ETFs nem BDRs em {{year}}.",
     "stocks": "Ações",
     "others": "FII, ETF e BDR",
@@ -90,6 +93,7 @@
   },
   "statements": {
     "title": "Pegue no informe",
+    "info": "Reúne os bens que a Vera não consegue informar, como renda fixa, fundos, cripto e exterior. Para esses, use o informe do banco ou da corretora.",
     "description": "A Vera não informa estes bens. Busque os valores no informe do banco ou da corretora.",
     "reason": {
       "fixed_income": "Renda fixa",

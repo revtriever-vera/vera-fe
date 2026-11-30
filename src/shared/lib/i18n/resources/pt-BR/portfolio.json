@@ -162,11 +162,13 @@
     },
     "issuer": {
       "title": "Por emissor",
+      "info": "Mostra quanto da carteira está ligado a cada empresa ou banco, juntando renda fixa e ações do mesmo grupo. Use para ver se muito do seu dinheiro depende de um só emissor.",
       "description": "Quanto da carteira depende de cada empresa ou banco. Renda fixa e ações do mesmo grupo somam juntas.",
       "note": "ETFs, fundos imobiliários e cripto não têm um emissor único e aparecem agrupados."
     },
     "sector": {
       "title": "Por setor",
+      "info": "Mostra o peso de cada setor nas suas ações, FIIs e REITs. Use para ver se a renda variável está concentrada em um só setor.",
       "description": "Ações, FIIs e REITs, em percentual da renda variável ({{total}}).",
       "note": "O setor vem do catálogo de ativos. ETFs de índice somam vários setores.",
       "empty": "Nenhuma ação, FII ou REIT cadastrado."

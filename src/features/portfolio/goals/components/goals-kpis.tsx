@@ -14,12 +14,14 @@ export function GoalsKpis({ totals }: { readonly totals: GoalsList['totals'] }):
         <div className="grid gap-4 sm:grid-cols-3">
             <KpiTile
                 label={t('kpis.monthly')}
+                info={t('kpis.monthlyInfo')}
                 value={formatCurrency(totals.monthlyNeededMinor, GOAL_BASE_CURRENCY, locale)}
                 support={t('kpis.monthlySupport')}
                 icon={CalendarClock}
             />
             <KpiTile
                 label={t('kpis.onTrack')}
+                info={t('kpis.onTrackInfo')}
                 value={totals.onTrackCount}
                 support={totals.doneCount > 0 ? t('kpis.doneSupport', { count: totals.doneCount }) : undefined}
                 icon={CircleCheck}
@@ -27,6 +29,7 @@ export function GoalsKpis({ totals }: { readonly totals: GoalsList['totals'] }):
             />
             <KpiTile
                 label={t('kpis.behind')}
+                info={t('kpis.behindInfo')}
                 value={totals.behindCount}
                 icon={Clock}
                 tone={totals.behindCount > 0 ? 'caution' : 'neutral'}

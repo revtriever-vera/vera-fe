@@ -15,9 +15,11 @@
   },
   "returns": {
     "title": "Return of the month",
+    "info": "Shows how much your portfolio earned in the month, worked out from your imported operations, so a contribution or withdrawal does not look like a gain or a loss.",
     "method": "Return with contributions and withdrawals, from your imported operations.",
     "portfolio": "Your portfolio",
     "byClassTitle": "By class",
+    "byClassInfo": "Shows each class's return for the month next to CDI, IPCA and Ibovespa. Use it to see which classes ended above or below each reference.",
     "byClassDescription": "Each class against the month's indexes.",
     "values": "From {{start}} to {{end}}",
     "otherClass": "No class",
@@ -45,6 +47,7 @@
   },
   "moves": {
     "title": "Gainers and losers",
+    "info": "Lists up to 3 assets whose price rose the most and up to 3 that fell the most in the month. It is market movement, not the result of your account.",
     "description": "Price change of the assets in the month. It is market data, not an estimate of your account.",
     "gainers": "Biggest gains",
     "losers": "Biggest drops",
@@ -52,14 +55,17 @@
   },
   "income": {
     "title": "Income of the month",
+    "info": "Adds up the income your portfolio paid out in the month, like dividends and distributions. Use it to track the income it generates.",
     "none": "No income in the month.",
     "operations": "From your imported operations.",
     "ledger": "from your position on the ex-date"
   },
   "concentration": {
     "issuers": "Concentration by issuer",
+    "issuersInfo": "Shows the largest issuers in your portfolio at month end and whether any goes over the FGC limit. Use it to see where your fixed income is concentrated.",
     "issuersDescription": "The largest issuers of the portfolio at the end of the month.",
     "sectors": "Concentration by sector",
+    "sectorsInfo": "Shows each sector's weight across stocks, real-estate funds and REITs at month end. Use it to see if one sector dominates your variable income.",
     "sectorsDescription": "Sectors of stocks, REITs and real estate funds.",
     "sectorsEmpty": "No sector to show.",
     "fgcClear": "Nothing above the FGC limit per institution.",

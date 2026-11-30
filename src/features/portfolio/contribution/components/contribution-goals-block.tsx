@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Money } from '@/shared/ui/money';
 import type { ContributionGoal } from '../types';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface ContributionGoalsBlockProps {
     readonly goals: readonly ContributionGoal[];
@@ -36,9 +37,12 @@ export function ContributionGoalsBlock({ goals, totalMinor, currency }: Contribu
     return (
         <section aria-labelledby="contribution-goals-title" className="surface-card flex min-w-0 flex-col p-5">
             <div className="flex items-center justify-between gap-3">
-                <h3 id="contribution-goals-title" className="text-base font-bold text-content">
-                    {t('goals.title')}
-                </h3>
+                <div className="flex items-center gap-1.5">
+                    <h3 id="contribution-goals-title" className="text-base font-bold text-content">
+                        {t('goals.title')}
+                    </h3>
+                    <InfoHint title={t('goals.title')} text={t('goals.info')} />
+                </div>
                 <Money amountMinor={totalMinor} currency={currency} className="text-lg font-extrabold text-content" />
             </div>
             <ul aria-label={t('goals.listLabel')} className="mt-2 divide-y divide-border border-t border-border">

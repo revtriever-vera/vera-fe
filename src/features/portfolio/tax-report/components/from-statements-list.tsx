@@ -2,6 +2,7 @@ import { useId, type ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { FromStatementItem } from '../types';
 import { SectionHeading, type HeadingLevel } from './section-heading';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface FromStatementsListProps {
     readonly items: readonly FromStatementItem[];
@@ -16,9 +17,12 @@ export function FromStatementsList({ items, level }: FromStatementsListProps): R
     }
     return (
         <section aria-labelledby={titleId} className="flex flex-col gap-2">
-            <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
-                {t('statements.title')}
-            </SectionHeading>
+            <div className="flex items-center gap-1.5">
+                <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
+                    {t('statements.title')}
+                </SectionHeading>
+                <InfoHint title={t('statements.title')} text={t('statements.info')} />
+            </div>
             <p className="text-sm text-content-muted">{t('statements.description')}</p>
             <ul className="surface-card divide-y divide-border">
                 {items.map((item: FromStatementItem, index: number): ReactElement => (

@@ -27,6 +27,7 @@
   },
   "netWorth": {
     "title": "Portfolio month by month",
+    "info": "Shows your portfolio's value at the end of each month, built from your operations. Use it to see how it has moved over time.",
     "chartTitle": "Portfolio from {{start}} on {{from}} to {{end}} on {{to}}",
     "scrubber": "Month of the portfolio",
     "legendEstimated": "Stretch with estimated price",
@@ -34,6 +35,7 @@
   },
   "byClass": {
     "title": "By class",
+    "info": "Shows what each class was worth each month, in value or as a % of the portfolio. Use it to see which classes gained or lost weight.",
     "chartTitle": "Portfolio by class, from {{from}} to {{to}}",
     "scrubber": "Month of the evolution by class",
     "modeLabel": "Show as",
@@ -43,6 +45,7 @@
   },
   "flows": {
     "title": "Contributions and appreciation",
+    "info": "Splits each month into what came from your contributions and what came from appreciation, income included. Use it to tell what you added from what the market did.",
     "chartTitle": "Contribution and appreciation of each month, from {{from}} to {{to}}",
     "scrubber": "Month of the contribution and appreciation",
     "contribution": "Contribution",
@@ -53,6 +56,7 @@
   },
   "ranking": {
     "title": "Classes that grew the most and the least",
+    "info": "Ranks classes by how much their value changed in the period, contributions included, and how their weight shifted. Use it to see which classes moved the portfolio most.",
     "top": "Grew the most",
     "bottom": "Grew the least",
     "share": "{{start}} → {{end}}",

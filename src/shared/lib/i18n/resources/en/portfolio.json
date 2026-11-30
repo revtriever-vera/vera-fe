@@ -162,11 +162,13 @@
     },
     "issuer": {
       "title": "By issuer",
+      "info": "Shows how much of your portfolio is tied to each company or bank, grouping fixed income and stocks of the same group. Use it to see if too much depends on one issuer.",
       "description": "How much of your portfolio depends on each company or bank. Fixed income and stocks of the same group add up.",
       "note": "ETFs, real estate funds and crypto have no single issuer and appear grouped."
     },
     "sector": {
       "title": "By sector",
+      "info": "Shows each sector's weight across your stocks, real-estate funds and REITs. Use it to see if your variable income is concentrated in one sector.",
       "description": "Stocks, FIIs and REITs, as a share of equities ({{total}}).",
       "note": "The sector comes from the asset catalog. Index ETFs add up several sectors.",
       "empty": "No stock, FII or REIT registered."

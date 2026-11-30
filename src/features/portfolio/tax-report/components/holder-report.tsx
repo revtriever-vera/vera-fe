@@ -7,6 +7,7 @@ import { HoldingCard } from './holding-card';
 import { IncomeSection } from './income-section';
 import { SaleMonthsSection } from './sale-months-section';
 import { deeper, SectionHeading, type HeadingLevel } from './section-heading';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface HolderReportProps {
     readonly group: HolderGroup;
@@ -23,9 +24,12 @@ function AssetsSection({ group, year, partial, level }: AssetsSectionProps): Rea
     const titleId: string = useId();
     return (
         <section aria-labelledby={titleId} className="flex flex-col gap-2">
-            <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
-                {t('assets.title')}
-            </SectionHeading>
+            <div className="flex items-center gap-1.5">
+                <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
+                    {t('assets.title')}
+                </SectionHeading>
+                <InfoHint title={t('assets.title')} text={t('assets.info')} />
+            </div>
             {group.assets.length === 0 ? (
                 <p className="text-sm text-content-muted">{t('assets.none')}</p>
             ) : (

@@ -48,9 +48,9 @@ describe('objetivos: conteúdo', () => {
             .getAllByRole('listitem')
             .filter((item: HTMLElement): boolean => item.classList.contains('surface-card'));
         expect(cards).toHaveLength(2);
-        expect(screen.getByText('Guardar por mês').parentElement?.parentElement).toHaveTextContent('R$ 3.468,58');
-        expect(screen.getAllByText('Em dia')[0]?.parentElement?.parentElement).toHaveTextContent('1');
-        expect(screen.getByText('Atrasados').parentElement?.parentElement).toHaveTextContent('1');
+        expect(screen.getByText('Guardar por mês').parentElement?.parentElement?.parentElement).toHaveTextContent('R$ 3.468,58');
+        expect(screen.getAllByText('Em dia')[0]?.parentElement?.parentElement?.parentElement).toHaveTextContent('1');
+        expect(screen.getByText('Atrasados').parentElement?.parentElement?.parentElement).toHaveTextContent('1');
         expect(screen.getByText('A conta não inclui rendimento futuro.')).toBeInTheDocument();
     });
 

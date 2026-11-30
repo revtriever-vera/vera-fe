@@ -85,7 +85,7 @@ export function ClassAreaChart({ points, series, selected, onSelect, format }: C
     const last: EvolutionPoint = points.at(-1) as EvolutionPoint;
     const point: EvolutionPoint = points[selected] ?? last;
     return (
-        <EvolutionCard title={t('byClass.title')} aside={<ModeSwitch mode={mode} onChange={setMode} />}>
+        <EvolutionCard title={t('byClass.title')} info={t('byClass.info')} aside={<ModeSwitch mode={mode} onChange={setMode} />}>
             <ChartFrame
                 title={t('byClass.chartTitle', { from: format.pointLabel(first), to: format.pointLabel(last) })}
                 ticks={mode === 'share' ? shareTicks(format) : valueTicks(areaCeiling(points, mode), format)}

@@ -20,6 +20,7 @@
   "holderAll": "Whole account",
   "assets": {
     "title": "Assets and rights",
+    "info": "Lists the B3 stocks, real-estate funds, ETFs and BDRs you held, with group, code and description ready to copy into your return. Check each value before filing.",
     "none": "No B3 stock, FII, ETF or BDR in this year."
   },
   "field": {
@@ -54,6 +55,7 @@
   "quantity": "{{quantity}} units",
   "income": {
     "title": "What you received in {{year}}",
+    "info": "Groups the income you received in the year by the return section it usually goes in, such as exempt or exclusive taxation. Check it against the company's statement.",
     "none": "Vera does not have your {{year}} income yet. Send the B3 Movimentação report.",
     "sheet": {
       "exempt": "Rendimentos Isentos (exempt income)",
@@ -77,6 +79,7 @@
   },
   "sales": {
     "title": "Months to check",
+    "info": "Flags the months you sold stocks, real-estate funds, ETFs or BDRs that are worth checking. Vera doesn't calculate tax; the Receita's ReVar does.",
     "none": "You did not sell stocks, FIIs, ETFs or BDRs in {{year}}.",
     "stocks": "Stocks",
     "others": "FII, ETF and BDR",
@@ -90,6 +93,7 @@
   },
   "statements": {
     "title": "Get it from the statement",
+    "info": "Gathers the assets Vera can't fill in, like fixed income, funds, crypto and foreign holdings. For these, use your bank or broker statement.",
     "description": "Vera does not report these assets. Get the values from your bank or broker statement.",
     "reason": {
       "fixed_income": "Fixed income",

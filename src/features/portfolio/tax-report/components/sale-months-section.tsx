@@ -5,6 +5,7 @@ import { needsReview } from '../lib/sale-months';
 import { REVAR_URL, type SaleMonth } from '../types';
 import { SaleMonthItem } from './sale-month-item';
 import { deeper, SectionHeading, type HeadingLevel } from './section-heading';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface SaleMonthsSectionProps {
     readonly months: readonly SaleMonth[] | undefined;
@@ -35,9 +36,12 @@ export function SaleMonthsSection({ months, year, level }: SaleMonthsSectionProp
     }
     return (
         <section aria-labelledby={titleId} className="flex flex-col gap-2">
-            <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
-                {t('sales.title')}
-            </SectionHeading>
+            <div className="flex items-center gap-1.5">
+                <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
+                    {t('sales.title')}
+                </SectionHeading>
+                <InfoHint title={t('sales.title')} text={t('sales.info')} />
+            </div>
             {months.length === 0 ? (
                 <p className="text-sm text-content-muted">{t('sales.none', { year })}</p>
             ) : (

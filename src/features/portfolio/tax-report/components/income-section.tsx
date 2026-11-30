@@ -5,6 +5,7 @@ import { incomeBlocks, type IncomeBlock } from '../lib/income-blocks';
 import type { TaxReportIncome } from '../types';
 import { IncomeBlockCard } from './income-block';
 import { deeper, SectionHeading, type HeadingLevel } from './section-heading';
+import { InfoHint } from '@/shared/ui/info-hint';
 
 export interface IncomeSectionProps {
     readonly income: TaxReportIncome | undefined;
@@ -31,9 +32,12 @@ export function IncomeSection({ income, year, level }: IncomeSectionProps): Reac
     const blocks: readonly IncomeBlock[] = incomeBlocks(income.groups);
     return (
         <section aria-labelledby={titleId} className="flex flex-col gap-2">
-            <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
-                {t('income.title', { year })}
-            </SectionHeading>
+            <div className="flex items-center gap-1.5">
+                <SectionHeading level={level} id={titleId} className="text-base font-semibold text-content">
+                    {t('income.title', { year })}
+                </SectionHeading>
+                <InfoHint title={t('income.title', { year })} text={t('income.info')} />
+            </div>
             {blocks.length === 0 ? (
                 <NoIncome year={year} />
             ) : (
