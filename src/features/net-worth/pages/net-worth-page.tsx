@@ -140,7 +140,7 @@ function Body(): ReactElement {
 export function NetWorthPage({ people }: NetWorthPageProps): ReactElement {
     return (
         <NetWorthPeopleContext.Provider value={people}>
-            <section className="flex flex-col gap-4">
+            <section className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 px-page-x py-page-y">
                 <Body />
             </section>
         </NetWorthPeopleContext.Provider>
