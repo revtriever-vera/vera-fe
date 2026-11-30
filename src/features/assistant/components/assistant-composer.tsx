@@ -9,7 +9,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { AiLimitReached } from '@/shared/ui/ai-limit-reached';
 import { Button } from '@/shared/ui/button';
 import { MAX_TURN_LENGTH, type AssistantUsage } from '../types';
-import { AssistantFileField } from './assistant-file-field';
+import { useAssistantAttachment, type AssistantAttachment } from './assistant-file-field';
 
 export interface AssistantComposerProps {
     readonly inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -79,9 +79,10 @@ interface FieldProps {
     readonly inputRef: RefObject<HTMLTextAreaElement | null>;
     readonly paused: boolean;
     readonly state: ComposerState;
+    readonly attach: ReactElement | null;
 }
 
-function ComposerField({ id, noteId, inputRef, paused, state }: FieldProps): ReactElement {
+function ComposerField({ id, noteId, inputRef, paused, state, attach }: FieldProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     return (
         <div className="flex items-end gap-2">
@@ -100,8 +101,9 @@ function ComposerField({ id, noteId, inputRef, paused, state }: FieldProps): Rea
                 onKeyDown={(event): void => {
                     submitOnEnter(event, state.submit);
                 }}
-                className="field-sizing-content max-h-48 min-h-14 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm text-content disabled:opacity-50"
+                className="field-sizing-content max-h-48 min-h-11 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm text-content disabled:opacity-50"
             />
+            {attach}
             <Button type="submit" disabled={!state.canSend} aria-label={t('composer.send')}>
                 <SendHorizontal className="size-4" aria-hidden="true" />
             </Button>
@@ -115,6 +117,15 @@ export function AssistantComposer({ inputRef, usage, busy, canAttach, attachRequ
     const noteId: string = useId();
     const paused: boolean = usage?.state === 'paused';
     const state: ComposerState = useComposerState(paused, busy, onSend);
+    const attachment: AssistantAttachment = useAssistantAttachment({
+        file: state.file,
+        openRequest: attachRequest,
+        onPicked: state.setFile,
+        onClear: (): void => {
+            state.setFile(null);
+        }
+    });
+    const attaching: boolean = canAttach && !paused;
     return (
         <form
             className="flex flex-col gap-2 p-3"
@@ -124,20 +135,18 @@ export function AssistantComposer({ inputRef, usage, busy, canAttach, attachRequ
             }}
         >
             {usage !== null && paused ? <PausedNote usage={usage} /> : null}
-            {canAttach && !paused ? (
-                <AssistantFileField
-                    file={state.file}
-                    openRequest={attachRequest}
-                    onPicked={state.setFile}
-                    onClear={(): void => {
-                        state.setFile(null);
-                    }}
-                />
-            ) : null}
+            {attaching ? attachment.status : null}
             <label htmlFor={fieldId} className="sr-only">
                 {t('composer.label')}
             </label>
-            <ComposerField id={fieldId} noteId={noteId} inputRef={inputRef} paused={paused} state={state} />
+            <ComposerField
+                id={fieldId}
+                noteId={noteId}
+                inputRef={inputRef}
+                paused={paused}
+                state={state}
+                attach={attaching ? attachment.button : null}
+            />
             <Disclosure id={noteId} />
         </form>
     );
