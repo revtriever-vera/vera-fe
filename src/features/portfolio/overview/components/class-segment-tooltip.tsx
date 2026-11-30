@@ -35,7 +35,7 @@ export function ClassSegmentTooltip({ row, emphasis, currency }: ClassSegmentToo
             <span className="font-semibold">{lines[0]}</span>
             <span>{lines[1]}</span>
             <span>{t('tooltip.deviation', { pp: formatPpBps(row.deviationBps, locale) })}</span>
-            <span className="text-surface/80">{gapSentence(t, row.status, row.gapMinor, money)}</span>
+            <span className="text-content-muted">{gapSentence(t, row.status, row.gapMinor, money)}</span>
         </div>
     );
 }

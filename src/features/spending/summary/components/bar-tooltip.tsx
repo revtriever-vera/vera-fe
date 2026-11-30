@@ -26,7 +26,7 @@ function AverageLines({ row, currency, averageMonths }: Omit<BarTooltipProps, 'm
         <>
             <span>{t('tooltip.average', { value: formatCurrency(row.averageMinor, currency, locale) })}</span>
             {averageMonths < AVERAGE_WINDOW_MONTHS ? (
-                <span className="text-surface/80">{t('tooltip.averageMonths', { count: averageMonths })}</span>
+                <span className="text-content-muted">{t('tooltip.averageMonths', { count: averageMonths })}</span>
             ) : null}
         </>
     );

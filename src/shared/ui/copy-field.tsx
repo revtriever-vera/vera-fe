@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { Balloon } from './tooltip';
 import { type UiText, useUiText } from './ui-text';
 
 const COPIED_RESET_MS: number = 2000;
@@ -36,17 +37,18 @@ export function CopyField({ value, copyLabel, className, wrap = false }: CopyFie
             >
                 {value}
             </code>
-            <button
-                type="button"
-                onClick={(): void => {
-                    void copy();
-                }}
-                aria-label={label}
-                title={label}
-                className="flex w-9 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-content-muted transition-colors hover:bg-surface-muted"
-            >
-                {copied ? <Check className="h-4 w-4 text-positive" /> : <Copy className="h-4 w-4" />}
-            </button>
+            <Balloon text={label}>
+                <button
+                    type="button"
+                    onClick={(): void => {
+                        void copy();
+                    }}
+                    aria-label={label}
+                    className="flex w-9 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-content-muted transition-colors hover:bg-surface-muted"
+                >
+                    {copied ? <Check className="h-4 w-4 text-positive" /> : <Copy className="h-4 w-4" />}
+                </button>
+            </Balloon>
         </div>
     );
 }

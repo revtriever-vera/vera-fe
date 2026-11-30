@@ -35,13 +35,15 @@ async function openTooltip(): Promise<HTMLElement> {
 describe('visão geral: conteúdo', () => {
     it('mostra o total, a exposição ao dólar, as classes fora da faixa e a cotação', async () => {
         installOverviewApi();
-        await openOverview();
+        const user: UserEvent = await openOverview();
 
         expect(screen.getByRole('heading', { name: 'Sua carteira' })).toBeInTheDocument();
         expect(screen.getByText('Exposição ao dólar')).toHaveTextContent(/Exposição ao dólar\s*47,4%/);
         expect(screen.getByText('Fora da faixa')).toHaveTextContent(/Fora da faixa\s*1 de 8/);
         const rate: HTMLElement = screen.getByText('US$ 1 = R$ 5,42');
-        expect(rate).toHaveAttribute('title', 'Cotação PTAX de 09/10/2026');
+        expect(rate).not.toHaveAttribute('title');
+        await user.hover(rate);
+        expect(await screen.findByRole('tooltip', { name: 'Cotação PTAX de 09/10/2026' })).toBeInTheDocument();
     });
 
     it('destaca o maior desvio com o atalho para o aporte', async () => {

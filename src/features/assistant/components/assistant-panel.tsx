@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactElement, type RefObject }
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
 import { cn } from '@/shared/lib/cn';
+import { Balloon } from '@/shared/ui/tooltip';
 import { hasFreeMessages, hasScriptMessages } from '../lib/script-messages';
 import { useAssistantChat, type AssistantChat } from '../lib/use-assistant-chat';
 import { useAssistantSlots } from '../lib/use-assistant-slots';
@@ -47,9 +48,11 @@ function ExpandButton({ expanded, onToggle }: { readonly expanded: boolean; read
     const Icon: typeof Maximize2 = expanded ? Minimize2 : Maximize2;
     const label: string = expanded ? t('panel.collapse') : t('panel.expand');
     return (
-        <button type="button" aria-label={label} title={label} onClick={onToggle} className={cn(ICON_BUTTON, 'max-sm:hidden')}>
-            <Icon className="size-4" aria-hidden="true" />
-        </button>
+        <Balloon text={label}>
+            <button type="button" aria-label={label} onClick={onToggle} className={cn(ICON_BUTTON, 'max-sm:hidden')}>
+                <Icon className="size-4" aria-hidden="true" />
+            </button>
+        </Balloon>
     );
 }
 
@@ -62,16 +65,11 @@ function PanelHeader({ titleId, canDelete, expanded, onToggleExpanded, onDelete,
             </h2>
             <div className="flex items-center gap-1">
                 <ExpandButton expanded={expanded} onToggle={onToggleExpanded} />
-                <button
-                    type="button"
-                    disabled={!canDelete}
-                    aria-label={t('panel.delete')}
-                    title={t('panel.delete')}
-                    onClick={onDelete}
-                    className={ICON_BUTTON}
-                >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                </button>
+                <Balloon text={t('panel.delete')}>
+                    <button type="button" disabled={!canDelete} aria-label={t('panel.delete')} onClick={onDelete} className={ICON_BUTTON}>
+                        <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                </Balloon>
                 <button type="button" aria-label={t('panel.close')} onClick={onClose} className={ICON_BUTTON}>
                     <X className="size-4" aria-hidden="true" />
                 </button>

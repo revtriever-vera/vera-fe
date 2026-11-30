@@ -2,9 +2,11 @@ import type { ReactElement, ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight, Wallet } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Money } from '@/shared/ui/money';
+import { RichBalloon } from '@/shared/ui/tooltip';
 import { ManualTotalLine } from '../../components/manual-total-line';
 import { formatShareBps } from '../../lib/format-bps';
 import type { Overview } from '../../types';
@@ -23,12 +25,24 @@ interface PillProps {
     readonly title?: string;
 }
 
+const PILL_CLASS: string = 'inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs text-content-muted';
+
 function Pill({ label, value, title }: PillProps): ReactElement {
-    return (
-        <span title={title} className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs text-content-muted">
+    const body: ReactElement = (
+        <>
             {label}
             {value === undefined ? null : <b className="numeric font-semibold text-content">{value}</b>}
-        </span>
+        </>
+    );
+    if (title === undefined) {
+        return <span className={PILL_CLASS}>{body}</span>;
+    }
+    return (
+        <RichBalloon content={title} label={title}>
+            <button type="button" className={cn(PILL_CLASS, 'cursor-default')}>
+                {body}
+            </button>
+        </RichBalloon>
     );
 }
 

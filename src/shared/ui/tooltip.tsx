@@ -6,18 +6,18 @@ export interface BalloonProps {
     readonly children: ReactNode;
 }
 
-const BUBBLE: string =
-    'z-[60] max-w-[220px] rounded-control bg-content px-2.5 py-1.5 text-2xs leading-snug text-surface shadow-lg balloon-in';
+const SURFACE: string = 'z-[60] rounded-card border border-border bg-surface text-xs leading-normal text-content shadow-card balloon-in';
+
+const BUBBLE: string = `${SURFACE} max-w-[260px] px-3 py-2`;
 
 export function Balloon({ text, children }: BalloonProps): ReactElement {
     return (
-        <Tooltip.Provider delayDuration={150}>
+        <Tooltip.Provider delayDuration={200}>
             <Tooltip.Root>
                 <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
                 <Tooltip.Portal>
-                    <Tooltip.Content side="top" align="center" sideOffset={6} className={BUBBLE} role="tooltip">
+                    <Tooltip.Content side="bottom" align="center" sideOffset={8} className={BUBBLE} role="tooltip">
                         {text}
-                        <Tooltip.Arrow className="fill-content" width={10} height={5} />
                     </Tooltip.Content>
                 </Tooltip.Portal>
             </Tooltip.Root>
@@ -31,8 +31,7 @@ export interface RichBalloonProps {
     readonly label?: string;
 }
 
-const RICH_BUBBLE: string =
-    'z-[60] max-w-[280px] rounded-control bg-content px-3 py-2 text-2xs leading-snug text-surface shadow-lg balloon-in';
+const RICH_BUBBLE: string = `${SURFACE} max-w-[300px] px-3.5 py-3`;
 
 export function RichBalloon({ content, children, label }: RichBalloonProps): ReactElement {
     const [open, setOpen] = useState<boolean>(false);
@@ -41,15 +40,14 @@ export function RichBalloon({ content, children, label }: RichBalloonProps): Rea
         setOpen(true);
     };
     return (
-        <Tooltip.Provider delayDuration={150}>
+        <Tooltip.Provider delayDuration={200}>
             <Tooltip.Root open={open} onOpenChange={setOpen}>
                 <Tooltip.Trigger asChild onClick={openOnTouch}>
                     {children}
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
-                    <Tooltip.Content side="top" align="center" sideOffset={6} className={RICH_BUBBLE} role="tooltip" aria-label={label}>
+                    <Tooltip.Content side="bottom" align="center" sideOffset={8} className={RICH_BUBBLE} role="tooltip" aria-label={label}>
                         {content}
-                        <Tooltip.Arrow className="fill-content" width={10} height={5} />
                     </Tooltip.Content>
                 </Tooltip.Portal>
             </Tooltip.Root>
