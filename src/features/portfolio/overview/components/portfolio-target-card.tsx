@@ -23,7 +23,7 @@ export interface PortfolioTargetCardProps {
 function ContributeLink(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     return (
-        <Link to="/portfolio/contribution" className={buttonVariants({ size: 'sm', className: 'shrink-0 self-start' })}>
+        <Link to="/portfolio/contribution" className={buttonVariants({ size: 'sm', className: 'shrink-0' })}>
             <Zap aria-hidden="true" className="size-3.5" />
             {t('callout.action')}
         </Link>
@@ -54,7 +54,7 @@ function DeviationLine({ row }: { readonly row: ClassRow | undefined }): ReactEl
         pp: formatPpMagnitudeBps(row.deviationBps, locale)
     };
     return (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-content-muted">
+        <div className="flex items-center justify-between gap-3 rounded-control bg-surface-muted py-2 pr-2 pl-3 text-xs text-content-muted">
             <span className="flex min-w-0 items-center gap-1.5">
                 <Target aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
                 <span>{row.deviationBps < 0 ? t('callout.below', values) : t('callout.above', values)}</span>
@@ -77,8 +77,8 @@ export function PortfolioTargetCard({ overview, info, footer = null }: Portfolio
                 </h2>
                 <InfoHint title={t('block.title')} text={info} />
             </div>
-            <ClassTargetBars rows={rows} currency={overview.baseCurrency} hasTargets={hasTargets} />
             {hasTargets ? <DeviationLine row={rows[0]} /> : <SetTargetLink />}
+            <ClassTargetBars rows={rows} currency={overview.baseCurrency} hasTargets={hasTargets} />
             <ClassTargetTable rows={rows} currency={overview.baseCurrency} />
             <QualityNotice quality={overview.quality} />
             {footer}
