@@ -41,6 +41,7 @@
   "providerFacebook": "Facebook",
   "navCopilot": "Copilot",
   "navNetWorth": "Net worth",
+  "navNetWorthOverview": "Overview",
   "navGroupPortfolio": "Portfolio",
   "navGroupSpending": "Spending",
   "navPortfolioOverview": "Overview",
@@ -71,5 +72,12 @@
   "sampleLoaded": "Sample data loaded",
   "sampleCleared": "Sample data removed",
   "roleChanged": "Your role in this account changed. Refresh the page.",
-  "infoHintLabel": "About: {{title}}"
+  "infoHintLabel": "About: {{title}}",
+  "loadMore": "Load more",
+  "loadingMore": "Loading…",
+  "loadMoreError": "Could not load more items.",
+  "tryAgain": "Try again",
+  "endOfList": "You reached the end",
+  "newItemsLoaded_one": "{{count}} new item loaded",
+  "newItemsLoaded_other": "{{count}} new items loaded"
 }

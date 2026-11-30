@@ -41,6 +41,7 @@
   "providerFacebook": "Facebook",
   "navCopilot": "Copiloto",
   "navNetWorth": "Patrimônio",
+  "navNetWorthOverview": "Visão geral",
   "navGroupPortfolio": "Carteira",
   "navGroupSpending": "Gastos",
   "navPortfolioOverview": "Visão geral",
@@ -71,5 +72,12 @@
   "sampleLoaded": "Dados de exemplo carregados",
   "sampleCleared": "Dados de exemplo removidos",
   "roleChanged": "Seu papel nesta conta mudou. Atualize a página.",
-  "infoHintLabel": "Sobre: {{title}}"
+  "infoHintLabel": "Sobre: {{title}}",
+  "loadMore": "Carregar mais",
+  "loadingMore": "Carregando…",
+  "loadMoreError": "Não deu para carregar mais itens.",
+  "tryAgain": "Tentar de novo",
+  "endOfList": "Você chegou ao fim",
+  "newItemsLoaded_one": "{{count}} item novo carregado",
+  "newItemsLoaded_other": "{{count}} itens novos carregados"
 }

@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { resetAnalytics, track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
+import { installIntersectionObserverStub, resetIntersectionObserverStub } from './intersection-observer';
 import { server } from './msw/server';
 import { disposeRenderedClients } from './rendered-clients';
 
@@ -31,6 +32,7 @@ function polyfillResizeObserver(): void {
 
 beforeAll(() => {
     polyfillResizeObserver();
+    installIntersectionObserverStub();
     window.scrollTo = vi.fn();
     Element.prototype.scrollIntoView = vi.fn();
     polyfillPointerCapture();
@@ -46,6 +48,7 @@ afterEach(async () => {
     vi.mocked(track).mockClear();
     vi.mocked(resetAnalytics).mockClear();
     cleanup();
+    resetIntersectionObserverStub();
     await disposeRenderedClients();
     server.resetHandlers();
 });

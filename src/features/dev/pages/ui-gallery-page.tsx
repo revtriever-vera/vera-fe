@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { BillingSection } from './billing-gallery-section';
+import { InfiniteListSection } from './infinite-list-gallery-section';
 import {
     ActionsSection,
     DataSection,
@@ -23,6 +24,7 @@ export function UiGalleryPage({ children }: { readonly children?: ReactNode }): 
                 <SelectionSection />
                 <StructureSection />
                 <BillingSection />
+                <InfiniteListSection />
                 {children}
             </div>
         </main>
