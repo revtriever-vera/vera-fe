@@ -101,8 +101,8 @@ function Content({ overview, slots }: ContentProps): ReactElement {
     return (
         <>
             <Header headingRef={headingRef} actions={slots.headerActions} />
-            <div className="flex min-w-0 flex-col gap-section lg:flex-row lg:items-start">
-                <div className="min-w-0 lg:flex-[3]">
+            <div className="flex min-w-0 flex-col gap-section lg:flex-row lg:items-stretch">
+                <div className="flex min-w-0 flex-col lg:flex-1">
                     <NetWorthComposition overview={overview} investments={slots.investments ?? null} />
                 </div>
                 {slots.portfolioSlot}

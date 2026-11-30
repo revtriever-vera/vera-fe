@@ -140,7 +140,7 @@ export function NetWorthComposition({ overview, investments }: NetWorthCompositi
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
     const labelId: string = useId();
     return (
-        <section aria-labelledby={labelId} className="surface-card flex min-w-0 flex-col gap-4 p-5">
+        <section aria-labelledby={labelId} className="surface-card flex min-w-0 flex-1 flex-col gap-4 p-5">
             <div className="flex items-center gap-1.5">
                 <h2 id={labelId} className="text-base font-semibold text-content">
                     {t('summary.title')}

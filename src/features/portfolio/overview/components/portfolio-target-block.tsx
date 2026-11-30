@@ -79,7 +79,7 @@ function BlockBody(): ReactElement | null {
 
 export function PortfolioTargetBlock(): ReactElement {
     return (
-        <div className="flex min-w-0 flex-col gap-3 empty:hidden lg:flex-[2]">
+        <div className="flex min-w-0 flex-col gap-3 empty:hidden lg:flex-1">
             <OverviewAlerts />
             <BlockBody />
         </div>

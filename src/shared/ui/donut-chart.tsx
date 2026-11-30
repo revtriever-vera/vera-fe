@@ -207,10 +207,10 @@ export function DonutChart({ groups, currency, text }: DonutChartProps): ReactEl
     const total: number = slices.reduce((sum: number, slice: CompositionSlice): number => sum + slice.valueMinor, 0);
     const shared: Shared = { total, currency, text, locale, active, setActive };
     return (
-        <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
+            <div className="flex min-w-0 flex-col items-center justify-center gap-8 sm:flex-row">
                 <Ring slices={slices} shared={shared} />
-                <ul aria-label={text.legendLabel} className="grid w-full min-w-0 flex-1 grid-cols-1 gap-3 min-[560px]:grid-cols-2">
+                <ul aria-label={text.legendLabel} className="flex w-full min-w-0 max-w-xs flex-col gap-3">
                     {groups.map((group: CompositionGroup): ReactElement => (
                         <LegendGroup key={group.key} group={group} shared={shared} />
                     ))}

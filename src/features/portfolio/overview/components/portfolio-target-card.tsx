@@ -70,7 +70,7 @@ export function PortfolioTargetCard({ overview, info, footer = null }: Portfolio
     const rows: readonly ClassRow[] = sortByDistance(buildOverviewViewModel(overview).rows);
     const hasTargets: boolean = overview.classes.some((item: Overview['classes'][number]): boolean => item.targetBps > 0);
     return (
-        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-col gap-3 p-5">
+        <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-1 flex-col gap-3 p-5">
             <div className="flex items-center gap-1.5">
                 <h2 id={headingId} className="text-base font-semibold text-content">
                     {t('block.title')}
