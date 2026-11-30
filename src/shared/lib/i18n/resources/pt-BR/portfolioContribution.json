@@ -1,12 +1,15 @@
 {
-  "title": "Onde aportar",
-  "subtitle": "Diga quanto vai investir e veja onde colocar para aproximar a carteira da meta, sem vender nada (vender gera imposto).",
+  "subtitle": "Diga quanto vai investir e veja onde colocar para chegar mais perto da sua meta, sem vender nada (vender gera imposto).",
+  "planner": {
+    "title": "Quanto você vai investir?"
+  },
   "amount": {
-    "label": "Quanto você vai aportar ({{currency}})",
+    "label": "Valor do aporte ({{currency}})",
     "quickLabel": "Valores rápidos"
   },
   "empty": "Informe um valor para ver a sugestão.",
   "loading": "Calculando a sugestão",
+  "suggestionTitle": "Onde colocar",
   "listLabel": "Sugestão por classe",
   "announce": "Sugestão atualizada para {{amount}}",
   "classShare": "{{before}} → {{after}} (meta {{target}})",
@@ -59,14 +62,13 @@
     "disclaimer": "Isto é uma sugestão matemática para aproximar sua carteira da meta, sem vender nada. Não é recomendação de investimento."
   },
   "targetsNotSet": {
-    "title": "Defina sua carteira-alvo primeiro",
-    "description": "Para sugerir onde colocar o aporte, a Vera precisa saber quanto você quer em cada classe.",
-    "action": "Definir carteira-alvo"
+    "title": "Defina sua meta primeiro",
+    "description": "Para sugerir onde colocar o aporte, a Vera precisa saber quanto você quer em cada classe. Defina em Sua meta, logo abaixo."
   },
   "warnings": {
     "classTargetsNot100": {
       "title": "As metas das classes não somam 100%",
-      "detail": "A sugestão usa as metas como estão. Ajuste a carteira-alvo para ela refletir o que você quer.",
+      "detail": "A sugestão usa as metas como estão. Ajuste em Sua meta para ela refletir o que você quer.",
       "action": "Ajustar metas"
     },
     "unknownClass": {
@@ -90,6 +92,26 @@
     "listLabel": "Aportes para os objetivos atrasados",
     "destination": "{{symbol}} · {{name}}",
     "toggleLabel": "Começar pelos objetivos atrasados",
-    "toggleHint": "Eles recebem primeiro. O resto segue a carteira-alvo."
+    "toggleHint": "Eles recebem primeiro. O resto segue a sua meta."
+  },
+  "myTargets": {
+    "title": "Sua meta",
+    "info": "Quanto da carteira você quer em cada classe; as metas somam 100%. Cada linha mostra a fatia de hoje, a meta e quanto falta ou sobra, em pontos percentuais e em dinheiro. A sugestão de aporte usa essas metas.",
+    "description": "Da classe mais longe da meta para a mais perto.",
+    "firstTimeDescription": "Diga quanto da carteira você quer em cada classe. A meta moderada já vem preenchida: ajuste e salve para ver onde aportar.",
+    "editDescription": "Ajuste os percentuais. As metas precisam somar 100%.",
+    "viewerDescription": "Só quem edita a conta muda as metas.",
+    "edit": "Editar metas",
+    "listLabel": "Distância da meta por classe",
+    "shares": "{{actual}} hoje · meta {{target}}",
+    "targetOnly": "Meta {{target}}",
+    "below": "Faltam {{amount}} para a meta ({{pp}})",
+    "above": "{{amount}} acima da meta ({{pp}})",
+    "onTarget": "Na meta",
+    "noTargets": "Ainda não há meta definida.",
+    "emptyHint": "Cadastre seus ativos para ver quão longe cada classe está da meta.",
+    "loading": "Carregando a sua meta",
+    "loadError": "Não foi possível carregar a sua meta.",
+    "retry": "Tentar de novo"
   }
 }

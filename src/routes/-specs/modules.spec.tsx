@@ -81,7 +81,7 @@ describe('menu com os módulos', () => {
 
         expect(areaNames(nav)).not.toContain('Gastos');
         const netWorth: HTMLElement = await openNavArea(user, 'Patrimônio');
-        expect(within(netWorth).getByRole('link', { name: 'Carteira-alvo' })).toBeInTheDocument();
+        expect(within(netWorth).getByRole('link', { name: 'Aportar' })).toBeInTheDocument();
     });
 
     it('com Gastos desligado, a área Gastos some também da gaveta do celular', async () => {
@@ -103,7 +103,7 @@ describe('menu com os módulos', () => {
         await screen.findByRole('switch', { name: 'Investimentos' });
 
         expect(areaNames(await sidebarNav())).toContain('Gastos');
-        expect(areaNames(await openNavArea(user, 'Patrimônio'))).toEqual(['Patrimônio']);
+        expect(areaNames(await openNavArea(user, 'Patrimônio'))).toEqual(['Visão geral']);
     });
 });
 

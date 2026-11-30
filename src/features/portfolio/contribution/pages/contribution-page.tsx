@@ -1,116 +1,108 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { useNavigate, useSearch, type UseNavigateResult } from '@tanstack/react-router';
+import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { useSession } from '@/app/providers/session-provider';
-import { writeContributionMinor } from '@/shared/lib/contribution-amount-store';
-import { useLocale } from '@/shared/lib/i18n';
-import { track } from '@/shared/lib/analytics';
-import type { SupportedLocale } from '@/shared/lib/locale';
-import { useDebouncedValue } from '@/shared/lib/use-debounced-value';
+import { Button } from '@/shared/ui/button';
 import { FailureAlert } from '@/shared/ui/failure-alert';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Loading, Skeleton } from '@/shared/ui/skeleton';
+import { useClasses } from '../../api/use-classes.query';
+import { useOverview } from '../../api/use-overview.query';
 import { usePortfolioSettings } from '../../api/use-portfolio-settings.query';
 import { BaseCurrencySwitch } from '../../components/base-currency-switch';
-import type { BaseCurrency, PortfolioSettings } from '../../types';
-import { useEvolution } from '../../evolution/api/use-evolution.query';
-import { useContributionSuggestion } from '../api/use-contribution-suggestion.query';
-import { AmountInput } from '../components/amount-input';
-import { GoalsPriorityToggle } from '../components/goals-priority-toggle';
-import { SuggestionPanel } from '../components/suggestion-panel';
-import { majorToMinor, minorToMajor } from '../lib/amount-minor';
-import { DEFAULT_AMOUNT } from '../lib/quick-amounts';
-import type { ContributionSuggestion } from '../types';
-import type { Evolution } from '../../evolution/types';
+import { hasNoTargets } from '../../targets/lib/moderate-targets';
+import type { ClassesResponse, Overview, PortfolioSettings } from '../../types';
+import { ContributionPlanner } from '../components/contribution-planner';
+import { MyTargetsCard } from '../components/my-targets-card';
 
-const DEBOUNCE_MS: number = 400;
-const EMPTY_AMOUNT: number = 0;
-
-function initialMinor(amount: number | undefined, currency: BaseCurrency, locale: SupportedLocale): number | null {
-    const minor: number = majorToMinor(amount ?? DEFAULT_AMOUNT, currency, locale);
-    return minor > 0 ? minor : null;
-}
-
-function useAmountInUrl(amountMinor: number | null, currency: BaseCurrency): void {
-    const locale: SupportedLocale = useLocale();
-    const search: { amount?: number } = useSearch({ from: '/_auth/_app/portfolio/contribution' });
-    const navigate: UseNavigateResult<string> = useNavigate();
-    const amount: number = amountMinor === null ? EMPTY_AMOUNT : minorToMajor(amountMinor, currency, locale);
-    useEffect((): void => {
-        if (amount !== search.amount) {
-            void navigate({ to: '/portfolio/contribution', search: { amount }, replace: true });
-        }
-    }, [amount, search.amount, navigate]);
-}
-
-function useTrackCalculated(suggestion: ContributionSuggestion | undefined, currency: BaseCurrency): void {
-    useEffect((): void => {
-        if (suggestion !== undefined) {
-            track('portfolio_contribution_calculated', { classesFunded: suggestion.classes.length, currency });
-        }
-    }, [suggestion, currency]);
-}
-
-function useRememberAmount(amountMinor: number | null): void {
-    const { user } = useSession();
-    const companyId: string | undefined = user?.companyId;
-    useEffect((): void => {
-        if (companyId !== undefined && amountMinor !== null && amountMinor > 0) {
-            writeContributionMinor(companyId, amountMinor);
-        }
-    }, [companyId, amountMinor]);
-}
-
-function ContributionBody({ currency }: { readonly currency: BaseCurrency }): ReactElement {
-    const locale: SupportedLocale = useLocale();
-    const search: { amount?: number } = useSearch({ from: '/_auth/_app/portfolio/contribution' });
-    const [draft, setDraft] = useState<number | null>((): number | null => initialMinor(search.amount, currency, locale));
-    const amountMinor: number | null = useDebouncedValue(draft, DEBOUNCE_MS);
-    const [prioritize, setPrioritize] = useState<boolean>(true);
-    const query: UseQueryResult<ContributionSuggestion> = useContributionSuggestion(amountMinor, prioritize);
-    const evolution: UseQueryResult<Evolution> = useEvolution(undefined);
-    useAmountInUrl(amountMinor, currency);
-    useRememberAmount(amountMinor);
-    useTrackCalculated(query.data, currency);
+function ScreenLoading(): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     return (
-        <div className="flex flex-col gap-section">
-            <AmountInput value={draft} currency={currency} onChange={setDraft} />
-            <GoalsPriorityToggle
-                checked={prioritize}
-                onChange={(next: boolean): void => {
-                    track('portfolio_contribution_goals_toggled', { on: next });
-                    setPrioritize(next);
-                }}
-            />
-            <SuggestionPanel amountMinor={amountMinor} query={query} evolution={evolution.data} />
+        <Loading label={t('myTargets.loading')} className="flex flex-col gap-section">
+            <Skeleton className="h-40 w-full" />
+            <Skeleton className="h-72 w-full" />
+        </Loading>
+    );
+}
+
+interface ScreenFailureProps {
+    readonly error: Error;
+    readonly title: string;
+    readonly onRetry: () => void;
+}
+
+function ScreenFailure({ error, title, onRetry }: ScreenFailureProps): ReactElement {
+    const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
+    return (
+        <div className="flex flex-col items-start gap-3">
+            <FailureAlert error={error} title={title} />
+            <Button variant="secondary" onClick={onRetry}>
+                {t('myTargets.retry')}
+            </Button>
         </div>
     );
 }
 
-function ContributionSettings(): ReactElement {
+interface ScreenContentProps {
+    readonly classes: ClassesResponse;
+    readonly settings: PortfolioSettings;
+    readonly overview: Overview | undefined;
+}
+
+function ScreenContent({ classes, settings, overview }: ScreenContentProps): ReactElement {
+    const firstTime: boolean = hasNoTargets(classes.data);
+    return (
+        <>
+            {firstTime ? null : <ContributionPlanner currency={settings.baseCurrency} />}
+            <MyTargetsCard classes={classes.data} overview={overview} currency={settings.baseCurrency} firstTime={firstTime} />
+        </>
+    );
+}
+
+function ContributionScreen(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
     const settings: UseQueryResult<PortfolioSettings> = usePortfolioSettings();
+    const classes: UseQueryResult<ClassesResponse> = useClasses();
+    const overview: UseQueryResult<Overview> = useOverview();
     if (settings.error !== null) {
-        return <FailureAlert error={settings.error} title={t('settingsError')} />;
+        return (
+            <ScreenFailure
+                error={settings.error}
+                title={t('settingsError')}
+                onRetry={(): void => {
+                    void settings.refetch();
+                }}
+            />
+        );
     }
-    if (settings.data === undefined) {
-        return <Skeleton className="h-40 w-full" />;
+    if (classes.error !== null) {
+        return (
+            <ScreenFailure
+                error={classes.error}
+                title={t('myTargets.loadError')}
+                onRetry={(): void => {
+                    void classes.refetch();
+                }}
+            />
+        );
     }
-    return <ContributionBody currency={settings.data.baseCurrency} />;
+    if (settings.data === undefined || classes.data === undefined || overview.isPending) {
+        return <ScreenLoading />;
+    }
+    return <ScreenContent classes={classes.data} settings={settings.data} overview={overview.data} />;
 }
 
 export function ContributionPage(): ReactElement {
     const { t }: UseTranslationResponse<'portfolioContribution', undefined> = useTranslation('portfolioContribution');
+    const { t: tc }: UseTranslationResponse<'common', undefined> = useTranslation();
     return (
         <section className="flex flex-col gap-section">
             <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-start min-[560px]:justify-between">
                 <div>
-                    <h2 className="text-xl font-extrabold">{t('title')}</h2>
+                    <h2 className="text-xl font-extrabold">{tc('navPortfolioContribution')}</h2>
                     <p className="max-w-2xl text-sm text-content-muted">{t('subtitle')}</p>
                 </div>
                 <BaseCurrencySwitch />
             </div>
-            <ContributionSettings />
+            <ContributionScreen />
         </section>
     );
 }

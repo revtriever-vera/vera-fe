@@ -45,7 +45,7 @@ describe('aporte: o porquê da evolução', () => {
         await waitFor(() => {
             expect(order).toContain('evolution');
         });
-        expect(screen.queryByText('Renda fixa IPCA+')).not.toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: 'Sugestão por classe' })).not.toBeInTheDocument();
         expect(await screen.findByText(FELL)).toBeInTheDocument();
     });
 
@@ -58,7 +58,7 @@ describe('aporte: o porquê da evolução', () => {
         );
         renderRouterAt(PATH, { signedIn: true });
 
-        await screen.findByText('Renda fixa IPCA+');
+        await screen.findByRole('list', { name: 'Sugestão por classe' });
         expect(screen.getByText('7,3% → 7,5% (meta 12%)')).toBeInTheDocument();
         expect(screen.queryByText(/O peso de/)).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();

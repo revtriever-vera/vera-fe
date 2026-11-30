@@ -84,7 +84,7 @@ describe('item Aprender no menu', () => {
         expect(links.at(-1)).toBe('Aprender');
         expect(links.includes('Gastos')).toBe(modules.spending);
         const netWorth: HTMLElement = await openNavArea(userEvent.setup(), 'Patrimônio');
-        expect(within(netWorth).queryByRole('link', { name: 'Carteira-alvo' }) !== null).toBe(modules.portfolio);
+        expect(within(netWorth).queryByRole('link', { name: 'Aportar' }) !== null).toBe(modules.portfolio);
     });
 
     it('some quando a API não tem a biblioteca, e o resto do menu segue igual', async () => {

@@ -121,7 +121,7 @@
     "assignmentNotFound": "We could not find this asset's classification.",
     "targetsMustSum100": "Targets must add up to exactly 100%.",
     "targetsIncomplete": "Enter a target for every asset in the class.",
-    "contributionTargetsNotSet": "Set your target portfolio before simulating a contribution.",
+    "contributionTargetsNotSet": "Set your class targets before simulating a contribution.",
     "exchangeRateUnavailable": "Today's exchange rate is not available right now.",
     "manualPriceMarket": "This asset has an official price and does not take an entered price.",
     "manualPriceCurrency": "Enter the price of this asset in reais.",

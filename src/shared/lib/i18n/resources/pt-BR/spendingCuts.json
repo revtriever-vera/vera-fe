@@ -21,12 +21,12 @@
     "cutSuggested_one": "Dá pra chegar lá cortando {{total}} em {{count}} categoria flexível.",
     "cutSuggested_other": "Dá pra chegar lá cortando {{total}} em {{count}} categorias flexíveis.",
     "exceedsFlexible": "Mais do que todos os gastos flexíveis somados. Para essa meta, seria preciso rever algum gasto fixo ou a renda.",
-    "goalMet": "Você guardou mais do que a meta. Esse valor pode ir direto para Onde aportar.",
+    "goalMet": "Você guardou mais do que a meta. Esse valor pode ir direto para Aportar.",
     "noIncome": "Sem renda registrada neste mês, não dá para calcular a meta.",
     "noIncomeWithGoal": "Sem renda registrada neste mês, ainda não dá para calcular quanto guardar. Informe a renda para ver o valor.",
     "goalLine": "Sua meta: guardar {{rate}} da renda",
     "defineIncome": "Definir a renda",
-    "contribution": "Ir para Onde aportar"
+    "contribution": "Ir para Aportar"
   },
   "table": {
     "title": "Sugestão de limites para {{month}}",

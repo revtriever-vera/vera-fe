@@ -1,12 +1,15 @@
 {
-  "title": "Where to invest",
-  "subtitle": "Tell us how much you are investing and see where to put it to bring your portfolio closer to the target, without selling anything (selling triggers tax).",
+  "subtitle": "Tell us how much you are investing and see where to put it to get closer to your target, without selling anything (selling triggers tax).",
+  "planner": {
+    "title": "How much will you invest?"
+  },
   "amount": {
-    "label": "How much will you contribute ({{currency}})",
+    "label": "Contribution amount ({{currency}})",
     "quickLabel": "Quick amounts"
   },
   "empty": "Enter an amount to see the suggestion.",
   "loading": "Calculating the suggestion",
+  "suggestionTitle": "Where to put it",
   "listLabel": "Suggestion by class",
   "announce": "Suggestion updated for {{amount}}",
   "classShare": "{{before}} → {{after}} (target {{target}})",
@@ -59,14 +62,13 @@
     "disclaimer": "This is a mathematical suggestion to bring your portfolio closer to its target, without selling anything. It is not investment advice."
   },
   "targetsNotSet": {
-    "title": "Set your target portfolio first",
-    "description": "To suggest where the contribution goes, Vera needs to know how much you want in each class.",
-    "action": "Set target portfolio"
+    "title": "Set your target first",
+    "description": "To suggest where the contribution goes, Vera needs to know how much you want in each class. Set it in Your target, right below."
   },
   "warnings": {
     "classTargetsNot100": {
       "title": "The class targets do not add up to 100%",
-      "detail": "The suggestion uses the targets as they are. Adjust your target portfolio so it reflects what you want.",
+      "detail": "The suggestion uses the targets as they are. Adjust them in Your target so they reflect what you want.",
       "action": "Adjust targets"
     },
     "unknownClass": {
@@ -90,6 +92,26 @@
     "listLabel": "Contributions to goals that are behind",
     "destination": "{{symbol}} · {{name}}",
     "toggleLabel": "Start with the goals that are behind",
-    "toggleHint": "They get the money first. The rest follows the target portfolio."
+    "toggleHint": "They receive first. The rest follows your target."
+  },
+  "myTargets": {
+    "title": "Your target",
+    "info": "How much of your portfolio you want in each class; targets add up to 100%. Each row shows today's share, the target and how much is missing or over, in percentage points and in money. The contribution suggestion uses these targets.",
+    "description": "From the class furthest from its target to the closest.",
+    "firstTimeDescription": "Tell us how much of your portfolio you want in each class. The moderate target comes filled in: adjust it and save to see where to invest.",
+    "editDescription": "Adjust the percentages. Targets must add up to 100%.",
+    "viewerDescription": "Only people who edit the account change the targets.",
+    "edit": "Edit targets",
+    "listLabel": "Distance to target by class",
+    "shares": "{{actual}} today · target {{target}}",
+    "targetOnly": "Target {{target}}",
+    "below": "{{amount}} short of the target ({{pp}})",
+    "above": "{{amount}} over the target ({{pp}})",
+    "onTarget": "On target",
+    "noTargets": "No target set yet.",
+    "emptyHint": "Add your assets to see how far each class is from its target.",
+    "loading": "Loading your target",
+    "loadError": "We could not load your target.",
+    "retry": "Try again"
   }
 }

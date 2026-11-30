@@ -8,9 +8,10 @@ import { renderRouterAt } from '../../../test/router';
 
 describe('rotas de /portfolio', () => {
     it.each([
-        ['/portfolio', 'Patrimônio'],
-        ['/portfolio/targets', 'Carteira-alvo'],
-        ['/portfolio/contribution', 'Onde aportar'],
+        ['/portfolio', 'Visão geral'],
+        ['/portfolio/targets', 'Aportar'],
+        ['/portfolio/contribution', 'Aportar'],
+        ['/portfolio/classes/class-acoes-br', 'Aportar'],
         ['/portfolio/goals', 'Objetivos'],
         ['/portfolio/assets', 'Meus ativos']
     ])('em %s só a subpágina %s fica marcada no menu Patrimônio', async (path: string, active: string) => {
@@ -50,7 +51,7 @@ describe('rotas de /portfolio', () => {
     it('lê o valor do aporte como número', async () => {
         installContributionApi();
         const router: AnyRouter = renderRouterAt('/portfolio/contribution?amount=1500', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Onde aportar', level: 2 });
+        await screen.findByRole('heading', { name: 'Aportar', level: 2 });
 
         expect(router.state.location.search).toEqual({ amount: 1500 });
     });
@@ -58,7 +59,7 @@ describe('rotas de /portfolio', () => {
     it('degrada /portfolio/contribution?amount=abc sem lançar', async () => {
         installContributionApi();
         const router: AnyRouter = renderRouterAt('/portfolio/contribution?amount=abc', { signedIn: true });
-        await screen.findByRole('heading', { name: 'Onde aportar', level: 2 });
+        await screen.findByRole('heading', { name: 'Aportar', level: 2 });
 
         await waitFor(() => {
             expect(router.state.location.search).toEqual({ amount: 10000 });

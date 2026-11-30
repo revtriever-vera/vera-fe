@@ -66,7 +66,7 @@ const NET_WORTH_ITEMS: readonly NavItem[] = [
     {
         id: 'net-worth',
         to: '/net-worth',
-        labelKey: 'navNetWorth',
+        labelKey: 'navNetWorthOverview',
         icon: Scale,
         carrySearch: HOLDER,
         alsoAt: ['/portfolio', '/portfolio/evolution']

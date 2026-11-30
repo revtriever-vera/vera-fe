@@ -169,7 +169,7 @@ describe('objetivos: estados', () => {
 });
 
 describe('objetivos: navegação', () => {
-    it('marca Objetivos no menu Patrimônio, depois de Onde aportar', async () => {
+    it('marca Objetivos no menu Patrimônio, depois de Aportar', async () => {
         alone();
         serve(goalsList());
         openAs('owner');
@@ -180,12 +180,10 @@ describe('objetivos: navegação', () => {
             .map((link: HTMLElement): string => link.textContent ?? '');
         expect(within(flyout).getByRole('link', { name: 'Objetivos' })).toHaveAttribute('aria-current', 'page');
         expect(labels).toEqual([
-            'Patrimônio',
-            'Carteira-alvo',
-            'Onde aportar',
+            'Visão geral',
+            'Aportar',
             'Objetivos',
             'Meus ativos',
-            'Agenda',
             'O que mudou',
             'Raio-X do mês',
             'Imposto de Renda'

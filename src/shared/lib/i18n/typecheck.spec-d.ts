@@ -15,8 +15,8 @@ describe('tipagem das chaves de tradução', () => {
         expectTypeOf<'layout.title'>().toExtend<ParseKeys<'portfolio'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioOverview'>>();
         expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioAssets'>>();
-        expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioTargets'>>();
-        expectTypeOf<'title'>().toExtend<ParseKeys<'portfolioContribution'>>();
+        expectTypeOf<'targets.title'>().toExtend<ParseKeys<'portfolioTargets'>>();
+        expectTypeOf<'myTargets.title'>().toExtend<ParseKeys<'portfolioContribution'>>();
     });
 
     it('rejeita uma chave inexistente do namespace portfolio', () => {

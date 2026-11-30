@@ -38,7 +38,7 @@ describe('aporte: sugestão', () => {
     it('mostra os quatro cartões na ordem da API, com antes → depois', async () => {
         openScreen();
 
-        await screen.findByText('Renda fixa IPCA+');
+        await screen.findByRole('list', { name: 'Sugestão por classe' });
         const shown: HTMLElement[] = cards();
         expect(shown).toHaveLength(4);
         const expected: readonly (readonly string[])[] = [
@@ -58,7 +58,8 @@ describe('aporte: sugestão', () => {
     it('mostra as cotas aproximadas por ativo', async () => {
         openScreen();
 
-        const brazil: HTMLElement = (await screen.findByText('Ações Brasil')).closest('li') as HTMLElement;
+        const list: HTMLElement = await screen.findByRole('list', { name: 'Sugestão por classe' });
+        const brazil: HTMLElement = within(list).getByText('Ações Brasil').closest('li') as HTMLElement;
         expect(within(brazil).getByText('WEGE3').closest('li')).toHaveTextContent('R$ 2.136,07≈ 40 cotas');
         expect(within(brazil).getByText('PETR4').closest('li')).toHaveTextContent('R$ 57,18≈ 1 cota');
         expect(within(brazil).queryByText('ITUB4')).not.toBeInTheDocument();
@@ -78,7 +79,7 @@ describe('aporte: sugestão', () => {
     it('sem URL abre com 10.000 e grava o valor na URL', async () => {
         const { api, router } = openScreen('/portfolio/contribution');
 
-        expect(await screen.findByRole('textbox', { name: 'Quanto você vai aportar (R$)' })).toHaveValue('10.000,00');
+        expect(await screen.findByRole('textbox', { name: 'Valor do aporte (R$)' })).toHaveValue('10.000,00');
         await waitFor(() => {
             expect(router.state.location.search).toEqual({ amount: 10000 });
         });
@@ -89,7 +90,7 @@ describe('aporte: sugestão', () => {
 describe('aporte: valor', () => {
     it('digitar 25.000 atualiza a URL e refaz a chamada uma vez depois do debounce', async () => {
         const { api, user, router } = openScreen();
-        const input: HTMLElement = await screen.findByRole('textbox', { name: 'Quanto você vai aportar (R$)' });
+        const input: HTMLElement = await screen.findByRole('textbox', { name: 'Valor do aporte (R$)' });
         await screen.findByText('Ações Brasil');
 
         await user.clear(input);
@@ -121,7 +122,7 @@ describe('aporte: valor', () => {
 
     it('valor vazio mostra a dica e não chama a API', async () => {
         const { api, user, router } = openScreen();
-        const input: HTMLElement = await screen.findByRole('textbox', { name: 'Quanto você vai aportar (R$)' });
+        const input: HTMLElement = await screen.findByRole('textbox', { name: 'Valor do aporte (R$)' });
         await screen.findByText('Ações Brasil');
 
         await user.clear(input);
@@ -152,17 +153,17 @@ describe('aporte: moeda base', () => {
         await waitFor(() => {
             expect(api.amounts).toEqual([1000000, 1000000]);
         });
-        expect(await screen.findByRole('textbox', { name: 'Quanto você vai aportar (US$)' })).toBeInTheDocument();
+        expect(await screen.findByRole('textbox', { name: 'Valor do aporte (US$)' })).toBeInTheDocument();
     });
 });
 
 describe('aporte: avisos e estados', () => {
-    it('422 de metas não definidas mostra o estado vazio com o link', async () => {
+    it('422 de metas não definidas manda definir a meta logo abaixo', async () => {
         installContributionApi({ failure: { type: 'contribution.targets_not_set', status: 422 } });
         renderRouterAt(PATH, { signedIn: true });
 
-        expect(await screen.findByText('Defina sua carteira-alvo primeiro')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Definir carteira-alvo' })).toHaveAttribute('href', '/portfolio/targets');
+        expect(await screen.findByText('Defina sua meta primeiro')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Sua meta' })).toBeInTheDocument();
     });
 
     it('metas que não somam 100% mostram o alerta', async () => {
@@ -170,7 +171,7 @@ describe('aporte: avisos e estados', () => {
         renderRouterAt(PATH, { signedIn: true });
 
         expect(await screen.findByText('As metas das classes não somam 100%')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Ajustar metas' })).toHaveAttribute('href', '/portfolio/targets');
+        expect(screen.getByRole('link', { name: 'Ajustar metas' })).toHaveAttribute('href', '#my-targets');
     });
 
     it('classe sem ativos mostra a orientação e o link; ativo sem preço mostra o aviso', async () => {
@@ -206,8 +207,8 @@ describe('aporte: avisos e estados', () => {
         });
         renderRouterAt(PATH, { signedIn: true });
 
-        expect(await screen.findByText('Cadastre ativos para direcionar este valor')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Cadastrar ativos' })).toHaveAttribute('href', '/portfolio/get-started');
+        const panel: HTMLElement = (await screen.findByText('Cadastre ativos para direcionar este valor')).closest('li') as HTMLElement;
+        expect(within(panel).getByRole('link', { name: 'Cadastrar ativos' })).toHaveAttribute('href', '/portfolio/get-started');
     });
 
     it('429 mostra a mensagem própria e tenta de novo', async () => {
@@ -275,7 +276,7 @@ describe('aporte: idioma', () => {
         renderRouterAt(PATH, { signedIn: true });
         server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ locale: 'en' }))));
 
-        expect(await screen.findByRole('textbox', { name: 'How much will you contribute (R$)' })).toBeInTheDocument();
+        expect(await screen.findByRole('textbox', { name: 'Contribution amount (R$)' })).toBeInTheDocument();
         expect(await screen.findByText('Brazilian stocks')).toBeInTheDocument();
         expect(screen.getByText(/not investment advice/)).toBeInTheDocument();
         expect(screen.getByText('7.3% → 7.5% (target 12%)')).toBeInTheDocument();

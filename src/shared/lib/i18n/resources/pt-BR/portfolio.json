@@ -121,7 +121,7 @@
     "assignmentNotFound": "Não encontramos a classificação desse ativo.",
     "targetsMustSum100": "As metas precisam somar exatamente 100%.",
     "targetsIncomplete": "Informe a meta de todos os ativos da classe.",
-    "contributionTargetsNotSet": "Defina a carteira-alvo antes de simular um aporte.",
+    "contributionTargetsNotSet": "Defina a meta por classe antes de simular um aporte.",
     "exchangeRateUnavailable": "O câmbio do dia não está disponível agora.",
     "manualPriceMarket": "Este ativo já tem preço oficial e não aceita preço informado.",
     "manualPriceCurrency": "Informe o preço deste ativo em reais.",

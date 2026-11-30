@@ -1,10 +1,6 @@
 {
-  "title": "Carteira-alvo",
-  "subtitle": "Quanto da carteira você quer em cada classe.",
   "targets": {
     "title": "Metas por classe",
-    "info": "Define quanto da carteira você quer em cada classe; as metas somam 100%. A tela Onde aportar usa esses percentuais para sugerir o aporte.",
-    "description": "Ajuste os percentuais; a visão geral recalcula depois que você salvar.",
     "listLabel": "Metas por classe",
     "columns": {
       "class": "Classe",
@@ -23,19 +19,15 @@
     "totalExcess": "Total: {{total}} (tire {{pp}} pp)",
     "save": "Salvar metas",
     "saving": "Salvando",
-    "discard": "Descartar alterações",
+    "cancel": "Cancelar",
     "reset": "Restaurar meta moderada",
     "saved": "Metas salvas",
     "saveFailed": "Não foi possível salvar as metas",
     "sumReceived": "A soma recebida foi {{sum}}.",
-    "loading": "Carregando a carteira-alvo",
-    "loadError": "Não foi possível carregar a carteira-alvo.",
-    "retry": "Tentar de novo",
     "errors": {
       "invalid": "Informe um valor entre 0% e 100%.",
       "sumMustBe100": "As metas precisam somar exatamente 100%."
-    },
-    "viewerDescription": "Metas por classe da carteira. Só quem edita a conta muda as metas."
+    }
   },
   "classDetail": {
     "back": "Visão geral",
@@ -88,29 +80,11 @@
     "addAsset": "Adicionar ativo à classe",
     "emptyTitle": "Nenhum ativo nesta classe ainda.",
     "emptyAction": "Adicionar ativo",
-    "zeroNote": "Quer incluir um ativo que ainda não tem? Adicione com quantidade zero e dê uma meta a ele: a tela Onde aportar passa a direcionar dinheiro para ele.",
+    "zeroNote": "Quer incluir um ativo que ainda não tem? Adicione com quantidade zero e dê uma meta a ele: a tela Aportar passa a direcionar dinheiro para ele.",
     "errors": {
       "invalid": "Informe um valor entre 0% e 100%.",
       "sumMustBe100": "As metas precisam somar 100% ou ficar todas em zero."
     }
-  },
-  "tolerance": {
-    "title": "Faixa de tolerância",
-    "info": "É a folga que você aceita em torno de cada meta, em pontos percentuais. Use um valor maior se não quer ajustar a carteira por diferenças pequenas.",
-    "description": "Abaixo desse desvio, a classe aparece como \"na faixa\" e não gera alerta.",
-    "inputLabel": "Tolerância em pontos percentuais",
-    "decrease": "Diminuir tolerância",
-    "increase": "Aumentar tolerância",
-    "unit": "pontos percentuais",
-    "example": "Com meta de {{target}} e tolerância de {{tolerance}} pp, a classe fica na faixa entre {{lower}} e {{upper}}.",
-    "invalid": "Use um valor entre 0 e 20 pp.",
-    "saved": "Tolerância de {{tolerance}} pp salva",
-    "saveFailed": "Não foi possível salvar a tolerância"
-  },
-  "manage": {
-    "title": "Classes editáveis",
-    "description": "Junte FIIs e REITs em Imóveis, crie Previdência ou renomeie qualquer classe.",
-    "open": "Gerenciar classes"
   },
   "reset": {
     "title": "Restaurar a meta moderada?",
@@ -123,78 +97,5 @@
     "title": "Metas não salvas",
     "description": "Você tem metas não salvas. Sair e descartar?",
     "leave": "Sair e descartar"
-  },
-  "classes": {
-    "title": "Gerenciar classes",
-    "description": "Crie, renomeie e junte classes. As metas acompanham as mudanças.",
-    "close": "Fechar",
-    "loading": "Carregando classes",
-    "loadError": "Não foi possível carregar as classes.",
-    "retry": "Tentar de novo",
-    "listLabel": "Classes da carteira",
-    "holdingsCount_zero": "Nenhum ativo",
-    "holdingsCount_one": "{{count}} ativo",
-    "holdingsCount_other": "{{count}} ativos",
-    "target": "Meta {{value}}",
-    "new": "Nova classe",
-    "limitReached": "Você chegou ao limite de 30 classes.",
-    "targetSumWarning": "A soma das metas deixou de ser 100%. Ajuste na carteira-alvo.",
-    "targetSumAction": "Fechar e ajustar metas",
-    "actions": {
-      "menu": "Ações de {{name}}",
-      "rename": "Renomear {{name}}",
-      "merge": "Juntar {{name}} em outra",
-      "delete": "Excluir {{name}}",
-      "deleteBlockedHoldings": "Esta classe tem ativos. Junte em outra para esvaziá-la.",
-      "deleteBlockedSystem": "Esta é uma classe padrão e não pode ser excluída. Junte em outra."
-    },
-    "form": {
-      "createTitle": "Nova classe",
-      "renameTitle": "Renomear {{name}}",
-      "nameLabel": "Nome da classe",
-      "nameHint": "Ex.: Previdência, Imóveis, Reserva de emergência.",
-      "colorLabel": "Cor",
-      "colorOption": "Cor {{number}}",
-      "newTargetNotice": "A nova classe começa com meta de 0%. Defina a meta na carteira-alvo.",
-      "restoreName": "Restaurar nome padrão",
-      "create": "Criar classe",
-      "save": "Salvar",
-      "saving": "Salvando",
-      "cancel": "Cancelar",
-      "errors": {
-        "nameRequired": "Dê um nome à classe.",
-        "nameTooLong": "Use até 40 caracteres.",
-        "nameTaken": "Já existe uma classe com esse nome."
-      }
-    },
-    "merge": {
-      "title": "Juntar {{name}} em outra classe",
-      "destinationLabel": "Juntar em",
-      "destinationPlaceholder": "Escolha a classe de destino",
-      "continue": "Continuar",
-      "cancel": "Cancelar",
-      "confirmTitle": "Juntar {{source}} em {{destination}}?",
-      "confirmDescription_zero": "{{source}} não tem ativos. As metas das duas classes se somam ({{sourceTarget}} + {{destinationTarget}} = {{sum}}) e {{source}} deixa de existir. Nada é vendido.",
-      "confirmDescription_one": "O ativo de {{source}} passa para {{destination}}, as metas das duas classes se somam ({{sourceTarget}} + {{destinationTarget}} = {{sum}}) e {{source}} deixa de existir. Nada é vendido.",
-      "confirmDescription_other": "Os {{count}} ativos de {{source}} passam para {{destination}}, as metas das duas classes se somam ({{sourceTarget}} + {{destinationTarget}} = {{sum}}) e {{source}} deixa de existir. Nada é vendido.",
-      "confirm": "Juntar classes"
-    },
-    "delete": {
-      "title": "Excluir a classe {{name}}?",
-      "description": "Ela está vazia.",
-      "descriptionWithTarget": "Ela está vazia, mas tem meta de {{target}}. A soma das metas deixará de ser 100%.",
-      "confirm": "Excluir"
-    },
-    "toasts": {
-      "created": "Classe {{name}} criada",
-      "renamed": "Classe renomeada para {{name}}",
-      "updated": "Classe {{name}} atualizada",
-      "restored": "Nome padrão restaurado",
-      "merged": "{{source}} juntada em {{destination}}",
-      "deleted": "Classe {{name}} excluída",
-      "saveFailed": "Não foi possível salvar a classe",
-      "mergeFailed": "Não foi possível juntar as classes",
-      "deleteFailed": "Não foi possível excluir a classe"
-    }
   }
 }

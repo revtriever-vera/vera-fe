@@ -21,12 +21,12 @@
     "cutSuggested_one": "You can get there by cutting {{total}} in {{count}} flexible category.",
     "cutSuggested_other": "You can get there by cutting {{total}} in {{count}} flexible categories.",
     "exceedsFlexible": "More than all flexible spending combined. To reach this goal you would need to review a fixed expense or your income.",
-    "goalMet": "You saved more than your goal. That amount can go straight to Where to invest.",
+    "goalMet": "You saved more than your goal. That amount can go straight to Invest.",
     "noIncome": "No income recorded this month, so the goal cannot be calculated.",
     "noIncomeWithGoal": "No income recorded this month, so the amount to save can't be worked out yet. Add your income to see it.",
     "goalLine": "Your goal: save {{rate}} of your income",
     "defineIncome": "Set your income",
-    "contribution": "Go to Where to invest"
+    "contribution": "Go to Invest"
   },
   "table": {
     "title": "Suggested limits for {{month}}",

@@ -8,7 +8,6 @@ import type { ApiError } from '@/shared/lib/api/api-error';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Alert } from '@/shared/ui/alert';
-import { Card } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { formatShareBps } from '../../lib/format-bps';
 import { portfolioErrorMessage } from '../../lib/portfolio-error-message';
@@ -22,11 +21,13 @@ import { ClassTargetRow } from './class-target-row';
 import { ResetTargetsDialog } from './reset-targets-dialog';
 import { TargetsActions } from './targets-actions';
 import { TargetsTotalChip } from './targets-total-chip';
-import { InfoHint } from '@/shared/ui/info-hint';
 
-export interface ClassTargetsCardProps {
+export interface ClassTargetsEditFormProps {
     readonly classes: readonly AssetClassView[];
     readonly overview: Overview | undefined;
+    readonly prefill?: ClassTargetsFormValues;
+    readonly canCancel: boolean;
+    readonly onDone: () => void;
 }
 
 type SaveMutation = UseMutationResult<ClassesResponse, ApiError, SaveClassTargetsBody>;
@@ -49,7 +50,8 @@ function SaveFailure({ error }: { readonly error: Error }): ReactElement {
 function useSubmitTargets(
     form: UseFormReturn<ClassTargetsFormValues>,
     save: SaveMutation,
-    canSave: boolean
+    canSave: boolean,
+    onDone: () => void
 ): (event?: BaseSyntheticEvent) => Promise<void> {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
     const toast: ToastApi = useToast();
@@ -62,6 +64,7 @@ function useSubmitTargets(
             form.reset(toFormValues(saved.data));
             track('portfolio_targets_saved');
             toast.show({ tone: 'positive', title: t('targets.saved') });
+            onDone();
         } catch {
             return;
         }
@@ -122,15 +125,15 @@ function TargetsList({ fields, classes, overview, control }: TargetsListProps): 
 interface FooterProps {
     readonly state: ClassTargetsFormState;
     readonly saving: boolean;
-    readonly onDiscard: () => void;
+    readonly onCancel: (() => void) | null;
     readonly onReset: () => void;
 }
 
-function TargetsFooter({ state, saving, onDiscard, onReset }: FooterProps): ReactElement {
+function TargetsFooter({ state, saving, onCancel, onReset }: FooterProps): ReactElement {
     return (
         <div className="flex flex-wrap items-center justify-between gap-3">
             <TargetsTotalChip sumBps={state.sum} />
-            <TargetsActions dirty={state.dirty} canSave={state.canSave} saving={saving} onDiscard={onDiscard} onReset={onReset} />
+            <TargetsActions canSave={state.canSave} saving={saving} onCancel={onCancel} onReset={onReset} />
         </div>
     );
 }
@@ -151,16 +154,19 @@ function TargetsDialogs({ resetting, guard, onRestore, onCloseReset }: DialogsPr
     );
 }
 
-interface FormProps extends ClassTargetsCardProps {
+interface FormProps {
+    readonly classes: readonly AssetClassView[];
+    readonly overview: Overview | undefined;
     readonly state: ClassTargetsFormState;
     readonly save: SaveMutation;
-    readonly onRestore: (classes: ClassesResponse) => void;
+    readonly onCancel: (() => void) | null;
     readonly onReset: () => void;
+    readonly onDone: () => void;
 }
 
-function TargetsForm({ state, save, classes, overview, onRestore, onReset }: FormProps): ReactElement {
+function TargetsForm({ state, save, classes, overview, onCancel, onReset, onDone }: FormProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
-    const submit: (event?: BaseSyntheticEvent) => Promise<void> = useSubmitTargets(state.form, save, state.canSave);
+    const submit: (event?: BaseSyntheticEvent) => Promise<void> = useSubmitTargets(state.form, save, state.canSave, onDone);
     return (
         <form
             noValidate
@@ -171,62 +177,46 @@ function TargetsForm({ state, save, classes, overview, onRestore, onReset }: For
         >
             <TargetsList fields={state.fields} classes={sortedClasses(classes)} overview={overview} control={state.form.control} />
             {overview?.empty === true ? <p className="text-sm text-content-muted">{t('targets.emptyHint')}</p> : null}
-            <TargetsFooter
-                state={state}
-                saving={save.isPending}
-                onDiscard={(): void => {
-                    onRestore({ data: [...classes] });
-                }}
-                onReset={onReset}
-            />
+            <TargetsFooter state={state} saving={save.isPending} onCancel={onCancel} onReset={onReset} />
         </form>
     );
 }
 
-function TargetsHeading(): ReactElement {
-    const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
-    return (
-        <div>
-            <div className="flex items-center gap-1.5">
-                <h3 className="text-base font-semibold">{t('targets.title')}</h3>
-                <InfoHint title={t('targets.title')} text={t('targets.info')} />
-            </div>
-            <p className="text-sm text-content-muted">{t('targets.description')}</p>
-        </div>
-    );
-}
-
-export function ClassTargetsCard({ classes, overview }: ClassTargetsCardProps): ReactElement {
-    const state: ClassTargetsFormState = useClassTargetsForm(classes);
+export function ClassTargetsEditForm({ classes, overview, prefill, canCancel, onDone }: ClassTargetsEditFormProps): ReactElement {
+    const state: ClassTargetsFormState = useClassTargetsForm(classes, prefill);
     const save: SaveMutation = useSaveClassTargets();
     const guard: UnsavedGuard = useUnsavedGuard(state.dirty);
     const [resetting, setResetting] = useState<boolean>(false);
-    const restore = (next: ClassesResponse): void => {
+    const finish = (next: ClassesResponse): void => {
         state.form.reset(toFormValues(next.data));
         save.reset();
+        onDone();
+    };
+    const cancel = (): void => {
+        finish({ data: [...classes] });
     };
     return (
-        <Card className="flex flex-col gap-4">
-            <TargetsHeading />
+        <div className="flex flex-col gap-4">
             {save.error === null ? null : <SaveFailure error={save.error} />}
             <TargetsForm
                 state={state}
                 save={save}
                 classes={classes}
                 overview={overview}
-                onRestore={restore}
+                onCancel={canCancel ? cancel : null}
                 onReset={(): void => {
                     setResetting(true);
                 }}
+                onDone={onDone}
             />
             <TargetsDialogs
                 resetting={resetting}
                 guard={guard}
-                onRestore={restore}
+                onRestore={finish}
                 onCloseReset={(): void => {
                     setResetting(false);
                 }}
             />
-        </Card>
+        </div>
     );
 }

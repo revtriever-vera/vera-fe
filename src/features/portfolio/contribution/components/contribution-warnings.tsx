@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
-import { Link } from '@tanstack/react-router';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Alert } from '@/shared/ui/alert';
 import { useClassLabel, type ClassLabel } from '../../lib/use-class-label';
 import { unknownClassTitleKey, type UnknownClassTitleKey } from '../lib/unknown-class-title-key';
 import type { ContributionUnknownClass, ContributionWarning } from '../types';
+import { MY_TARGETS_ANCHOR } from './my-targets-card';
 
 export interface ContributionWarningsProps {
     readonly warnings: readonly ContributionWarning[];
@@ -19,9 +19,9 @@ function TargetsNot100Warning(): ReactElement {
             title={t('warnings.classTargetsNot100.title')}
             detail={t('warnings.classTargetsNot100.detail')}
             action={
-                <Link to="/portfolio/targets" className="underline-offset-2 hover:underline">
+                <a href={`#${MY_TARGETS_ANCHOR}`} className="underline-offset-2 hover:underline">
                     {t('warnings.classTargetsNot100.action')}
-                </Link>
+                </a>
             }
         />
     );
