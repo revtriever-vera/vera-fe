@@ -96,7 +96,7 @@ describe('/onboarding: sair, voltar e concluir', () => {
         await user.click(screen.getByRole('button', { name: 'Continuar depois' }));
 
         expect(await screen.findByRole('button', { name: 'Avisos: 1 aviso' })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/portfolio');
+        expect(router.state.location.pathname).toBe('/net-worth');
         const list: HTMLElement = await openNotices(user);
         await user.click(within(list).getByRole('button', { name: /Continuar configuração · 1 etapa pela frente/ }));
 
@@ -151,12 +151,12 @@ describe('/onboarding: sair, voltar e concluir', () => {
         await user.click(screen.getByRole('button', { name: 'Ir para o painel' }));
 
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         await router.navigate({ to: '/' });
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
         await waitFor(() => {
-            expect(router.state.location.pathname).toBe('/portfolio');
+            expect(router.state.location.pathname).toBe('/net-worth');
         });
         expect(screen.queryByRole('region', { name: 'Continuar configuração' })).not.toBeInTheDocument();
     });

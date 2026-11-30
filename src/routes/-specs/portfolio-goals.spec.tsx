@@ -190,7 +190,7 @@ describe('objetivos: estados', () => {
 });
 
 describe('objetivos: navegação', () => {
-    it('marca Objetivos no menu Patrimônio, depois de Aportar', async () => {
+    it('marca Objetivos no menu Patrimônio, depois da Visão geral', async () => {
         alone();
         serve(goalsList());
         openAs('owner');
@@ -200,7 +200,7 @@ describe('objetivos: navegação', () => {
             .getAllByRole('link')
             .map((link: HTMLElement): string => link.textContent ?? '');
         expect(within(flyout).getByRole('link', { name: 'Objetivos' })).toHaveAttribute('aria-current', 'page');
-        expect(labels).toEqual(['Visão geral', 'Aportar', 'Objetivos', 'Meus ativos']);
+        expect(labels).toEqual(['Visão geral', 'Objetivos', 'Meus ativos']);
     });
 
     it('degrada um parâmetro create inválido sem lançar', async () => {

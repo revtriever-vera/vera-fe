@@ -18,7 +18,7 @@ describe('login redirect', () => {
 
             expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
             await waitFor(() => {
-                expect(router.state.location.pathname).toBe('/portfolio');
+                expect(router.state.location.pathname).toBe('/net-worth');
             });
         }
     );

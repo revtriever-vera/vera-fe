@@ -81,7 +81,7 @@ describe('menu com os módulos', () => {
 
         expect(areaNames(nav)).not.toContain('Gastos');
         const netWorth: HTMLElement = await openNavArea(user, 'Patrimônio');
-        expect(within(netWorth).getByRole('link', { name: 'Aportar' })).toBeInTheDocument();
+        expect(within(netWorth).getByRole('link', { name: 'Objetivos' })).toBeInTheDocument();
     });
 
     it('com Gastos desligado, a área Gastos some também da gaveta do celular', async () => {
@@ -125,8 +125,8 @@ describe('aviso de módulo desligado', () => {
         expect(areaNames(await sidebarNav())).toContain('Gastos');
     });
 
-    it('/portfolio com Investimentos desligado mostra o aviso com Ligar Investimentos', async () => {
-        renderAs('/portfolio', { modules: PORTFOLIO_OFF });
+    it('/portfolio/assets com Investimentos desligado mostra o aviso com Ligar Investimentos', async () => {
+        renderAs('/portfolio/assets', { modules: PORTFOLIO_OFF });
 
         expect(await screen.findByRole('heading', { name: 'Investimentos está desligado' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ligar Investimentos' })).toBeInTheDocument();

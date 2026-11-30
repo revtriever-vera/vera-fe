@@ -7,14 +7,14 @@ import { renderRouterAt } from '../../../test/router';
 import { currentNavPages } from '../../../test/helpers/app-nav';
 
 describe('/portfolio: a visão geral virou o Patrimônio', () => {
-    it('abre o Patrimônio, com a carteira × meta e Patrimônio marcado no menu', async () => {
+    it('abre o Patrimônio, com a carteira × meta e a Visão geral marcada no menu', async () => {
         installOverviewApi();
         const router: AnyRouter = renderRouterAt('/portfolio', { signedIn: true });
 
         expect(await screen.findByRole('region', { name: 'Sua carteira × meta' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/net-worth');
-        expect(screen.getByRole('heading', { name: 'Patrimônio', level: 1 })).toBeInTheDocument();
-        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Patrimônio']);
+        expect(screen.getByRole('heading', { name: 'Visão geral', level: 1 })).toBeInTheDocument();
+        expect(await currentNavPages(userEvent.setup(), 'Patrimônio')).toEqual(['Visão geral']);
     });
 
     it('leva o filtro de titular junto', async () => {

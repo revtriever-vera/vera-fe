@@ -15,18 +15,18 @@ function renderHomeWith(modules: SessionIdentity['modules']): AnyRouter {
 }
 
 describe('/: início de quem entrou', () => {
-    it('com a carteira ligada, abre a Carteira em vez de uma tela vazia', async () => {
+    it('com a carteira ligada, abre a visão geral do Patrimônio em vez de uma tela vazia', async () => {
         const router: AnyRouter = renderHomeWith({ portfolio: true, spending: false });
 
-        expect(await screen.findByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/portfolio');
+        expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/net-worth');
     });
 
-    it('com os dois módulos ligados, abre a Carteira', async () => {
+    it('com os dois módulos ligados, abre a visão geral do Patrimônio', async () => {
         const router: AnyRouter = renderHomeWith({ portfolio: true, spending: true });
 
-        expect(await screen.findByRole('heading', { name: 'Carteira', level: 1 })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/portfolio');
+        expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/net-worth');
     });
 
     it('só com gastos ligados, abre Gastos', async () => {

@@ -22,7 +22,7 @@ function explainButton(name: string): Promise<HTMLElement> {
 }
 
 describe('Entenda na carteira', () => {
-    it('os alertas de FGC e de vencimento e o maior desvio têm Entenda com o material do assunto', async () => {
+    it('os alertas de FGC e de vencimento têm Entenda com o material do assunto', async () => {
         serveCatalog();
         installOverviewApi();
         server.use(
@@ -30,14 +30,13 @@ describe('Entenda na carteira', () => {
             http.get('*/portfolio/fgc', () => HttpResponse.json(fgcCoverage()))
         );
         const user: UserEvent = userEvent.setup();
-        renderRouterAt('/portfolio', { signedIn: true });
+        renderRouterAt('/net-worth', { signedIn: true });
 
         const alerts: HTMLElement = await screen.findByRole('list', { name: 'Avisos da carteira' });
         expect(await within(alerts).findByRole('button', { name: 'Entenda: O que o FGC cobre' })).toBeInTheDocument();
         await user.click(within(alerts).getByRole('button', { name: 'Entenda: Tesouro IPCA+' }));
         const panel: HTMLElement = await screen.findByRole('dialog', { name: 'Material de estudo' });
         expect(within(panel).getByRole('heading', { name: 'Vender antes ou levar ao vencimento' })).toBeInTheDocument();
-        expect(await explainButton('Rebalancear a carteira')).toBeInTheDocument();
     });
 
     it('sem alerta e sem desvio, nenhum Entenda na visão geral', async () => {

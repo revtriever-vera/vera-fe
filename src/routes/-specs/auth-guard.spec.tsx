@@ -28,7 +28,7 @@ describe('authenticated routes guard', () => {
         const router = renderRouterAt('/', { signedIn: true });
 
         expect(await screen.findByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument();
-        expect(router.state.location.pathname).toBe('/portfolio');
+        expect(router.state.location.pathname).toBe('/net-worth');
         expect(screen.getAllByRole('button', { name: 'Abrir menu da conta' }).length).toBeGreaterThan(0);
     });
 
