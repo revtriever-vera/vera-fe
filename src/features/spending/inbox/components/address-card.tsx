@@ -126,6 +126,7 @@ export function AddressCard(): ReactElement {
                 <InfoHint title={t('address.title')} text={t('address.info')} />
             </div>
             <p className="text-sm text-content-muted">{t('address.description')}</p>
+            <p className="text-2xs text-content-muted">{t('address.modelNote')}</p>
             {canEdit ? <EditorAddress /> : <RoleNote text={t('address.viewerNote')} />}
         </Card>
     );

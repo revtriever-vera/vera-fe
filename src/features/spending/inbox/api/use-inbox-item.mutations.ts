@@ -37,12 +37,8 @@ export function useReadInboxItem(): UseMutationResult<InboxItem, ApiError, strin
 }
 
 export function useAcceptInboxSender(): UseMutationResult<InboxItem, ApiError, string> {
-    return useInboxItemMutation(
-        async (id: string): Promise<InboxItem> =>
-            unwrap(await apiClient.POST('/spending/inbox/items/{id}/accept-sender', { params: { path: { id } } })),
-        async (queryClient: QueryClient): Promise<void> => {
-            await queryClient.invalidateQueries({ queryKey: inboxKeys.senders() });
-        }
+    return useInboxItemMutation(async (id: string): Promise<InboxItem> =>
+        unwrap(await apiClient.POST('/spending/inbox/items/{id}/accept-sender', { params: { path: { id } } }))
     );
 }
 

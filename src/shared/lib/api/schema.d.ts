@@ -3136,30 +3136,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/spending/inbox/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * How the account handles what arrives by e-mail
-         * @description Returns whether the PDFs and images that arrive by e-mail are read by the language model on arrival. Off by default.
-         */
-        get: operations["InboxController_settings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Let the language model read the PDFs and images that arrive by e-mail
-         * @description Turns the permanent permission of the account on or off. While on, a PDF or image from a known sender is read by the model when it arrives, if the account also accepted sending data to the model and has room in its monthly AI limit; the cost enters that limit. Transaction descriptions, which may hold names of shops and people, go to the model. Turning it on does not read items that are already waiting: those are read with POST /spending/inbox/items/:id/read.
-         */
-        patch: operations["InboxController_updateSettings"];
-        trace?: never;
-    };
     "/spending/inbox/items/{id}/read": {
         parameters: {
             query?: never;
@@ -3171,7 +3147,7 @@ export interface paths {
         put?: never;
         /**
          * Read the attachments of one item now
-         * @description The tap on "read this file": the person agrees to send this item to the model, so the account permission is not needed. Reads the attachments not read yet: OFX and CSV directly, PDF and image by the model, which shares the hourly limit of 30 model readings of the account with the statement upload and enters the monthly AI limit. A PDF with a password is never sent to the model. An item already ready with nothing left to read comes back as it is, without a new reading. Nothing is saved as transactions: the person confirms the item afterwards.
+         * @description Reads the item again on request, after the AI limit or the consent to send data to the model held it. Reads the attachments not read yet: OFX and CSV directly, PDF and image by the model, which shares the hourly limit of 30 model readings of the account with the statement upload and enters the monthly AI limit. A PDF with a password is never sent to the model. An item already ready with nothing left to read comes back as it is, without a new reading. Nothing is saved as transactions: the person confirms the item afterwards.
          */
         post: operations["InboxController_read"];
         delete?: never;
@@ -32265,12 +32241,12 @@ export interface operations {
                              */
                             senderStatus: "known" | "new";
                             /**
-                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                              * @enum {string}
                              */
                             status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                             /**
-                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                              * @enum {string|null}
                              */
                             statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -32381,165 +32357,6 @@ export interface operations {
             };
         };
     };
-    InboxController_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The settings */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
-                        readAttachmentsWithModel: boolean;
-                        /**
-                         * Format: date-time
-                         * @description When the setting last changed, null when never
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    InboxController_updateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description True to let the language model read the PDFs and images that arrive by e-mail; their transaction descriptions go to the model */
-                    readAttachmentsWithModel: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description The settings with the new state */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether PDFs and images that arrive by e-mail are read by the language model as soon as they arrive (default false) */
-                        readAttachmentsWithModel: boolean;
-                        /**
-                         * Format: date-time
-                         * @description When the setting last changed, null when never
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Invalid body (zod validation details in meta.errors) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description The Viewer role cannot change the permission */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
     InboxController_read: {
         parameters: {
             query?: never;
@@ -32584,12 +32401,12 @@ export interface operations {
                          */
                         senderStatus: "known" | "new";
                         /**
-                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                          * @enum {string}
                          */
                         status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                         /**
-                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                          * @enum {string|null}
                          */
                         statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -32948,12 +32765,12 @@ export interface operations {
                              */
                             senderStatus: "known" | "new";
                             /**
-                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                             * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                              * @enum {string}
                              */
                             status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                             /**
-                             * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                             * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                              * @enum {string|null}
                              */
                             statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;
@@ -33370,12 +33187,12 @@ export interface operations {
                          */
                         senderStatus: "known" | "new";
                         /**
-                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits for the permission to be read by the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
+                         * @description received: stored, not read yet; ready: read, waiting for the person to check it; needs_permission: a PDF or image waits because the account did not accept sending data to the model; cap_reached: the AI limit stopped the reading, read again with POST /spending/inbox/items/:id/read; unreadable: nothing could be read, see statusReason; new_sender: nothing is read until the sender is accepted; forwarding_confirmation: the Gmail forwarding confirmation, see forwardingCode; confirmed: saved as transactions
                          * @enum {string}
                          */
                         status: "received" | "ready" | "needs_permission" | "cap_reached" | "unreadable" | "new_sender" | "forwarding_confirmation" | "confirmed";
                         /**
-                         * @description Why the item is in its status. needs_permission: attachments_permission_off (the account setting is off) or ai_consent_missing (the account did not accept sending data to the model); cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
+                         * @description Why the item is in its status. needs_permission: ai_consent_missing (the account did not accept sending data to the model), or attachments_permission_off on items held by a setting that no longer exists; cap_reached: monthly_cap or hourly_limit; unreadable: the reason of the first attachment, or empty when nothing was attached and unsupported when only files the Vera does not read were attached; null otherwise
                          * @enum {string|null}
                          */
                         statusReason: "attachments_permission_off" | "ai_consent_missing" | "monthly_cap" | "hourly_limit" | "no_transactions" | "unreadable" | "too_many_pages" | "invalid_file" | "model_unavailable" | "password_protected" | "unsupported" | "empty" | null;

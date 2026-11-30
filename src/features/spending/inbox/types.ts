@@ -3,7 +3,6 @@ import type { ApiPaths } from '@/shared/lib/api/api-paths';
 type Json<Operation> = Operation extends { responses: { 200: { content: { 'application/json': infer Body } } } } ? Body : never;
 
 export type InboxAddress = Json<ApiPaths['/spending/inbox/address']['get']>;
-export type InboxSettings = Json<ApiPaths['/spending/inbox/settings']['get']>;
 export type InboxItemList = Json<ApiPaths['/spending/inbox/items']['get']>;
 export type InboxItem = InboxItemList['items'][number];
 export type InboxItemStatus = InboxItem['status'];
@@ -17,8 +16,6 @@ export type InboxConfirmBody = NonNullable<
 >['content']['application/json'];
 export type InboxConfirmResult = Json<ApiPaths['/spending/inbox/items/{id}/confirm']['post']>;
 export type InboxConfirmedImport = InboxConfirmResult['imports'][number];
-export type InboxSenderList = Json<ApiPaths['/spending/inbox/senders']['get']>;
-export type InboxSender = InboxSenderList['senders'][number];
 
 export const INBOX_STATUS = {
     received: 'received',

@@ -43,11 +43,6 @@ function PrimaryAction({ item, disabled, actions, onOpen }: PrimaryProps): React
                 </Button>
             );
         case INBOX_STATUS.needsPermission:
-            return (
-                <Button disabled={blocked} loading={actions.busy} onClick={actions.read}>
-                    {t('actions.read')}
-                </Button>
-            );
         case INBOX_STATUS.capReached:
             return (
                 <Button variant="secondary" disabled={blocked} loading={actions.busy} onClick={actions.read}>

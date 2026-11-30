@@ -7,6 +7,7 @@
     "title": "Your Vera address",
     "info": "Your account's own email address. Forward your bank statement or card bill to it and Vera reads the attachments.",
     "description": "Only this account receives what arrives at this address. Vera reads only the attachments: it never opens the links in the e-mail.",
+    "modelNote": "Vera reads PDFs and images with AI as soon as they arrive: the transaction descriptions go to the model and may contain names of shops and people. Each reading counts toward the monthly AI limit. OFX and CSV are read without AI.",
     "loading": "Loading the address",
     "copy": "Copy address",
     "rotate": "Change address",
@@ -34,38 +35,25 @@
       "one": "In Gmail on a computer, open Settings › See all settings › Forwarding and POP/IMAP and choose “Add a forwarding address”. Paste your Vera address.",
       "two": "Gmail sends a confirmation code to Vera. It shows up in the list below, with “Copy code”. Paste the code in Gmail to finish.",
       "three": "Create a filter: in the Gmail search, type the e-mail your bank sends the statement from, choose “Create filter”, check “Forward it to” and pick the Vera address.",
-      "four": "When the first statement arrives, tap “Accept this sender”. The next ones arrive ready to check."
+      "four": "When the first statement arrives, tap “Accept and read”. The next ones arrive ready to check."
     },
     "outlookSteps": {
       "one": "In Outlook on the web, open Settings › Mail › Rules and choose “Add new rule”.",
       "two": "In “Add a condition”, choose “From” and type the e-mail your bank sends the statement from.",
       "three": "In “Add an action”, choose “Forward to”, paste your Vera address and save the rule.",
-      "four": "When the first statement arrives, tap “Accept this sender”. The next ones arrive ready to check."
+      "four": "When the first statement arrives, tap “Accept and read”. The next ones arrive ready to check."
     },
     "stepsLabel": "Steps in {{provider}}"
   },
-  "permission": {
-    "title": "Reading PDFs and images",
-    "info": "Turns automatic reading of incoming PDFs and images on or off. It uses AI and counts toward your monthly limit.",
-    "label": "Read PDFs and images with Vera",
-    "description": "Vera reads with AI the PDFs and images that arrive from known senders, as soon as they arrive. Transaction descriptions go to the model and may contain names of shops and people. Each reading counts toward the monthly AI limit.",
-    "off": "Off: each PDF or image waits for you to tap “Read this file”. OFX and CSV are always read, without AI.",
-    "on": "On.",
-    "saved": "Reading PDFs and images turned on.",
-    "stopped": "Reading PDFs and images turned off.",
-    "loading": "Loading the permission",
-    "loadError": "Unable to load the permission.",
-    "viewerNote": "Only the Owner or an Editor changes this permission."
-  },
   "list": {
     "title": "What arrived",
-    "info": "The emails and attachments that reached your address. Save the statement to the right account, accept the sender or discard what you don't need.",
+    "info": "The e-mails and attachments that arrived at your address. The first e-mail from a new sender waits until you tap “Accept and read”; after that, its e-mails are read as soon as they arrive.",
     "loading": "Loading what arrived",
     "loadError": "Unable to load what arrived.",
     "retry": "Try again",
     "emptyTitle": "Nothing arrived yet",
     "emptyDescription": "Forward the bank e-mail with the statement or the invoice attached. It shows up here within a few minutes.",
-    "viewerNote": "You see what arrived, but only the Owner or an Editor saves, accepts or discards it.",
+    "viewerNote": "You see what arrived, but only the Owner or an Editor saves, reads or discards.",
     "label": "Received e-mails"
   },
   "item": {
@@ -85,7 +73,7 @@
       "confirmed": "Saved"
     },
     "reading": "Vera is reading the attachments. This takes a few seconds.",
-    "newSender": "Vera read nothing of this e-mail, because it came from a new sender. If it is your bank, accept the sender: Vera reads this e-mail and the next ones from it.",
+    "newSender": "Vera has not read this e-mail yet, because it came from a new sender. If it is your bank, tap “Accept and read”: Vera reads this e-mail now and the next ones from it as soon as they arrive.",
     "forwarding": "This is the Gmail forwarding confirmation. Copy the code and paste it in Gmail to finish.",
     "forwardingNoCode": "This is the Gmail forwarding confirmation, but Vera did not find the code. Open the confirmation e-mail in the Gmail that forwarded it.",
     "confirmed": "Saved to spending."
@@ -115,8 +103,8 @@
     "too_many_pages": "The file has too many pages. Send only the pages of the period you want to save.",
     "invalid_file": "The file is corrupted. Download it from your bank again and send it.",
     "model_unavailable": "Reading with AI is down right now. Send the file again later.",
-    "attachments_permission_off": "This attachment is a PDF or an image and needs to be read with AI. Tap “Read this file” to read only this one, or turn on reading PDFs and images above.",
-    "ai_consent_missing": "The account has not agreed to send data to the AI model yet. Accept it in Settings › Data and privacy and tap “Read this file”.",
+    "attachments_permission_off": "This attachment is a PDF or image and has not been read yet. Tap “Read now” for Vera to read it with AI.",
+    "ai_consent_missing": "The account has not agreed to send data to the AI model yet. Accept it in Settings › Data and privacy and tap “Read now”.",
     "hourly_limit": "Vera has read many files with AI in the last hour. Tap “Read now” in a little while.",
     "monthly_cap": "The monthly AI limit ran out.",
     "monthlyCapPremium": "It comes back on {{date}}. After that, tap “Read now”.",
@@ -126,8 +114,7 @@
   "actions": {
     "save": "Save to spending",
     "discard": "Discard",
-    "accept": "Accept this sender",
-    "read": "Read this file",
+    "accept": "Accept and read",
     "readNow": "Read now",
     "copyCode": "Copy code"
   },
@@ -169,17 +156,6 @@
     "done": "E-mail discarded."
   },
   "accepted": "Sender accepted. Vera is reading the e-mail.",
-  "senders": {
-    "title": "Accepted senders",
-    "info": "Who can email your address without you approving again. If you remove a sender, their next email arrives as new.",
-    "description": "E-mails from these senders are read as soon as they arrive. The e-mails of the people in the account are already known.",
-    "empty": "No accepted sender yet.",
-    "loadError": "Unable to load the senders.",
-    "remove": "Remove",
-    "removeFor": "Remove {{email}}",
-    "removed": "Sender removed. Its next e-mail arrives as a new sender.",
-    "acceptedAt": "Accepted on {{date}}"
-  },
   "shortcut": {
     "title": "Statements by e-mail",
     "description": "No automatic sync? Forward the bank statement or invoice to your Vera address.",
@@ -195,7 +171,6 @@
     "notReady": "This e-mail is not ready to save yet.",
     "currencyMismatch": "The statement currency differs from the account currency. Choose another account or create a new one.",
     "senderNotAcceptable": "Only the sender of an e-mail from a new sender can be accepted.",
-    "senderNotFound": "This sender was no longer in the list.",
     "accountNotFound": "This account no longer exists. Choose another one.",
     "forbidden": "Only the Owner or an Editor can do this.",
     "unavailable": "Receiving by e-mail is not on in this installation.",
