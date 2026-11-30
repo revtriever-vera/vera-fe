@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { Menu, X } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { BrandLogo } from '@/shared/ui/brand-logo';
 import { SidebarContent, type SidebarContentProps } from './sidebar';
 import { navAreaItems } from './app-nav';
 import { useNavBadgeCount } from './use-nav-badge-count';
-import { UserMenu } from './user-menu';
 
 const FOCUSABLE: string = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -91,11 +89,7 @@ function Drawer({ areas, onClose }: DrawerProps): ReactElement {
     );
 }
 
-export interface MobileTopBarProps extends Pick<SidebarContentProps, 'areas'> {
-    readonly notices?: ReactNode;
-}
-
-export function MobileTopBar({ notices, ...props }: MobileTopBarProps): ReactElement {
+export function MobileMenu(props: Pick<SidebarContentProps, 'areas'>): ReactElement {
     const { t }: UseTranslationResponse<'common', undefined> = useTranslation();
     const [open, setOpen] = useState<boolean>(false);
     const triggerRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
@@ -107,26 +101,21 @@ export function MobileTopBar({ notices, ...props }: MobileTopBarProps): ReactEle
     };
 
     return (
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface px-page-x py-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-[861px]:hidden">
-            <BrandLogo />
-            <div className="flex items-center gap-1">
-                {notices}
-                <UserMenu />
-                <button
-                    ref={triggerRef}
-                    type="button"
-                    aria-label={pending > 0 ? t('openMenuPending', { count: pending }) : t('openMenu')}
-                    aria-expanded={open}
-                    onClick={(): void => {
-                        setOpen(true);
-                    }}
-                    className="relative grid size-11 place-items-center rounded-control text-content hover:bg-surface-muted"
-                >
-                    <Menu className="size-5" aria-hidden="true" />
-                    {pending > 0 ? <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full bg-caution" /> : null}
-                </button>
-            </div>
+        <div className="min-[861px]:hidden">
+            <button
+                ref={triggerRef}
+                type="button"
+                aria-label={pending > 0 ? t('openMenuPending', { count: pending }) : t('openMenu')}
+                aria-expanded={open}
+                onClick={(): void => {
+                    setOpen(true);
+                }}
+                className="relative grid size-11 place-items-center rounded-control text-content hover:bg-surface-muted"
+            >
+                <Menu className="size-5" aria-hidden="true" />
+                {pending > 0 ? <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full bg-caution" /> : null}
+            </button>
             {open ? <Drawer {...props} onClose={close} /> : null}
-        </header>
+        </div>
     );
 }

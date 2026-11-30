@@ -12,6 +12,7 @@ import { LearnSuggestions } from '../components/learn-suggestions';
 import { findMaterial } from '../lib/learn-materials';
 import type { StudyMaterial, StudyMaterialsResponse } from '../types';
 import { PageContainer } from '@/shared/ui/page-container';
+import { PageHeader } from '@/shared/ui/page-header';
 
 function LearnLoading(): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
@@ -77,10 +78,8 @@ export function LearnPage({ materialId }: LearnPageProps): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
     return (
         <PageContainer className="gap-8">
-            <header className="flex flex-col gap-1">
-                <h1 className="text-2xl font-extrabold">{t('learn.title')}</h1>
-                <p className="text-sm text-pretty text-content-muted">{t('learn.description')}</p>
-            </header>
+            <PageHeader title={t('learn.title')} />
+            <p className="text-sm text-pretty text-content-muted">{t('learn.description')}</p>
             <LearnBody materialId={materialId} />
             <p className="border-t border-border pt-4 text-xs leading-normal text-pretty text-content-muted">{t('learn.disclaimer')}</p>
         </PageContainer>

@@ -18,10 +18,12 @@
     --shadow-card: 0 1px 2px rgb(98 55 70 / 0.06), 0 6px 20px rgb(98 55 70 / 0.06);
     --shadow-control: 0 1px 0 rgb(98 55 70 / 0.06);
     --shadow-popover: 0 8px 32px -8px rgb(98 55 70 / 0.28);
+    --shadow-top-bar: 0 1px 0 rgb(98 55 70 / 0.06), 0 4px 16px -6px rgb(98 55 70 / 0.14);
 
     --spacing-page-x: 1.25rem;
     --spacing-page-y: 1.5rem;
     --spacing-section: 1.5rem;
+    --spacing-top-bar: 3.5rem;
 }
 
 @media (min-width: 48rem) {
@@ -98,6 +100,7 @@
 @layer base {
     html {
         color-scheme: light;
+        scroll-padding-top: calc(var(--spacing-top-bar) + env(safe-area-inset-top));
     }
 
     * {

@@ -8,6 +8,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { useModuleToggle, type ModuleToggle } from '../lib/use-module-toggle';
 import type { ModuleId } from '../types';
 import { PageContainer } from '@/shared/ui/page-container';
+import { PageHeader } from '@/shared/ui/page-header';
 
 const MODULE_ICON: Readonly<Record<ModuleId, LucideIcon>> = { portfolio: PieChart, spending: Receipt };
 
@@ -35,7 +36,7 @@ export function ModuleOffNotice({ module }: { readonly module: ModuleId }): Reac
     const Icon: LucideIcon = MODULE_ICON[module];
     return (
         <PageContainer>
-            <h1 className="text-2xl font-extrabold">{t(`modules.${module}.name`)}</h1>
+            <PageHeader title={t(`modules.${module}.name`)} />
             <EmptyState
                 icon={<Icon className="size-6" />}
                 title={t(`modules.${module}.noticeTitle`)}

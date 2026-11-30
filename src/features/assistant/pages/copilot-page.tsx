@@ -3,6 +3,7 @@ import { useState, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { PageHeader } from '@/shared/ui/page-header';
 import { AssistantChatDialogs } from '../components/assistant-chat-dialogs';
 import { AssistantConversation, useComposerFocusOnOpen } from '../components/assistant-conversation';
 import { COPILOT_PATH } from '../lib/assistant-screens';
@@ -17,14 +18,18 @@ interface HeaderProps {
 function CopilotHeader({ canStartOver, onStartOver }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     return (
-        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-page-x pt-2">
-            <h1 className="m-0 text-lg font-semibold text-content">{t('copilot.title')}</h1>
-            {canStartOver ? (
-                <Button variant="secondary" size="sm" onClick={onStartOver}>
-                    <SquarePen className="size-4" aria-hidden="true" />
-                    {t('copilot.newConversation')}
-                </Button>
-            ) : null}
+        <div className="mx-auto flex w-full max-w-4xl justify-end px-page-x pt-2 empty:hidden">
+            <PageHeader
+                title={t('copilot.title')}
+                actions={
+                    canStartOver ? (
+                        <Button variant="secondary" size="sm" onClick={onStartOver}>
+                            <SquarePen className="size-4" aria-hidden="true" />
+                            {t('copilot.newConversation')}
+                        </Button>
+                    ) : null
+                }
+            />
         </div>
     );
 }
@@ -33,7 +38,7 @@ function CopilotUnavailable(): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     return (
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-page-x py-page-y">
-            <h1 className="m-0 text-lg font-semibold text-content">{t('copilot.title')}</h1>
+            <PageHeader title={t('copilot.title')} />
             <EmptyState title={t('copilot.unavailableTitle')} description={t('copilot.unavailableBody')} />
         </div>
     );

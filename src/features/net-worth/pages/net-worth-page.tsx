@@ -17,6 +17,7 @@ import { useNetWorthDialogs, type NetWorthDialogs } from '../lib/use-net-worth-d
 import { useReopenItem } from '../lib/use-reopen-item';
 import { FINANCING_OF, type NetWorthKind, type NetWorthOverview, type NetWorthPerson } from '../types';
 import { PageContainer } from '@/shared/ui/page-container';
+import { PageHeader } from '@/shared/ui/page-header';
 
 export interface NetWorthSlots {
     readonly headerActions?: ReactNode;
@@ -37,14 +38,7 @@ interface HeaderProps {
 
 function Header({ actions, headingRef }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'netWorth', undefined> = useTranslation('netWorth');
-    return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold outline-none">
-                {t('title')}
-            </h1>
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>
-        </div>
-    );
+    return <PageHeader title={t('title')} actions={actions} headingRef={headingRef} />;
 }
 
 function PageLoading(): ReactElement {
