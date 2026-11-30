@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode, RefObject } from 'react';
+import { Check } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { SearchInput } from '@/shared/ui/search-input';
@@ -7,7 +8,7 @@ import { useSearchText, type SearchText } from '../lib/use-search-text';
 import { LEARN_FEED_FILTERS, type LearnFeedSearch, type LearnQuickFilter } from '../types';
 
 const CHIP: string =
-    'rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong';
+    'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong';
 
 function QuickFilters({ search, onChange }: Pick<LearnToolbarProps, 'search' | 'onChange'>): ReactElement {
     const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
@@ -24,6 +25,7 @@ function QuickFilters({ search, onChange }: Pick<LearnToolbarProps, 'search' | '
                         onChange({ filter: toggleFilter(search.filter, filter) });
                     }}
                 >
+                    {search.filter === filter ? <Check aria-hidden="true" className="size-3.5" /> : null}
                     {t(`feed.filters.${filter}`)}
                 </button>
             ))}

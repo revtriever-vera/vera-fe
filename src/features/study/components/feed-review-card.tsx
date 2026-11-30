@@ -17,8 +17,8 @@ function ReviewMedia({ month }: { readonly month: string }): ReactElement {
     return (
         <FeedMedia>
             <FeedCover tone={monthTone(month)} icon={CalendarCheck}>
-                <span className="text-lg font-extrabold first-letter:uppercase">{formatMonthName(month, locale)}</span>
-                <span className="numeric text-xs font-semibold">{month.slice(0, 4)}</span>
+                <span className="text-lg font-extrabold text-content first-letter:uppercase">{formatMonthName(month, locale)}</span>
+                <span className="numeric text-xs font-semibold text-content-muted">{month.slice(0, 4)}</span>
             </FeedCover>
         </FeedMedia>
     );
