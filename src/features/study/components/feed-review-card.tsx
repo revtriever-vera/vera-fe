@@ -7,7 +7,7 @@ import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
 import { monthTone } from '../lib/feed-covers';
-import { reviewHeadline } from '../lib/review-headline';
+import { reviewHeadline, reviewSustainLine } from '../lib/review-headline';
 import type { LearnFeedReview } from '../types';
 import { FeedCard, FeedMeta } from './feed-card';
 import { FeedCover, FeedMedia } from './feed-media';
@@ -22,6 +22,16 @@ function ReviewMedia({ month }: { readonly month: string }): ReactElement {
             </FeedCover>
         </FeedMedia>
     );
+}
+
+function SustainLine({ item }: { readonly item: LearnFeedReview }): ReactElement | null {
+    const { t }: UseTranslationResponse<'study', undefined> = useTranslation('study');
+    const locale: SupportedLocale = useLocale();
+    const line: string | null = reviewSustainLine(t, item, locale);
+    if (line === null) {
+        return null;
+    }
+    return <p className="max-w-prose text-sm text-pretty text-content-muted">{line}</p>;
 }
 
 export interface FeedReviewCardProps {
@@ -52,6 +62,7 @@ export function FeedReviewCard({ item, position, focusRef }: FeedReviewCardProps
                 </Link>
             </h2>
             <p className="max-w-prose text-sm text-pretty text-content">{reviewHeadline(t, item, locale)}</p>
+            <SustainLine item={item} />
         </FeedCard>
     );
 }

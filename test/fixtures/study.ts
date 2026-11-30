@@ -132,6 +132,7 @@ export function feedReview(overrides: Partial<LearnFeedReview> = {}): LearnFeedR
         returnPct: 1.23,
         topMover: { symbol: 'PETR4', variationPct: -4.5 },
         incomeMinor: 12345,
+        sustainCoveragePct: null,
         ...overrides
     };
 }

@@ -38600,6 +38600,8 @@ export interface operations {
                             } | null;
                             /** @description Income of the month, minor units of the base currency */
                             incomeMinor: number;
+                            /** @description Share of the average monthly spending that the investments paid in the month, in percent (the same number as GET /sustain coverage.totalBps ÷ 100, closed when the review was produced); null when Spending or Investments is off or there is no number for the month */
+                            sustainCoveragePct: number | null;
                         } | {
                             /** @description Stable id of the material, kebab-case (cvm-fii, b3-fgc). Used by /learn/<id> in the web app */
                             id: string;

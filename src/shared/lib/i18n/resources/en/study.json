@@ -84,7 +84,8 @@
         "returnOnly": "Your portfolio returned {{ret}} this month. Income: {{income}}.",
         "noReturn": "{{symbol}} moved the most this month ({{variation}}). Income: {{income}}.",
         "empty": "See how your month went."
-      }
+      },
+      "sustain": "Your investments paid for {{pct}} of your spending in {{month}}."
     }
   },
   "themes": {

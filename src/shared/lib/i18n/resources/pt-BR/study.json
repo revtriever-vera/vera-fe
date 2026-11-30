@@ -84,7 +84,8 @@
         "returnOnly": "A carteira rendeu {{ret}} no mês. Proventos: {{income}}.",
         "noReturn": "{{symbol}} foi o que mais se mexeu no mês ({{variation}}). Proventos: {{income}}.",
         "empty": "Veja como foi o seu mês."
-      }
+      },
+      "sustain": "Seus investimentos pagaram {{pct}} dos seus gastos em {{month}}."
     }
   },
   "themes": {
