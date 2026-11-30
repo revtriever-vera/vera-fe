@@ -71,11 +71,11 @@ function PageConversation({ chat, path, inputRef, attachRequest = 0 }: LayoutPro
     useFooterInset(root, footer);
     return (
         <div ref={root} className="flex flex-1 flex-col">
-            <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-page-x pt-4 pb-6 [&_*]:scroll-mb-(--assistant-footer-inset)">
+            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-page-x pt-4 pb-6 [&_*]:scroll-mb-(--assistant-footer-inset)">
                 <AssistantBody chat={chat} path={path} layout="page" />
             </div>
             <div ref={footer} className="sticky bottom-0 z-10 bg-canvas pb-2">
-                <div className="mx-auto w-full max-w-2xl px-[calc(var(--spacing-page-x)-0.75rem)]">
+                <div className="mx-auto w-full max-w-4xl px-[calc(var(--spacing-page-x)-0.75rem)]">
                     <ConversationFooter chat={chat} inputRef={inputRef} attachRequest={attachRequest} divided={false} />
                 </div>
             </div>

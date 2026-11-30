@@ -89,7 +89,7 @@ function ComposerField({ id, noteId, inputRef, paused, state, attach }: FieldPro
             <textarea
                 id={id}
                 ref={inputRef}
-                rows={2}
+                rows={1}
                 value={state.text}
                 maxLength={MAX_TURN_LENGTH}
                 disabled={paused}
@@ -101,10 +101,10 @@ function ComposerField({ id, noteId, inputRef, paused, state, attach }: FieldPro
                 onKeyDown={(event): void => {
                     submitOnEnter(event, state.submit);
                 }}
-                className="field-sizing-content max-h-48 min-h-11 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2 text-sm text-content disabled:opacity-50"
+                className="field-sizing-content max-h-48 min-h-11 flex-1 resize-none rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-content disabled:opacity-50"
             />
             {attach}
-            <Button type="submit" disabled={!state.canSend} aria-label={t('composer.send')}>
+            <Button type="submit" size="lg" className="w-11 shrink-0 px-0" disabled={!state.canSend} aria-label={t('composer.send')}>
                 <SendHorizontal className="size-4" aria-hidden="true" />
             </Button>
         </div>

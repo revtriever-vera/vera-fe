@@ -59,7 +59,15 @@ function AttachButton({ dropzone, disabled }: { readonly dropzone: DropzoneState
         <>
             <input {...dropzone.getInputProps()} aria-label={t('composer.fileLabel')} />
             <Balloon text={t('composer.fileHint')}>
-                <Button type="button" variant="secondary" disabled={disabled} aria-label={t('composer.attach')} onClick={dropzone.open}>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="w-11 shrink-0 px-0"
+                    disabled={disabled}
+                    aria-label={t('composer.attach')}
+                    onClick={dropzone.open}
+                >
                     <Paperclip className="size-4" aria-hidden="true" />
                 </Button>
             </Balloon>
