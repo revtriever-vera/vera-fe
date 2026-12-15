@@ -151,7 +151,35 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         expectSecretNowhere(api);
     });
 
-    it('retoma no terceiro passo com as etapas anteriores marcadas e os campos vazios', async () => {
+    it('abre o guia pela etapa atual, mantém a digitação estável e volta ao fim na janela de conexão', async ({ onTestFinished }) => {
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        onTestFinished(() => {
+            scroll.mockRestore();
+        });
+        mockSpendingScript();
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
+        await user.click(await lastEnabled('Sincronização automática'));
+        const step: HTMLElement = await screen.findByRole('listitem', { current: 'step' });
+        expect(scroll.mock.contexts.at(-1)).toBe(step);
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'start' });
+        scroll.mockClear();
+        const field: HTMLElement = screen.getByLabelText('Client ID');
+        await user.type(field, CLIENT_ID);
+        expect(field).toHaveFocus();
+        expect(scroll).not.toHaveBeenCalled();
+        await user.type(screen.getByLabelText('Client Secret'), CLIENT_SECRET);
+        await user.click(screen.getByRole('button', { name: 'Salvar com segurança' }));
+        await lastEnabled('Conectar banco (Open Finance)');
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'end' });
+    });
+
+    it('retoma no terceiro passo com as etapas anteriores marcadas e os campos vazios', async ({ onTestFinished }) => {
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        onTestFinished(() => {
+            scroll.mockRestore();
+        });
         mockSpendingScript();
         const user: UserEvent = userEvent.setup();
         await openChat();
@@ -166,6 +194,8 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
         expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toBeChecked();
         expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Cole as duas chaves');
+        expect(scroll.mock.contexts.at(-1)).toBe(screen.getByRole('listitem', { current: 'step' }));
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'start' });
         expect(JSON.stringify(Object.entries(window.localStorage))).not.toContain(CLIENT_SECRET);
     });
 
