@@ -4,6 +4,7 @@ import { Alert } from '@/shared/ui/alert';
 import { onboardingErrorMessage } from '../lib/onboarding-error-message';
 import type { FilePicker } from '../lib/use-file-picker';
 import type { ConversationAction, OnboardingConversation } from '../types';
+import { positionMode } from '../lib/card-fields';
 import type { CardFiles } from './cards/card-props';
 import { ChatBand } from './chat-band';
 import { ChatComposer } from './chat-composer';
@@ -34,6 +35,9 @@ function HiddenFileInput({ attach, onChange }: Pick<FilePicker, 'attach' | 'onCh
 }
 
 export function OnboardingChat({ conversation, busy, error, picker, onFile, onAction }: OnboardingChatProps): ReactElement {
+    const positions: boolean = conversation.messages.some(
+        (message) => message.payload?.open === true && positionMode(message.payload.card) !== undefined
+    );
     const files: CardFiles = {
         send: onFile,
         pick: (accept: string): void => {
@@ -49,13 +53,15 @@ export function OnboardingChat({ conversation, busy, error, picker, onFile, onAc
             </div>
             {error === null ? null : <ActionError error={error} />}
             <HiddenFileInput attach={picker.attach} onChange={picker.onChange} />
-            <ChatComposer
-                busy={busy}
-                onAction={onAction}
-                onAttach={(): void => {
-                    picker.open('');
-                }}
-            />
+            {positions ? null : (
+                <ChatComposer
+                    busy={busy}
+                    onAction={onAction}
+                    onAttach={(): void => {
+                        picker.open('');
+                    }}
+                />
+            )}
         </section>
     );
 }

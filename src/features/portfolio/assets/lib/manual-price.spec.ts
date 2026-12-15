@@ -25,6 +25,13 @@ describe('canEnterPrice', () => {
     });
 });
 
+it('um saldo declarado não é preço manual nem pode receber cotação', () => {
+    const balance: HoldingView = holding({ declared: true, valueSource: 'manual', quantity: null, unitPrice: null, assetId: 'petr' });
+    expect(canEnterPrice(balance)).toBe(false);
+    expect(hasManualPrice(balance, new Set(['petr']))).toBe(false);
+    expect(manualTotalMinor([balance])).toBe(0);
+});
+
 describe('priceAction', () => {
     it('pede o preço de quem não tem cotação e a atualização do preço informado velho', () => {
         expect(priceAction(holding({ market: 'US', missingQuote: true }))).toBe('enter');
