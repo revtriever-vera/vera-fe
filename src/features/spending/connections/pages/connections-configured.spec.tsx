@@ -19,7 +19,7 @@ describe('ConnectionsPage: credencial configurada', () => {
         await openConnectionsPage(CONFIGURED);
 
         expect(await screen.findByText('3f9a…c2e1')).toBeInTheDocument();
-        expect(screen.getByText('Credencial do Meu Pluggy')).toBeInTheDocument();
+        expect(screen.getByText('Credencial da sincronização automática')).toBeInTheDocument();
         expect(screen.getByText('válida')).toBeInTheDocument();
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
     });
@@ -29,10 +29,10 @@ describe('ConnectionsPage: credencial configurada', () => {
 
         const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver passo a passo' });
         expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.queryByText('Crie sua conta no Meu Pluggy')).not.toBeInTheDocument();
+        expect(screen.queryByText('Crie sua conta gratuita')).not.toBeInTheDocument();
         await user.click(toggle);
 
-        expect(screen.getByText('Crie sua conta no Meu Pluggy')).toBeVisible();
+        expect(screen.getByText('Crie sua conta gratuita')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Ocultar passo a passo' })).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -92,7 +92,7 @@ describe('ConnectionsPage: remover credencial', () => {
         const { user, api } = await openConnectionsPage(CONFIGURED);
 
         await user.click(await screen.findByRole('button', { name: 'Remover credencial' }));
-        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover a credencial do Meu Pluggy?' });
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover a credencial da sincronização automática?' });
         expect(within(dialog).getByText(/As transações já importadas continuam aqui/)).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: 'Remover credencial' }));
 
@@ -107,7 +107,7 @@ describe('ConnectionsPage: remover credencial', () => {
 
         await user.click(await screen.findByRole('button', { name: 'Remover credencial' }));
         const dialog: HTMLElement = await screen.findByRole('dialog');
-        await user.click(within(dialog).getByRole('checkbox', { name: 'Apagar também as transações que vieram do Meu Pluggy' }));
+        await user.click(within(dialog).getByRole('checkbox', { name: 'Apagar também as transações sincronizadas' }));
         await user.click(within(dialog).getByRole('button', { name: 'Remover e apagar' }));
 
         expect(await screen.findByText('Credencial removida')).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe('ConnectionsPage: credencial inválida', () => {
             connections: [connectionView({ status: 'paused', statusReason: 'credentials_invalid' })]
         });
 
-        expect(await screen.findByText('Sua credencial do Meu Pluggy deixou de funcionar')).toBeInTheDocument();
+        expect(await screen.findByText('A credencial da sincronização automática deixou de funcionar')).toBeInTheDocument();
         expect(screen.getByText('As conexões estão pausadas até você trocar a credencial.')).toBeInTheDocument();
         expect(screen.getByText('inválida')).toBeInTheDocument();
     });

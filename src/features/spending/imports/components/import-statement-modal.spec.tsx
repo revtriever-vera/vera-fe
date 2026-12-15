@@ -36,7 +36,7 @@ describe('ImportStatementModal: fluxo OFX', () => {
 
         expect(await screen.findByText('4 novas transações')).toBeInTheDocument();
         expect(screen.getByText('2 já estavam na Vera e foram ignoradas')).toBeInTheDocument();
-        expect(screen.getByText('Mesmo arquivo importado antes ou transações já trazidas pelo Meu Pluggy.')).toBeInTheDocument();
+        expect(screen.getByText('Você já importou este arquivo ou a Vera já sincronizou essas transações.')).toBeInTheDocument();
         expect(screen.getByText('Nenhuma linha rejeitada')).toBeInTheDocument();
         expect(api.commits).toEqual([{ fileText: 'OFXHEADER:100', fields: { format: 'ofx', accountId: 'acc-nubank-card' } }]);
 

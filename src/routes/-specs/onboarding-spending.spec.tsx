@@ -73,7 +73,7 @@ async function saveCredentials(user: UserEvent): Promise<void> {
 }
 
 async function openWidget(user: UserEvent): Promise<PluggyConnectOptions> {
-    await user.click(await lastEnabled('Abrir o Meu Pluggy'));
+    await user.click(await lastEnabled('Conectar banco (Open Finance)'));
     await waitFor(() => {
         expect(widget.opened).toHaveLength(1);
     });
@@ -106,18 +106,18 @@ function expectSecretNowhere(api: SpendingApi): void {
 }
 
 describe('/onboarding: roteiro "Só gastos" pela sincronização automática', () => {
-    it('salva a credencial, abre o Meu Pluggy, registra o banco e grava a meta', async () => {
+    it('salva a credencial, abre a janela de conexão, registra o banco e grava a meta', async () => {
         const api: SpendingApi = mockSpendingScript();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = await openChat();
 
         await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
         await user.click(await lastEnabled('Sincronização automática'));
-        expect(await screen.findByText('Ligar a sincronização automática (Meu Pluggy)')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Painel da Pluggy/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
+        expect(await screen.findByText('Ligar a sincronização automática')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Painel de desenvolvedor/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
         await saveCredentials(user);
 
-        await screen.findByText('Credencial do Meu Pluggy salva');
+        await screen.findByText('Credencial da sincronização automática salva');
         expect(api.credentials).toEqual([{ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }]);
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
         expectSecretNowhere(api);
@@ -148,7 +148,7 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         expectSecretNowhere(api);
     });
 
-    it('credencial recusada pela Pluggy fica no campo e não avança a conversa', async () => {
+    it('erro de credencial inválida fica no campo e não avança a conversa', async () => {
         const api: SpendingApi = mockSpendingScript();
         server.use(
             http.put('*/spending/connections/credentials', () =>
@@ -165,7 +165,7 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         await user.click(await lastEnabled('Sincronização automática'));
         await saveCredentials(user);
 
-        expect(await screen.findByText(/A Pluggy recusou essas credenciais/)).toBeInTheDocument();
+        expect(await screen.findByText(/Credenciais inválidas/)).toBeInTheDocument();
         expect(screen.getByLabelText('Client Secret')).toHaveValue('');
         expect(api.actions.map((action) => action.type)).toEqual(['CHOOSE_MODULES', 'SPEND_PATH']);
         expectSecretNowhere(api);

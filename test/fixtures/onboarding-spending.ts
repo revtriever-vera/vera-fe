@@ -4,8 +4,8 @@ import { card } from './onboarding-portfolio';
 
 export const PLUGGY_GUIDE: Readonly<Record<string, unknown>> = {
     key: 'pluggy',
-    title: 'Ligar a sincronização automática (Meu Pluggy)',
-    where: 'Dois sites da Pluggy. Leva uns 10 minutos na primeira vez.',
+    title: 'Ligar a sincronização automática',
+    where: 'A configuração da sincronização automática leva uns 10 minutos na primeira vez.',
     checked: true,
     steps: [
         'Crie sua conta em meu.pluggy.ai, toque em "Conectar Minha Conta" e conecte cada banco (a autorização é no app do banco).',
@@ -14,10 +14,10 @@ export const PLUGGY_GUIDE: Readonly<Record<string, unknown>> = {
         'Copie o Client ID e o Client Secret da aplicação e cole abaixo. O Secret aparece uma vez só: copie na hora.'
     ],
     links: [
-        { label: 'Meu Pluggy', url: 'https://meu.pluggy.ai' },
-        { label: 'Painel da Pluggy', url: 'https://dashboard.pluggy.ai' }
+        { label: 'Conectar bancos', url: 'https://meu.pluggy.ai' },
+        { label: 'Painel de desenvolvedor', url: 'https://dashboard.pluggy.ai' }
     ],
-    notes: ['O Meu Pluggy é grátis para uso pessoal, com até 5 bancos.'],
+    notes: ['O serviço é grátis para uso pessoal, com até 5 bancos.'],
     reviewedOn: '2026-11-28'
 };
 

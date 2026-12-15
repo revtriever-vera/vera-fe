@@ -152,7 +152,9 @@ describe('Bancos', () => {
         );
         renderRouterAt('/settings/banks');
 
-        expect(await screen.findByText('Só o dono da conta cadastra e troca as credenciais do Meu Pluggy.')).toBeInTheDocument();
+        expect(
+            await screen.findByText('Só o dono da conta cadastra e troca as credenciais da sincronização automática.')
+        ).toBeInTheDocument();
         expect(screen.queryByRole('region', { name: 'Suas credenciais' })).not.toBeInTheDocument();
     });
 });

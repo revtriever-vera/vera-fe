@@ -2,7 +2,7 @@
   "rules": {
     "title": "Suas regras",
     "info": "As regras que a Vera usa para classificar as transações parecidas, sem você ter de corrigir cada uma. Uma regra nasce quando você corrige uma transação e marca \"sempre\".",
-    "description": "Uma regra manda as transações parecidas sempre para a mesma categoria. Ela vale mais que o dicionário e que a Pluggy, e menos que uma correção sua.",
+    "description": "Uma regra atribui a mesma categoria a transações parecidas. Ela tem prioridade sobre o dicionário e a categoria da sincronização. Só uma correção sua vale mais.",
     "listLabel": "Regras de categorização",
     "searchLabel": "Buscar regra pelo nome",
     "searchPlaceholder": "Buscar regra",
@@ -44,7 +44,7 @@
   },
   "deleteRule": {
     "title": "Excluir a regra {{label}}?",
-    "description": "As transações que esta regra categorizou voltam para a categorização automática (dicionário, Pluggy ou sem categoria). As que você corrigiu à mão não mudam.",
+    "description": "As transações classificadas por esta regra voltam para a categorização automática. Se o dicionário e a sincronização não indicarem uma categoria, elas ficam sem categoria. Suas correções manuais não mudam.",
     "confirm": "Excluir regra"
   },
   "newRule": {

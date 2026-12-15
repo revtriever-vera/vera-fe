@@ -85,7 +85,7 @@ describe('ConnectionsPage: ajuda por status', () => {
         );
 
         expect(await screen.findByText('precisa de atenção')).toBeInTheDocument();
-        expect(screen.getByText('Abra o Meu Pluggy e reconecte este banco.')).toBeInTheDocument();
+        expect(screen.getByText('Abra o link do passo 2 e reconecte este banco.')).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Ver o passo 2' }));
 
         const heading: HTMLElement = await screen.findByRole('heading', { name: 'Conecte cada banco pelo Open Finance' });
@@ -94,10 +94,10 @@ describe('ConnectionsPage: ajuda por status', () => {
         });
     });
 
-    it('waiting_user_input pede a confirmação no Meu Pluggy', async () => {
+    it('waiting_user_input orienta a confirmar pelo link do passo 2', async () => {
         await openConnectionsPage(withConnections(connectionView({ status: 'needs_attention', statusReason: 'waiting_user_input' })));
 
-        expect(await screen.findByText('O banco pediu uma confirmação no Meu Pluggy.')).toBeInTheDocument();
+        expect(await screen.findByText('O banco pediu uma confirmação. Abra o link do passo 2 para confirmar.')).toBeInTheDocument();
     });
 
     it('revoked pede para autorizar de novo na Demo e leva ao passo 4', async () => {
@@ -183,7 +183,9 @@ describe('ConnectionsPage: sincronizar e remover', () => {
 
         expect(await screen.findByText('Não foi possível pedir a atualização')).toBeInTheDocument();
         expect(screen.getByText(/Autorize de novo na Demo da sua aplicação/)).toBeInTheDocument();
-        expect(screen.queryByText('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.')
+        ).not.toBeInTheDocument();
     });
 
     it('"Sincronizar tudo" com 503 mostra o toast crítico', async () => {
