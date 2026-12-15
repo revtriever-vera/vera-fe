@@ -1,5 +1,6 @@
 import { useRef, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { draftTextOf } from '../lib/draft-text';
 import { isScriptMessage, visibleMessages } from '../lib/script-messages';
 import { useAssistantSlots } from '../lib/use-assistant-slots';
 import { useScrollToEnd } from '../lib/use-scroll-to-end';
@@ -17,7 +18,7 @@ export function AssistantMessages({ messages: all, onRetry }: AssistantMessagesP
     const list: RefObject<HTMLUListElement | null> = useRef<HTMLUListElement | null>(null);
     const end: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
     const messages: readonly MessageView[] = visibleMessages(all);
-    const writing: boolean = all.some((message: MessageView): boolean => message.status === TURN_STATUS.pending && message.text !== '');
+    const writing: boolean = all.some((msg: MessageView): boolean => msg.status === TURN_STATUS.pending && draftTextOf(msg.text) !== '');
     useScrollToEnd(list, end, all);
     return (
         <ul

@@ -107,9 +107,9 @@ export function useAssistantChat(path: string): AssistantChat {
     const consent: Consent = useConsent();
     const stored: readonly MessageView[] = conversation.data?.messages ?? NO_MESSAGES;
     const pendingId: string | null = pendingTurnId(stored);
-    const turn: UseQueryResult<TurnView> = useTurn(pendingId);
+    const turn: UseQueryResult<TurnView | null> = useTurn(pendingId);
     const messages: readonly MessageView[] = useMemo(
-        (): readonly MessageView[] => withDraft(stored, pendingId, liveDraftOf(turn.data)),
+        (): readonly MessageView[] => withDraft(stored, pendingId, liveDraftOf(turn.data ?? undefined)),
         [stored, pendingId, turn.data]
     );
     const runner: Runner = useRunner(path, conversation.data?.conversationId ?? null, consent);

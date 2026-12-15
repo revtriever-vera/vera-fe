@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import type { MessageView } from '../types';
 
 const SETTLE_MS: number = 1500;
 const NEAR_END_PX: number = 160;
@@ -24,14 +25,19 @@ function useEndInView(end: RefObject<HTMLElement | null>): RefObject<boolean> {
     return inView;
 }
 
-function useFollowOnResize(list: RefObject<HTMLElement | null>, end: RefObject<HTMLElement | null>, changedAt: RefObject<number>): void {
+function useFollowOnResize(
+    list: RefObject<HTMLElement | null>,
+    end: RefObject<HTMLElement | null>,
+    changedAt: RefObject<number>,
+    inView: RefObject<boolean>
+): void {
     useEffect((): (() => void) => {
         const element: HTMLElement | null = list.current;
         if (element === null) {
             return (): void => undefined;
         }
         const observer: ResizeObserver = new ResizeObserver((): void => {
-            if (Date.now() - changedAt.current < SETTLE_MS) {
+            if (inView.current && Date.now() - changedAt.current < SETTLE_MS) {
                 end.current?.scrollIntoView({ block: 'end' });
             }
         });
@@ -39,25 +45,26 @@ function useFollowOnResize(list: RefObject<HTMLElement | null>, end: RefObject<H
         return (): void => {
             observer.disconnect();
         };
-    }, [list, end, changedAt]);
+    }, [list, end, changedAt, inView]);
 }
 
 export function useScrollToEnd(
     list: RefObject<HTMLElement | null>,
     end: RefObject<HTMLElement | null>,
-    messages: readonly unknown[]
+    messages: readonly MessageView[]
 ): void {
     const changedAt: RefObject<number> = useRef<number>(0);
-    const count: RefObject<number> = useRef<number>(-1);
+    const lastId: RefObject<string | undefined> = useRef<string | undefined>(undefined);
     const inView: RefObject<boolean> = useEndInView(end);
     useEffect((): void => {
-        const added: boolean = messages.length !== count.current;
-        count.current = messages.length;
+        const id: string | undefined = messages.at(-1)?.id;
+        const added: boolean = id !== lastId.current;
+        lastId.current = id;
         if (!added && !inView.current) {
             return;
         }
         changedAt.current = Date.now();
         end.current?.scrollIntoView({ block: 'end' });
     }, [end, messages, inView]);
-    useFollowOnResize(list, end, changedAt);
+    useFollowOnResize(list, end, changedAt, inView);
 }
