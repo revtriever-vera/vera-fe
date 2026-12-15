@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { env } from '@/shared/config/env';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
@@ -23,6 +23,27 @@ afterEach(() => {
 });
 
 describe('ConnectionsPage: bancos conectados', () => {
+    it.each([
+        ['pt-BR', 'Banco', 'Logo de Banco', 'Sincronizar agora Banco', 'Remover Banco'],
+        ['en', 'Bank', 'Logo of Bank', 'Sync now Bank', 'Remove Bank']
+    ])(
+        'identifica a conexão pelo rótulo de banco em %s quando o conector só informa o fornecedor',
+        async (locale, bank, logo, sync, remove) => {
+            const { user } = await openConnectionsPage(
+                withConnections(connectionView({ connectorName: 'MeuPluggy', institutionLogoUrl: NUBANK_LOGO_URL }))
+            );
+            await act(async () => {
+                await i18n.changeLanguage(locale);
+            });
+
+            expect(await screen.findByText(bank, { selector: 'b' })).toBeInTheDocument();
+            expect(screen.getByRole('img', { name: logo })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: sync })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: remove }));
+            expect(await screen.findByRole('dialog', { name: `${remove}?` })).toBeInTheDocument();
+        }
+    );
+
     it('mostra tile com iniciais, contas mascaradas, status e hora de hoje', async () => {
         const recent: string = new Date().toISOString();
         await openConnectionsPage(withConnections(connectionView({ lastSuccessAt: recent })));
