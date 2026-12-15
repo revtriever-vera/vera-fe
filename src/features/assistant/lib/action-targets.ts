@@ -8,7 +8,8 @@ export interface ActionTarget {
 const TARGETS: Readonly<Record<string, ActionTarget>> = {
     goal_create: { to: '/portfolio/goals', labelKey: 'action.seeGoals' },
     investment_import: { to: '/portfolio/assets', labelKey: 'action.seeAssets' },
-    transaction_categorize: { to: '/spending/transactions', labelKey: 'action.seeTransactions' }
+    transaction_categorize: { to: '/spending/transactions', labelKey: 'action.seeTransactions' },
+    transaction_create: { to: '/spending/transactions', labelKey: 'action.seeTransactions' }
 };
 
 export function actionTarget(action: Pick<ActionSummary, 'tool'>): ActionTarget | null {

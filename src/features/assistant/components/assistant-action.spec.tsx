@@ -158,3 +158,78 @@ describe('erros e estados finais', () => {
         expect(screen.getByText('Objetivo criado.')).toBeInTheDocument();
     });
 });
+
+describe('lançar gasto pelo copiloto (transaction_create)', () => {
+    const PROPOSAL: string = 'Lançar R$ 45,00 em Ifood (Delivery), ontem, na conta Dinheiro?';
+
+    function serveExpense(): { readonly deleted: string[] } {
+        const deleted: string[] = [];
+        serveView(actionView({ tool: 'transaction_create', candidates: [], always: null }));
+        server.use(
+            http.post('*/assistant/actions/:id/confirm', (): Response =>
+                HttpResponse.json(
+                    actionSummary({
+                        tool: 'transaction_create',
+                        status: 'confirmed',
+                        resultText: 'Lançado: R$ 45,00 em Ifood, ontem.',
+                        reference: 'tx-45'
+                    })
+                )
+            ),
+            http.delete('*/spending/transactions/:id', ({ params }): Response => {
+                deleted.push(String(params['id']));
+                return new HttpResponse(null, { status: 204 });
+            })
+        );
+        return { deleted };
+    }
+
+    it('confirma o gasto proposto, leva a Transações e desfaz apagando o lançamento', async () => {
+        const backend: { readonly deleted: string[] } = serveExpense();
+        const user: UserEvent = userEvent.setup();
+        renderAction(actionSummary({ tool: 'transaction_create', summary: PROPOSAL }));
+        expect(await screen.findByText(PROPOSAL)).toBeInTheDocument();
+        await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
+        expect(await screen.findByText('Lançado: R$ 45,00 em Ifood, ontem.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver transações' })).toHaveAttribute('href', '/spending/transactions');
+        await user.click(screen.getByRole('button', { name: 'Desfazer' }));
+        expect(await screen.findByText('Desfeito. O gasto saiu de Gastos.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+        expect(backend.deleted).toEqual(['tx-45']);
+    });
+
+    it('cancelar não lança nada', async () => {
+        serveExpense();
+        const user: UserEvent = userEvent.setup();
+        renderAction(actionSummary({ tool: 'transaction_create', summary: PROPOSAL }));
+        await user.click(await screen.findByRole('button', { name: 'Cancelar' }));
+        expect(await screen.findByText('Cancelado. Nada foi alterado.')).toBeInTheDocument();
+    });
+
+    it('desfazer um gasto que já saiu conta como desfeito', async () => {
+        server.use(http.delete('*/spending/transactions/:id', (): Response => problem('transactions.transaction_not_found', 404)));
+        const user: UserEvent = userEvent.setup();
+        renderAction(actionSummary({ tool: 'transaction_create', status: 'confirmed', resultText: 'Lançado.', reference: 'tx-45' }));
+        await user.click(await screen.findByRole('button', { name: 'Desfazer' }));
+        expect(await screen.findByText('Desfeito. O gasto saiu de Gastos.')).toBeInTheDocument();
+    });
+
+    it('falha ao desfazer avisa e deixa tentar de novo', async () => {
+        server.use(http.delete('*/spending/transactions/:id', (): Response => problem('internal_error', 500)));
+        const user: UserEvent = userEvent.setup();
+        renderAction(actionSummary({ tool: 'transaction_create', status: 'confirmed', resultText: 'Lançado.', reference: 'tx-45' }));
+        await user.click(await screen.findByRole('button', { name: 'Desfazer' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não consegui desfazer agora.');
+        expect(screen.getByRole('button', { name: 'Desfazer' })).toBeEnabled();
+    });
+
+    it('Leitura vê o gasto lançado sem o Desfazer', async () => {
+        renderAction(
+            actionSummary({ tool: 'transaction_create', status: 'confirmed', resultText: 'Lançado.', reference: 'tx-45' }),
+            undefined,
+            'viewer'
+        );
+        expect(await screen.findByText('Lançado.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
+    });
+});

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import type { ActionSummary, ConfirmActionInput } from '../types';
-import { assistantKeys } from './assistant-keys';
+import { assistantKeys, SPENDING_DATA_KEY } from './assistant-keys';
 
 export interface ConfirmActionVariables {
     readonly id: string;
@@ -11,7 +11,8 @@ export interface ConfirmActionVariables {
 async function refresh(queryClient: QueryClient, id: string): Promise<void> {
     await Promise.all([
         queryClient.invalidateQueries({ queryKey: assistantKeys.conversation() }),
-        queryClient.invalidateQueries({ queryKey: assistantKeys.action(id) })
+        queryClient.invalidateQueries({ queryKey: assistantKeys.action(id) }),
+        queryClient.invalidateQueries({ queryKey: SPENDING_DATA_KEY })
     ]);
 }
 

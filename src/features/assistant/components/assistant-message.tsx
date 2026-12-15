@@ -60,7 +60,7 @@ function Answer({ message, onRetry }: AssistantMessageProps): ReactElement {
             {message.action === null ? null : <AssistantAction action={message.action} onAskAgain={onRetry} />}
             {message.notice === null ? null : <p className="m-0 text-xs text-content-subtle italic">{message.notice}</p>}
             {message.sentAvailable ? <SeeSent id={message.id} /> : null}
-            {message.access === 'ok' ? null : <AssistantUpgrade access={message.access} />}
+            {message.access === 'ok' ? null : <AssistantUpgrade access={message.access} onGranted={onRetry} />}
             <Feedback id={message.id} />
         </>
     );
