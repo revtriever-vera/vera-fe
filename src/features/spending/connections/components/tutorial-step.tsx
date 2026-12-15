@@ -65,7 +65,7 @@ export function TutorialStep({ definition, progress }: TutorialStepProps): React
         <li
             id={tutorialStepId(step)}
             aria-current={current ? 'step' : undefined}
-            className="flex flex-col gap-1 text-sm text-content-muted aria-current:rounded-control aria-current:bg-surface-muted aria-current:p-3"
+            className="flex scroll-mb-[50dvh] flex-col gap-1 text-sm text-content-muted lg:scroll-mb-16 aria-current:rounded-control aria-current:bg-surface-muted aria-current:p-3"
         >
             <div className="flex flex-wrap items-center gap-x-2">
                 <h3 tabIndex={-1} className="text-sm font-semibold text-content">

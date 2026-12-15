@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi, type MockInstance } from 'vitest';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import type { PluggyConnectOptions } from '@/shared/lib/pluggy-connect';
@@ -33,6 +33,50 @@ afterEach(() => {
     window.localStorage.clear();
 });
 
+describe('ConnectionsPage: retomada do tutorial', () => {
+    it.each([
+        [1, '2. Crie a aplicação e copie as chaves'],
+        [2, '3. Cole as chaves na Vera']
+    ] as const)('mostra a etapa seguinte ao voltar depois do passo %i', async (done, title) => {
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        onTestFinished(() => {
+            scroll.mockRestore();
+        });
+        const { user } = await openConnectionsPage();
+        await user.click(screen.getByRole('checkbox', { name: `Marcar o passo ${String(done)} como feito` }));
+        expect(scroll).not.toHaveBeenCalled();
+        cleanup();
+
+        const { user: resumedUser } = await openConnectionsPage();
+        const step: HTMLElement = screen.getByRole('listitem', { current: 'step' });
+        expect(step).toHaveTextContent(title);
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toHaveProperty('checked', done === 2);
+        expect(scroll.mock.contexts.at(-1)).toBe(step);
+        const field: HTMLElement = screen.getByLabelText('Client ID');
+        await resumedUser.type(field, CLIENT_ID);
+        expect(field).toHaveFocus();
+        expect(scroll).toHaveBeenCalledTimes(1);
+    });
+});
+
+it('traz a ação de conectar para a tela ao salvar, sem abrir a janela', async () => {
+    const scroll: MockInstance = vi.spyOn(HTMLButtonElement.prototype, 'scrollIntoView');
+    onTestFinished(() => {
+        scroll.mockRestore();
+    });
+    const { user, api } = await openConnectionsPage();
+    await fillConnectionsForm(user, SECRET_SENTINEL);
+    expect(scroll).not.toHaveBeenCalled();
+    await submitConnectionsForm(user);
+    const connect: HTMLElement = await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' });
+    await waitFor(() => {
+        expect(scroll.mock.contexts.at(-1)).toBe(connect);
+    });
+    expect(api.added).toEqual([]);
+    expect(connect).toBeEnabled();
+});
+
 describe('ConnectionsPage: primeiro uso', () => {
     it('abre o tutorial com quatro passos, links diretos e sem Item ID', async () => {
         await openConnectionsPage();
@@ -48,16 +92,6 @@ describe('ConnectionsPage: primeiro uso', () => {
         expect(screen.getByText('MeuPluggy')).toBeInTheDocument();
         expect(screen.queryByLabelText('Item IDs')).not.toBeInTheDocument();
     });
-    it('retoma no terceiro passo depois de sair e voltar', async () => {
-        const { user } = await openConnectionsPage();
-        await user.click(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' }));
-        cleanup();
-        await openConnectionsPage();
-        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('3. Cole as chaves na Vera');
-        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
-        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toBeChecked();
-    });
-
     it('registra o clique nos links do tutorial', async () => {
         const { user } = await openConnectionsPage();
 

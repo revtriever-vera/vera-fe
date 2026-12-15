@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { ChevronDown, ChevronUp, KeyRound } from 'lucide-react';
 import { Trans, useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Button } from '@/shared/ui/button';
@@ -12,6 +12,16 @@ export interface PluggyTutorialProps {
     readonly expanded: boolean;
     readonly focusStep: number | null;
     readonly onExpandedChange: (expanded: boolean) => void;
+}
+
+function useResumeStep(current: number): void {
+    const initialStep: RefObject<number> = useRef(current);
+    useLayoutEffect((): void => {
+        const step: number = initialStep.current;
+        if (step === 2 || step === 3) {
+            document.getElementById(tutorialStepId(step))?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+    }, []);
 }
 
 function useFocusStep(expanded: boolean, focusStep: number | null): void {
@@ -44,6 +54,7 @@ export function PluggyTutorial({ progress, expanded, focusStep, onExpandedChange
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const bodyId: string = useId();
     const titleId: string = useId();
+    useResumeStep(progress.current);
     useFocusStep(expanded, focusStep);
     return (
         <Card className="flex flex-col gap-4" aria-labelledby={titleId} role="region">
