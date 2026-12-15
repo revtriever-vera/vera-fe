@@ -4,6 +4,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import type { AnyRouter } from '@tanstack/react-router';
 import { sessionIdentity } from '../../../test/fixtures/auth';
+import { emptyHoldings, holding } from '../../../test/fixtures/portfolio';
 import { catalogAsset, quote } from '../../../test/fixtures/assets';
 import { installContributeModalApi, type ContributeModalApi } from '../../../test/helpers/contribute-modal-api';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
@@ -53,6 +54,39 @@ describe('aportar: passo 1', () => {
 
         expect(await within(dialog).findByText(/Cripto já passou da meta/)).toBeInTheDocument();
         expect(within(dialog).getByText('Passo 2 de 3')).toBeInTheDocument();
+    });
+});
+
+it.each(['class-acoes-br', null])('compra PETR4 sem usar o ID do saldo declarado com classe %s', async (classId) => {
+    const asset: ReturnType<typeof catalogAsset> = catalogAsset({ id: 'asset-petr4', symbol: 'PETR4', name: 'Petrobras PN' });
+    const api: ContributeModalApi = installContributeModalApi({ catalog: [asset], quotes: [quote(asset.id, '25.00')] });
+    const balance: ReturnType<typeof holding> = holding({
+        id: 'declared-petr4',
+        declared: true,
+        assetId: asset.id,
+        symbol: asset.symbol,
+        name: asset.name,
+        classId,
+        valueSource: 'manual',
+        quantity: null,
+        unitPrice: null
+    });
+    server.use(http.get('*/portfolio/holdings', () => HttpResponse.json({ ...emptyHoldings(), data: [balance] })));
+    const { user, dialog } = await openModal();
+    await chooseClass(user, dialog, /^Ações Brasil/);
+    await user.type(await within(dialog).findByRole('searchbox', { name: 'Buscar em Ações Brasil' }), 'PETR4');
+    await user.click(await within(dialog).findByRole('option', { name: /^PETR4/ }));
+    const quantity: HTMLElement = await within(dialog).findByRole('textbox', { name: 'Quantidade' });
+    await user.clear(quantity);
+    await user.type(quantity, '10');
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar aporte' }));
+    await waitFor(() => {
+        expect(api.writes).toHaveLength(1);
+    });
+    expect(api.writes[0]?.body).not.toHaveProperty('positionId');
+    expect(api.writes[0]).toMatchObject({
+        path: '/positions/buys',
+        body: { assetId: asset.id, classId: 'class-acoes-br', quantity: '10' }
     });
 });
 
