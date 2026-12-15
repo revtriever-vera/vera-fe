@@ -92,6 +92,37 @@ describe('copiloto em tela cheia', () => {
         expect(backend.deleted).toEqual(['conversation-1']);
     });
 
+    it('depois de uma resposta, sugere as perguntas da tela que ainda não foram feitas', async () => {
+        const asked: MessageView = assistantMessage({ id: 'p0', role: 'person', text: 'Onde devo aportar este mês?' });
+        const backend: Backend = serve(conversationWith([asked, ANSWER]));
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/copilot', { signedIn: true });
+
+        const next: HTMLElement = await screen.findByRole('list', { name: 'Você também pode perguntar' });
+        expect(
+            within(next)
+                .getAllByRole('button')
+                .map((button) => button.textContent)
+        ).toEqual(['Quanto eu gastei este mês?', 'Minha carteira está perto da meta?', 'O que a Vera consegue fazer por mim?']);
+        await user.click(within(next).getByRole('button', { name: 'Minha carteira está perto da meta?' }));
+
+        expect(await screen.findByText('Ela soma o aporte pelas metas.')).toBeInTheDocument();
+        expect(backend.bodies).toEqual([
+            { text: 'Minha carteira está perto da meta?', screen: { path: '/copilot' }, conversationId: 'conversation-1' }
+        ]);
+    });
+
+    it('nova conversa depois do onboarding abre na saudação, com o histórico da configuração recolhido', async () => {
+        const script: MessageView = assistantMessage({ id: 's1', text: 'Pronto, sua conta está montada.', payload: { open: false } });
+        serve(conversationWith([script]));
+        renderRouterAt('/copilot', { signedIn: true });
+
+        expect(await screen.findByRole('heading', { name: 'Oi, como posso ajudar?' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Onde devo aportar este mês?' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ver o histórico da configuração' })).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByText('Pronto, sua conta está montada.')).not.toBeInTheDocument();
+    });
+
     it('com o copiloto desligado, diz que está desligado em vez do chat', async () => {
         serve(emptyConversation({ enabled: false }));
         renderRouterAt('/copilot', { signedIn: true });

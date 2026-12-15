@@ -17,11 +17,14 @@
   "consent": {
     "notice": "To write this summary, Vera sends aggregated totals to a language model, through a Vercel service. Names of people and merchants, transaction descriptions, accounts and credentials are never sent. The model provider uses what it receives and what it writes to train its own models, with no zero retention.",
     "noticeSelfHosted": "To write this summary, Vera sends aggregated totals to the language model you registered in Integrations. Names of people and merchants, transaction descriptions, accounts and credentials are never sent.",
+    "noticeChat": "To talk with you about your numbers, Vera sends aggregated totals to a language model, through a Vercel service. Names of people and merchants, transaction descriptions, accounts and credentials are never sent. The model provider uses what it receives and what it writes to train its own models, with no zero retention.",
+    "noticeChatSelfHosted": "To talk with you about your numbers, Vera sends aggregated totals to the language model you registered in Integrations. Names of people and merchants, transaction descriptions, accounts and credentials are never sent.",
     "seeSent": "See what is sent",
     "allow": "Allow and show",
     "hint": "You can turn it off in Settings › Data and privacy.",
     "askEditor": "Ask an Owner or Editor to allow it.",
-    "granted": "Text summaries turned on"
+    "granted": "Text summaries turned on",
+    "grantedChat": "Permission given. Vera is answering now."
   },
   "meta": {
     "month": "Written {{when}} from the month's totals.",

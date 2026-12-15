@@ -63,6 +63,7 @@ export function historyConversationOf(script: OnboardingScript | null, modules: 
         remainingSteps: script?.remainingSteps ?? 0,
         modules,
         pending: script?.pending ?? [],
+        exitScreen: null,
         messages: []
     };
 }

@@ -22,6 +22,13 @@
     "unavailableTitle": "The copilot is turned off",
     "unavailableBody": "It comes back as soon as it is turned on again. Meanwhile, the rest of Vera keeps working."
   },
+  "setupHistory": {
+    "show": "See the setup history",
+    "hide": "Hide the setup history"
+  },
+  "followUps": {
+    "title": "You can also ask"
+  },
   "composer": {
     "label": "Your question",
     "placeholder": "Write your question",
@@ -62,7 +69,10 @@
     "seeGoals": "See goals",
     "seeTransactions": "See transactions",
     "seeAssets": "See assets",
-    "importExpired": "The review expired. Drop the file again to import it."
+    "importExpired": "The review expired. Drop the file again to import it.",
+    "undo": "Undo",
+    "undone": "Undone. The expense is out of Spending.",
+    "undoFailed": "Could not undo right now. Try again or delete the expense in Transactions."
   },
   "delete": {
     "title": "Delete the conversation?",

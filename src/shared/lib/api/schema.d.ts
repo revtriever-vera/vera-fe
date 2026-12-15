@@ -1479,7 +1479,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings, and `incomeMinor`, when present, as the declared income (mode `declared`); `goalBps: null` without `incomeMinor` saves nothing. `AI_CONSENT` with `allow: true` gives the AI permission of the account (source `onboarding`, same notice version as PUT /ai/consent); the step only appears when the plan allows AI and the account has not given it yet.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -11149,6 +11149,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11213,6 +11215,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11298,10 +11302,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -11377,10 +11381,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -15424,6 +15428,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15467,6 +15476,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -15534,6 +15547,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15572,7 +15587,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -15645,14 +15660,14 @@ export interface operations {
                      * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
                      * @enum {string}
                      */
-                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "AI_CONSENT" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
                     /** @description CHOOSE_MODULES only: turn the investments module on */
                     portfolio?: boolean;
                     /** @description CHOOSE_MODULES only: turn the spending module on */
                     spending?: boolean;
                     /** @description TEXT only: what the person typed, up to 1000 characters */
                     text?: string;
-                    /** @description CONSENT only: `false` declines sending the file to the model. `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true */
+                    /** @description CONSENT: `false` declines sending the file to the model; `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true. AI_CONSENT: `true` gives the AI permission of the account (same notice and version as PUT /ai/consent, source `onboarding`); `false` skips it */
                     allow?: boolean;
                     /**
                      * @description ENABLE_MODULE and CONFIGURE_MODULE only: the module
@@ -15692,8 +15707,10 @@ export interface operations {
                      * @enum {string}
                      */
                     bank?: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
-                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves nothing */
+                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves no goal */
                     goalBps?: (number) | null;
+                    /** @description GOAL only, optional: the monthly income the person typed in the `income` card, in cents (BRL). Saved as the declared income of PUT /spending/settings, with `incomeMode` `declared`, also with `goalBps: null`. `null` (as the goal chips carry it) saves no income */
+                    incomeMinor?: number | null;
                 };
             };
         };
@@ -15733,6 +15750,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15776,6 +15798,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -15843,6 +15869,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15881,7 +15909,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -16076,6 +16104,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -16119,6 +16152,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -16186,6 +16223,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -16224,7 +16263,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;

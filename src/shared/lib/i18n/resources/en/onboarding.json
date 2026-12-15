@@ -97,5 +97,12 @@
   "statementMore_one": "And {{count}} more transaction in the file.",
   "statementMore_other": "And {{count}} more transactions in the file.",
   "statementPagesNotRead_one": "{{count}} page was not read.",
-  "statementPagesNotRead_other": "{{count}} pages were not read."
+  "statementPagesNotRead_other": "{{count}} pages were not read.",
+  "incomeLabel": "Monthly income (optional)",
+  "incomeHint": "With your income, the goal shows in money right away. It stays in Spending, and you can change it later.",
+  "incomeTooHigh": "Check the amount: it is too high for a monthly income.",
+  "aiConsentTitle": "What goes to the model",
+  "aiConsentNotice": "To answer about your numbers, Vera sends aggregated totals to a language model, through a Vercel service. Names of people and merchants, transaction descriptions, accounts and credentials are never sent. The model provider uses what it receives and what it writes to train its own models, with no zero retention.",
+  "aiConsentNoticeSelfHosted": "To answer about your numbers, Vera sends aggregated totals to the language model you registered in Integrations. Names of people and merchants, transaction descriptions, accounts and credentials are never sent.",
+  "aiConsentScope": "The same permission covers the text summaries and the questions in the app and on WhatsApp. You can turn it off in Settings › Data and privacy."
 }

@@ -40,3 +40,4 @@ export interface SendDraft {
 }
 
 export const IMPORT_TOOL: string = 'investment_import';
+export const EXPENSE_CREATE_TOOL: string = 'transaction_create';

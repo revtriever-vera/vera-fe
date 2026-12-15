@@ -17,11 +17,14 @@
   "consent": {
     "notice": "Para escrever este resumo, a Vera envia totais agregados a um modelo de linguagem, por um serviço da Vercel. Nomes de pessoas e de estabelecimentos, descrições das transações, contas e credenciais nunca são enviados. O provedor do modelo usa o que recebe e o que escreve para treinar os modelos dele, sem retenção zero.",
     "noticeSelfHosted": "Para escrever este resumo, a Vera envia totais agregados ao modelo de linguagem que você cadastrou em Integrações. Nomes de pessoas e de estabelecimentos, descrições das transações, contas e credenciais nunca são enviados.",
+    "noticeChat": "Para conversar com você sobre os seus números, a Vera envia totais agregados a um modelo de linguagem, por um serviço da Vercel. Nomes de pessoas e de estabelecimentos, descrições das transações, contas e credenciais nunca são enviados. O provedor do modelo usa o que recebe e o que escreve para treinar os modelos dele, sem retenção zero.",
+    "noticeChatSelfHosted": "Para conversar com você sobre os seus números, a Vera envia totais agregados ao modelo de linguagem que você cadastrou em Integrações. Nomes de pessoas e de estabelecimentos, descrições das transações, contas e credenciais nunca são enviados.",
     "seeSent": "Ver o que é enviado",
     "allow": "Permitir e mostrar",
     "hint": "Dá para desligar em Configurações › Dados e privacidade.",
     "askEditor": "Peça a um Dono ou Editor para permitir.",
-    "granted": "Resumos em texto ligados"
+    "granted": "Resumos em texto ligados",
+    "grantedChat": "Permissão dada. A Vera já está respondendo."
   },
   "meta": {
     "month": "Escrito {{when}} a partir dos totais do mês.",

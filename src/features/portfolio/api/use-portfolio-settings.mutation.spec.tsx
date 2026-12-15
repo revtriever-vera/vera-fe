@@ -26,8 +26,8 @@ describe('useUpdatePortfolioSettings', () => {
             expect(result.current.isSuccess).toBe(true);
         });
 
-        expect(result.current.data).toEqual({ baseCurrency: 'USD', toleranceBps: 500 });
-        expect(client.getQueryData(portfolioKeys.settings())).toEqual({ baseCurrency: 'USD', toleranceBps: 500 });
+        expect(result.current.data).toEqual({ baseCurrency: 'USD', toleranceBps: 500, targetsDefined: true });
+        expect(client.getQueryData(portfolioKeys.settings())).toEqual({ baseCurrency: 'USD', toleranceBps: 500, targetsDefined: true });
         const keys: unknown[] = invalidatedKeys(invalidate);
         expect(keys).toEqual(
             expect.arrayContaining([
