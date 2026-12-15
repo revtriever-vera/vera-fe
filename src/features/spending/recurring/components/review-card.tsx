@@ -6,8 +6,9 @@ import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { seriesAccountText, seriesDayText, seriesValueText } from '../lib/series-text';
+import { seriesDayText, seriesValueText } from '../lib/series-text';
 import { RECURRING_CURRENCY, type RecurringCharge, type RecurringSeriesView } from '../types';
+import { RecurringAccountLabel } from './recurring-account-label';
 
 export interface ReviewCardProps {
     readonly series: RecurringSeriesView;
@@ -52,7 +53,9 @@ function ReviewSummary({ series }: { readonly series: RecurringSeriesView }): Re
                 {t(`cadence.${series.cadence}`)} · {seriesDayText(series, t)} ·{' '}
                 <span className="numeric">{seriesValueText(series, locale, t)}</span>
             </p>
-            <p className="text-xs text-content-subtle">{seriesAccountText(series)}</p>
+            <p className="text-xs text-content-subtle">
+                <RecurringAccountLabel account={series} />
+            </p>
             {series.dayChange === null ? null : (
                 <p className="text-xs text-caution">
                     {t('review.dayChange', { from: series.dayChange.fromDay, to: series.dayChange.toDay })}

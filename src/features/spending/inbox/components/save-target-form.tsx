@@ -18,6 +18,7 @@ import {
     type SaveTargetValues
 } from '../schemas/save-target.schema';
 import type { InboxConfirmBody, InboxPreview } from '../types';
+import { accountInstitutionName } from '../../lib/institution-name';
 
 export interface SaveTargetFormProps {
     readonly formId: string;
@@ -32,7 +33,7 @@ function AccountField({ form, accounts, suggestedId }: AccountFieldProps): React
         value: account.id,
         label: account.name,
         warning: null,
-        icon: <InstitutionAvatar name={account.institutionName ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />
+        icon: <InstitutionAvatar name={accountInstitutionName(account) ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />
     }));
     const selected: string = useWatch({ control: form.control, name: 'accountId' });
     return (

@@ -10,6 +10,7 @@ import type { ConnectionView } from '../../types';
 import { consentExpiresSoon, shortDate, syncStamp, type SyncStamp } from '../lib/format-sync-time';
 import { connectionHelpKey, helpTarget, type HelpKey, type HelpTarget } from '../lib/connection-help';
 import { ConnectionStatusChip } from './connection-status-chip';
+import { bankLabel } from '../lib/bank-label';
 
 export interface ConnectionRowProps {
     readonly connection: ConnectionView;
@@ -94,13 +95,14 @@ function Help({
 function RowHeader({ connection, now }: { readonly connection: ConnectionView; readonly now: Date }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const locale: SupportedLocale = useLocale();
+    const bank: string = bankLabel(connection.connectorName, t);
     const expiry: string | null = connection.consentExpiresAt;
     return (
         <div className="flex items-start gap-3">
-            <InstitutionAvatar name={connection.connectorName} logoUrl={connection.institutionLogoUrl} />
+            <InstitutionAvatar name={connection.connectorName === null ? null : bank} logoUrl={connection.institutionLogoUrl} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                    <b className="text-sm text-content">{connection.connectorName ?? t('banks.unknownBank')}</b>
+                    <b className="text-sm text-content">{bank}</b>
                     <ConnectionStatusChip status={connection.status} />
                 </div>
                 <AccountsLine connection={connection} />
@@ -128,7 +130,7 @@ function RowActions({ connection, syncPending, onSync, onRemove }: RowActionsPro
     if (!canEdit) {
         return null;
     }
-    const bank: string = connection.connectorName ?? t('banks.unknownBank');
+    const bank: string = bankLabel(connection.connectorName, t);
     return (
         <div className="flex flex-wrap gap-2">
             <Button

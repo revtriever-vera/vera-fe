@@ -7,9 +7,10 @@ import { Badge } from '@/shared/ui/badge';
 import { ResponsiveRows } from '@/shared/ui/responsive-rows';
 import type { TableColumn } from '@/shared/ui/table';
 import { groupByWeek, type WeekGroup } from '../lib/calendar-groups';
-import { calendarAccountText, calendarAmountText } from '../lib/calendar-text';
+import { calendarAmountText } from '../lib/calendar-text';
 import { shortDate, weekdayShortDate } from '../lib/recurring-dates';
-import { RECURRING_CURRENCY, type CalendarEntry } from '../types';
+import { CREDIT_CARD_KIND, RECURRING_CURRENCY, type CalendarEntry } from '../types';
+import { RecurringAccountLabel } from './recurring-account-label';
 
 export interface CalendarListProps {
     readonly entries: readonly CalendarEntry[];
@@ -38,7 +39,11 @@ function useColumns(): readonly TableColumn<CalendarEntry>[] {
                 </div>
             )
         },
-        { key: 'account', header: t('calendar.account'), render: (row): string => calendarAccountText(row, t) },
+        {
+            key: 'account',
+            header: t('calendar.account'),
+            render: (row): ReactElement => <RecurringAccountLabel account={row} onCard={row.accountKind === CREDIT_CARD_KIND} />
+        },
         {
             key: 'amount',
             header: t('calendar.amount'),
