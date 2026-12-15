@@ -7,17 +7,13 @@ import { useTurnFeedback } from '../api/use-turn-feedback.mutation';
 import { IMPORT_TOOL, TURN_STATUS, type MessageView } from '../types';
 import { AnswerText } from './answer-text';
 import { AssistantAction } from './assistant-action';
+import { AssistantDraft } from './assistant-draft';
 import { AssistantUpgrade } from './assistant-upgrade';
 import { SeeSent } from './assistant-sent';
 
 export interface AssistantMessageProps {
     readonly message: MessageView;
     readonly onRetry: () => void;
-}
-
-function PendingLine(): ReactElement {
-    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
-    return <p className="m-0 text-content-muted motion-safe:animate-pulse">{t('message.pending')}</p>;
 }
 
 function FailedLine({ onRetry }: { readonly onRetry: () => void }): ReactElement {
@@ -68,7 +64,7 @@ function Answer({ message, onRetry }: AssistantMessageProps): ReactElement {
 
 function VeraBody({ message, onRetry }: AssistantMessageProps): ReactElement {
     if (message.status === TURN_STATUS.pending) {
-        return <PendingLine />;
+        return <AssistantDraft message={message} />;
     }
     return message.status === TURN_STATUS.failed ? <FailedLine onRetry={onRetry} /> : <Answer message={message} onRetry={onRetry} />;
 }

@@ -50,6 +50,18 @@
     "person": "You",
     "vera": "Vera",
     "pending": "Looking into it...",
+    "writing": "Vera is writing",
+    "activity": {
+      "help": "Searching the app help...",
+      "screens": "Finding the right screen...",
+      "study": "Looking for study material...",
+      "spending": "Checking your spending...",
+      "portfolio": "Checking your portfolio...",
+      "netWorth": "Checking your net worth...",
+      "goals": "Checking your goals...",
+      "market": "Checking market data...",
+      "proposal": "Preparing the confirmation..."
+    },
     "failed": "I couldn't answer right now.",
     "retry": "Try again",
     "unhelpful": "Didn't help",
