@@ -1,7 +1,7 @@
-import { screen, waitFor, type RenderResult } from '@testing-library/react';
+import { act, screen, waitFor, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryProvider } from '@/app/providers/query-provider';
 import { actionSummary, actionView, assistantMessage, conversationWith } from '../../../../test/fixtures/assistant';
 import { server } from '../../../../test/msw/server';
@@ -139,6 +139,63 @@ it('em tela cheia só o gasto confirmado oferece Desfazer ao lado de um gasto de
     expect(screen.getByText('Desfeito')).toBeInTheDocument();
     expect(screen.getByText('R$ 12,50 em 24/11/2026')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ver de novo' })).not.toBeInTheDocument();
+});
+
+async function loadExpiringProposal(user: UserEvent): Promise<ActionSummary> {
+    const proposal: ActionSummary = { ...OPEN, expiresAt: new Date(Date.now() + 5000).toISOString() };
+    serveExpense(proposal);
+    await loadChat(user);
+    await waitFor((): void => {
+        expect(screen.getByRole('button', { name: 'Confirmar' })).toBeEnabled();
+    });
+    return proposal;
+}
+
+async function advancePastDeadline(): Promise<void> {
+    await act(async (): Promise<void> => {
+        await vi.advanceTimersByTimeAsync(6000);
+    });
+}
+
+describe('vencimento da proposta de gasto', () => {
+    afterEach((): void => {
+        vi.useRealTimers();
+    });
+
+    it('reconsulta o detalhe ao vencer e respeita uma confirmação feita em outra aba', async (): Promise<void> => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        await loadExpiringProposal(userEvent.setup());
+        server.use(http.get('*/assistant/actions/action-1', (): Response => HttpResponse.json(actionView(CONFIRMED))));
+        await advancePastDeadline();
+        expect(await screen.findByText('Feito')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Desfazer' })).toBeEnabled();
+    });
+
+    it.each([
+        { scenario: 'ao reabrir o painel', reopen: true, expired: true },
+        { scenario: 'com o painel aberto', reopen: false, expired: true },
+        { scenario: 'mesmo se a API ainda devolver a proposta aberta', reopen: false, expired: false }
+    ])(
+        'oferece Ver de novo assim que o prazo vence $scenario',
+        async ({ reopen, expired }: { reopen: boolean; expired: boolean }): Promise<void> => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            const user: UserEvent = userEvent.setup();
+            const proposal: ActionSummary = await loadExpiringProposal(user);
+            if (reopen) {
+                await user.keyboard('{Escape}');
+            }
+            if (expired) {
+                serveExpense({ ...proposal, status: 'expired' });
+            }
+            await advancePastDeadline();
+            if (reopen) {
+                await openPanel(user);
+            }
+            expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Ver de novo' })).toBeEnabled();
+        }
+    );
 });
 
 describe('proposta de gasto', () => {

@@ -7,7 +7,7 @@ import { Alert } from '@/shared/ui/alert';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useUndoExpense } from '../api/use-undo-expense.mutation';
-import { useAction } from '../api/use-action.query';
+import { useAction, useActionDeadline } from '../api/use-action.query';
 import { useCancelAction, useConfirmAction, type ConfirmActionVariables } from '../api/use-resolve-action.mutations';
 import { actionTarget, type ActionTarget } from '../lib/action-targets';
 import { assistantErrorMessage } from '../lib/assistant-error-message';
@@ -140,6 +140,7 @@ function useOpenAction(action: ActionSummary): OpenState {
     const { always, setAlways }: AlwaysState = useAlwaysChoice(view.data?.always ?? null);
     const candidates: readonly ActionCandidate[] = view.data?.candidates ?? [];
     const version: string | undefined = findVersion(candidates, picked);
+    const current: ActionSummary = currentAction(action, view.data, confirm.data, cancel.data);
     return {
         candidates,
         picked,
@@ -149,7 +150,7 @@ function useOpenAction(action: ActionSummary): OpenState {
         loading: view.isPending,
         busy: confirm.isPending || cancel.isPending,
         confirming: confirm.isPending,
-        current: currentAction(action, view.data, confirm.data, cancel.data),
+        current: useActionDeadline(current, view.data),
         error: confirm.error ?? cancel.error,
         importPreview: view.data?.importPreview ?? null,
         confirm: (): void => {
