@@ -25,8 +25,12 @@ export interface ScriptMessageProps {
     };
 }
 
+export interface ConsentRequestProps {
+    readonly onGranted: () => void;
+}
+
 export interface AssistantSlots {
-    readonly ConsentRequest: ComponentType;
+    readonly ConsentRequest: ComponentType<ConsentRequestProps>;
     readonly SentFrame: ComponentType<SentFrameProps>;
     readonly ImportReview: ComponentType<ImportReviewProps>;
     readonly ScriptMessage: ComponentType<ScriptMessageProps>;

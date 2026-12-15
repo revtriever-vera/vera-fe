@@ -11,3 +11,5 @@ export const assistantKeys: {
     sent: (id: string): readonly ['assistant', 'turn', string, 'sent'] => [...assistantKeys.all, 'turn', id, 'sent'] as const,
     action: (id: string): readonly ['assistant', 'action', string] => [...assistantKeys.all, 'action', id] as const
 };
+
+export const SPENDING_DATA_KEY: readonly ['spending'] = ['spending'] as const;

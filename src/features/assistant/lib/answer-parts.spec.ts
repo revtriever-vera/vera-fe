@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitAnswer, splitParagraphs, type AnswerPart } from './answer-parts';
+import { splitAnswer, type AnswerPart } from './answer-parts';
 
 describe('splitAnswer', () => {
     it('separa texto, negrito e link interno', () => {
@@ -16,10 +16,9 @@ describe('splitAnswer', () => {
     it('devolve o texto inteiro quando não há marcação', () => {
         expect(splitAnswer('sem marcação')).toEqual([{ kind: 'text', text: 'sem marcação', offset: 0 }]);
     });
-});
 
-describe('splitParagraphs', () => {
-    it('quebra em linhas em branco e descarta vazios', () => {
-        expect(splitParagraphs('um\n\n\ndois\n\n  ')).toEqual(['um', 'dois']);
+    it('prende o símbolo da moeda ao valor para não quebrar a linha no meio', () => {
+        const parts: readonly AnswerPart[] = splitAnswer('Faltam R$ 1.234,56 e **US$ 20.00** para a meta');
+        expect(parts.map((part) => part.text)).toEqual(['Faltam R$\u00a01.234,56 e ', 'US$\u00a020.00', ' para a meta']);
     });
 });
