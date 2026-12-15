@@ -55,7 +55,7 @@ function DropZone({ fields, disabled, files }: DropZoneProps): ReactElement {
             disabled={disabled}
             {...handlers}
             className={cn(
-                'm-0 flex min-w-0 flex-col items-center gap-1.5 rounded-control border-[1.5px] border-dashed border-border-strong bg-surface-muted px-4 py-4 text-center transition-colors',
+                'relative m-0 flex min-w-0 flex-col items-center gap-1.5 rounded-control border-[1.5px] border-dashed border-border-strong bg-surface-muted px-4 py-4 text-center transition-colors',
                 over && 'border-accent bg-accent-soft'
             )}
         >

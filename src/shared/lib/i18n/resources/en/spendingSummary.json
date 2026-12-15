@@ -20,6 +20,8 @@
     "incomeInviteTitle": "Your income is missing",
     "incomeInviteText": "We found no income this month. Enter how much comes in each month to see what is left and your savings goal.",
     "incomeInviteViewerText": "We found no income this month. Whoever edits the account can enter how much comes in each month.",
+    "incomePendingTitle": "Your income for this month has not come in yet",
+    "incomePendingText": "The month is still open and, last month, your income came from your transactions. Once it arrives, income, saved and goal show up here.",
     "incomeInviteAction": "Enter income"
   },
   "bars": {

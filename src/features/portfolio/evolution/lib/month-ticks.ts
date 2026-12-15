@@ -5,14 +5,14 @@ const MAX_LABELS: number = 12;
 
 export function monthTicks(labels: readonly string[]): readonly XTick[] {
     const step: number = Math.max(1, Math.ceil(labels.length / MAX_LABELS));
+    const last: number = labels.length - 1;
     return labels.flatMap((label: string, index: number): readonly XTick[] => {
-        const shown: boolean = index % step === 0 || index === labels.length - 1;
+        const shown: boolean = index === last || (index % step === 0 && last - index >= step);
         if (!shown) {
             return [];
         }
-        return [
-            { key: String(index), label, ratio: slotCenter(index, labels.length) / PLOT_WIDTH, narrowHidden: (index / step) % 2 === 1 }
-        ];
+        const narrowHidden: boolean = index !== last && ((index / step) % 2 === 1 || last - index < 2 * step);
+        return [{ key: String(index), label, ratio: slotCenter(index, labels.length) / PLOT_WIDTH, narrowHidden }];
     });
 }
 

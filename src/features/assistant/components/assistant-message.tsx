@@ -42,7 +42,7 @@ function Feedback({ id }: { readonly id: string }): ReactElement {
         <Button
             variant="ghost"
             size="sm"
-            className="-ml-3 self-start"
+            className="-ml-3 self-start max-sm:h-11"
             disabled={feedback.isPending}
             onClick={(): void => {
                 feedback.mutate(id);

@@ -97,6 +97,30 @@ describe('resumo do mês: cabeçalho e indicadores', () => {
     });
 });
 
+describe('resumo do mês: convite de renda', () => {
+    it('mês fechado sem renda, depois de abrir Gastos sem mês, continua com o convite de renda', async () => {
+        installSummary((month: string | null): MonthlySummary =>
+            month === '2026-08'
+                ? canonicalSummary({
+                      month: '2026-08',
+                      income: { minor: 0, mode: 'transactions', fromTransactionsMinor: 0 },
+                      savingsRateBps: null,
+                      isPartial: false
+                  })
+                : canonicalSummary()
+        );
+        const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
+        await screen.findByText('Setembro de 2026');
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/spending', search: { month: '2026-08' } });
+        });
+        await screen.findByText('Agosto de 2026');
+
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByRole('heading', { name: 'Falta a sua renda' })).toBeInTheDocument();
+    });
+});
+
 describe('resumo do mês: o que saiu da tela', () => {
     it('não mostra o cartão do sustento nem o resumo escrito pela IA', async () => {
         installSummary();
@@ -399,6 +423,62 @@ describe('resumo do mês: estados', () => {
         await user.click(within(kpis).getByRole('button', { name: 'Informar renda' }));
 
         expect(await screen.findByText('De onde vem a sua renda')).toBeInTheDocument();
+    });
+
+    it('mês em andamento sem renda, com renda no mês passado: fala de mês parcial, não de renda faltando', async () => {
+        const noIncome: Partial<MonthlySummary> = {
+            income: { minor: 0, mode: 'transactions', fromTransactionsMinor: 0 },
+            savingsRateBps: null
+        };
+        installSummary((month: string | null) =>
+            month === CANONICAL_MONTH
+                ? canonicalSummary()
+                : canonicalSummary({ ...noIncome, month: CURRENT_MONTH, isPartial: true, previousMonth: CANONICAL_MONTH, nextMonth: null })
+        );
+        renderRouterAt(`/spending?month=${CURRENT_MONTH}`, { signedIn: true });
+
+        const kpis: HTMLElement = await screen.findByRole('region', { name: 'Indicadores do mês' });
+        expect(await within(kpis).findByRole('heading', { name: 'Sua renda deste mês ainda não entrou' })).toBeInTheDocument();
+        expect(within(kpis).queryByRole('heading', { name: 'Falta a sua renda' })).not.toBeInTheDocument();
+        expect(within(kpis).queryByText(/Informe quanto entra por mês/)).not.toBeInTheDocument();
+    });
+
+    it('quem só tem leitura não vê Lançar gasto nem o botão do convite de renda', async () => {
+        installSummary(() =>
+            canonicalSummary({ income: { minor: 0, mode: 'transactions', fromTransactionsMinor: 0 }, savingsRateBps: null })
+        );
+        renderRouterAt('/spending', { signedIn: true });
+        server.use(http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ role: 'viewer' }))));
+        await screen.findByText('Setembro de 2026');
+
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByRole('heading', { name: 'Falta a sua renda' })).toBeInTheDocument();
+        expect(within(kpis).getByText(/Quem edita a conta pode informar/)).toBeInTheDocument();
+        expect(within(kpis).queryByRole('button', { name: 'Informar renda' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Lançar gasto' })).not.toBeInTheDocument();
+    });
+
+    it('ao voltar para Gastos sem mês, não decide o mês com os dados do mês anterior na tela', async () => {
+        installSummary((month: string | null) =>
+            month === '2026-05' ? emptySummary('2026-05', { isPartial: false, availableMonths: [CANONICAL_MONTH] }) : canonicalSummary()
+        );
+        const router: AnyRouter = renderRouterAt('/spending?month=2026-05', { signedIn: true });
+        expect(await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' })).toBeInTheDocument();
+
+        server.use(
+            http.get('*/spending/summary', async (): Promise<Response> => {
+                await new Promise<void>((resolve: () => void): void => {
+                    setTimeout(resolve, 80);
+                });
+                return HttpResponse.json(canonicalSummary());
+            })
+        );
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/spending' });
+        });
+
+        expect(await screen.findByText('Setembro de 2026')).toBeInTheDocument();
+        expect(router.state.location.search).toEqual({});
     });
 
     it('renda declarada mantém os quatro indicadores', async () => {

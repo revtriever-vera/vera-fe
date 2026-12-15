@@ -20,6 +20,8 @@
     "incomeInviteTitle": "Falta a sua renda",
     "incomeInviteText": "Não encontramos renda neste mês. Informe quanto entra por mês para ver quanto sobra e a sua meta de economia.",
     "incomeInviteViewerText": "Não encontramos renda neste mês. Quem edita a conta pode informar quanto entra por mês.",
+    "incomePendingTitle": "Sua renda deste mês ainda não entrou",
+    "incomePendingText": "O mês ainda está aberto e, no mês passado, a renda veio pelas suas transações. Quando ela cair, a renda, o guardado e a meta aparecem aqui.",
     "incomeInviteAction": "Informar renda"
   },
   "bars": {
