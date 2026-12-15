@@ -16,6 +16,8 @@
   },
   "copilot": {
     "title": "Copiloto",
+    "expenseExample": "Gastei R$ 32 no almoço",
+    "expenseHint": "Abra o exemplo no copiloto e edite antes de enviar.",
     "greeting": "Oi, como posso ajudar?",
     "hint": "Pergunte sobre seus gastos, sua carteira ou como usar a Vera. Escolha um começo ou escreva o seu.",
     "newConversation": "Nova conversa",
@@ -46,6 +48,7 @@
     "warning": "{{percent}}% da cota de {{month}} usada"
   },
   "message": {
+    "jumpToEnd": "Ir para o fim",
     "log": "Conversa",
     "person": "Você",
     "vera": "Vera",
