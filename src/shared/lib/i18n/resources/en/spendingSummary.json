@@ -16,7 +16,13 @@
     "incomeFromTransactions": "from transactions",
     "incomeDeclared": "fixed amount",
     "incomeChange": "change",
-    "incomeChangeLabel": "Change the income source"
+    "incomeChangeLabel": "Change the income source",
+    "incomeInviteTitle": "Your income is missing",
+    "incomeInviteText": "We found no income this month. Enter how much comes in each month to see what is left and your savings goal.",
+    "incomeInviteViewerText": "We found no income this month. Whoever edits the account can enter how much comes in each month.",
+    "incomePendingTitle": "Your income for this month has not come in yet",
+    "incomePendingText": "The month is still open and, last month, your income came from your transactions. Once it arrives, income, saved and goal show up here.",
+    "incomeInviteAction": "Enter income"
   },
   "bars": {
     "title": "Where the money went",
@@ -54,8 +60,6 @@
   "notes": {
     "excludedCurrency_one": "{{count}} transaction in another currency was left out of the summary.",
     "excludedCurrency_other": "{{count}} transactions in another currency were left out of the summary.",
-    "incomeMissing": "We could not find your income this month. If your salary lands in a bank that is not connected, enter a fixed amount.",
-    "incomeMissingAction": "Enter income",
     "uncategorizedInflow": "{{amount}} in uncategorized inflows does not count as income. Categorize it in Transactions."
   },
   "loading": "Loading the month summary",

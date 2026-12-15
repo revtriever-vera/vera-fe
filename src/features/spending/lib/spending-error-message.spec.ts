@@ -16,6 +16,7 @@ const EPIC_CODES: readonly string[] = [
     'categories.rule_not_found',
     'categories.system_category_locked',
     'connections.connection_not_found',
+    'connections.connector_disabled',
     'connections.credentials_missing',
     'connections.invalid_credentials',
     'connections.item_not_found',
@@ -40,7 +41,10 @@ const EPIC_CODES: readonly string[] = [
     'transactions.category_kind_mismatch',
     'transactions.export_too_large',
     'transactions.limit_reached',
-    'transactions.transaction_not_found'
+    'transactions.transaction_not_found',
+    'transactions.invalid_manual_expense',
+    'transactions.spending_off',
+    'members.forbidden_role'
 ];
 
 function problem(type: string): ApiError {
@@ -66,12 +70,12 @@ describe('spendingErrorMessage', () => {
         expect(spendingErrorMessage(en, problem('categories.rule_conflict'))).toBe('A rule just like this one already exists.');
     });
 
-    it('item não encontrado orienta a reautorizar ao sincronizar e fala do Item ID ao conectar', () => {
+    it('item não encontrado orienta a reautorizar ao sincronizar e a tentar de novo ao conectar', () => {
         const error: ApiError = problem('connections.item_not_found');
-        expect(spendingErrorMessage(ptBR, error)).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
-        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
+        expect(spendingErrorMessage(ptBR, error)).toBe('Banco não encontrado. Abra a janela de conexão de novo.');
+        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe('Banco não encontrado. Abra a janela de conexão de novo.');
         expect(spendingErrorMessage(ptBR, error, 'sync')).toContain('Autorize de novo');
-        expect(spendingErrorMessage(en, error)).toBe('That Item ID was not found in your Meu Pluggy account.');
+        expect(spendingErrorMessage(en, error)).toBe('Bank not found. Open the connection window again.');
         expect(spendingErrorMessage(en, error, 'sync')).toContain('Authorize again');
     });
 

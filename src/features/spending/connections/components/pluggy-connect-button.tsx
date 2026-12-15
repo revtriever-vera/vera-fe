@@ -7,6 +7,7 @@ import { usePluggyWidget, type PluggyWidget, type WidgetPhase } from '../lib/use
 import type { SpendingConnectionsKey } from '../types';
 
 export interface PluggyConnectButtonProps {
+    readonly id?: string;
     readonly disabled: boolean;
     readonly onConnected: () => void;
 }
@@ -43,7 +44,7 @@ function WidgetStatus({ widget }: { readonly widget: PluggyWidget }): ReactEleme
     return key === null ? null : <output className="m-0 block text-xs text-content-muted">{t(key)}</output>;
 }
 
-export function PluggyConnectButton({ disabled, onConnected }: PluggyConnectButtonProps): ReactElement {
+export function PluggyConnectButton({ id, disabled, onConnected }: PluggyConnectButtonProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const widget: PluggyWidget = usePluggyWidget(onConnected);
     const busy: boolean = BUSY_PHASES.has(widget.phase);
@@ -52,6 +53,8 @@ export function PluggyConnectButton({ disabled, onConnected }: PluggyConnectButt
         <div className="flex flex-col items-start gap-2">
             <WidgetStatus widget={widget} />
             <Button
+                id={id}
+                className="min-h-11 whitespace-normal"
                 loading={loading}
                 disabled={disabled || busy}
                 onClick={(): void => {

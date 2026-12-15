@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import type { ConfirmSeriesBody, RecurringOverview } from '@/features/spending/recurring/types';
+import type { AccountView } from '@/features/spending/types';
+import type { ConfirmSeriesBody, RecurringOverview, RecurringSeriesView } from '@/features/spending/recurring/types';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
 import {
     confirmedLight,
@@ -11,7 +12,7 @@ import {
     recurringSeries,
     SERIES_ID_NETFLIX
 } from '../../../../../test/fixtures/recurring';
-import { emptyTransactions, transactionView } from '../../../../../test/fixtures/spending';
+import { accountView, emptyTransactions, transactionView } from '../../../../../test/fixtures/spending';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
 import { openNavArea } from '../../../../../test/helpers/app-nav';
@@ -32,6 +33,16 @@ function open(role: 'owner' | 'editor' | 'viewer' = 'owner'): UserEvent {
 }
 
 describe('RecurringPage: com séries', () => {
+    it('preserva uma instituição digitada na importação mesmo quando coincide com o fornecedor', async () => {
+        const series: RecurringSeriesView = recurringSeries({ institutionName: 'MeuPluggy', accountName: 'Principal' });
+        const account: AccountView = accountView({ id: series.accountId, source: 'file', institutionName: 'MeuPluggy' });
+        server.use(http.get('*/spending/accounts', () => HttpResponse.json({ accounts: [account] })));
+        serve(recurringOverview({ review: [series] }));
+        open();
+
+        expect(await screen.findByText('MeuPluggy · Principal')).toBeInTheDocument();
+    });
+
     it('mostra os totais, as sugestões e as confirmadas', async () => {
         serve(recurringOverview());
         open();

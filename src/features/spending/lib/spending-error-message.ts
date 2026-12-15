@@ -14,6 +14,7 @@ export type SpendingErrorKey =
     | 'errors.ruleNotFound'
     | 'errors.systemCategoryLocked'
     | 'errors.connectionNotFound'
+    | 'errors.connectorDisabled'
     | 'errors.credentialsMissing'
     | 'errors.invalidCredentials'
     | 'errors.itemNotFound'
@@ -39,7 +40,10 @@ export type SpendingErrorKey =
     | 'errors.categoryKindMismatch'
     | 'errors.exportTooLarge'
     | 'errors.transactionsLimitReached'
-    | 'errors.transactionNotFound';
+    | 'errors.transactionNotFound'
+    | 'errors.invalidManualExpense'
+    | 'errors.spendingOff'
+    | 'errors.forbiddenRole';
 
 export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     validation_failed: 'errors.validationFailed',
@@ -53,6 +57,7 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'categories.rule_not_found': 'errors.ruleNotFound',
     'categories.system_category_locked': 'errors.systemCategoryLocked',
     'connections.connection_not_found': 'errors.connectionNotFound',
+    'connections.connector_disabled': 'errors.connectorDisabled',
     'connections.credentials_missing': 'errors.credentialsMissing',
     'connections.invalid_credentials': 'errors.invalidCredentials',
     'connections.item_not_found': 'errors.itemNotFound',
@@ -77,7 +82,10 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'transactions.category_kind_mismatch': 'errors.categoryKindMismatch',
     'transactions.export_too_large': 'errors.exportTooLarge',
     'transactions.limit_reached': 'errors.transactionsLimitReached',
-    'transactions.transaction_not_found': 'errors.transactionNotFound'
+    'transactions.transaction_not_found': 'errors.transactionNotFound',
+    'transactions.invalid_manual_expense': 'errors.invalidManualExpense',
+    'transactions.spending_off': 'errors.spendingOff',
+    'members.forbidden_role': 'errors.forbiddenRole'
 };
 
 export type SpendingErrorContext = 'connect' | 'sync';

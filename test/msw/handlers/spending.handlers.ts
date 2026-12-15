@@ -20,7 +20,8 @@ import {
     transactionView,
     uncategorizedGroups,
     validCredentials,
-    emptyTransactions
+    emptyTransactions,
+    manualTransaction
 } from '../../fixtures/spending';
 import { inboxProblem } from '../../fixtures/spending-inbox';
 
@@ -73,6 +74,7 @@ function transactionHandlers(): RequestHandler[] {
         http.get('*/spending/transactions/uncategorized-groups', () => HttpResponse.json(uncategorizedGroups())),
         http.post('*/spending/transactions/uncategorized-groups/categorize', () => HttpResponse.json(categorizeGroupResult())),
         http.get('*/spending/transactions', () => HttpResponse.json(emptyTransactions())),
+        http.post('*/spending/transactions', () => HttpResponse.json(manualTransaction(), { status: 201 })),
         http.patch('*/spending/transactions/:id', () =>
             HttpResponse.json({ transaction: transactionView(), rule: null, recategorized: 0 })
         ),

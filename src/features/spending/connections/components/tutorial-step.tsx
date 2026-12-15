@@ -3,10 +3,8 @@ import { ExternalLink } from 'lucide-react';
 import { Trans, useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { track } from '@/shared/lib/analytics';
 import { PLUGGY_HOSTS, PLUGGY_LINKS, type PluggyTarget } from '@/shared/lib/pluggy-links';
-import { Alert } from '@/shared/ui/alert';
+import type { TutorialProgress } from '@/shared/lib/use-tutorial-progress';
 import type { TutorialStepDefinition } from '../lib/tutorial-steps';
-
-const KBD_CLASS: string = 'rounded-sm border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-content';
 
 export function tutorialStepId(step: number): string {
     return `tutorial-step-${String(step)}`;
@@ -19,7 +17,7 @@ export function PluggyLink({ target, children }: { readonly target: PluggyTarget
             href={PLUGGY_LINKS[target]}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-accent-strong underline underline-offset-2"
+            className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent-strong underline underline-offset-2"
             onClick={(): void => {
                 track('spending_pluggy_link_clicked', { target });
             }}
@@ -33,43 +31,64 @@ export function PluggyLink({ target, children }: { readonly target: PluggyTarget
 
 interface TutorialStepProps {
     readonly definition: TutorialStepDefinition;
-    readonly done: boolean;
-    readonly onToggle: (step: number) => void;
+    readonly progress: TutorialProgress;
 }
 
-export function TutorialStep({ definition, done, onToggle }: TutorialStepProps): ReactElement {
+function StepLines({ definition }: Pick<TutorialStepProps, 'definition'>): ReactElement {
+    return (
+        <div className="flex flex-col gap-1">
+            {definition.lines.map((line): ReactElement => (
+                <p key={line} className="leading-normal">
+                    <Trans
+                        i18nKey={line}
+                        ns="spendingConnections"
+                        components={{
+                            meu: <PluggyLink target="meu" />,
+                            dashboard: <PluggyLink target="dashboard" />,
+                            customization: <PluggyLink target="customization" />,
+                            applications: <PluggyLink target="applications" />,
+                            b: <b />
+                        }}
+                    />
+                </p>
+            ))}
+        </div>
+    );
+}
+
+export function TutorialStep({ definition, progress }: TutorialStepProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const { step } = definition;
+    const done: boolean = step < progress.current;
+    const current: boolean = step === progress.current;
     return (
         <li
-            id={tutorialStepId(definition.step)}
-            className="flex flex-col gap-2 text-sm text-content-muted marker:font-bold marker:text-accent-strong"
+            id={tutorialStepId(step)}
+            aria-current={current ? 'step' : undefined}
+            className="flex scroll-mb-[50dvh] flex-col gap-1 text-sm text-content-muted lg:scroll-mb-16 aria-current:rounded-control aria-current:bg-surface-muted aria-current:p-3"
         >
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 tabIndex={-1} className="text-sm font-semibold text-content outline-none">
-                    {t(definition.title)}
+            <div className="flex flex-wrap items-center gap-x-2">
+                <h3 tabIndex={-1} className="text-sm font-semibold text-content">
+                    {t('tutorial.heading', { step, title: t(definition.title) })}
                 </h3>
-                {definition.link === null ? null : <PluggyLink target={definition.link} />}
+                {current ? <span className="font-medium text-accent-strong">{t('tutorial.current')}</span> : null}
+                {done && progress.current > 3 ? <span>{t('tutorial.done')}</span> : null}
             </div>
-            <ul className="flex list-disc flex-col gap-1 pl-5">
-                {definition.lines.map((line): ReactElement => (
-                    <li key={line}>
-                        <Trans i18nKey={line} ns="spendingConnections" components={{ kbd: <kbd className={KBD_CLASS} />, b: <b /> }} />
-                    </li>
-                ))}
-            </ul>
-            {definition.warning === null ? null : <Alert tone="caution" title={t(definition.warning)} />}
-            <label className="flex items-center gap-2 text-xs text-content-muted">
-                <input
-                    type="checkbox"
-                    className="size-4 accent-accent"
-                    checked={done}
-                    aria-label={t('tutorial.doneStep', { step: definition.step })}
-                    onChange={(): void => {
-                        onToggle(definition.step);
-                    }}
-                />
-                {t('tutorial.done')}
-            </label>
+            <StepLines definition={definition} />
+            {step <= 2 && progress.current <= 3 ? (
+                <label className="flex min-h-11 items-center gap-2">
+                    <input
+                        type="checkbox"
+                        className="size-4 accent-accent"
+                        checked={done}
+                        aria-label={t('tutorial.doneStep', { step })}
+                        onChange={(): void => {
+                            progress.toggle(step);
+                        }}
+                    />
+                    {t('tutorial.done')}
+                </label>
+            ) : null}
         </li>
     );
 }

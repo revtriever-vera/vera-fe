@@ -18,6 +18,7 @@ import type { AccountView, AccountsResponse, CategoriesResponse, CategoryView } 
 import { monthNeighbors, currentMonth, type MonthNeighbors } from '../lib/month-navigation';
 import { secondaryFilterCount, type FilterPatch } from '../lib/transaction-filters';
 import { useSearchText, type SearchText } from '../lib/use-search-text';
+import { accountInstitutionName } from '../../lib/institution-name';
 
 const ALL: string = 'all';
 const NARROW_QUERY: string = '(max-width: 639px)';
@@ -34,7 +35,7 @@ type FilterProps = Pick<TransactionsFiltersProps, 'search' | 'onChange'>;
 type Direction = 'all' | 'in' | 'out';
 
 function AccountAvatar({ account }: { readonly account: AccountView }): ReactElement {
-    return <InstitutionAvatar name={account.institutionName ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />;
+    return <InstitutionAvatar name={accountInstitutionName(account) ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />;
 }
 
 function accountChoices(allLabel: string, accounts: readonly AccountView[]): readonly SelectChoice[] {

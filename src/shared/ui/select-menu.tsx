@@ -104,7 +104,7 @@ export function SelectMenu({
     onChange
 }: SelectMenuProps): ReactElement {
     return (
-        <Select.Root value={value === '' ? undefined : value} disabled={disabled} onValueChange={onChange}>
+        <Select.Root value={value} disabled={disabled} onValueChange={onChange}>
             <SelectMenuTrigger
                 placeholder={placeholder}
                 ariaLabelledBy={ariaLabelledBy}

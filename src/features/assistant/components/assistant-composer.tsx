@@ -1,3 +1,4 @@
+import { useSearch } from '@tanstack/react-router';
 import { SendHorizontal } from 'lucide-react';
 import { useId, useState, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -51,7 +52,9 @@ interface ComposerState {
 }
 
 function useComposerState(paused: boolean, busy: boolean, onSend: (text: string, file: File | null) => void): ComposerState {
-    const [text, setText] = useState<string>('');
+    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
+    const search: { example?: 'expense' } | undefined = useSearch({ from: '/_auth/_app/copilot', shouldThrow: false });
+    const [text, setText] = useState<string>(() => (search?.example === 'expense' ? t('copilot.expenseExample') : ''));
     const [file, setFile] = useState<File | null>(null);
     const canSend: boolean = !paused && !busy && (text.trim() !== '' || file !== null);
     const submit = (): void => {

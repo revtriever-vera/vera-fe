@@ -7,6 +7,7 @@ describe('held-positions', () => {
     it('mapeia o ativo para a posição, ignorando renda fixa', () => {
         const held: ReadonlyMap<string, string> = heldPositions([
             holding({ id: 'p-1', assetId: 'a-1' }),
+            holding({ id: 'declared', assetId: 'a-1', declared: true }),
             holding({ id: 'f-1', assetId: null, kind: 'fixed_income' })
         ]);
 

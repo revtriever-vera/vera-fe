@@ -7,3 +7,15 @@ export const onboardingKeys: {
     state: (): readonly ['onboarding', 'state'] => [...onboardingKeys.all, 'state'] as const,
     conversation: (): readonly ['onboarding', 'conversation'] => [...onboardingKeys.all, 'conversation'] as const
 };
+
+export const SETTINGS_KEYS: {
+    portfolio: readonly ['portfolio'];
+    netWorth: readonly ['net-worth'];
+    ai: readonly ['ai'];
+    spending: readonly ['spending', 'settings'];
+} = {
+    portfolio: ['portfolio'],
+    netWorth: ['net-worth'],
+    ai: ['ai'] as const,
+    spending: ['spending', 'settings'] as const
+};

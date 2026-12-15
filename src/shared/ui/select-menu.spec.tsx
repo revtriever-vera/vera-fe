@@ -15,6 +15,24 @@ describe('SelectMenu', () => {
         expect(screen.getByText('Escolha a moeda')).toBeInTheDocument();
     });
 
+    it('do vazio para um valor e de volta continua controlado, sem aviso do React e com o placeholder de volta', () => {
+        const warn: Mock = vi.spyOn(console, 'warn').mockImplementation((): void => undefined);
+        const error: Mock = vi.spyOn(console, 'error').mockImplementation((): void => undefined);
+        const view: ReturnType<typeof render> = render(
+            <SelectMenu value="" choices={CHOICES} placeholder="Escolha a moeda" onChange={vi.fn()} />
+        );
+
+        view.rerender(<SelectMenu value="real" choices={CHOICES} placeholder="Escolha a moeda" onChange={vi.fn()} />);
+        expect(screen.getByRole('combobox')).toHaveTextContent('Real');
+        view.rerender(<SelectMenu value="" choices={CHOICES} placeholder="Escolha a moeda" onChange={vi.fn()} />);
+
+        expect(screen.getByRole('combobox')).toHaveTextContent('Escolha a moeda');
+        const messages: string[] = [...warn.mock.calls, ...error.mock.calls].map((call: unknown[]): string => String(call[0]));
+        expect(messages.filter((message: string): boolean => message.includes('uncontrolled'))).toEqual([]);
+        warn.mockRestore();
+        error.mockRestore();
+    });
+
     it('escolhe uma opção e avisa quem chamou', async () => {
         const onChange: Mock = vi.fn();
         const user: UserEvent = userEvent.setup();

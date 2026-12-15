@@ -19,7 +19,8 @@ const EXPECTED: unknown[] = [
     portfolioKeys.classes(),
     portfolioKeys.classDetails(),
     portfolioKeys.evolution(),
-    portfolioKeys.contributions()
+    portfolioKeys.contributions(),
+    portfolioKeys.settings()
 ];
 
 describe('useSaveClassTargets', () => {

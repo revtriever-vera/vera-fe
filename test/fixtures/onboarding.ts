@@ -71,6 +71,7 @@ export function conversation(overrides: Partial<OnboardingConversation> = {}): O
         remainingSteps: 1,
         modules: { portfolio: false, spending: false },
         pending: [],
+        exitScreen: null,
         messages: [welcomeMessage()],
         ...overrides
     };

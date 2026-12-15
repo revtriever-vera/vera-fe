@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
@@ -44,6 +44,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+    window.localStorage.clear();
     vi.unstubAllGlobals();
     consoleSpies.forEach((spy: MockInstance) => {
         spy.mockRestore();
@@ -73,7 +74,7 @@ async function saveCredentials(user: UserEvent): Promise<void> {
 }
 
 async function openWidget(user: UserEvent): Promise<PluggyConnectOptions> {
-    await user.click(await lastEnabled('Abrir o Meu Pluggy'));
+    await user.click(await lastEnabled('Conectar banco (Open Finance)'));
     await waitFor(() => {
         expect(widget.opened).toHaveLength(1);
     });
@@ -106,23 +107,25 @@ function expectSecretNowhere(api: SpendingApi): void {
 }
 
 describe('/onboarding: roteiro "Só gastos" pela sincronização automática', () => {
-    it('salva a credencial, abre o Meu Pluggy, registra o banco e grava a meta', async () => {
+    it('salva a credencial, abre a janela de conexão, registra o banco e grava a meta', async () => {
         const api: SpendingApi = mockSpendingScript();
         const user: UserEvent = userEvent.setup();
         const router: AnyRouter = await openChat();
 
         await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
         await user.click(await lastEnabled('Sincronização automática'));
-        expect(await screen.findByText('Ligar a sincronização automática (Meu Pluggy)')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Painel da Pluggy/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
+        expect(await screen.findByText('Ligar a sincronização automática')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /^Painel/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
         await saveCredentials(user);
 
-        await screen.findByText('Credencial do Meu Pluggy salva');
+        await screen.findByText('Chaves da sincronização automática salvas');
         expect(api.credentials).toEqual([{ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }]);
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
         expectSecretNowhere(api);
 
         const options: PluggyConnectOptions = await openWidget(user);
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Na janela que a Vera abrir');
+        expect(options.connectorId).toBe(17);
         expect(options.connectToken).toBe('connect-token-1');
         act(() => {
             options.onSuccess(ITEM_ID);
@@ -148,7 +151,55 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         expectSecretNowhere(api);
     });
 
-    it('credencial recusada pela Pluggy fica no campo e não avança a conversa', async () => {
+    it('abre o guia pela etapa atual, mantém a digitação estável e volta ao fim na janela de conexão', async ({ onTestFinished }) => {
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        onTestFinished(() => {
+            scroll.mockRestore();
+        });
+        mockSpendingScript();
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
+        await user.click(await lastEnabled('Sincronização automática'));
+        const step: HTMLElement = await screen.findByRole('listitem', { current: 'step' });
+        expect(scroll.mock.contexts.at(-1)).toBe(step);
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'start' });
+        scroll.mockClear();
+        const field: HTMLElement = screen.getByLabelText('Client ID');
+        await user.type(field, CLIENT_ID);
+        expect(field).toHaveFocus();
+        expect(scroll).not.toHaveBeenCalled();
+        await user.type(screen.getByLabelText('Client Secret'), CLIENT_SECRET);
+        await user.click(screen.getByRole('button', { name: 'Salvar com segurança' }));
+        await lastEnabled('Conectar banco (Open Finance)');
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'end' });
+    });
+
+    it('retoma no terceiro passo com as etapas anteriores marcadas e os campos vazios', async ({ onTestFinished }) => {
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        onTestFinished(() => {
+            scroll.mockRestore();
+        });
+        mockSpendingScript();
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
+        await user.click(await lastEnabled('Sincronização automática'));
+        await user.click(await screen.findByLabelText('Client ID'));
+        await user.paste('Client ID: ' + CLIENT_ID + ' / Client Secret: ' + CLIENT_SECRET);
+        expect(screen.getByLabelText('Client Secret')).toHaveValue(CLIENT_SECRET);
+        cleanup();
+        await openChat();
+        expect(await screen.findByLabelText('Client Secret')).toHaveValue('');
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toBeChecked();
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Cole as duas chaves');
+        expect(scroll.mock.contexts.at(-1)).toBe(screen.getByRole('listitem', { current: 'step' }));
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'start' });
+        expect(JSON.stringify(Object.entries(window.localStorage))).not.toContain(CLIENT_SECRET);
+    });
+
+    it('erro de credencial inválida fica no campo e não avança a conversa', async () => {
         const api: SpendingApi = mockSpendingScript();
         server.use(
             http.put('*/spending/connections/credentials', () =>
@@ -165,7 +216,7 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         await user.click(await lastEnabled('Sincronização automática'));
         await saveCredentials(user);
 
-        expect(await screen.findByText(/A Pluggy recusou essas credenciais/)).toBeInTheDocument();
+        expect(await screen.findByText(/Credenciais inválidas/)).toBeInTheDocument();
         expect(screen.getByLabelText('Client Secret')).toHaveValue('');
         expect(api.actions.map((action) => action.type)).toEqual(['CHOOSE_MODULES', 'SPEND_PATH']);
         expectSecretNowhere(api);

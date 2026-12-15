@@ -37,7 +37,7 @@ export function SeeSent({ id }: { readonly id: string }): ReactElement {
         <span className="text-xs">
             <button
                 type="button"
-                className="font-semibold text-accent-strong underline underline-offset-2"
+                className="inline-flex items-center font-semibold text-accent-strong underline underline-offset-2 max-sm:min-h-11"
                 onClick={(): void => {
                     setOpen(true);
                 }}

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { track } from '@/shared/lib/analytics';
-import { ITEM_NUBANK, type ConnectionsApiOptions } from '../../../../../test/helpers/connections-api';
+import type { ConnectionsApiOptions } from '../../../../../test/helpers/connections-api';
 import { openConnectionsPage, fillConnectionsForm, submitConnectionsForm } from '../../../../../test/helpers/open-connections';
 import { canonicalConnections, connectionView, validCredentials } from '../../../../../test/fixtures/spending';
 
@@ -19,7 +19,7 @@ describe('ConnectionsPage: credencial configurada', () => {
         await openConnectionsPage(CONFIGURED);
 
         expect(await screen.findByText('3f9a…c2e1')).toBeInTheDocument();
-        expect(screen.getByText('Credencial do Meu Pluggy')).toBeInTheDocument();
+        expect(screen.getByText('Credencial da sincronização automática')).toBeInTheDocument();
         expect(screen.getByText('válida')).toBeInTheDocument();
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
     });
@@ -29,10 +29,10 @@ describe('ConnectionsPage: credencial configurada', () => {
 
         const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver passo a passo' });
         expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.queryByText('Crie sua conta no Meu Pluggy')).not.toBeInTheDocument();
+        expect(screen.queryByText('1. Conecte seus bancos pelo Open Finance')).not.toBeInTheDocument();
         await user.click(toggle);
 
-        expect(screen.getByText('Crie sua conta no Meu Pluggy')).toBeVisible();
+        expect(screen.getByText('1. Conecte seus bancos pelo Open Finance')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Ocultar passo a passo' })).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -63,18 +63,15 @@ describe('ConnectionsPage: credencial configurada', () => {
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
     });
 
-    it('"Adicionar bancos" abre só o campo de Item IDs', async () => {
+    it('"Adicionar bancos" oferece a janela sem pedir as chaves de novo', async () => {
         const { user, api } = await openConnectionsPage(CONFIGURED);
 
         await user.click(await screen.findByRole('button', { name: 'Adicionar bancos' }));
         expect(screen.queryByLabelText('Client ID')).not.toBeInTheDocument();
-        await user.click(screen.getByLabelText('Item IDs'));
-        await user.paste(ITEM_NUBANK);
-        await user.click(screen.getByRole('button', { name: 'Conectar bancos' }));
-
-        expect(await screen.findByText(/Conectado: Nubank/)).toBeInTheDocument();
+        expect(screen.queryByLabelText('Item IDs')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Conectar banco (Open Finance)' })).toBeEnabled();
         expect(api.saved).toEqual([]);
-        expect(api.added).toEqual([[ITEM_NUBANK]]);
+        expect(api.added).toEqual([]);
     });
 
     it('cancelar fecha o formulário de troca', async () => {
@@ -92,7 +89,7 @@ describe('ConnectionsPage: remover credencial', () => {
         const { user, api } = await openConnectionsPage(CONFIGURED);
 
         await user.click(await screen.findByRole('button', { name: 'Remover credencial' }));
-        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover a credencial do Meu Pluggy?' });
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover a credencial da sincronização automática?' });
         expect(within(dialog).getByText(/As transações já importadas continuam aqui/)).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: 'Remover credencial' }));
 
@@ -107,7 +104,7 @@ describe('ConnectionsPage: remover credencial', () => {
 
         await user.click(await screen.findByRole('button', { name: 'Remover credencial' }));
         const dialog: HTMLElement = await screen.findByRole('dialog');
-        await user.click(within(dialog).getByRole('checkbox', { name: 'Apagar também as transações que vieram do Meu Pluggy' }));
+        await user.click(within(dialog).getByRole('checkbox', { name: 'Apagar também as transações sincronizadas' }));
         await user.click(within(dialog).getByRole('button', { name: 'Remover e apagar' }));
 
         expect(await screen.findByText('Credencial removida')).toBeInTheDocument();
@@ -132,7 +129,7 @@ describe('ConnectionsPage: credencial inválida', () => {
             connections: [connectionView({ status: 'paused', statusReason: 'credentials_invalid' })]
         });
 
-        expect(await screen.findByText('Sua credencial do Meu Pluggy deixou de funcionar')).toBeInTheDocument();
+        expect(await screen.findByText('A credencial da sincronização automática deixou de funcionar')).toBeInTheDocument();
         expect(screen.getByText('As conexões estão pausadas até você trocar a credencial.')).toBeInTheDocument();
         expect(screen.getByText('inválida')).toBeInTheDocument();
     });
@@ -145,7 +142,7 @@ describe('ConnectionsPage: segredo', () => {
 
         await fillConnectionsForm(user, sentinel);
         await submitConnectionsForm(user);
-        await screen.findByText(/Conectado: Nubank/);
+        await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' });
 
         const stored: string = JSON.stringify(Object.entries(window.localStorage)) + JSON.stringify(Object.entries(window.sessionStorage));
         expect(stored).not.toContain(sentinel);

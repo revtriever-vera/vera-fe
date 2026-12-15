@@ -3,6 +3,7 @@ import { openPluggyConnect, type PluggyConnectWidget } from './pluggy-connect';
 
 interface FakeProps {
     readonly connectToken: string;
+    readonly selectedConnectorId: number;
     readonly language: string;
     readonly includeSandbox: boolean;
     readonly theme: string;
@@ -30,10 +31,22 @@ describe('openPluggyConnect', () => {
     it('abre o widget com o token, sem sandbox, e entrega só o id do item', async () => {
         const onSuccess: (itemId: string) => void = vi.fn();
         const onClose: () => void = vi.fn();
-        const widget: PluggyConnectWidget = await openPluggyConnect({ connectToken: 'token-1', language: 'pt', onSuccess, onClose });
+        const widget: PluggyConnectWidget = await openPluggyConnect({
+            connectToken: 'token-1',
+            connectorId: 17,
+            language: 'pt',
+            onSuccess,
+            onClose
+        });
 
         expect(sdk.init).toHaveBeenCalledOnce();
-        expect(sdk.props).toMatchObject({ connectToken: 'token-1', language: 'pt', includeSandbox: false, theme: 'light' });
+        expect(sdk.props).toMatchObject({
+            connectToken: 'token-1',
+            selectedConnectorId: 17,
+            language: 'pt',
+            includeSandbox: false,
+            theme: 'light'
+        });
         sdk.props?.onSuccess({ item: { id: 'item-1' } });
         sdk.props?.onClose();
         expect(onSuccess).toHaveBeenCalledWith('item-1');

@@ -18,7 +18,7 @@ export interface SegmentedControlProps<T extends string> {
 }
 
 const ITEM: string =
-    'min-w-12 rounded-control px-3 py-1 text-sm font-semibold text-content-muted transition hover:text-content disabled:cursor-not-allowed disabled:opacity-60 data-[state=on]:bg-surface data-[state=on]:text-content data-[state=on]:shadow-card';
+    'rounded-control px-3 py-1 text-sm wrap-normal max-sm:px-2.5 font-semibold text-content-muted transition hover:text-content disabled:cursor-not-allowed disabled:opacity-60 data-[state=on]:bg-surface data-[state=on]:text-content data-[state=on]:shadow-card';
 
 export function SegmentedControl<T extends string>({
     label,
@@ -47,7 +47,7 @@ export function SegmentedControl<T extends string>({
         >
             {options.map((option: SegmentedOption<T>): ReactElement => (
                 <ToggleGroup.Item key={option.value} value={option.value} className={ITEM}>
-                    {option.label}
+                    <span className="block min-w-6">{option.label}</span>
                 </ToggleGroup.Item>
             ))}
         </ToggleGroup.Root>

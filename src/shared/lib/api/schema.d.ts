@@ -1264,6 +1264,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding/conversation/positions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview current investment balances from a message
+         * @description At sources, read one message with account AI consent and separate permission for this submission. Uses the monthly AI allowance and the investment reading limit.
+         */
+        post: operations["PositionPreviewController_text"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/conversation/positions/preview/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview current investment balances from a statement or screenshot
+         * @description At sources, read one PDF or image with account AI consent and separate permission for this file. Uses the same limits as text. Discards the file.
+         */
+        post: operations["PositionPreviewController_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/onboarding": {
         parameters: {
             query?: never;
@@ -1479,7 +1519,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings, and `incomeMinor`, when present, as the declared income (mode `declared`); `goalBps: null` without `incomeMinor` saves nothing. `AI_CONSENT` with `allow: true` gives the AI permission of the account (source `onboarding`, same notice version as PUT /ai/consent); the step only appears when the plan allows AI and the account has not given it yet. During sources, AI_CONSENT may also be given before a position preview. CONFIRM_POSITIONS saves the reviewed balances together and goes to target.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -2200,7 +2240,7 @@ export interface paths {
         post?: never;
         /**
          * Remove a position
-         * @description Removes the position and releases its class assignment and its target inside the class. The asset can be added again.
+         * @description Removes a position or a declared balance (including declared fixed income) and releases its class assignment and its target inside the class. The asset can be added again.
          */
         delete: operations["PositionsController_remove"];
         options?: never;
@@ -2769,7 +2809,11 @@ export interface paths {
          */
         get: operations["TransactionsController_listTransactions"];
         put?: never;
-        post?: never;
+        /**
+         * Record an expense by hand
+         * @description Records one expense in the Cash account of the company (created on first use), with `source = manual`, through the same path as an expense told to the assistant. Without `categoryId` the rules and the dictionary categorize it; with it the category is final. The month totals, the summary and the recurring detection count it at once. Undo with `DELETE /spending/transactions/{id}`.
+         */
+        post: operations["TransactionsController_createManual"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3350,7 +3394,7 @@ export interface paths {
         get: operations["CredentialsController_get"];
         /**
          * Save or replace the Pluggy credentials
-         * @description Tests the credentials against Pluggy first and saves them sealed only when the test passes. The same route creates and rotates: the previous credentials are hard deleted so a replaced secret is not kept, and connections paused because of invalid credentials are resumed and queued for a synchronization. The Client Secret and the full Client ID are never returned by any route. The error body never repeats what was sent.
+         * @description Tests the credentials and checks for MeuPluggy before sealing and saving them. The same route creates and rotates: the previous credentials are hard deleted so a replaced secret is not kept, and connections paused because of invalid credentials are resumed and queued for a synchronization. The Client Secret and the full Client ID are never returned by any route. The error body never repeats what was sent.
          */
         put: operations["CredentialsController_save"];
         post?: never;
@@ -3375,7 +3419,7 @@ export interface paths {
         put?: never;
         /**
          * Test the saved Pluggy credentials again
-         * @description Authenticates with the saved credentials. On success the status becomes valid; when Pluggy answers 401 the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
+         * @description Checks the saved credentials and MeuPluggy. On success the status becomes valid; when authentication fails the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
          */
         post: operations["CredentialsController_test"];
         delete?: never;
@@ -3395,7 +3439,7 @@ export interface paths {
         put?: never;
         /**
          * Create a Pluggy Connect token with the saved credentials
-         * @description Authenticates with the company's own Pluggy credentials and asks Pluggy for a connect token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
+         * @description Checks MeuPluggy with the company's credentials and returns its id and a token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
          */
         post: operations["PluggyConnectController_connectToken"];
         delete?: never;
@@ -11145,6 +11189,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11209,6 +11255,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11294,10 +11342,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -11373,10 +11421,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -11722,8 +11770,12 @@ export interface operations {
                                 rotulo_padrao?: string;
                                 /** @description Current share, formatted; null when no holding of the class has a known value */
                                 atual: string | null;
+                                /** @description Current value of the class in the base currency, formatted; null when no holding of the class has a known value */
+                                valor: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
+                                /** @description How much the class lacks to reach its target, formatted; absent when it is at or above the target or a value is unknown */
+                                falta_para_meta?: string;
                                 /**
                                  * @description Against the tolerance band; null when no holding of the class has a known value
                                  * @enum {string|null}
@@ -12816,7 +12868,7 @@ export interface operations {
                         status: "pending" | "done" | "failed";
                         /** @description Present when the status is done */
                         answer?: {
-                            /** @description The answer, in markdown */
+                            /** @description The answer in markdown. For a proposed expense, only the introduction while open, empty once closed */
                             text: string;
                             /**
                              * @description help: from the help content; ai: from the language model with the account figures
@@ -12834,29 +12886,47 @@ export interface operations {
                             access: "ok" | "premium_required" | "permission_required";
                             /** @description Investment notice line, when the answer needs one */
                             notice: string | null;
-                            /** @description Pending action the answer proposes, waiting for the confirmation of the person */
+                            /** @description Current state of the action proposed in this answer */
                             action: {
                                 /**
                                  * Format: uuid
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
                                 /**
-                                 * @description open while waiting for the person; expired is reported once the confirmation window passed
+                                 * @description open until confirmation or expiry; undone when the confirmed expense was removed
                                  * @enum {string}
                                  */
-                                status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                                status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                                 /** @description When the confirmation window ends, ISO 8601 */
                                 expiresAt: string;
-                                /** @description What was done, once confirmed */
+                                /** @description Original transaction_create details, including after undo; null for other actions */
+                                expense: {
+                                    /** @description Original expense amount in minor units, positive */
+                                    amountMinor: number;
+                                    /** @description ISO 4217 currency of the expense */
+                                    currency: string;
+                                    /** @description Original expense date, YYYY-MM-DD */
+                                    date: string;
+                                    /** @description Original expense description */
+                                    description: string;
+                                } | null;
+                                /** @description What was done, once confirmed; null after undo */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                                 reference: string | null;
                             } | null;
+                        };
+                        /** @description Present while the status is pending: what to show until the answer is done */
+                        draft?: {
+                            /** @description The part of the answer already written and accepted by the answer checks, in markdown; empty while nothing is shown yet. The done answer replaces it */
+                            text: string;
+                            /** @description Name of the tool the answer is consulting now, when no text is shown; null otherwise */
+                            tool: string | null;
                         };
                         /** @description Usage band, so the panel shows the quota without another call */
                         usage: {
@@ -13176,20 +13246,31 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                         /** @description Categorize cards: whether the assistant proposed the "always to this category" rule; null for other actions */
                         always: boolean | null;
@@ -13340,20 +13421,31 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                     };
                 };
@@ -13528,20 +13620,31 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                     };
                 };
@@ -13701,7 +13804,7 @@ export interface operations {
                              * @enum {string}
                              */
                             role: "person" | "vera" | "system";
-                            /** @description The text */
+                            /** @description The text. For a proposed expense, only the introduction while open, empty once closed */
                             text: string;
                             /**
                              * @description Status of the message
@@ -13719,27 +13822,38 @@ export interface operations {
                             sentAvailable: boolean;
                             /** @description Investment notice line, when the answer needs one */
                             notice: string | null;
-                            /** @description Pending action the message proposes */
+                            /** @description Current state of the action proposed in this message */
                             action: {
                                 /**
                                  * Format: uuid
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
                                 /**
-                                 * @description open while waiting for the person; expired is reported once the confirmation window passed
+                                 * @description open until confirmation or expiry; undone when the confirmed expense was removed
                                  * @enum {string}
                                  */
-                                status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                                status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                                 /** @description When the confirmation window ends, ISO 8601 */
                                 expiresAt: string;
-                                /** @description What was done, once confirmed */
+                                /** @description Original transaction_create details, including after undo; null for other actions */
+                                expense: {
+                                    /** @description Original expense amount in minor units, positive */
+                                    amountMinor: number;
+                                    /** @description ISO 4217 currency of the expense */
+                                    currency: string;
+                                    /** @description Original expense date, YYYY-MM-DD */
+                                    date: string;
+                                    /** @description Original expense description */
+                                    description: string;
+                                } | null;
+                                /** @description What was done, once confirmed; null after undo */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                                 reference: string | null;
                             } | null;
                             /** @description Onboarding script messages only: the `payload` of GET /onboarding/conversation (`chips`, `card`, `open`); `open` is true only on the last script message, when it has buttons or a card. Null for free questions and answers */
@@ -13861,6 +13975,576 @@ export interface operations {
             };
             /** @description No such turn or conversation for this person, including one that belongs to someone else (assistant.turn_not_found) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PositionPreviewController_text: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Investment balances in the person’s words */
+                    text: string;
+                    /** @description True only after the person allowed sending this message to the model */
+                    modelConsent?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Review and correct these balances before CONFIRM_POSITIONS. No positions or conversation messages were saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Editable balances in source order, including unresolved rows. Nothing has been saved */
+                        positions: {
+                            /**
+                             * @description Only ready rows may be confirmed. Ask for clarification or correction otherwise
+                             * @enum {string}
+                             */
+                            status: "ready" | "ambiguous" | "unrecognized";
+                            /** @description Product, class or ticker, null when unreadable */
+                            product: string | null;
+                            /** @description Bank or broker if stated, otherwise null */
+                            institution: string | null;
+                            /** @description Current balance in integer cents, null when unclear */
+                            amountCents: number | null;
+                            /**
+                             * @description Currency of the balance, null when unclear
+                             * @enum {string|null}
+                             */
+                            currency: "BRL" | "USD" | null;
+                            /**
+                             * @description Asset class resolved by the API. Null for pending index or unresolved rows
+                             * @enum {string|null}
+                             */
+                            classKey: "rf_ipca" | "rf_pre" | "rf_pos" | "acoes_br" | "fii" | "cripto" | "acoes_eua" | "reits" | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid input (validation_failed) or missing file (file.required) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description AI not included (billing.premium_required) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewer (members.forbidden_role) or account AI consent missing (ai.consent_required) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Requires active sources step and portfolio enabled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description model.unreadable, format.too_many_rows, file.unreadable, file.too_many_pages or ai.unsupported_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Sending this input to the model requires modelConsent=true */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description core.too_many_attempts, ai.repeated_request or usage.cap_reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description billing.feature_disabled, model.unavailable, ai.provider_unavailable or usage.rate_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PositionPreviewController_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Position PDF or image (PNG, JPEG, WEBP or HEIC), up to 10 MB
+                     */
+                    file: string;
+                    /**
+                     * @description Send true only after the person allowed sending this file to the model
+                     * @enum {string}
+                     */
+                    modelConsent?: "true" | "false";
+                };
+            };
+        };
+        responses: {
+            /** @description Review and correct these balances before CONFIRM_POSITIONS. No positions or conversation messages were saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Editable balances in source order, including unresolved rows. Nothing has been saved */
+                        positions: {
+                            /**
+                             * @description Only ready rows may be confirmed. Ask for clarification or correction otherwise
+                             * @enum {string}
+                             */
+                            status: "ready" | "ambiguous" | "unrecognized";
+                            /** @description Product, class or ticker, null when unreadable */
+                            product: string | null;
+                            /** @description Bank or broker if stated, otherwise null */
+                            institution: string | null;
+                            /** @description Current balance in integer cents, null when unclear */
+                            amountCents: number | null;
+                            /**
+                             * @description Currency of the balance, null when unclear
+                             * @enum {string|null}
+                             */
+                            currency: "BRL" | "USD" | null;
+                            /**
+                             * @description Asset class resolved by the API. Null for pending index or unresolved rows
+                             * @enum {string|null}
+                             */
+                            classKey: "rf_ipca" | "rf_pre" | "rf_pos" | "acoes_br" | "fii" | "cripto" | "acoes_eua" | "reits" | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid input (validation_failed) or missing file (file.required) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description AI not included (billing.premium_required) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Viewer (members.forbidden_role) or account AI consent missing (ai.consent_required) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Requires active sources step and portfolio enabled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The file is larger than 10 MB (file.too_large) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description model.unreadable, format.too_many_rows, file.unreadable, file.too_many_pages or ai.unsupported_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Sending this input to the model requires modelConsent=true */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description core.too_many_attempts, ai.repeated_request or usage.cap_reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description billing.feature_disabled, model.unavailable, ai.provider_unavailable or usage.rate_unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15416,6 +16100,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15462,6 +16151,10 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "AI_CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -15473,6 +16166,27 @@ export interface operations {
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
                                         now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_POSITIONS";
+                                        positions: {
+                                            /**
+                                             * @description Only send a reviewed row, after correcting any ambiguity
+                                             * @enum {string}
+                                             */
+                                            status: "ready";
+                                            /** @description Product, class or ticker as reviewed by the person */
+                                            product: string;
+                                            /** @description Bank or broker if stated, otherwise null */
+                                            institution: string | null;
+                                            /** @description Current balance in integer cents, never the unit price or cost */
+                                            amountCents: number;
+                                            /**
+                                             * @description Currency of the balance
+                                             * @enum {string}
+                                             */
+                                            currency: "BRL" | "USD";
+                                        }[];
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_SOURCES";
@@ -15526,6 +16240,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15561,10 +16277,15 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description sources card only. unavailable keeps the form, consent allows AI_CONSENT here, ready allows the balance preview with explicit modelConsent for this submission
+                                     * @enum {string}
+                                     */
+                                    positionInput?: "unavailable" | "consent" | "ready";
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -15637,14 +16358,14 @@ export interface operations {
                      * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
                      * @enum {string}
                      */
-                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "CONFIRM_POSITIONS" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "AI_CONSENT" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
                     /** @description CHOOSE_MODULES only: turn the investments module on */
                     portfolio?: boolean;
                     /** @description CHOOSE_MODULES only: turn the spending module on */
                     spending?: boolean;
                     /** @description TEXT only: what the person typed, up to 1000 characters */
                     text?: string;
-                    /** @description CONSENT only: `false` declines sending the file to the model. `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true */
+                    /** @description CONSENT: `false` declines sending the file to the model; `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true. AI_CONSENT: `true` gives the AI permission of the account (same notice and version as PUT /ai/consent, source `onboarding`); `false` skips it */
                     allow?: boolean;
                     /**
                      * @description ENABLE_MODULE and CONFIGURE_MODULE only: the module
@@ -15655,6 +16376,25 @@ export interface operations {
                     fromFile?: boolean;
                     /** @description CONFIGURE_MODULE: `true` configures the module now; `false` leaves it for later (or declines the file offer). REVIEW_UNCATEGORIZED: `true` opens the review of the uncategorized transactions after the script; `false` leaves it as a pending item */
                     now?: boolean;
+                    /** @description CONFIRM_POSITIONS only. All reviewed balances, including any corrections, saved together at sources. The API resolves class and ticker again */
+                    positions?: {
+                        /**
+                         * @description Only send a reviewed row, after correcting any ambiguity
+                         * @enum {string}
+                         */
+                        status: "ready";
+                        /** @description Product, class or ticker as reviewed by the person */
+                        product: string;
+                        /** @description Bank or broker if stated, otherwise null */
+                        institution: string | null;
+                        /** @description Current balance in integer cents, never the unit price or cost */
+                        amountCents: number;
+                        /**
+                         * @description Currency of the balance
+                         * @enum {string}
+                         */
+                        currency: "BRL" | "USD";
+                    }[];
                     /** @description PICK_SOURCES only: where the investments are (`b3`, `ext`, `crypto`, `bank`); empty for "none of these" */
                     sources?: ("b3" | "ext" | "crypto" | "bank")[];
                     /**
@@ -15684,8 +16424,10 @@ export interface operations {
                      * @enum {string}
                      */
                     bank?: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
-                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves nothing */
+                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves no goal */
                     goalBps?: (number) | null;
+                    /** @description GOAL only, optional: the monthly income the person typed in the `income` card, in cents (BRL). Saved as the declared income of PUT /spending/settings, with `incomeMode` `declared`, also with `goalBps: null`. `null` (as the goal chips carry it) saves no income */
+                    incomeMinor?: number | null;
                 };
             };
         };
@@ -15725,6 +16467,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15771,6 +16518,10 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "AI_CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -15782,6 +16533,27 @@ export interface operations {
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
                                         now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_POSITIONS";
+                                        positions: {
+                                            /**
+                                             * @description Only send a reviewed row, after correcting any ambiguity
+                                             * @enum {string}
+                                             */
+                                            status: "ready";
+                                            /** @description Product, class or ticker as reviewed by the person */
+                                            product: string;
+                                            /** @description Bank or broker if stated, otherwise null */
+                                            institution: string | null;
+                                            /** @description Current balance in integer cents, never the unit price or cost */
+                                            amountCents: number;
+                                            /**
+                                             * @description Currency of the balance
+                                             * @enum {string}
+                                             */
+                                            currency: "BRL" | "USD";
+                                        }[];
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_SOURCES";
@@ -15835,6 +16607,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15870,10 +16644,15 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description sources card only. unavailable keeps the form, consent allows AI_CONSENT here, ready allows the balance preview with explicit modelConsent for this submission
+                                     * @enum {string}
+                                     */
+                                    positionInput?: "unavailable" | "consent" | "ready";
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -16002,6 +16781,30 @@ export interface operations {
                     };
                 };
             };
+            /** @description CONFIRM_POSITIONS: import.unresolved_position (zero-based meta.index), positions.limit_reached or allocation.unknown_system_key */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
         };
     };
     OnboardingConversationController_receive: {
@@ -16068,6 +16871,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -16114,6 +16922,10 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "AI_CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -16125,6 +16937,27 @@ export interface operations {
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
                                         now: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "CONFIRM_POSITIONS";
+                                        positions: {
+                                            /**
+                                             * @description Only send a reviewed row, after correcting any ambiguity
+                                             * @enum {string}
+                                             */
+                                            status: "ready";
+                                            /** @description Product, class or ticker as reviewed by the person */
+                                            product: string;
+                                            /** @description Bank or broker if stated, otherwise null */
+                                            institution: string | null;
+                                            /** @description Current balance in integer cents, never the unit price or cost */
+                                            amountCents: number;
+                                            /**
+                                             * @description Currency of the balance
+                                             * @enum {string}
+                                             */
+                                            currency: "BRL" | "USD";
+                                        }[];
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_SOURCES";
@@ -16178,6 +17011,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -16213,10 +17048,15 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description sources card only. unavailable keeps the form, consent allows AI_CONSENT here, ready allows the balance preview with explicit modelConsent for this submission
+                                     * @enum {string}
+                                     */
+                                    positionInput?: "unavailable" | "consent" | "ready";
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -25218,7 +26058,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A later import or an edit of the position blocks it (import.undo_blocked), or it was already undone (positions.import_not_open) */
+            /** @description A later import, a contribution recorded later or an edit of the position blocks it (import.undo_blocked, meta.reason later_import, manual_contribution or position_changed), or it was already undone (positions.import_not_open) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -25492,8 +26332,10 @@ export interface operations {
                         asOf: string;
                         /** @description Holdings ordered by class sort order and, inside a class, by value descending */
                         data: {
+                            /** @description Present for a confirmed balance only. Its id belongs to DELETE /positions/{id}, even for fixed income. No quantity, price or interest curve is implied */
+                            declared?: boolean;
                             /**
-                             * @description position: asset valued by quantity x quote; fixed_income: title valued on its curve
+                             * @description position: asset or class; fixed_income: title or fixed income class. Declared balances use the exact amount entered
                              * @enum {string}
                              */
                             kind: "position" | "fixed_income";
@@ -25504,7 +26346,7 @@ export interface operations {
                             id: string;
                             /**
                              * Format: uuid
-                             * @description Catalog asset id; null for fixed income
+                             * @description Catalog asset id; null for fixed income or declarations without a ticker
                              */
                             assetId: string | null;
                             /** @description Ticker or title name */
@@ -25512,7 +26354,7 @@ export interface operations {
                             /** @description Asset or title name */
                             name: string;
                             /**
-                             * @description Market of the asset; null for fixed income
+                             * @description Market of the asset; null for fixed income or declarations without a ticker
                              * @enum {string|null}
                              */
                             market: "B3" | "US" | "CRYPTO" | "TESOURO" | "CVM" | null;
@@ -25523,14 +26365,14 @@ export interface operations {
                             typeGroup: "fixed_income" | "tesouro" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | "fundos";
                             /**
                              * Format: uuid
-                             * @description Asset class of the holding; null only for an orphan holding without assignment
+                             * @description Asset class of the holding; null while the index is unknown or if the assignment is missing
                              */
                             classId: string | null;
-                            /** @description Quantity held, decimal string; null for fixed income */
+                            /** @description Quantity held, decimal string; null for declared balances or fixed income */
                             quantity: string | null;
-                            /** @description Decimal places accepted in the quantity; null for fixed income */
+                            /** @description Decimal places accepted in the quantity; null for declared balances or fixed income */
                             quantityDecimals: number | null;
-                            /** @description Price used: the latest quote or the price entered by the account, decimal string in priceCurrency; null for fixed income or without price */
+                            /** @description Price used: the latest quote or the price entered by the account, decimal string in priceCurrency; null for declared balances or fixed income or without price */
                             unitPrice: string | null;
                             /** @description Currency of the quote; null when unitPrice is null */
                             priceCurrency: string | null;
@@ -25544,7 +26386,7 @@ export interface operations {
                             /** @description Value in minor units of the base currency; 0 when the quote or the exchange rate is missing */
                             valueMinor: number;
                             /**
-                             * @description Where the value comes from: the quote provider, the fixed income curve, or manual for a price entered by the account (used when there is no provider quote, or the provider quote is stale and older than the entered price)
+                             * @description Where the value comes from: the quote provider, the fixed income curve, or manual for a declared balance or a price entered by the account (used when there is no provider quote, or the provider quote is stale and older than the entered price)
                              * @enum {string}
                              */
                             valueSource: "brapi" | "finnhub" | "twelvedata" | "alphavantage" | "coingecko" | "mercadobitcoin" | "tesouro_direto" | "cvm" | "curve_cdi" | "curve_pre" | "curve_ipca" | "manual";
@@ -25554,7 +26396,7 @@ export interface operations {
                             dollarExposure: boolean;
                             /** @description True for fixed income the person can redeem on any day: a title registered with daily liquidity, or Tesouro Selic. Only these count for an emergency reserve goal */
                             dailyLiquidity: boolean;
-                            /** @description Sector key from the curated profile of the asset; null for fixed income or an asset without profile */
+                            /** @description Sector key from the curated profile of the asset; null for declared balances or fixed income or an asset without profile */
                             sector: string | null;
                             /** @description Slug of the issuer group: the asset group from the curated profile, or the conglomerate of the title issuer; null when unknown */
                             issuerGroupId: string | null;
@@ -25676,7 +26518,7 @@ export interface operations {
                             colorKey: string;
                             /** @description Value of the class in minor units of the base currency */
                             valueMinor: number;
-                            /** @description Share of the class in the total, in basis points; the shares add up to 10000 */
+                            /** @description Share of the class in the total including unclassified balances, in basis points */
                             shareBps: number;
                             /** @description Target share of the class, in basis points */
                             targetBps: number;
@@ -25722,9 +26564,9 @@ export interface operations {
                             indexDataMissing: number;
                             /** @description Holdings that could not be converted for lack of exchange rate */
                             missingRates: number;
-                            /** @description Holdings with quantity valued by a price entered by the account (valueSource manual) */
+                            /** @description Holdings valued by declared balance or price entered by the account (valueSource manual) */
                             manualPrices: number;
-                            /** @description Part of totalMinor that comes from prices entered by the account, in minor units of the base currency */
+                            /** @description Part of totalMinor that comes from balances or prices entered by the account, in minor units of the base currency */
                             manualValueMinor: number;
                         };
                     };
@@ -25794,7 +26636,7 @@ export interface operations {
                             colorKey: string;
                             /** @description Value of the class in minor units of the base currency */
                             valueMinor: number;
-                            /** @description Share of the class in the total, in basis points; the shares add up to 10000 */
+                            /** @description Share of the class in the total including unclassified balances, in basis points */
                             shareBps: number;
                             /** @description Target share of the class, in basis points */
                             targetBps: number;
@@ -25819,6 +26661,8 @@ export interface operations {
                         targetsSumBps: number;
                         /** @description Holdings of the class by value descending */
                         assets: {
+                            /** @description Present for a confirmed balance only. Its id belongs to DELETE /positions/{id}, even for fixed income. No quantity, price or interest curve is implied */
+                            declared?: boolean;
                             /**
                              * @description Kind of holding
                              * @enum {string}
@@ -25831,7 +26675,7 @@ export interface operations {
                             id: string;
                             /**
                              * Format: uuid
-                             * @description Catalog asset id; null for fixed income
+                             * @description Catalog asset id; null for fixed income or declarations without a ticker
                              */
                             assetId: string | null;
                             /** @description Ticker or title name */
@@ -29204,6 +30048,238 @@ export interface operations {
             };
         };
     };
+    TransactionsController_createManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Amount spent in cents, positive and at most 100000000 (4500 for R$ 45,00); it is recorded as money out. Out of range answers 422 */
+                    amountMinor: number;
+                    /** @description What the expense was, 1 to 60 characters ("Mercado", "Uber") */
+                    description: string;
+                    /** @description Day of the expense, YYYY-MM-DD; today in the time zone of the company when absent. A day that does not exist, in the future or older than 90 days answers 422 */
+                    date?: string;
+                    /**
+                     * Format: uuid
+                     * @description Spending category chosen by the person; absent or null lets the rules and the dictionary choose
+                     */
+                    categoryId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The transaction recorded */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Transaction id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Financial account id
+                         */
+                        accountId: string;
+                        /** @description Name of the financial account */
+                        accountName: string;
+                        /** @description Calendar date the bank reports, YYYY-MM-DD; has no time zone */
+                        date: string;
+                        /** @description Signed amount in the smallest unit of the currency; negative is money out */
+                        amountMinor: number;
+                        /** @description Currency of the account, ISO 4217 */
+                        currency: string;
+                        /** @description Description as the bank reported it */
+                        description: string;
+                        /** @description Payee or payer name when the source reports it; never the document */
+                        counterpartyName: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Category of the transaction; null when it has none
+                         */
+                        categoryId: string | null;
+                        /**
+                         * @description How the category was chosen; `user` is never overwritten by a sync or a rule
+                         * @enum {string}
+                         */
+                        categorySource: "user" | "rule" | "dictionary" | "provider" | "none";
+                        /**
+                         * Format: uuid
+                         * @description Rule that categorized the transaction, when categorySource is `rule`
+                         */
+                        ruleId: string | null;
+                        /**
+                         * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                         * @enum {string}
+                         */
+                        source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                        /** @description Installment of a purchase paid in parts; null otherwise */
+                        installment: {
+                            number: number;
+                            total: number;
+                        } | null;
+                        /** @description True for example data created during onboarding */
+                        isSample: boolean;
+                        /** @description True when the transaction is a charge of a confirmed recurring series (subscription or bill) */
+                        isRecurring: boolean;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the user cannot write (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The category does not exist in this company (categories.category_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The spending module is turned off for the company (transactions.spending_off) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Amount not positive or above R$ 1.000.000,00, or a date that does not exist, is in the future or is older than 90 days (transactions.invalid_manual_expense, `meta.reason`); an income category (transactions.category_kind_mismatch); or the transactions limit (transactions.limit_reached) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     TransactionsController_uncategorizedCount: {
         parameters: {
             query?: {
@@ -30604,6 +31680,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description IANA time zone of the company for calendar dates in spending */
+                        timezone?: string;
                         /** @description Savings goal as a share of the income, in basis points (2000 = 20%), 0 to 9000 */
                         savingsGoalBps: number;
                         /**
@@ -30672,6 +31750,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description IANA time zone of the company for calendar dates in spending */
+                        timezone?: string;
                         /** @description Savings goal as a share of the income, in basis points (2000 = 20%), 0 to 9000 */
                         savingsGoalBps: number;
                         /**
@@ -34307,7 +35387,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Pluggy rejected the credentials (connections.invalid_credentials). Nothing was saved */
+            /** @description Pluggy rejected the credentials (connections.invalid_credentials) or MeuPluggy is disabled (connections.connector_disabled). Nothing was saved */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -34488,7 +35568,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No credentials saved (connections.credentials_missing) */
+            /** @description No credentials saved (connections.credentials_missing) or MeuPluggy is disabled (connections.connector_disabled). The stored status is unchanged */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -34578,6 +35658,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description MeuPluggy connector id to pass to the widget as `selectedConnectorId` */
+                        connectorId: number;
                         /** @description Pluggy Connect token generated with the saved credentials, passed to the widget as `connectToken`. Valid for 30 minutes */
                         accessToken: string;
                         /**
@@ -34614,7 +35696,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
+            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials), or MeuPluggy is disabled (connections.connector_disabled) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -38673,7 +39755,7 @@ export interface operations {
                              * @enum {string|null}
                              */
                             classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
-                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do que você tem investido.", "Mercado está 35% acima da média dos últimos 3 meses.") */
                             reason: string;
                             /** @description The library material picked for the state, same shape as GET /study/materials */
                             material: {
@@ -38889,7 +39971,7 @@ export interface operations {
                              * @enum {string}
                              */
                             type: "study";
-                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do patrimônio."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
+                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do que você tem investido."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
                             suggestion: {
                                 /**
                                  * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
@@ -38901,7 +39983,7 @@ export interface operations {
                                  * @enum {string|null}
                                  */
                                 classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
-                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do que você tem investido.", "Mercado está 35% acima da média dos últimos 3 meses.") */
                                 reason: string;
                             } | null;
                         })[];

@@ -12,14 +12,16 @@ import { SkeletonTable } from '@/shared/ui/skeleton-table';
 import { useAccounts } from '../../api/use-accounts.query';
 import { SpendingEmptyState } from '../../components/spending-empty-state';
 import type { TransactionsSearch } from '../../schemas/spending-search.schema';
-import type { AccountsResponse, TransactionsQuery, TransactionsResponse } from '../../types';
+import type { AccountsResponse, TransactionsQuery, TransactionsResponse, TransactionView } from '../../types';
 import { useTransactions } from '../api/use-transactions.query';
 import { ExportMenu } from '../components/export-menu';
+import { ManualExpenseButton } from '../components/manual-expense-button';
 import { TransactionsCardList } from '../components/transactions-card-list';
 import { TransactionsFilters } from '../components/transactions-filters';
 import { TransactionsTable } from '../components/transactions-table';
 import { TransactionsTotals } from '../components/transactions-totals';
 import { UncategorizedBanner } from '../components/uncategorized-banner';
+import { monthOfIso } from '../lib/manual-expense-dates';
 import { currentMonth } from '../lib/month-navigation';
 import {
     clearedFilters,
@@ -37,9 +39,10 @@ interface HeaderProps {
     readonly search: TransactionsSearch;
     readonly filters: TransactionsQuery;
     readonly onOpenRules: () => void;
+    readonly onExpenseCreated: (transaction: TransactionView) => void;
 }
 
-function PageHeader({ search, filters, onOpenRules }: HeaderProps): ReactElement {
+function PageHeader({ search, filters, onOpenRules, onExpenseCreated }: HeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingTransactions', undefined> = useTranslation('spendingTransactions');
     return (
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -61,6 +64,7 @@ function PageHeader({ search, filters, onOpenRules }: HeaderProps): ReactElement
                     </Link>
                 </RoleGate>
                 <ExportMenu filters={filters} />
+                <ManualExpenseButton onCreated={onExpenseCreated} />
             </div>
         </div>
     );
@@ -152,6 +156,7 @@ interface PageActions {
     readonly changePage: (page: number) => void;
     readonly openRules: () => void;
     readonly closeRules: () => void;
+    readonly showExpense: (transaction: TransactionView) => void;
 }
 
 function usePageActions(search: TransactionsSearch): PageActions {
@@ -177,6 +182,9 @@ function usePageActions(search: TransactionsSearch): PageActions {
         },
         closeRules: (): void => {
             void navigate({ to: '/spending/transactions', search: { ...search, panel: undefined }, replace: true });
+        },
+        showExpense: (transaction: TransactionView): void => {
+            go(clearedFilters({ month: monthOfIso(transaction.date) }));
         }
     };
 }
@@ -197,7 +205,12 @@ function TransactionsContent({ search, actions }: ContentProps): ReactElement {
     const hasFilters: boolean = hasActiveFilters(search);
     return (
         <section className="flex flex-col gap-section">
-            <PageHeader search={search} filters={filtersToQuery(resolved)} onOpenRules={actions.openRules} />
+            <PageHeader
+                search={search}
+                filters={filtersToQuery(resolved)}
+                onOpenRules={actions.openRules}
+                onExpenseCreated={actions.showExpense}
+            />
             <UncategorizedBanner onShowUncategorized={actions.showUncategorized} />
             <TransactionsFilters search={search} month={month} hasFilters={hasFilters} onClear={actions.clear} onChange={actions.change} />
             <TransactionsList
@@ -216,7 +229,16 @@ export function TransactionsPage(): ReactElement {
     const accounts: UseQueryResult<AccountsResponse> = useAccounts();
     return (
         <>
-            {isCompanyEmpty(accounts) ? <SpendingEmptyState /> : <TransactionsContent search={search} actions={actions} />}
+            {isCompanyEmpty(accounts) ? (
+                <section className="flex flex-col gap-section">
+                    <div className="empty:hidden">
+                        <ManualExpenseButton size="sm" variant="secondary" onCreated={actions.showExpense} />
+                    </div>
+                    <SpendingEmptyState showExpenseExample />
+                </section>
+            ) : (
+                <TransactionsContent search={search} actions={actions} />
+            )}
             {search.panel === 'rules' ? <RulesPanel onClose={actions.closeRules} /> : null}
         </>
     );

@@ -34,6 +34,7 @@ export interface QuantityOrTitleProps {
 
 export function QuantityOrTitle({ holding, quantity, onCompleteIssuer }: QuantityOrTitleProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioAssets', undefined> = useTranslation('portfolioAssets');
+    if (holding.declared) return <span className="text-xs text-content-muted">{t('declaredBalance')}</span>;
     if (holding.kind !== 'fixed_income') {
         return quantity;
     }

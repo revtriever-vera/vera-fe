@@ -9,11 +9,12 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Modal } from '@/shared/ui/modal';
-import { seriesAccountText, seriesDayText, seriesValueText } from '../lib/series-text';
+import { seriesDayText, seriesValueText } from '../lib/series-text';
 import { useRemoveChargeAction, type RemoveChargeAction } from '../lib/use-detail-actions';
 import { RECURRING_CURRENCY, RECURRING_STATUS, type RecurringCharge, type RecurringSeriesView } from '../types';
 import { EditSeriesDialog } from './edit-series-dialog';
 import { NoticeBeforeSwitch } from './notice-before-switch';
+import { RecurringAccountLabel } from './recurring-account-label';
 
 export interface SeriesDetailDialogProps {
     readonly series: RecurringSeriesView;
@@ -77,7 +78,7 @@ function Summary({ series }: { readonly series: RecurringSeriesView }): ReactEle
                 <span className="numeric">{seriesValueText(series, locale, t)}</span>
             </p>
             <p className="text-xs text-content-subtle">
-                {t('detail.account')}: {seriesAccountText(series)}
+                {t('detail.account')}: <RecurringAccountLabel account={series} />
             </p>
             <p className="text-xs text-content-subtle">
                 {t('detail.nextDate')}: {series.nextDate === null ? t('detail.noNextDate') : formatIsoDate(series.nextDate, locale)}

@@ -7,7 +7,14 @@ import type { AnyRouter } from '@tanstack/react-router';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
-import { NUBANK_LOGO_URL, accountId, canonicalTransactions, emptyAccounts, transactionView } from '../../../../../test/fixtures/spending';
+import {
+    NUBANK_LOGO_URL,
+    accountId,
+    canonicalTransactions,
+    emptyAccounts,
+    manualTransaction,
+    transactionView
+} from '../../../../../test/fixtures/spending';
 import { mockTransactionsApi, type TransactionsApi } from '../../../../../test/helpers/transactions-api';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
@@ -81,7 +88,7 @@ describe('/spending/transactions: lista', () => {
         expect(within(ifood).getByText(/89,90/)).toBeInTheDocument();
         const market: HTMLElement = rowOf('SUPERMERCADO BOM PRECO');
         expect(within(market).getByText('Mercado')).toBeInTheDocument();
-        expect(within(market).getByText('pela Pluggy')).toBeInTheDocument();
+        expect(within(market).getByText('via sincronização')).toBeInTheDocument();
         expect(within(rowOf('SALARIO EMPRESA X')).getByText(/28\.000,00/)).toBeInTheDocument();
     });
 
@@ -171,6 +178,29 @@ describe('/spending/transactions: lista', () => {
 
         await waitFor(() => {
             expect(router.state.location.search).toMatchObject({ import: true, direction: 'out', month: '2026-09' });
+        });
+    });
+
+    it('lançar gasto à mão leva ao mês do lançamento, sem os filtros que o esconderiam', async () => {
+        mockTransactionsApi();
+        server.use(
+            http.post('*/spending/transactions', () =>
+                HttpResponse.json(manualTransaction({ date: '2026-10-02', description: 'Mercado' }), { status: 201 })
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = renderRouterAt(`${PATH}&direction=out`, { signedIn: true });
+        await loaded();
+
+        await user.click(screen.getByRole('button', { name: 'Lançar gasto' }));
+        await screen.findByLabelText('O que foi');
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Lançar gasto' });
+        await user.type(within(dialog).getByLabelText('Valor'), '30');
+        await user.type(within(dialog).getByLabelText('O que foi'), 'Mercado');
+        await user.click(within(dialog).getByRole('button', { name: 'Lançar gasto' }));
+
+        await waitFor(() => {
+            expect(router.state.location.search).toEqual({ month: '2026-10' });
         });
     });
 });

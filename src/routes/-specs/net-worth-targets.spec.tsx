@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
+import { portfolioSettings } from '../../../test/fixtures/portfolio';
 import { installTargetsApi, type TargetsApi } from '../../../test/helpers/targets-api';
 import { renderRouterAt } from '../../../test/router';
 
@@ -80,5 +81,48 @@ describe('ajustar metas', () => {
         expect(await screen.findByRole('list', { name: 'Metas por classe' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/net-worth');
         expect(router.state.location.search).toMatchObject({ holder: HOLDER });
+    });
+});
+
+describe('meta sugerida no começo (hill climb #533)', () => {
+    it('a Visão geral mostra a meta como sugerida, sem desvio em destaque e sem Aportar', async () => {
+        installTargetsApi({ settings: portfolioSettings({ targetsDefined: false }) });
+        renderRouterAt('/net-worth', { signedIn: true });
+
+        const block: HTMLElement = await screen.findByRole('region', { name: 'Sua carteira × meta sugerida' });
+
+        expect(await within(block).findByText(/^Meta sugerida \(moderada\), preenchida no começo/)).toBeInTheDocument();
+        expect(within(block).queryByText(/Maior desvio/)).not.toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Definir a meta da carteira' })).toBeInTheDocument();
+        expect(within(block).queryByRole('button', { name: 'Aportar' })).not.toBeInTheDocument();
+    });
+
+    it('o editor deixa salvar a sugestão como está, e a carteira passa a ter a meta da pessoa', async () => {
+        const api: TargetsApi = installTargetsApi({ settings: portfolioSettings({ targetsDefined: false }) });
+        const user: UserEvent = userEvent.setup();
+        renderRouterAt('/net-worth', { signedIn: true });
+        const block: HTMLElement = await screen.findByRole('region', { name: 'Sua carteira × meta sugerida' });
+
+        await user.click(await within(block).findByRole('button', { name: 'Definir a meta da carteira' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Definir a meta da carteira' });
+        await within(dialog).findByRole('list', { name: 'Metas por classe' });
+        expect(within(dialog).getByText(/Já vem com uma sugestão de perfil moderado/)).toBeInTheDocument();
+        await user.click(save(dialog));
+
+        await waitFor(() => {
+            expect(api.requests).toHaveLength(1);
+        });
+        expect(await screen.findByRole('region', { name: 'Sua carteira × meta' })).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Aportar' })).toBeInTheDocument();
+    });
+
+    it('/portfolio/targets abre o editor já preenchido, como na saída do "Definir agora"', async () => {
+        installTargetsApi({ settings: portfolioSettings({ targetsDefined: false }) });
+        renderRouterAt('/portfolio/targets', { signedIn: true });
+
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Definir a meta da carteira' });
+        expect(await within(dialog).findByRole('list', { name: 'Metas por classe' })).toBeInTheDocument();
+        expect(within(dialog).getByRole('status')).toHaveTextContent('Total: 100%');
+        expect(save(dialog)).toBeEnabled();
     });
 });

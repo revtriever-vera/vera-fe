@@ -1,9 +1,12 @@
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { positionMode } from '../lib/card-fields';
+import { useOnboardingSlots } from '../lib/use-onboarding-slots';
 import { messageParagraphs } from '../lib/message-paragraphs';
-import { MESSAGE_ROLE, type ConversationAction, type ConversationMessage, type OnboardingConversation } from '../types';
+import { INCOME_CARD, MESSAGE_ROLE, type ConversationAction, type ConversationMessage, type OnboardingConversation } from '../types';
 import type { CardFiles } from './cards/card-props';
+import { IncomeGoal } from './cards/income-goal';
 import { MessageCard } from './cards/message-card';
 import { ChatChips } from './chat-chips';
 
@@ -15,14 +18,23 @@ export interface ChatMessageProps {
     readonly onAction: (action: ConversationAction) => void;
 }
 
+function showResult(conversation: OnboardingConversation, open: boolean): boolean {
+    return open && conversation.step === 'target' && conversation.pending.some((item) => item.key === 'portfolio.positionDetails');
+}
 function Extras({ message, conversation, busy, files, onAction }: ChatMessageProps): ReactElement | null {
+    const { PositionResult } = useOnboardingSlots();
+
     const payload: ConversationMessage['payload'] = message.payload;
     if (payload === undefined) {
         return null;
     }
     const open: boolean = payload.open && !busy;
+    if (payload.card?.type === INCOME_CARD) {
+        return <IncomeGoal chips={payload.chips ?? []} open={payload.open} busy={busy} onAction={onAction} />;
+    }
     return (
         <>
+            {showResult(conversation, payload.open) ? <PositionResult /> : null}
             {payload.card === undefined ? null : (
                 <MessageCard
                     card={payload.card}
@@ -42,6 +54,7 @@ function Extras({ message, conversation, busy, files, onAction }: ChatMessagePro
 
 export function ChatMessage(props: ChatMessageProps): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
+    const positions: boolean = positionMode(props.message.payload?.card) !== undefined;
     const fromPerson: boolean = props.message.role === MESSAGE_ROLE.person;
     return (
         <li className={cn('flex flex-col gap-1', fromPerson && 'items-end')}>
@@ -52,7 +65,7 @@ export function ChatMessage(props: ChatMessageProps): ReactElement {
                     fromPerson ? 'rounded-br-sm bg-accent-strong text-accent-contrast' : 'rounded-bl-sm bg-surface-muted text-content'
                 )}
             >
-                {messageParagraphs(props.message.text).map((paragraph: string): ReactElement => (
+                {messageParagraphs(positions ? t('positionIntro') : props.message.text).map((paragraph: string): ReactElement => (
                     <p key={paragraph} className="m-0 whitespace-pre-line">
                         {paragraph}
                     </p>

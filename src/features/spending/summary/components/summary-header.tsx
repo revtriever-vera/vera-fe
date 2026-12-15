@@ -4,11 +4,13 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { buttonVariants } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { MonthSwitcher } from '../../components/month-switcher';
-import type { MonthlySummary } from '../../types';
+import { ManualExpenseButton } from '../../transactions/components/manual-expense-button';
+import type { MonthlySummary, TransactionView } from '../../types';
 
 export interface SummaryHeaderProps {
     readonly summary: MonthlySummary | undefined;
     readonly onMonthChange: (month: string) => void;
+    readonly onExpenseCreated: (transaction: TransactionView) => void;
 }
 
 function HeaderActions({
@@ -35,9 +37,14 @@ function HeaderActions({
     );
 }
 
-export function SummaryHeader({ summary, onMonthChange }: SummaryHeaderProps): ReactElement {
+export function SummaryHeader({ summary, onMonthChange, onExpenseCreated }: SummaryHeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
-    const actions: ReactElement | null =
-        summary?.hasData === true ? <HeaderActions summary={summary} onMonthChange={onMonthChange} /> : null;
+    const withData: boolean = summary?.hasData === true;
+    const actions: ReactElement = (
+        <>
+            {summary !== undefined && withData ? <HeaderActions summary={summary} onMonthChange={onMonthChange} /> : null}
+            <ManualExpenseButton size="sm" variant={summary?.hasData === false ? 'secondary' : 'primary'} onCreated={onExpenseCreated} />
+        </>
+    );
     return <PageHeader title={t('layout.title')} actions={actions} />;
 }

@@ -32,6 +32,7 @@ export type TransactionView = TransactionsResponse['data'][number];
 export type TransactionsQuery = NonNullable<ApiPaths['/spending/transactions']['get']['parameters']['query']>;
 export type CategorySource = TransactionView['categorySource'];
 export type TransactionSource = TransactionView['source'];
+export type ManualExpenseBody = NonNullable<ApiPaths['/spending/transactions']['post']['requestBody']>['content']['application/json'];
 export type RecategorizeBody = NonNullable<ApiPaths['/spending/transactions/{id}']['patch']['requestBody']>['content']['application/json'];
 export type RecategorizeResult = Json<ApiPaths['/spending/transactions/{id}']['patch']>;
 export type UncategorizedCount = Json<ApiPaths['/spending/transactions/uncategorized-count']['get']>;

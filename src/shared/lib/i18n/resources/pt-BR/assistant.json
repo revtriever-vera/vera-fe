@@ -16,11 +16,20 @@
   },
   "copilot": {
     "title": "Copiloto",
+    "expenseExample": "Gastei R$ 32 no almoço",
+    "expenseHint": "Abra o exemplo no copiloto e edite antes de enviar.",
     "greeting": "Oi, como posso ajudar?",
     "hint": "Pergunte sobre seus gastos, sua carteira ou como usar a Vera. Escolha um começo ou escreva o seu.",
     "newConversation": "Nova conversa",
     "unavailableTitle": "O copiloto está desligado",
     "unavailableBody": "Ele volta assim que for religado. Enquanto isso, as telas da Vera seguem funcionando."
+  },
+  "setupHistory": {
+    "show": "Ver o histórico da configuração",
+    "hide": "Esconder o histórico da configuração"
+  },
+  "followUps": {
+    "title": "Você também pode perguntar"
   },
   "composer": {
     "label": "Sua pergunta",
@@ -39,10 +48,23 @@
     "warning": "{{percent}}% da cota de {{month}} usada"
   },
   "message": {
+    "jumpToEnd": "Ir para o fim",
     "log": "Conversa",
     "person": "Você",
     "vera": "Vera",
     "pending": "Consultando...",
+    "writing": "Vera está escrevendo",
+    "activity": {
+      "help": "Procurando na ajuda do app...",
+      "screens": "Procurando a tela certa...",
+      "study": "Procurando material de estudo...",
+      "spending": "Consultando seus gastos...",
+      "portfolio": "Consultando sua carteira...",
+      "netWorth": "Consultando seu patrimônio...",
+      "goals": "Consultando seus objetivos...",
+      "market": "Consultando dados de mercado...",
+      "proposal": "Preparando a confirmação..."
+    },
     "failed": "Não consegui responder agora.",
     "retry": "Tentar de novo",
     "unhelpful": "Não ajudou",
@@ -62,7 +84,12 @@
     "seeGoals": "Ver objetivos",
     "seeTransactions": "Ver transações",
     "seeAssets": "Ver ativos",
-    "importExpired": "A conferência expirou. Solte o arquivo de novo para importar."
+    "importExpired": "A conferência expirou. Solte o arquivo de novo para importar.",
+    "undo": "Desfazer",
+    "undone": "Desfeito",
+    "expenseDetails": "{{amount}} em {{date}}",
+    "expenseIntro": "Confira os dados do gasto.",
+    "undoFailed": "Não consegui desfazer agora. Tente de novo ou apague o gasto em Transações."
   },
   "delete": {
     "title": "Apagar a conversa?",

@@ -1,18 +1,27 @@
-import { useEffect, useId, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { ChevronDown, ChevronUp, KeyRound } from 'lucide-react';
 import { Trans, useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { track } from '@/shared/lib/analytics';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { TUTORIAL_STEPS, type TutorialStepDefinition } from '../lib/tutorial-steps';
-import { useTutorialProgress, type TutorialProgress } from '../lib/use-tutorial-progress';
+import type { TutorialProgress } from '@/shared/lib/use-tutorial-progress';
 import { PluggyLink, TutorialStep, tutorialStepId } from './tutorial-step';
 
 export interface PluggyTutorialProps {
-    readonly companyId: string;
+    readonly progress: TutorialProgress;
     readonly expanded: boolean;
     readonly focusStep: number | null;
     readonly onExpandedChange: (expanded: boolean) => void;
+}
+
+function useResumeStep(current: number): void {
+    const initialStep: RefObject<number> = useRef(current);
+    useLayoutEffect((): void => {
+        const step: number = initialStep.current;
+        if (step === 2 || step === 3) {
+            document.getElementById(tutorialStepId(step))?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+    }, []);
 }
 
 function useFocusStep(expanded: boolean, focusStep: number | null): void {
@@ -27,21 +36,11 @@ function useFocusStep(expanded: boolean, focusStep: number | null): void {
 }
 
 function TutorialBody({ progress }: { readonly progress: TutorialProgress }): ReactElement {
-    const toggle = (step: number): void => {
-        if (progress.toggle(step)) {
-            track('spending_tutorial_step_checked', { step });
-        }
-    };
     return (
         <>
-            <ol className="flex list-decimal flex-col gap-5 pl-5">
+            <ol className="flex flex-col gap-4">
                 {TUTORIAL_STEPS.map((definition: TutorialStepDefinition): ReactElement => (
-                    <TutorialStep
-                        key={definition.step}
-                        definition={definition}
-                        done={progress.done.has(definition.step)}
-                        onToggle={toggle}
-                    />
+                    <TutorialStep key={definition.step} definition={definition} progress={progress} />
                 ))}
             </ol>
             <p className="text-sm text-content-muted">
@@ -51,11 +50,11 @@ function TutorialBody({ progress }: { readonly progress: TutorialProgress }): Re
     );
 }
 
-export function PluggyTutorial({ companyId, expanded, focusStep, onExpandedChange }: PluggyTutorialProps): ReactElement {
+export function PluggyTutorial({ progress, expanded, focusStep, onExpandedChange }: PluggyTutorialProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const progress: TutorialProgress = useTutorialProgress(companyId);
     const bodyId: string = useId();
     const titleId: string = useId();
+    useResumeStep(progress.current);
     useFocusStep(expanded, focusStep);
     return (
         <Card className="flex flex-col gap-4" aria-labelledby={titleId} role="region">

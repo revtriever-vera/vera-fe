@@ -54,13 +54,13 @@ const ENTRIES: Readonly<Record<string, () => ConversationMessage>> = {
     spendPath: () =>
         vera('Agora os gastos. Você pode ligar a sincronização automática ou mandar o extrato.', { chips: [...SPEND_PATH_CHIPS] }),
     pluggySecret: () =>
-        vera('A sincronização automática funciona pelo Meu Pluggy, com a sua própria conta.', {
+        vera('Use sua própria conta para configurar a sincronização automática.', {
             card: credentialsCard(),
             chips: [PREFER_STATEMENT_CHIP]
         }),
     pluggyWidget: () =>
         vera('Guardei a chave cifrada e testei: está funcionando.', { card: pluggyConnectCard(), chips: [WIDGET_STATEMENT_CHIP] }),
-    pluggyRange: () => vera('Recebi 1 conexão do Meu Pluggy.', { chips: [chip('pluggyRange.ok', 'Combinado', { type: 'PLUGGY_RANGE' })] }),
+    pluggyRange: () => vera('Recebi 1 conexão bancária.', { chips: [chip('pluggyRange.ok', 'Combinado', { type: 'PLUGGY_RANGE' })] }),
     statementBank: () => vera('De qual banco é o extrato?', { chips: [...BANK_CHIPS] }),
     statement: () => vera('Manda o extrato.', { card: statementUploadCard(), chips: [NO_FILE_CHIP] }),
     goal: () => vera('Última coisa dos gastos: quer uma meta de economia por mês?', { chips: [...GOAL_CHIPS] }),
@@ -85,15 +85,15 @@ function person(text: string): ConversationMessage {
 
 function credentialsSaved(script: Script): void {
     if (!script.credentialSaved) {
-        say(script, [vera('Ainda não encontrei uma credencial que o Meu Pluggy aceite.', { card: credentialsCard(true) })]);
+        say(script, [vera('Ainda não encontrei uma credencial válida para a sincronização automática.', { card: credentialsCard(true) })]);
         return;
     }
-    enter(script, 'pluggyWidget', [person('Credencial do Meu Pluggy salva')]);
+    enter(script, 'pluggyWidget', [person('Chaves da sincronização automática salvas')]);
 }
 
 function pluggyConnected(script: Script): void {
     if (script.connections === 0) {
-        say(script, [vera('Ainda não recebi nenhum banco do Meu Pluggy.', { card: pluggyConnectCard(), chips: [WIDGET_STATEMENT_CHIP] })]);
+        say(script, [vera('Ainda não recebi nenhuma conexão bancária.', { card: pluggyConnectCard(), chips: [WIDGET_STATEMENT_CHIP] })]);
         return;
     }
     enter(script, 'pluggyRange');
@@ -211,7 +211,12 @@ function connectionHandlers(script: Script): RequestHandler[] {
         }),
         http.post('*/spending/connections/connect-token', () => {
             script.api.tokens.count += 1;
-            return HttpResponse.json({ accessToken: 'connect-token-1', expiresAt: '2026-11-28T12:30:00.000Z', webhookEnabled: true });
+            return HttpResponse.json({
+                accessToken: 'connect-token-1',
+                connectorId: 17,
+                expiresAt: '2026-11-28T12:30:00.000Z',
+                webhookEnabled: true
+            });
         }),
         http.post('*/spending/connections/connect-result', async ({ request }) => {
             script.api.connectResults.push(await request.json());

@@ -16,7 +16,13 @@
     "incomeFromTransactions": "das transações",
     "incomeDeclared": "valor fixo",
     "incomeChange": "alterar",
-    "incomeChangeLabel": "Alterar a origem da renda"
+    "incomeChangeLabel": "Alterar a origem da renda",
+    "incomeInviteTitle": "Falta a sua renda",
+    "incomeInviteText": "Não encontramos renda neste mês. Informe quanto entra por mês para ver quanto sobra e a sua meta de economia.",
+    "incomeInviteViewerText": "Não encontramos renda neste mês. Quem edita a conta pode informar quanto entra por mês.",
+    "incomePendingTitle": "Sua renda deste mês ainda não entrou",
+    "incomePendingText": "O mês ainda está aberto e, no mês passado, a renda veio pelas suas transações. Quando ela cair, a renda, o guardado e a meta aparecem aqui.",
+    "incomeInviteAction": "Informar renda"
   },
   "bars": {
     "title": "Para onde foi o dinheiro",
@@ -54,8 +60,6 @@
   "notes": {
     "excludedCurrency_one": "{{count}} transação em outra moeda ficou de fora do resumo.",
     "excludedCurrency_other": "{{count}} transações em outra moeda ficaram de fora do resumo.",
-    "incomeMissing": "Não encontramos sua renda neste mês. Se o salário cai num banco que não está conectado, informe um valor fixo.",
-    "incomeMissingAction": "Informar renda",
     "uncategorizedInflow": "{{amount}} em entradas sem categoria não contam como renda. Categorize em Transações."
   },
   "loading": "Carregando o resumo do mês",

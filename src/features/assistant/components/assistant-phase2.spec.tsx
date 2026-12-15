@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ import { ASSISTANT_SLOTS } from '@/app/layouts/assistant-mount';
 import type { MessageView } from '../types';
 import { AssistantSlotsContext } from '../lib/assistant-slots';
 import { AssistantMessage } from './assistant-message';
+import { AssistantMessages } from './assistant-messages';
 
 const PLAN_ANSWER: string = 'Isso é do Premium. Veja em [Plano e uso](/settings/plan).';
 
@@ -30,6 +31,31 @@ describe('pedido de permissão no painel', () => {
         renderMessage(PLAN_ANSWER, { access: 'permission_required' });
         expect(await screen.findByRole('button', { name: 'Permitir e mostrar' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ver o que é enviado' })).toBeInTheDocument();
+    });
+
+    it('Permitir e mostrar grava a permissão e reenvia a pergunta que ficou sem resposta', async () => {
+        server.use(http.get('*/ai/consent', (): Response => HttpResponse.json(consentState())));
+        const asked: string[] = [];
+        const user: UserEvent = userEvent.setup();
+        const messages: readonly MessageView[] = [
+            assistantMessage({ id: 'p1', role: 'person', text: 'Quanto tenho em ações?' }),
+            assistantMessage({
+                id: 'turn-1',
+                text: 'Para responder com os seus números, preciso da sua permissão.',
+                access: 'permission_required'
+            })
+        ];
+        renderSummaries(
+            <AssistantSlotsContext value={ASSISTANT_SLOTS}>
+                <AssistantMessages messages={messages} onRetry={(text: string): void => void asked.push(text)} />
+            </AssistantSlotsContext>
+        );
+        expect(await screen.findByText(/Para conversar com você sobre os seus números/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Permitir e mostrar' }));
+        await waitFor(() => {
+            expect(asked).toEqual(['Quanto tenho em ações?']);
+        });
+        expect(await screen.findByText('Permissão dada. A Vera já está respondendo.')).toBeInTheDocument();
     });
 
     it('Leitura vê o pedido sem o botão', async () => {
