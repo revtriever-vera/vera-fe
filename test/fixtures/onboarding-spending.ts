@@ -15,7 +15,7 @@ export const PLUGGY_GUIDE: Readonly<Record<string, unknown>> = {
     ],
     links: [
         { label: 'Conectar bancos', url: 'https://meu.pluggy.ai' },
-        { label: 'Painel de desenvolvedor', url: 'https://dashboard.pluggy.ai' }
+        { label: 'Painel', url: 'https://dashboard.pluggy.ai' }
     ],
     notes: ['O serviço é grátis para uso pessoal, com até 5 bancos.'],
     reviewedOn: '2026-11-28'

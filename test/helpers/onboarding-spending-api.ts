@@ -88,7 +88,7 @@ function credentialsSaved(script: Script): void {
         say(script, [vera('Ainda não encontrei uma credencial válida para a sincronização automática.', { card: credentialsCard(true) })]);
         return;
     }
-    enter(script, 'pluggyWidget', [person('Credencial da sincronização automática salva')]);
+    enter(script, 'pluggyWidget', [person('Chaves da sincronização automática salvas')]);
 }
 
 function pluggyConnected(script: Script): void {

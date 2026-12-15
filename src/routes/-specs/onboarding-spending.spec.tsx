@@ -114,10 +114,10 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
         await user.click(await lastEnabled('Sincronização automática'));
         expect(await screen.findByText('Ligar a sincronização automática')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Painel de desenvolvedor/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
+        expect(screen.getByRole('link', { name: /^Painel/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
         await saveCredentials(user);
 
-        await screen.findByText('Credencial da sincronização automática salva');
+        await screen.findByText('Chaves da sincronização automática salvas');
         expect(api.credentials).toEqual([{ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }]);
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
         expectSecretNowhere(api);
