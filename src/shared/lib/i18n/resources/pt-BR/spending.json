@@ -44,15 +44,15 @@
       "user": "você corrigiu",
       "rule": "por sua regra",
       "dictionary": "por dicionário",
-      "provider": "pela Pluggy",
+      "provider": "via sincronização",
       "none": "sem categoria"
     },
     "tips": {
       "user": "Você escolheu esta categoria à mão. A Vera não muda mais essa categoria.",
       "rule": "Esta categoria veio de uma regra criada por você.",
       "dictionary": "Esta categoria veio do dicionário de estabelecimentos da Vera.",
-      "provider": "Esta categoria veio da própria Pluggy, que lê o banco.",
-      "none": "Nenhuma regra, dicionário ou categoria da Pluggy serviu para esta transação."
+      "provider": "Esta categoria veio com a transação na sincronização automática.",
+      "none": "Nenhuma regra, entrada do dicionário ou categoria da sincronização se aplicou a esta transação."
     }
   },
   "accountKinds": {
@@ -62,7 +62,7 @@
     "other": "Outra conta"
   },
   "sources": {
-    "pluggy": "Sincronização automática (Meu Pluggy)",
+    "pluggy": "Sincronização automática",
     "file": "Arquivo do banco",
     "ofx": "Extrato OFX",
     "csv": "Extrato CSV",
@@ -88,7 +88,7 @@
   },
   "emptyState": {
     "title": "Nenhum gasto por aqui ainda",
-    "description": "Ligue a sincronização automática pelo Meu Pluggy ou importe um extrato do banco. A partir daí, os gastos chegam já categorizados.",
+    "description": "Ligue a sincronização automática ou importe um extrato do banco. A Vera categoriza a maioria dos gastos.",
     "connect": "Ligar a sincronização automática",
     "import": "Importar extrato",
     "viewerDescription": "Peça a quem edita a conta para ligar a sincronização automática ou importar um extrato."
@@ -149,12 +149,12 @@
     "ruleNotFound": "Essa regra não existe mais.",
     "systemCategoryLocked": "Essa categoria padrão não aceita essa mudança.",
     "connectionNotFound": "Essa conexão não existe mais.",
-    "credentialsMissing": "Cadastre antes a sua credencial do Meu Pluggy.",
-    "invalidCredentials": "A Pluggy não aceitou essas credenciais. Confira o Client ID e o Client Secret.",
-    "itemNotFound": "Esse Item ID não foi encontrado na sua conta do Meu Pluggy.",
-    "itemNotFoundOnSync": "Essa conexão perdeu o acesso à Pluggy. Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
-    "providerUnavailable": "A Pluggy está fora do ar agora. Tente de novo em instantes.",
-    "providerDisabled": "Esta instalação ainda não tem a integração com a Pluggy ligada.",
+    "credentialsMissing": "Cadastre primeiro a credencial da sincronização automática.",
+    "invalidCredentials": "Credenciais inválidas. Confira o Client ID e o Client Secret.",
+    "itemNotFound": "Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.",
+    "itemNotFoundOnSync": "A sincronização perdeu o acesso a este banco. Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
+    "providerUnavailable": "A sincronização automática está indisponível. Tente de novo em instantes.",
+    "providerDisabled": "A sincronização automática está desativada nesta instalação. Importe o extrato por arquivo.",
     "syncInProgress": "Já existe uma atualização em andamento para essa conexão.",
     "syncUnavailable": "Não foi possível pedir a atualização agora. Tente de novo em instantes.",
     "secretOpenFailed": "Não foi possível ler a credencial guardada. Cadastre-a de novo.",

@@ -71,10 +71,12 @@ describe('spendingErrorMessage', () => {
 
     it('item não encontrado orienta a reautorizar ao sincronizar e fala do Item ID ao conectar', () => {
         const error: ApiError = problem('connections.item_not_found');
-        expect(spendingErrorMessage(ptBR, error)).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
-        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
+        expect(spendingErrorMessage(ptBR, error)).toBe('Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.');
+        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe(
+            'Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.'
+        );
         expect(spendingErrorMessage(ptBR, error, 'sync')).toContain('Autorize de novo');
-        expect(spendingErrorMessage(en, error)).toBe('That Item ID was not found in your Meu Pluggy account.');
+        expect(spendingErrorMessage(en, error)).toBe('Item ID not found. Check that you copied the code from your application’s Demo.');
         expect(spendingErrorMessage(en, error, 'sync')).toContain('Authorize again');
     });
 

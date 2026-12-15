@@ -1,6 +1,6 @@
 {
   "page": {
-    "intro": "Your spending arrives through automatic sync, with your own free Meu Pluggy account, or from a file exported from your bank.",
+    "intro": "Connect your banks through Open Finance to sync spending automatically, or import a statement from a file.",
     "loading": "Loading connections",
     "loadError": "Could not load the connections.",
     "retry": "Try again"
@@ -13,28 +13,28 @@
     "done": "done",
     "doneStep": "Mark step {{step}} as done",
     "newTab": "opens in a new tab",
-    "reference": "Official reference: <github/>. Questions about Pluggy: ask their Discord community.",
+    "reference": "See the official guide on <github/> or ask the community on the service’s Discord server.",
     "s1": {
-      "title": "Create your Meu Pluggy account",
+      "title": "Create your free account",
       "line1": "Sign up with your e-mail. This is where your bank connections and Open Finance consents live."
     },
     "s2": {
       "title": "Connect each bank through Open Finance",
       "line1": "Click the main connect button and search for your bank.",
-      "line2": "You are taken to the bank's app or site to authorize the sharing. Your bank password never goes through Vera or Pluggy.",
+      "line2": "Authorize sharing in your bank’s app or on its website. Your bank password never goes through Vera or the Open Finance service Vera uses (Pluggy).",
       "line3": "Repeat for each bank and card (e.g. Nubank, Itaú)."
     },
     "s3": {
-      "title": "Create the developer account on Pluggy",
+      "title": "Create a developer account in the dashboard",
       "line1": "Signing up starts a 15-day trial. Access to your data goes on after it.",
       "line2": "In the application, add <b>MeuPluggy</b> to the list of connectors.",
       "line3": "Create a development application: it shows the <kbd>Client ID</kbd> and the <kbd>Client Secret</kbd>.",
       "warn": "Do steps 3 to 5 within the 15-day trial: after that the setup becomes read-only and you cannot authorize new banks."
     },
     "s4": {
-      "title": "Authorize Meu Pluggy in the application",
+      "title": "Authorize the connector in the application",
       "line1": "In your application, click <kbd>Go to Demo</kbd>.",
-      "line2": "Pick the MeuPluggy connector and sign in with the account from step 1 (OAuth authorization).",
+      "line2": "Select the connector from step 3 and sign in with the account from step 1 (OAuth authorization).",
       "line3": "Authorize <b>once per connected bank</b>, not per account."
     },
     "s5": {
@@ -48,14 +48,14 @@
     }
   },
   "credentials": {
-    "ownerOnly": "Only the account owner registers and replaces the Meu Pluggy credentials.",
+    "ownerOnly": "Only the account owner can add or replace automatic sync credentials.",
     "title": "Your credentials",
-    "info": "The details of your Meu Pluggy application, which Vera uses to fetch your statements. Only the account owner sets or replaces them.",
+    "info": "Vera uses your application credentials to fetch statements. Only the account owner can add or replace them.",
     "formIntro": "The Client ID and Client Secret come from step 3; the Item IDs, from step 5.",
     "rotateIntro": "Paste the Client ID and Client Secret of the new application. Connected banks stay as they are.",
     "addIntro": "Paste the Item ID of each new bank, as in step 5.",
     "clientId": "Client ID",
-    "clientIdHint": "A code like 3f9a1c2e-…, shown by Pluggy in your application.",
+    "clientIdHint": "In your application, look for a code like 3f9a1c2e-…",
     "clientIdPlaceholder": "e.g. 3f9a1c2e-0000-0000-0000-000000000000",
     "clientSecret": "Client Secret",
     "clientSecretHint": "It is stored encrypted on the server and never shown again.",
@@ -78,11 +78,11 @@
       "itemIdsRequired": "Paste at least one Item ID.",
       "itemIdsInvalid": "Some entries are not Item IDs. An Item ID is a code like 8b2c1d3e-…; do not paste the Client Secret here.",
       "itemIdsTooMany": "Paste at most {{max}} Item IDs at a time.",
-      "invalidCredentials": "Pluggy refused these credentials. Check the Client ID and the Client Secret of your application",
-      "providerUnavailableTitle": "Pluggy did not answer just now",
+      "invalidCredentials": "Invalid credentials. Check your application’s Client ID and Client Secret.",
+      "providerUnavailableTitle": "The sync service did not respond",
       "providerUnavailableDetail": "Nothing was lost. Try again in a moment.",
       "providerDisabledTitle": "Integration not available on this installation yet",
-      "providerDisabledDetail": "This Vera installation is not connected to Pluggy yet. Meanwhile, import your statements from a file."
+      "providerDisabledDetail": "Automatic sync is disabled. In the meantime, import your statements from a file."
     },
     "results": {
       "title": "Result per bank",
@@ -92,11 +92,11 @@
       "alreadyConnectedUnknown": "Was already connected",
       "notFound": "We could not find this Item ID. Check that you copied it from your application's Demo",
       "limitReached": "You reached the limit of connected banks",
-      "failed": "Pluggy did not answer, try again",
+      "failed": "Could not connect the bank. Try again.",
       "forItem": "Item ID {{hint}}"
     },
     "configured": {
-      "label": "Meu Pluggy credentials",
+      "label": "Automatic sync credentials",
       "verifiedAt": "verified on {{date}}",
       "neverVerified": "not verified yet",
       "statusValid": "valid",
@@ -106,13 +106,13 @@
       "rotate": "Replace credentials",
       "addBanks": "Add banks",
       "remove": "Remove credentials",
-      "invalidTitle": "Your Meu Pluggy credentials stopped working",
+      "invalidTitle": "Your automatic sync credentials stopped working",
       "invalidDetail": "Connections are paused until you replace the credentials."
     },
     "removeDialog": {
-      "title": "Remove the Meu Pluggy credentials?",
-      "description": "Vera stops fetching your spending through Meu Pluggy. Transactions already imported stay here.",
-      "purge": "Also delete the transactions that came from Meu Pluggy",
+      "title": "Remove automatic sync credentials?",
+      "description": "Vera stops syncing spending from all banks. Previously imported transactions stay here.",
+      "purge": "Also delete synced transactions",
       "confirm": "Remove credentials",
       "confirmPurge": "Remove and delete",
       "cancel": "Cancel"
@@ -120,15 +120,15 @@
     "toasts": {
       "saved": "Credentials saved",
       "verified": "Credentials verified",
-      "stillInvalid": "Pluggy still refuses these credentials",
+      "stillInvalid": "These credentials are still invalid. Replace them to resume syncing.",
       "removed": "Credentials removed",
       "removeFailed": "Could not remove the credentials"
     }
   },
   "banks": {
     "title": "Banks in automatic sync",
-    "info": "The banks linked to your Meu Pluggy account. Sync to bring in new transactions, or remove a connection you no longer use.",
-    "intro": "Banks that automatic sync brings through Meu Pluggy.",
+    "info": "Sync connected banks to get new transactions or remove connections you no longer use.",
+    "intro": "Banks connected through Open Finance.",
     "empty": "No bank connected yet.",
     "emptyHint": "Paste the Item IDs in the credentials form to connect your banks.",
     "unknownBank": "Bank",
@@ -151,8 +151,8 @@
       "paused": "paused"
     },
     "help": {
-      "reconnect": "Open Meu Pluggy and reconnect this bank.",
-      "confirm": "The bank asked for a confirmation in Meu Pluggy.",
+      "reconnect": "Open the link in step 2 and reconnect this bank.",
+      "confirm": "Your bank needs confirmation. Open the link in step 2 to confirm.",
       "reauthorize": "Authorize again in your application's Demo and paste the new Item ID.",
       "paused": "Replace the credentials to update this bank again.",
       "step2": "See step 2",
@@ -185,10 +185,10 @@
   "script": {
     "lockLine": "Sent encrypted straight to Vera's vault. It never shows in the conversation, in the history or to support, and you can delete it in Settings › Banks.",
     "submit": "Save securely",
-    "widgetHint": "The Pluggy window opens right here. Sign in with your Meu Pluggy account.",
-    "widgetAction": "Open Meu Pluggy",
+    "widgetHint": "The connection window opens here. Sign in with the account you created to connect your banks.",
+    "widgetAction": "Connect bank (Open Finance)",
     "widgetOpening": "Opening…",
-    "widgetOpen": "Sign in with your Meu Pluggy account in the Pluggy window.",
+    "widgetOpen": "In the new window, sign in with the account you created to connect your banks.",
     "widgetSaving": "Registering your banks…",
     "widgetReopen": "Open again",
     "widgetClosedTitle": "The window closed before you signed in",

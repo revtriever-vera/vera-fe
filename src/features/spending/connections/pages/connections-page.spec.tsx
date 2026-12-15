@@ -36,10 +36,19 @@ describe('ConnectionsPage: primeiro uso', () => {
                 .filter((heading) => /^(Crie|Conecte|Autorize|Copie|Cole)/.test(heading.textContent ?? ''))
         ).toHaveLength(6);
         const meu: HTMLElement[] = screen.getAllByRole('link', { name: /meu\.pluggy\.ai/ });
-        expect(meu[0]).toHaveAttribute('href', 'https://meu.pluggy.ai');
+        expect(meu).toHaveLength(2);
+        meu.forEach((link: HTMLElement): void => {
+            expect(link).toHaveAttribute('href', 'https://meu.pluggy.ai');
+        });
         expect(meu[0]).toHaveAttribute('target', '_blank');
         expect(meu[0]).toHaveAttribute('rel', 'noopener noreferrer');
-        expect(screen.getAllByRole('link', { name: /dashboard\.pluggy\.ai/ })).toHaveLength(2);
+        const dashboard: HTMLElement[] = screen.getAllByRole('link', { name: /dashboard\.pluggy\.ai/ });
+        expect(dashboard).toHaveLength(2);
+        dashboard.forEach((link: HTMLElement): void => {
+            expect(link).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
+        });
+        expect(screen.getByText(/serviço de Open Finance que a Vera usa \(Pluggy\)/)).toBeInTheDocument();
+        expect(screen.getByText('MeuPluggy')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /github\.com/ })).toHaveAttribute('href', 'https://github.com/pluggyai/meu-pluggy');
         expect(screen.getByLabelText('Client ID')).toHaveValue('');
         expect(screen.getByLabelText('Client Secret')).toHaveValue('');
@@ -107,21 +116,19 @@ describe('ConnectionsPage: erros ao conectar', () => {
         await fillConnectionsForm(user, INVALID_SECRET);
         await submitConnectionsForm(user);
 
-        expect(await screen.findByText(/A Pluggy recusou essas credenciais/)).toBeInTheDocument();
+        expect(await screen.findByText(/Credenciais inválidas/)).toBeInTheDocument();
         expect(api.added).toEqual([]);
         expect(screen.getByLabelText('Client Secret')).toHaveValue('');
         expect(screen.getByLabelText('Client Secret')).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('avisa quando a Pluggy não responde', async () => {
+    it('avisa quando o serviço de sincronização não responde', async () => {
         const { user } = await openConnectionsPage();
 
         await fillConnectionsForm(user, UNAVAILABLE_SECRET);
         await submitConnectionsForm(user);
 
-        expect(
-            await screen.findByRole('alert', { name: '' }).catch(() => screen.getByText('A Pluggy não respondeu agora'))
-        ).toBeInTheDocument();
+        expect(await screen.findByText('O serviço de sincronização não respondeu')).toBeInTheDocument();
         expect(screen.getByText('Nada foi perdido. Tente de novo em instantes.')).toBeInTheDocument();
     });
 

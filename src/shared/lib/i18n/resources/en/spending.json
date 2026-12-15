@@ -44,15 +44,15 @@
       "user": "you corrected",
       "rule": "by your rule",
       "dictionary": "by dictionary",
-      "provider": "from Pluggy",
+      "provider": "via sync",
       "none": "uncategorized"
     },
     "tips": {
       "user": "You picked this category by hand. Vera no longer changes this category.",
       "rule": "This category came from a rule you created.",
       "dictionary": "This category came from the Vera merchant dictionary.",
-      "provider": "This category came from Pluggy itself, which reads the bank.",
-      "none": "No rule, dictionary entry or Pluggy category fit this transaction."
+      "provider": "This category came with the transaction during automatic sync.",
+      "none": "No rule, dictionary entry or synced category matched this transaction."
     }
   },
   "accountKinds": {
@@ -62,7 +62,7 @@
     "other": "Other account"
   },
   "sources": {
-    "pluggy": "Automatic sync (Meu Pluggy)",
+    "pluggy": "Automatic sync",
     "file": "Bank file",
     "ofx": "OFX statement",
     "csv": "CSV statement",
@@ -88,7 +88,7 @@
   },
   "emptyState": {
     "title": "No spending here yet",
-    "description": "Turn on automatic sync through Meu Pluggy or import a bank statement. From then on, spending arrives already categorized.",
+    "description": "Turn on automatic sync or import a bank statement. Vera categorizes most of your spending.",
     "connect": "Turn on automatic sync",
     "import": "Import statement",
     "viewerDescription": "Ask whoever edits the account to turn on automatic sync or import a statement."
@@ -149,12 +149,12 @@
     "ruleNotFound": "That rule no longer exists.",
     "systemCategoryLocked": "That default category does not accept this change.",
     "connectionNotFound": "That connection no longer exists.",
-    "credentialsMissing": "Register your Meu Pluggy credentials first.",
-    "invalidCredentials": "Pluggy did not accept these credentials. Check the Client ID and the Client Secret.",
-    "itemNotFound": "That Item ID was not found in your Meu Pluggy account.",
-    "itemNotFoundOnSync": "This connection lost its access to Pluggy. Authorize again in your application's Demo and paste the new Item ID.",
-    "providerUnavailable": "Pluggy is down right now. Try again in a moment.",
-    "providerDisabled": "This installation does not have the Pluggy integration turned on yet.",
+    "credentialsMissing": "Add your automatic sync credentials first.",
+    "invalidCredentials": "Invalid credentials. Check the Client ID and Client Secret.",
+    "itemNotFound": "Item ID not found. Check that you copied the code from your application’s Demo.",
+    "itemNotFoundOnSync": "Automatic sync lost access to this bank. Authorize again in your application’s Demo and paste the new Item ID.",
+    "providerUnavailable": "Automatic sync is unavailable. Try again in a moment.",
+    "providerDisabled": "Automatic sync is disabled on this installation. Import a statement from a file.",
     "syncInProgress": "An update is already running for that connection.",
     "syncUnavailable": "Could not request the update right now. Try again in a moment.",
     "secretOpenFailed": "Could not read the stored credentials. Register them again.",
