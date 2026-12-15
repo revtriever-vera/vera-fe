@@ -28,7 +28,7 @@ function ManualExpenseTrigger({ variant = 'primary', size = 'md', onCreated }: M
                 <Plus className="size-4" aria-hidden="true" />
                 {t('manualExpense.open')}
             </Button>
-            <ManualExpenseDialog open={open} onOpenChange={setOpen} onCreated={onCreated} />
+            {open ? <ManualExpenseDialog onOpenChange={setOpen} onCreated={onCreated} /> : null}
         </>
     );
 }

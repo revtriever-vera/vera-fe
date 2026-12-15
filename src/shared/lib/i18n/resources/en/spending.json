@@ -114,6 +114,9 @@
     "loading": "Loading the income source"
   },
   "manualExpense": {
+    "loading": "Loading the account date",
+    "dateFailure": "Couldn’t load the account date. Try again.",
+    "retry": "Try again",
     "open": "Log expense",
     "title": "Log expense",
     "description": "For an expense that did not go through the bank, such as cash. It goes to the Cash account and counts in the month at once.",

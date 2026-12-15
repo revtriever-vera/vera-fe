@@ -30,6 +30,7 @@ describe('primeiro gasto', () => {
         );
         const router: AnyRouter = await openEmpty(`${TRANSACTIONS}?month=2026-09&direction=in`);
         await user.click(screen.getByRole('button', { name: MANUAL }));
+        await screen.findByLabelText('O que foi');
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: MANUAL });
         await user.type(within(dialog).getByLabelText('Valor'), '80');
         await user.type(within(dialog).getByLabelText('O que foi'), 'Feira de domingo');

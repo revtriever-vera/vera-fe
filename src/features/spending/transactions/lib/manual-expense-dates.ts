@@ -9,10 +9,17 @@ export interface ManualExpenseWindow {
     readonly max: string;
 }
 
-export function localTodayIso(now: Date = new Date()): string {
-    const month: string = String(now.getMonth() + 1).padStart(2, '0');
-    const day: string = String(now.getDate()).padStart(2, '0');
-    return `${String(now.getFullYear())}-${month}-${day}`;
+const DEFAULT_TIMEZONE: string = 'America/Sao_Paulo';
+
+export function companyTodayIso(timeZone: string = DEFAULT_TIMEZONE, now: Date = new Date()): string {
+    const parts: Intl.DateTimeFormatPart[] = new Intl.DateTimeFormat('en', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(now);
+    const date: Record<string, string> = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    return [date['year'], date['month'], date['day']].join('-');
 }
 
 function shiftIso(iso: string, days: number): string {
