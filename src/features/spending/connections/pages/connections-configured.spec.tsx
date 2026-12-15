@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { track } from '@/shared/lib/analytics';
-import { ITEM_NUBANK, type ConnectionsApiOptions } from '../../../../../test/helpers/connections-api';
+import type { ConnectionsApiOptions } from '../../../../../test/helpers/connections-api';
 import { openConnectionsPage, fillConnectionsForm, submitConnectionsForm } from '../../../../../test/helpers/open-connections';
 import { canonicalConnections, connectionView, validCredentials } from '../../../../../test/fixtures/spending';
 
@@ -29,10 +29,10 @@ describe('ConnectionsPage: credencial configurada', () => {
 
         const toggle: HTMLElement = await screen.findByRole('button', { name: 'Ver passo a passo' });
         expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.queryByText('Crie sua conta gratuita')).not.toBeInTheDocument();
+        expect(screen.queryByText('1. Conecte seus bancos pelo Open Finance')).not.toBeInTheDocument();
         await user.click(toggle);
 
-        expect(screen.getByText('Crie sua conta gratuita')).toBeVisible();
+        expect(screen.getByText('1. Conecte seus bancos pelo Open Finance')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Ocultar passo a passo' })).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -63,18 +63,15 @@ describe('ConnectionsPage: credencial configurada', () => {
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
     });
 
-    it('"Adicionar bancos" abre só o campo de Item IDs', async () => {
+    it('"Adicionar bancos" oferece a janela sem pedir as chaves de novo', async () => {
         const { user, api } = await openConnectionsPage(CONFIGURED);
 
         await user.click(await screen.findByRole('button', { name: 'Adicionar bancos' }));
         expect(screen.queryByLabelText('Client ID')).not.toBeInTheDocument();
-        await user.click(screen.getByLabelText('Item IDs'));
-        await user.paste(ITEM_NUBANK);
-        await user.click(screen.getByRole('button', { name: 'Conectar bancos' }));
-
-        expect(await screen.findByText(/Conectado: Nubank/)).toBeInTheDocument();
+        expect(screen.queryByLabelText('Item IDs')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Conectar banco (Open Finance)' })).toBeEnabled();
         expect(api.saved).toEqual([]);
-        expect(api.added).toEqual([[ITEM_NUBANK]]);
+        expect(api.added).toEqual([]);
     });
 
     it('cancelar fecha o formulário de troca', async () => {
@@ -145,7 +142,7 @@ describe('ConnectionsPage: segredo', () => {
 
         await fillConnectionsForm(user, sentinel);
         await submitConnectionsForm(user);
-        await screen.findByText(/Conectado: Nubank/);
+        await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' });
 
         const stored: string = JSON.stringify(Object.entries(window.localStorage)) + JSON.stringify(Object.entries(window.sessionStorage));
         expect(stored).not.toContain(sentinel);

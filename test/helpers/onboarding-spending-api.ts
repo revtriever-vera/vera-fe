@@ -211,7 +211,12 @@ function connectionHandlers(script: Script): RequestHandler[] {
         }),
         http.post('*/spending/connections/connect-token', () => {
             script.api.tokens.count += 1;
-            return HttpResponse.json({ accessToken: 'connect-token-1', expiresAt: '2026-11-28T12:30:00.000Z', webhookEnabled: true });
+            return HttpResponse.json({
+                accessToken: 'connect-token-1',
+                connectorId: 17,
+                expiresAt: '2026-11-28T12:30:00.000Z',
+                webhookEnabled: true
+            });
         }),
         http.post('*/spending/connections/connect-result', async ({ request }) => {
             script.api.connectResults.push(await request.json());

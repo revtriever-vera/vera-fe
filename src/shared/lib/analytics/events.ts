@@ -74,7 +74,7 @@ export interface AnalyticsEventMap {
     spending_items_added: { connected: number; failed: number };
     spending_sync_requested: { scope: 'one' | 'all' };
     spending_tutorial_step_checked: { step: number };
-    spending_pluggy_link_clicked: { target: 'meu' | 'dashboard' | 'github' };
+    spending_pluggy_link_clicked: { target: 'meu' | 'dashboard' | 'customization' | 'applications' | 'github' };
     spending_import_previewed: { format: SpendingImportFormatName };
     spending_import_completed: { format: SpendingImportFormatName; inserted: number; duplicates: number };
     spending_import_undone: undefined;

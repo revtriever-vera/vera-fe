@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import type { PluggyConnectOptions } from '@/shared/lib/pluggy-connect';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
 import {
     CLIENT_ID,
     DISABLED_SECRET,
     INVALID_SECRET,
-    ITEM_ITAU,
-    ITEM_MISSING,
     ITEM_NUBANK,
     SECRET_SENTINEL,
     UNAVAILABLE_SECRET
@@ -16,6 +15,16 @@ import {
 import { openConnectionsPage, fillConnectionsForm, submitConnectionsForm } from '../../../../../test/helpers/open-connections';
 import { problemBody } from '../../../../../test/helpers/rules-api';
 import { server } from '../../../../../test/msw/server';
+
+vi.mock('@/shared/lib/pluggy-connect', () => ({
+    openPluggyConnect: (options: PluggyConnectOptions) => {
+        expect(options.connectorId).toBe(17);
+        queueMicrotask(() => {
+            options.onSuccess(ITEM_NUBANK);
+        });
+        return Promise.resolve({ close: (): Promise<void> => Promise.resolve() });
+    }
+}));
 
 afterEach(() => {
     vi.useRealTimers();
@@ -25,57 +34,52 @@ afterEach(() => {
 });
 
 describe('ConnectionsPage: primeiro uso', () => {
-    it('abre o tutorial com 6 passos, os links certos e o formulário vazio', async () => {
+    it('abre o tutorial com quatro passos, links diretos e sem Item ID', async () => {
         await openConnectionsPage();
-
-        const steps: HTMLElement = await screen.findByRole('list', { name: '' }).catch(() => screen.getAllByRole('list')[0] as HTMLElement);
-        expect(steps).toBeInTheDocument();
-        expect(
-            screen
-                .getAllByRole('heading', { level: 3 })
-                .filter((heading) => /^(Crie|Conecte|Autorize|Copie|Cole)/.test(heading.textContent ?? ''))
-        ).toHaveLength(6);
-        const meu: HTMLElement[] = screen.getAllByRole('link', { name: /meu\.pluggy\.ai/ });
-        expect(meu).toHaveLength(2);
-        meu.forEach((link: HTMLElement): void => {
-            expect(link).toHaveAttribute('href', 'https://meu.pluggy.ai');
-        });
-        expect(meu[0]).toHaveAttribute('target', '_blank');
-        expect(meu[0]).toHaveAttribute('rel', 'noopener noreferrer');
-        const dashboard: HTMLElement[] = screen.getAllByRole('link', { name: /dashboard\.pluggy\.ai/ });
-        expect(dashboard).toHaveLength(2);
-        dashboard.forEach((link: HTMLElement): void => {
-            expect(link).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
-        });
-        expect(screen.getByText(/serviço de Open Finance que a Vera usa \(Pluggy\)/)).toBeInTheDocument();
+        const tutorial: HTMLElement = screen.getByRole('region', { name: 'Passo a passo da sincronização automática' });
+        expect(within(tutorial).getAllByRole('heading', { level: 3 })).toHaveLength(4);
+        const meu: HTMLElement = screen.getByRole('link', { name: /^Conectar bancos/ });
+        expect(meu).toHaveAttribute('href', 'https://meu.pluggy.ai');
+        expect(meu).toHaveAttribute('target', '_blank');
+        expect(meu).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(screen.getByRole('link', { name: /^Painel/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
+        expect(screen.getByRole('link', { name: /^Personalização/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai/customization');
+        expect(screen.getByRole('link', { name: /^Aplicações/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai/applications');
         expect(screen.getByText('MeuPluggy')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /github\.com/ })).toHaveAttribute('href', 'https://github.com/pluggyai/meu-pluggy');
-        expect(screen.getByLabelText('Client ID')).toHaveValue('');
-        expect(screen.getByLabelText('Client Secret')).toHaveValue('');
-        expect(screen.getByLabelText('Item IDs')).toHaveValue('');
+        expect(screen.queryByLabelText('Item IDs')).not.toBeInTheDocument();
+    });
+    it('retoma no terceiro passo depois de sair e voltar', async () => {
+        const { user } = await openConnectionsPage();
+        await user.click(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' }));
+        cleanup();
+        await openConnectionsPage();
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('3. Cole as chaves na Vera');
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toBeChecked();
     });
 
     it('registra o clique nos links do tutorial', async () => {
         const { user } = await openConnectionsPage();
 
-        await user.click(screen.getAllByRole('link', { name: /dashboard\.pluggy\.ai/ })[0] as HTMLElement);
+        await user.click(screen.getByRole('link', { name: /^Painel/ }));
 
         expect(track).toHaveBeenCalledWith('spending_pluggy_link_clicked', { target: 'dashboard' });
     });
 
-    it('envia PUT e depois POST, mostra o resultado por banco e limpa o segredo', async () => {
+    it('cola as duas chaves juntas e conecta pelo retorno da janela', async () => {
         const { user, api } = await openConnectionsPage();
-
-        await fillConnectionsForm(user, SECRET_SENTINEL, `${ITEM_NUBANK}, ${ITEM_ITAU}, ${ITEM_MISSING}`);
+        await user.click(screen.getByLabelText('Client ID'));
+        await user.paste('Client Secret: ' + SECRET_SENTINEL + ' / Client ID: ' + CLIENT_ID);
+        expect(screen.getByLabelText('Client ID')).toHaveValue(CLIENT_ID);
+        expect(screen.getByLabelText('Client Secret')).toHaveValue(SECRET_SENTINEL);
         await submitConnectionsForm(user);
-
-        expect(await screen.findByText(/Conectado: Nubank/)).toBeInTheDocument();
-        expect(screen.getByText(/Conectado: Itaú/)).toBeInTheDocument();
-        expect(screen.getByText(/Não encontramos este Item ID/)).toBeInTheDocument();
+        await user.click(await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' }));
+        expect(await screen.findByText('Nubank', { selector: 'b' })).toBeVisible();
+        expect(await screen.findByText('Banco conectado')).toBeVisible();
         expect(api.saved).toEqual([{ clientId: CLIENT_ID, clientSecret: SECRET_SENTINEL }]);
-        expect(api.added).toEqual([[ITEM_NUBANK, ITEM_ITAU, ITEM_MISSING]]);
+        expect(api.added).toEqual([[ITEM_NUBANK]]);
         expect(track).toHaveBeenCalledWith('spending_credentials_saved');
-        expect(track).toHaveBeenCalledWith('spending_items_added', { connected: 2, failed: 1 });
+        expect(track).toHaveBeenCalledWith('spending_items_added', { connected: 1, failed: 0 });
     });
 });
 
@@ -86,11 +90,11 @@ describe('ConnectionsPage: acompanhamento da sincronização', () => {
 
         await fillConnectionsForm(user, SECRET_SENTINEL);
         await submitConnectionsForm(user);
-
-        expect(await screen.findAllByText('sincronizando…')).toHaveLength(2);
+        await user.click(await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' }));
+        expect(await screen.findAllByText('sincronizando…')).toHaveLength(1);
         await vi.advanceTimersByTimeAsync(9000);
-        expect(await screen.findAllByText(/atualizado hoje/)).toHaveLength(2);
-        expect(screen.getAllByText('ativo')).toHaveLength(2);
+        expect(await screen.findAllByText(/atualizado hoje/)).toHaveLength(1);
+        expect(screen.getAllByText('ativo')).toHaveLength(1);
     });
 
     it('para de consultar depois de 2 minutos e avisa para voltar mais tarde', async () => {
@@ -99,6 +103,7 @@ describe('ConnectionsPage: acompanhamento da sincronização', () => {
 
         await fillConnectionsForm(user, SECRET_SENTINEL);
         await submitConnectionsForm(user);
+        await user.click(await screen.findByRole('button', { name: 'Conectar banco (Open Finance)' }));
         await screen.findAllByText('sincronizando…');
         await vi.advanceTimersByTimeAsync(130_000);
 
@@ -162,7 +167,6 @@ describe('ConnectionsPage: erros ao conectar', () => {
 
         expect(await screen.findByText('O Client ID é um código no formato 3f9a1c2e-…')).toBeInTheDocument();
         expect(screen.getByText('Informe o Client Secret.')).toBeInTheDocument();
-        expect(screen.getByText('Cole ao menos um Item ID.')).toBeInTheDocument();
         expect(api.saved).toEqual([]);
         await waitFor(() => {
             expect(screen.getByLabelText('Client ID')).toHaveFocus();
@@ -170,17 +174,16 @@ describe('ConnectionsPage: erros ao conectar', () => {
     });
 });
 
-describe('ConnectionsPage: Item IDs', () => {
-    it('mostra os chips, marca o que não é uuid e não aceita o segredo colado ali', async () => {
-        const { user } = await openConnectionsPage();
-
-        await user.click(screen.getByLabelText('Item IDs'));
-        await user.paste(`${ITEM_NUBANK} ${ITEM_NUBANK} segredo-colado`);
-
-        const chips: HTMLElement = screen.getByRole('list', { name: 'Item IDs reconhecidos' });
-        expect(within(chips).getAllByRole('listitem')).toHaveLength(2);
-        expect(within(chips).getByText('0000…a001')).toBeInTheDocument();
-        expect(within(chips).getByText(/segr…lado/)).toBeInTheDocument();
-        expect(within(chips).getByText(/formato inválido/)).toBeInTheDocument();
-    });
+it('orienta a ligar o conector e permite corrigir', async () => {
+    const { user, api } = await openConnectionsPage();
+    server.use(
+        http.put('*/spending/connections/credentials', () =>
+            HttpResponse.json(problemBody('connections.connector_disabled', 422), { status: 422 })
+        )
+    );
+    await fillConnectionsForm(user, SECRET_SENTINEL);
+    await submitConnectionsForm(user);
+    expect(await screen.findByText('Ligue o MeuPluggy em Personalização › Conectores e tente de novo.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Client Secret')).toHaveValue('');
+    expect(api.added).toEqual([]);
 });

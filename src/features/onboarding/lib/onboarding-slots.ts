@@ -8,6 +8,7 @@ export interface BankFixedIncomeProps {
 }
 
 export interface PluggyCredentialsProps {
+    readonly onStart?: () => void;
     readonly disabled: boolean;
     readonly onSaved: () => void;
 }

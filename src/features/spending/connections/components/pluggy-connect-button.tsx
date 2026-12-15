@@ -52,6 +52,7 @@ export function PluggyConnectButton({ disabled, onConnected }: PluggyConnectButt
         <div className="flex flex-col items-start gap-2">
             <WidgetStatus widget={widget} />
             <Button
+                className="min-h-11 whitespace-normal"
                 loading={loading}
                 disabled={disabled || busy}
                 onClick={(): void => {

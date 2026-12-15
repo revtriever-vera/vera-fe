@@ -14,6 +14,7 @@ export type SpendingErrorKey =
     | 'errors.ruleNotFound'
     | 'errors.systemCategoryLocked'
     | 'errors.connectionNotFound'
+    | 'errors.connectorDisabled'
     | 'errors.credentialsMissing'
     | 'errors.invalidCredentials'
     | 'errors.itemNotFound'
@@ -56,6 +57,7 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'categories.rule_not_found': 'errors.ruleNotFound',
     'categories.system_category_locked': 'errors.systemCategoryLocked',
     'connections.connection_not_found': 'errors.connectionNotFound',
+    'connections.connector_disabled': 'errors.connectorDisabled',
     'connections.credentials_missing': 'errors.credentialsMissing',
     'connections.invalid_credentials': 'errors.invalidCredentials',
     'connections.item_not_found': 'errors.itemNotFound',
