@@ -12,6 +12,13 @@ describe('parseCredentials', () => {
     ])('separa as chaves com rótulos em qualquer ordem', (text: string) => {
         expect(parseCredentials(text)).toEqual({ clientId: 'x', clientSecret: 'y' });
     });
+    it.each([', ', '; '])('remove o separador %s sem alterar a barra no fim do segredo', (separator: string) => {
+        const id: string = 'Client ID: ' + ID;
+        const secret: string = 'Client Secret: synthetic-secret/';
+        const expected: { clientId: string; clientSecret: string } = { clientId: ID, clientSecret: 'synthetic-secret/' };
+        expect(parseCredentials(id + separator + secret)).toEqual(expected);
+        expect(parseCredentials(secret + separator + id)).toEqual(expected);
+    });
     it.each([ID + ' secret/+=', 'secret/+=\n' + ID])('reconhece o UUID sem rótulo e preserva o segredo', (text: string) => {
         expect(parseCredentials(text)).toEqual({ clientId: ID, clientSecret: 'secret/+=' });
     });

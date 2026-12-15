@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { SaveCredentialsBody } from '../types';
 
 const LABEL: RegExp = /^client[\s_-]*(id|secret)\b\s*[:=]?\s*/i;
-const SEPARATOR: RegExp = /[\s/,;](?=client[\s_-]*(?:id|secret)\b)/i;
+const SEPARATOR: RegExp = /(?:[,;]\s*|[\s/])(?=client[\s_-]*(?:id|secret)\b)/i;
 const UUID: z.ZodString = z.string().uuid();
 
 function labeledPair(first: string, second: string): SaveCredentialsBody | null {
@@ -22,13 +22,7 @@ export function parseCredentials(text: string): Partial<SaveCredentialsBody> | n
         return null;
     }
     if (second !== undefined) {
-        return labeledPair(
-            first
-                .trim()
-                .replace(/\s[/,;]$/, '')
-                .trim(),
-            second
-        );
+        return labeledPair(first.trim().replace(/\s\/$/, '').trim(), second);
     }
     const label: string | undefined = LABEL.exec(value)?.[1]?.toLowerCase();
     if (label !== undefined) {
