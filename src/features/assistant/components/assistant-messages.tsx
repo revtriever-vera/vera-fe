@@ -11,6 +11,7 @@ import { AssistantMessage } from './assistant-message';
 
 export interface AssistantMessagesProps {
     readonly messages: readonly MessageView[];
+    readonly initialLastId?: string | null;
     readonly onRetry: (text: string) => void;
 }
 
@@ -32,14 +33,14 @@ function JumpToEnd({ end }: { readonly end: RefObject<HTMLElement | null> }): Re
     );
 }
 
-export function AssistantMessages({ messages: all, onRetry }: AssistantMessagesProps): ReactElement {
+export function AssistantMessages({ messages: all, initialLastId, onRetry }: AssistantMessagesProps): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const { ScriptMessage } = useAssistantSlots();
     const list: RefObject<HTMLUListElement | null> = useRef<HTMLUListElement | null>(null);
     const end: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
     const messages: readonly MessageView[] = visibleMessages(all);
     const writing: boolean = all.some((msg: MessageView): boolean => msg.status === TURN_STATUS.pending && draftTextOf(msg.text) !== '');
-    const atEnd: boolean = useScrollToEnd(list, end, all);
+    const atEnd: boolean = useScrollToEnd(list, end, all, initialLastId);
     return (
         <div>
             <ul

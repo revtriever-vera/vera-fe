@@ -1,4 +1,4 @@
-import { act, renderHook, screen } from '@testing-library/react';
+import { act, renderHook, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import { assistantMessage } from '../../../../test/fixtures/assistant';
@@ -22,6 +22,14 @@ function intersect(end: HTMLElement, visible: boolean): void {
     });
 }
 
+function endMarker(): HTMLElement {
+    const end: Element | null = screen.getByRole('log').lastElementChild;
+    if (!(end instanceof HTMLElement)) {
+        throw new Error('Missing end marker');
+    }
+    return end;
+}
+
 function stubResize(): () => void {
     let resize: () => void = (): void => undefined;
     vi.stubGlobal(
@@ -40,12 +48,13 @@ function stubResize(): () => void {
     };
 }
 
-function renderScroll(initialProps: readonly MessageView[]): ScrollTest {
+function renderScroll(initialProps: readonly MessageView[], answerHeight: number = 0): ScrollTest {
     const end: HTMLElement = document.createElement('li');
     const scroll: Mock = vi.fn();
     end.scrollIntoView = scroll;
     const list: { current: HTMLElement } = { current: document.createElement('ul') };
     const answer: HTMLElement = document.createElement('li');
+    Object.defineProperty(answer, 'offsetHeight', { value: answerHeight, configurable: true });
     const start: Mock = vi.fn();
     answer.scrollIntoView = start;
     list.current.append(answer, end);
@@ -67,6 +76,24 @@ describe('useScrollToEnd', () => {
         const { scroll, rerender } = renderScroll([first]);
         rerender([partial]);
         expect(scroll).toHaveBeenCalledTimes(2);
+    });
+
+    it('não puxa a conversa quando o fim está 100 px abaixo da tela e Ir para o fim aparece', () => {
+        const pending: MessageView = assistantMessage({ status: 'pending', text: 'Parcial' });
+        const retry: Mock = vi.fn();
+        const { rerender }: RenderResult = renderWithProviders(<AssistantMessages messages={[pending]} onRetry={retry} />);
+        const end: HTMLElement = endMarker();
+        const scroll: Mock = vi.fn();
+        end.scrollIntoView = scroll;
+        act((): void => {
+            triggerIntersection(end, (observer: IntersectionObserver): boolean => {
+                const margins: string[] = observer.rootMargin.split(' ');
+                return Number.parseFloat(margins[2] ?? margins[0] ?? '0') >= 100;
+            });
+        });
+        expect(screen.getByRole('button', { name: 'Ir para o fim' })).toBeInTheDocument();
+        rerender(<AssistantMessages messages={[{ ...pending, text: 'Parcial maior' }]} onRetry={retry} />);
+        expect(scroll).not.toHaveBeenCalled();
     });
 
     it('não puxa quem subiu para ler, mas leva ao fim quando chega mensagem nova', ({ onTestFinished }) => {
@@ -102,6 +129,14 @@ it('leva ao fim quando a conversa recebe outra pergunta e continua com 20 mensag
 describe('useScrollToEnd ao concluir a resposta', () => {
     const pending: MessageView = assistantMessage({ status: 'pending', text: 'Parcial' });
     const done: MessageView = assistantMessage({ text: 'Resposta completa' });
+
+    it('mostra o começo da resposta longa que já chega pronta depois da pergunta', () => {
+        const { answer, start, scroll, rerender }: ScrollTest = renderScroll([assistantMessage({ id: 'anterior' })]);
+        Object.defineProperty(answer, 'offsetHeight', { value: 1600 });
+        rerender([assistantMessage({ id: 'pergunta', role: 'person' }), assistantMessage({ id: 'nova', status: 'done' })]);
+        expect(start).toHaveBeenCalledWith({ block: 'start' });
+        expect(scroll).toHaveBeenCalledTimes(1);
+    });
 
     it('no celular volta ao começo da resposta maior que a área de leitura', ({ onTestFinished }) => {
         const resize: () => void = stubResize();
@@ -147,7 +182,7 @@ describe('useScrollToEnd ao concluir a resposta', () => {
         rerender([done]);
         expect(start).not.toHaveBeenCalled();
         expect(scroll).toHaveBeenCalledTimes(2);
-        const history: ScrollTest = renderScroll([done]);
+        const history: ScrollTest = renderScroll([done], 1600);
         expect(history.start).not.toHaveBeenCalled();
         expect(history.scroll).toHaveBeenCalledTimes(1);
     });
@@ -156,12 +191,8 @@ describe('useScrollToEnd ao concluir a resposta', () => {
         const user: UserEvent = userEvent.setup();
         const retry: Mock = vi.fn();
         const { rerender } = renderWithProviders(<AssistantMessages messages={[pending]} onRetry={retry} />);
-        const log: HTMLElement = screen.getByRole('log');
         const answer: HTMLElement = screen.getByRole('listitem');
-        const end: Element | null = log.lastElementChild;
-        if (!(end instanceof HTMLElement)) {
-            throw new Error('Missing end marker');
-        }
+        const end: HTMLElement = endMarker();
         const scroll: Mock = vi.fn();
         end.scrollIntoView = scroll;
         Object.defineProperty(answer, 'offsetHeight', { value: 1600 });

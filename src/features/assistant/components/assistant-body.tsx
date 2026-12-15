@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { capReachedOf, type CapReached } from '@/shared/lib/billing/cap-reached';
 import { AiLimitReached } from '@/shared/ui/ai-limit-reached';
@@ -69,10 +69,14 @@ function Greeting({ chat, path, layout }: ContentProps): ReactElement {
     );
 }
 
-function Thread({ chat, path }: Omit<ContentProps, 'layout'>): ReactElement {
+function LoadedBody({ chat, path, layout }: ContentProps): ReactElement {
+    const [initialLastId] = useState<string | null>(() => visibleMessages(chat.messages).at(-1)?.id ?? null);
+    if (!hasFreeMessages(chat.messages)) {
+        return <Greeting chat={chat} path={path} layout={layout} />;
+    }
     return (
         <div className="flex flex-col gap-4">
-            <AssistantMessages messages={chat.messages} onRetry={chat.send} />
+            <AssistantMessages messages={chat.messages} initialLastId={initialLastId} onRetry={chat.send} />
             <AssistantFollowUps path={path} messages={chat.messages} disabled={chat.busy} onPick={chat.send} />
             {chat.sendError === null ? null : <SendFailure error={chat.sendError} />}
         </div>
@@ -92,5 +96,5 @@ export function AssistantBody({ chat, path, layout = 'panel' }: AssistantBodyPro
             />
         );
     }
-    return hasFreeMessages(chat.messages) ? <Thread chat={chat} path={path} /> : <Greeting chat={chat} path={path} layout={layout} />;
+    return <LoadedBody chat={chat} path={path} layout={layout} />;
 }
