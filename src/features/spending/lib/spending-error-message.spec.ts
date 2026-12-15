@@ -16,6 +16,7 @@ const EPIC_CODES: readonly string[] = [
     'categories.rule_not_found',
     'categories.system_category_locked',
     'connections.connection_not_found',
+    'connections.connector_disabled',
     'connections.credentials_missing',
     'connections.invalid_credentials',
     'connections.item_not_found',
@@ -69,14 +70,12 @@ describe('spendingErrorMessage', () => {
         expect(spendingErrorMessage(en, problem('categories.rule_conflict'))).toBe('A rule just like this one already exists.');
     });
 
-    it('item não encontrado orienta a reautorizar ao sincronizar e fala do Item ID ao conectar', () => {
+    it('item não encontrado orienta a reautorizar ao sincronizar e a tentar de novo ao conectar', () => {
         const error: ApiError = problem('connections.item_not_found');
-        expect(spendingErrorMessage(ptBR, error)).toBe('Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.');
-        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe(
-            'Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.'
-        );
+        expect(spendingErrorMessage(ptBR, error)).toBe('Banco não encontrado. Abra a janela de conexão de novo.');
+        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe('Banco não encontrado. Abra a janela de conexão de novo.');
         expect(spendingErrorMessage(ptBR, error, 'sync')).toContain('Autorize de novo');
-        expect(spendingErrorMessage(en, error)).toBe('Item ID not found. Check that you copied the code from your application’s Demo.');
+        expect(spendingErrorMessage(en, error)).toBe('Bank not found. Open the connection window again.');
         expect(spendingErrorMessage(en, error, 'sync')).toContain('Authorize again');
     });
 

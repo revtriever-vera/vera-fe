@@ -1,3 +1,4 @@
+import type { TutorialProgress } from '@/shared/lib/use-tutorial-progress';
 import { BadgeCheck, ExternalLink, TriangleAlert } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -65,17 +66,46 @@ function CheckedSeal({ checked, reviewedOn }: Pick<Guide, 'checked' | 'reviewedO
     );
 }
 
-export function DownloadGuide({ guide }: { readonly guide: Guide }): ReactElement {
+interface GuideStepProps {
+    readonly text: string;
+    readonly step: number;
+    readonly progress: TutorialProgress | undefined;
+}
+
+function GuideStep({ text, step, progress }: GuideStepProps): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const current: boolean = progress?.current === step;
+    return (
+        <li aria-current={current ? 'step' : undefined} className="aria-current:font-medium aria-current:text-content">
+            {current ? <strong className="block text-accent-strong">{t('tutorial.current')}</strong> : null}
+            <RichStep text={text} />
+            {progress && step < 3 && progress.current <= 3 ? (
+                <label className="flex min-h-11 items-center gap-2">
+                    <input
+                        type="checkbox"
+                        checked={step < progress.current}
+                        aria-label={t('tutorial.doneStep', { step })}
+                        onChange={(): void => {
+                            progress.toggle(step);
+                        }}
+                    />
+                    {t('tutorial.done')}
+                </label>
+            ) : null}
+            {progress && step < progress.current && progress.current > 3 ? <span className="block">{t('tutorial.done')}</span> : null}
+        </li>
+    );
+}
+
+export function DownloadGuide({ guide, progress }: { readonly guide: Guide; readonly progress?: TutorialProgress }): ReactElement {
     return (
         <details open className="rounded-control border border-border bg-surface px-3 py-2.5">
             <summary className="cursor-pointer text-sm font-bold">{guide.title}</summary>
             <div className="mt-2 flex flex-col gap-2 text-sm">
                 {guide.where === '' ? null : <p className="m-0 text-content-muted">{guide.where}</p>}
                 <ol className="m-0 flex flex-col gap-1.5 pl-5">
-                    {guide.steps.map((step: string): ReactElement => (
-                        <li key={step}>
-                            <RichStep text={step} />
-                        </li>
+                    {guide.steps.map((step: string, index: number): ReactElement => (
+                        <GuideStep key={step} step={index + 1} text={step} progress={progress} />
                     ))}
                 </ol>
                 {guide.notes.length === 0 ? null : (

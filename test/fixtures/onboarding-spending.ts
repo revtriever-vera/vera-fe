@@ -5,20 +5,25 @@ import { card } from './onboarding-portfolio';
 export const PLUGGY_GUIDE: Readonly<Record<string, unknown>> = {
     key: 'pluggy',
     title: 'Ligar a sincronização automática',
-    where: 'A configuração da sincronização automática leva uns 10 minutos na primeira vez.',
+    where: 'Para configurar o serviço de Open Finance que a Vera usa (Pluggy), você vai acessar dois sites. Leva uns 10 minutos na primeira vez.',
     checked: true,
+    reviewedOn: '2026-12-15',
     steps: [
-        'Crie sua conta em meu.pluggy.ai, toque em "Conectar Minha Conta" e conecte cada banco (a autorização é no app do banco).',
-        'Crie sua conta em dashboard.pluggy.ai, de preferência com o mesmo e-mail, e crie uma aplicação.',
-        'Em "Customization" › "Connectors", ligue o conector "MeuPluggy".',
-        'Copie o Client ID e o Client Secret da aplicação e cole abaixo. O Secret aparece uma vez só: copie na hora.'
+        'Em "Conectar bancos", crie sua conta, toque em "Conectar Minha Conta" e autorize cada banco no aplicativo dele.',
+        'Cadastre-se como desenvolvedor no "Painel", ligue "MeuPluggy" em "Personalização" › "Conectores" e, em "Aplicações", crie uma aplicação e copie o "Client ID" e o "Client Secret".',
+        'Cole as duas chaves aqui, juntas ou separadas, em qualquer ordem, para a Vera testar.',
+        'Na janela que a Vera abrir, entre com o e-mail do passo 1 para trazer seus bancos automaticamente.'
     ],
     links: [
         { label: 'Conectar bancos', url: 'https://meu.pluggy.ai' },
-        { label: 'Painel', url: 'https://dashboard.pluggy.ai' }
+        { label: 'Painel', url: 'https://dashboard.pluggy.ai' },
+        { label: 'Personalização', url: 'https://dashboard.pluggy.ai/customization' },
+        { label: 'Aplicações', url: 'https://dashboard.pluggy.ai/applications' }
     ],
-    notes: ['O serviço é grátis para uso pessoal, com até 5 bancos.'],
-    reviewedOn: '2026-11-28'
+    notes: [
+        'Copie o Client Secret assim que criar a aplicação. Ele só aparece uma vez.',
+        'O uso pessoal é grátis para até 5 bancos. O aviso de teste de 15 dias do painel não limita esse uso.'
+    ]
 };
 
 export const NUBANK_GUIDE: Readonly<Record<string, unknown>> = {

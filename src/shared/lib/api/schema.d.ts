@@ -3354,7 +3354,7 @@ export interface paths {
         get: operations["CredentialsController_get"];
         /**
          * Save or replace the Pluggy credentials
-         * @description Tests the credentials against Pluggy first and saves them sealed only when the test passes. The same route creates and rotates: the previous credentials are hard deleted so a replaced secret is not kept, and connections paused because of invalid credentials are resumed and queued for a synchronization. The Client Secret and the full Client ID are never returned by any route. The error body never repeats what was sent.
+         * @description Tests the credentials and checks for MeuPluggy before sealing and saving them. The same route creates and rotates: the previous credentials are hard deleted so a replaced secret is not kept, and connections paused because of invalid credentials are resumed and queued for a synchronization. The Client Secret and the full Client ID are never returned by any route. The error body never repeats what was sent.
          */
         put: operations["CredentialsController_save"];
         post?: never;
@@ -3379,7 +3379,7 @@ export interface paths {
         put?: never;
         /**
          * Test the saved Pluggy credentials again
-         * @description Authenticates with the saved credentials. On success the status becomes valid; when Pluggy answers 401 the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
+         * @description Checks the saved credentials and MeuPluggy. On success the status becomes valid; when authentication fails the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
          */
         post: operations["CredentialsController_test"];
         delete?: never;
@@ -3399,7 +3399,7 @@ export interface paths {
         put?: never;
         /**
          * Create a Pluggy Connect token with the saved credentials
-         * @description Authenticates with the company's own Pluggy credentials and asks Pluggy for a connect token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
+         * @description Checks MeuPluggy with the company's credentials and returns its id and a token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
          */
         post: operations["PluggyConnectController_connectToken"];
         delete?: never;
@@ -34648,7 +34648,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Pluggy rejected the credentials (connections.invalid_credentials). Nothing was saved */
+            /** @description Pluggy rejected the credentials (connections.invalid_credentials) or MeuPluggy is disabled (connections.connector_disabled). Nothing was saved */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -34829,7 +34829,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No credentials saved (connections.credentials_missing) */
+            /** @description No credentials saved (connections.credentials_missing) or MeuPluggy is disabled (connections.connector_disabled). The stored status is unchanged */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -34919,6 +34919,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description MeuPluggy connector id to pass to the widget as `selectedConnectorId` */
+                        connectorId: number;
                         /** @description Pluggy Connect token generated with the saved credentials, passed to the widget as `connectToken`. Valid for 30 minutes */
                         accessToken: string;
                         /**
@@ -34955,7 +34957,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
+            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials), or MeuPluggy is disabled (connections.connector_disabled) */
             422: {
                 headers: {
                     [name: string]: unknown;

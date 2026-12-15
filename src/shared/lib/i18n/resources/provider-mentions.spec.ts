@@ -5,10 +5,12 @@ type Translation = string | { readonly [key: string]: Translation };
 const RESOURCES: Readonly<Record<string, Translation>> = import.meta.glob('./*/*.json', { eager: true, import: 'default' });
 
 const ALLOWED_KEYS: ReadonlySet<string> = new Set([
+    './pt-BR/spending.json.errors.connectorDisabled',
+    './en/spending.json.errors.connectorDisabled',
+    './pt-BR/spendingConnections.json.tutorial.s1.line2',
+    './en/spendingConnections.json.tutorial.s1.line2',
     './pt-BR/spendingConnections.json.tutorial.s2.line2',
-    './en/spendingConnections.json.tutorial.s2.line2',
-    './pt-BR/spendingConnections.json.tutorial.s3.line2',
-    './en/spendingConnections.json.tutorial.s3.line2'
+    './en/spendingConnections.json.tutorial.s2.line2'
 ]);
 
 function unexpectedMentions(value: Translation, path: string): string[] {

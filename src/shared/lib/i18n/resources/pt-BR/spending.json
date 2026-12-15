@@ -151,8 +151,8 @@
     "connectionNotFound": "Essa conexão não existe mais.",
     "credentialsMissing": "Cadastre primeiro a credencial da sincronização automática.",
     "invalidCredentials": "Credenciais inválidas. Confira o Client ID e o Client Secret.",
-    "itemNotFound": "Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.",
-    "itemNotFoundOnSync": "A sincronização perdeu o acesso a este banco. Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
+    "itemNotFound": "Banco não encontrado. Abra a janela de conexão de novo.",
+    "itemNotFoundOnSync": "A sincronização perdeu o acesso a este banco. Autorize de novo pelo botão “Adicionar bancos”.",
     "providerUnavailable": "A sincronização automática está indisponível. Tente de novo em instantes.",
     "providerDisabled": "A sincronização automática está desativada nesta instalação. Importe o extrato por arquivo.",
     "syncInProgress": "Já existe uma atualização em andamento para essa conexão.",
@@ -177,7 +177,8 @@
     "transactionNotFound": "Essa transação não existe mais.",
     "invalidManualExpense": "Confira o valor, o que foi e o dia do gasto.",
     "spendingOff": "Gastos está desligado nesta conta. Ligue em Configurações para lançar gastos.",
-    "forbiddenRole": "Seu acesso a esta conta é só de leitura."
+    "forbiddenRole": "Seu acesso a esta conta é só de leitura.",
+    "connectorDisabled": "Ligue o MeuPluggy em Personalização › Conectores e tente de novo."
   },
   "institution": {
     "logoAlt": "Logo de {{name}}",

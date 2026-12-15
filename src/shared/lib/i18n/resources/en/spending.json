@@ -151,8 +151,8 @@
     "connectionNotFound": "That connection no longer exists.",
     "credentialsMissing": "Add your automatic sync credentials first.",
     "invalidCredentials": "Invalid credentials. Check the Client ID and Client Secret.",
-    "itemNotFound": "Item ID not found. Check that you copied the code from your application’s Demo.",
-    "itemNotFoundOnSync": "Automatic sync lost access to this bank. Authorize again in your application’s Demo and paste the new Item ID.",
+    "itemNotFound": "Bank not found. Open the connection window again.",
+    "itemNotFoundOnSync": "Automatic sync lost access to this bank. Authorize again using “Add banks”.",
     "providerUnavailable": "Automatic sync is unavailable. Try again in a moment.",
     "providerDisabled": "Automatic sync is disabled on this installation. Import a statement from a file.",
     "syncInProgress": "An update is already running for that connection.",
@@ -177,7 +177,8 @@
     "transactionNotFound": "That transaction no longer exists.",
     "invalidManualExpense": "Check the amount, what it was and the day of the expense.",
     "spendingOff": "Spending is turned off for this account. Turn it on in Settings to log expenses.",
-    "forbiddenRole": "Your access to this account is read-only."
+    "forbiddenRole": "Your access to this account is read-only.",
+    "connectorDisabled": "Enable MeuPluggy under Customization › Connectors and try again."
   },
   "institution": {
     "logoAlt": "Logo of {{name}}",

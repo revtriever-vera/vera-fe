@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
@@ -44,6 +44,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+    window.localStorage.clear();
     vi.unstubAllGlobals();
     consoleSpies.forEach((spy: MockInstance) => {
         spy.mockRestore();
@@ -123,6 +124,8 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
         expectSecretNowhere(api);
 
         const options: PluggyConnectOptions = await openWidget(user);
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Na janela que a Vera abrir');
+        expect(options.connectorId).toBe(17);
         expect(options.connectToken).toBe('connect-token-1');
         act(() => {
             options.onSuccess(ITEM_ID);
@@ -146,6 +149,24 @@ describe('/onboarding: roteiro "Só gastos" pela sincronização automática', (
             { type: 'GO_DASHBOARD' }
         ]);
         expectSecretNowhere(api);
+    });
+
+    it('retoma no terceiro passo com as etapas anteriores marcadas e os campos vazios', async () => {
+        mockSpendingScript();
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
+        await user.click(await lastEnabled('Sincronização automática'));
+        await user.click(await screen.findByLabelText('Client ID'));
+        await user.paste('Client ID: ' + CLIENT_ID + ' / Client Secret: ' + CLIENT_SECRET);
+        expect(screen.getByLabelText('Client Secret')).toHaveValue(CLIENT_SECRET);
+        cleanup();
+        await openChat();
+        expect(await screen.findByLabelText('Client Secret')).toHaveValue('');
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' })).toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' })).toBeChecked();
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Cole as duas chaves');
+        expect(JSON.stringify(Object.entries(window.localStorage))).not.toContain(CLIENT_SECRET);
     });
 
     it('erro de credencial inválida fica no campo e não avança a conversa', async () => {

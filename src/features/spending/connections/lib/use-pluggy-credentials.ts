@@ -8,7 +8,8 @@ import { spendingErrorMessage } from '../../lib/spending-error-message';
 import { useSaveCredentials } from '../api/use-save-credentials.mutation';
 import type { CredentialsFormInput } from '../schemas/credentials.schema';
 import type { SaveCredentialsBody } from '../types';
-import type { FlowAlert } from './use-credentials-flow';
+
+export type FlowAlert = 'disabled' | 'unavailable';
 
 export interface PluggyCredentialsFlow {
     readonly saving: boolean;
@@ -24,7 +25,7 @@ const PROVIDER_ALERTS: Readonly<Record<string, FlowAlert>> = {
 
 const INVALID_CODE: string = 'connections.invalid_credentials';
 
-const EMPTY_INPUT: CredentialsFormInput = { clientId: '', clientSecret: '', itemIds: '' };
+const EMPTY_INPUT: CredentialsFormInput = { clientId: '', clientSecret: '' };
 
 function codeOf(error: unknown): string | null {
     return error instanceof ApiError ? error.problem.type : null;
