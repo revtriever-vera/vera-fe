@@ -48,6 +48,7 @@ export function actionSummary(overrides: Partial<ActionSummary> = {}): ActionSum
         summary: 'Criar o objetivo viagem: R$ 12.000 até dezembro de 2027.',
         status: 'open',
         expiresAt: '2026-11-25T12:30:00.000Z',
+        expense: null,
         resultText: null,
         reference: null,
         ...overrides

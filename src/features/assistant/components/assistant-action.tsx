@@ -6,6 +6,7 @@ import { useRole } from '@/app/providers/use-role';
 import { Alert } from '@/shared/ui/alert';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { useUndoExpense } from '../api/use-undo-expense.mutation';
 import { useAction } from '../api/use-action.query';
 import { useCancelAction, useConfirmAction, type ConfirmActionVariables } from '../api/use-resolve-action.mutations';
 import { actionTarget, type ActionTarget } from '../lib/action-targets';
@@ -15,15 +16,22 @@ import { EXPENSE_CREATE_TOOL, IMPORT_TOOL, type ActionCandidate, type ActionSumm
 import { ActionButtons } from './assistant-action-buttons';
 import { ActionAlways } from './assistant-action-always';
 import { ActionCandidates } from './assistant-action-candidates';
-import { ExpenseUndo } from './assistant-expense-undo';
+import { ExpenseUndo, UndoneExpense } from './assistant-expense-undo';
 import { ImportOpenBody } from './assistant-import-action';
 
 export interface AssistantActionProps {
     readonly action: ActionSummary;
+    readonly intro?: string;
     readonly onAskAgain: () => void;
 }
 
-function DoneActions({ action }: { readonly action: ActionSummary }): ReactElement | null {
+function DoneActions({
+    action,
+    undo
+}: {
+    readonly action: ActionSummary;
+    readonly undo: UseMutationResult<void, Error, string>;
+}): ReactElement | null {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const target: ActionTarget | null = actionTarget(action);
     const undoable: string | null = action.tool === EXPENSE_CREATE_TOOL ? action.reference : null;
@@ -37,18 +45,22 @@ function DoneActions({ action }: { readonly action: ActionSummary }): ReactEleme
                     {t(target.labelKey)}
                 </Link>
             )}
-            {undoable === null ? null : <ExpenseUndo transactionId={undoable} />}
+            {undoable === null ? null : <ExpenseUndo transactionId={undoable} undo={undo} />}
         </div>
     );
 }
 
 function Done({ action }: { readonly action: ActionSummary }): ReactElement {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
+    const undo: UseMutationResult<void, Error, string> = useUndoExpense(action.id);
+    if (undo.isSuccess) {
+        return <UndoneExpense expense={action.expense} />;
+    }
     return (
         <div className="flex flex-col items-start gap-2">
             <p className="m-0 font-semibold text-positive">{t('action.done')}</p>
             {action.resultText === null ? null : <p className="m-0">{action.resultText}</p>}
-            <DoneActions action={action} />
+            <DoneActions action={action} undo={undo} />
         </div>
     );
 }
@@ -82,8 +94,7 @@ interface OpenState {
     readonly loading: boolean;
     readonly busy: boolean;
     readonly confirming: boolean;
-    readonly confirmed: ActionSummary | null;
-    readonly canceled: boolean;
+    readonly current: ActionSummary;
     readonly error: Error | null;
     readonly importPreview: Readonly<Record<string, unknown>> | null;
     readonly confirm: () => void;
@@ -109,6 +120,18 @@ function findVersion(candidates: readonly ActionCandidate[], picked: string | nu
     return candidates.find((candidate: ActionCandidate): boolean => candidate.id === picked)?.version;
 }
 
+function currentAction(
+    action: ActionSummary,
+    detail: ActionView | undefined,
+    confirmed: ActionSummary | undefined,
+    canceled: ActionSummary | undefined
+): ActionSummary {
+    if (detail && detail.status !== 'open') {
+        return detail;
+    }
+    return confirmed ?? canceled ?? action;
+}
+
 function useOpenAction(action: ActionSummary): OpenState {
     const view: UseQueryResult<ActionView> = useAction(action.id, true);
     const confirm: UseMutationResult<ActionSummary, Error, ConfirmActionVariables> = useConfirmAction();
@@ -126,8 +149,7 @@ function useOpenAction(action: ActionSummary): OpenState {
         loading: view.isPending,
         busy: confirm.isPending || cancel.isPending,
         confirming: confirm.isPending,
-        confirmed: confirm.data ?? null,
-        canceled: cancel.isSuccess,
+        current: currentAction(action, view.data, confirm.data, cancel.data),
         error: confirm.error ?? cancel.error,
         importPreview: view.data?.importPreview ?? null,
         confirm: (): void => {
@@ -184,17 +206,24 @@ function OpenBody({ action, state }: { readonly action: ActionSummary; readonly 
     );
 }
 
-function Open({ action }: { readonly action: ActionSummary }): ReactElement {
+function Open({ action, intro, onAskAgain }: AssistantActionProps): ReactElement {
+    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const state: OpenState = useOpenAction(action);
-    if (state.confirmed !== null) {
-        return <Done action={state.confirmed} />;
+    if (state.current.status !== 'open') {
+        return <Resolved action={state.current} onAskAgain={onAskAgain} />;
     }
-    return state.canceled ? <Closed messageKey="action.canceled" onAskAgain={null} /> : <OpenBody action={action} state={state} />;
+    const lead: string | undefined = intro?.trim() === action.summary.trim() ? t('action.expenseIntro') : intro;
+    return (
+        <>
+            {lead ? <p className="m-0">{lead}</p> : null}
+            <OpenBody action={action} state={state} />
+        </>
+    );
 }
 
-export function AssistantAction({ action, onAskAgain }: AssistantActionProps): ReactElement {
-    if (action.status === 'open') {
-        return <Open action={action} />;
+function Resolved({ action, onAskAgain }: Omit<AssistantActionProps, 'intro'>): ReactElement {
+    if (action.status === 'undone') {
+        return <UndoneExpense expense={action.expense} />;
     }
     if (action.status === 'confirmed') {
         return <Done action={action} />;
@@ -203,4 +232,11 @@ export function AssistantAction({ action, onAskAgain }: AssistantActionProps): R
         return <Closed messageKey="action.canceled" onAskAgain={null} />;
     }
     return <Closed messageKey={action.status === 'stale' ? 'action.stale' : 'action.expired'} onAskAgain={onAskAgain} />;
+}
+
+export function AssistantAction({ action, intro, onAskAgain }: AssistantActionProps): ReactElement {
+    if (action.status === 'open') {
+        return <Open action={action} intro={intro} onAskAgain={onAskAgain} />;
+    }
+    return <Resolved action={action} onAskAgain={onAskAgain} />;
 }

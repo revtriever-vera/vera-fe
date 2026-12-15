@@ -193,7 +193,9 @@ describe('lançar gasto pelo copiloto (transaction_create)', () => {
         expect(await screen.findByText('Lançado: R$ 45,00 em Ifood, ontem.')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Ver transações' })).toHaveAttribute('href', '/spending/transactions');
         await user.click(screen.getByRole('button', { name: 'Desfazer' }));
-        expect(await screen.findByText('Desfeito. O gasto saiu de Gastos.')).toBeInTheDocument();
+        expect(await screen.findByText('Desfeito')).toBeInTheDocument();
+        expect(screen.queryByText('Feito')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Lançado/)).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Desfazer' })).not.toBeInTheDocument();
         expect(backend.deleted).toEqual(['tx-45']);
     });
@@ -211,7 +213,9 @@ describe('lançar gasto pelo copiloto (transaction_create)', () => {
         const user: UserEvent = userEvent.setup();
         renderAction(actionSummary({ tool: 'transaction_create', status: 'confirmed', resultText: 'Lançado.', reference: 'tx-45' }));
         await user.click(await screen.findByRole('button', { name: 'Desfazer' }));
-        expect(await screen.findByText('Desfeito. O gasto saiu de Gastos.')).toBeInTheDocument();
+        expect(await screen.findByText('Desfeito')).toBeInTheDocument();
+        expect(screen.queryByText('Feito')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Lançado/)).not.toBeInTheDocument();
     });
 
     it('falha ao desfazer avisa e deixa tentar de novo', async () => {

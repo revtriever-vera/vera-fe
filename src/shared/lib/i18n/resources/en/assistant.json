@@ -83,7 +83,9 @@
     "seeAssets": "See assets",
     "importExpired": "The review expired. Drop the file again to import it.",
     "undo": "Undo",
-    "undone": "Undone. The expense is out of Spending.",
+    "undone": "Undone",
+    "expenseDetails": "{{amount}} on {{date}}",
+    "expenseIntro": "Check the expense details.",
     "undoFailed": "Could not undo right now. Try again or delete the expense in Transactions."
   },
   "delete": {
