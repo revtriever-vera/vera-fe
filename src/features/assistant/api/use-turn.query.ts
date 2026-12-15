@@ -3,7 +3,7 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { TURN_STATUS, type TurnView } from '../types';
 import { assistantKeys } from './assistant-keys';
 
-export const TURN_POLL_MS: number = 1500;
+export const TURN_POLL_MS: number = 300;
 
 function isSettled(turn: TurnView | undefined): boolean {
     return turn !== undefined && turn.status !== TURN_STATUS.pending;

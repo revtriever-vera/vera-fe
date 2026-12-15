@@ -50,6 +50,18 @@
     "person": "Você",
     "vera": "Vera",
     "pending": "Consultando...",
+    "writing": "Vera está escrevendo",
+    "activity": {
+      "help": "Procurando na ajuda do app...",
+      "screens": "Procurando a tela certa...",
+      "study": "Procurando material de estudo...",
+      "spending": "Consultando seus gastos...",
+      "portfolio": "Consultando sua carteira...",
+      "netWorth": "Consultando seu patrimônio...",
+      "goals": "Consultando seus objetivos...",
+      "market": "Consultando dados de mercado...",
+      "proposal": "Preparando a confirmação..."
+    },
     "failed": "Não consegui responder agora.",
     "retry": "Tentar de novo",
     "unhelpful": "Não ajudou",

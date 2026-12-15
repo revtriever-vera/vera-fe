@@ -3,7 +3,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { isScriptMessage, visibleMessages } from '../lib/script-messages';
 import { useAssistantSlots } from '../lib/use-assistant-slots';
 import { useScrollToEnd } from '../lib/use-scroll-to-end';
-import type { MessageView } from '../types';
+import { TURN_STATUS, type MessageView } from '../types';
 import { AssistantMessage } from './assistant-message';
 
 export interface AssistantMessagesProps {
@@ -17,9 +17,17 @@ export function AssistantMessages({ messages: all, onRetry }: AssistantMessagesP
     const list: RefObject<HTMLUListElement | null> = useRef<HTMLUListElement | null>(null);
     const end: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
     const messages: readonly MessageView[] = visibleMessages(all);
+    const writing: boolean = all.some((message: MessageView): boolean => message.status === TURN_STATUS.pending);
     useScrollToEnd(list, end, all);
     return (
-        <ul ref={list} role="log" aria-live="polite" aria-label={t('message.log')} className="m-0 flex list-none flex-col gap-4 p-0">
+        <ul
+            ref={list}
+            role="log"
+            aria-live="polite"
+            aria-busy={writing}
+            aria-label={t('message.log')}
+            className="m-0 flex list-none flex-col gap-4 p-0"
+        >
             {messages.map((message: MessageView, index: number): ReactElement =>
                 isScriptMessage(message) ? (
                     <ScriptMessage key={message.id} message={message} />

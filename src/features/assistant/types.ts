@@ -20,6 +20,7 @@ type Ok<Path extends keyof paths, Method extends keyof paths[Path], Status exten
 
 export type TurnStarted = Ok<'/assistant/turns', 'post', 202>;
 export type TurnView = Ok<'/assistant/turns/{id}', 'get', 200>;
+export type TurnDraft = NonNullable<TurnView['draft']>;
 export type ConversationView = Ok<'/assistant/conversations/current', 'get', 200>;
 export type MessageView = ConversationView['messages'][number];
 export type AssistantUsage = TurnView['usage'];

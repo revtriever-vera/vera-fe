@@ -12870,6 +12870,13 @@ export interface operations {
                                 reference: string | null;
                             } | null;
                         };
+                        /** @description Present while the status is pending: what to show until the answer is done */
+                        draft?: {
+                            /** @description The part of the answer already written and accepted by the answer checks, in markdown; empty while nothing is shown yet. The done answer replaces it */
+                            text: string;
+                            /** @description Name of the tool the answer is consulting now, when no text is shown; null otherwise */
+                            tool: string | null;
+                        };
                         /** @description Usage band, so the panel shows the quota without another call */
                         usage: {
                             /**
