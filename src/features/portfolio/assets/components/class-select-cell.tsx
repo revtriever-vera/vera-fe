@@ -86,7 +86,7 @@ function EditableClassSelect({ holding, classes }: ClassSelectCellProps): ReactE
 export function ClassSelectCell({ holding, classes }: ClassSelectCellProps): ReactElement {
     const { canEdit } = useRole();
     const classLabel: ClassLabel = useClassLabel();
-    if (canEdit) {
+    if (canEdit && !holding.declared) {
         return <EditableClassSelect holding={holding} classes={classes} />;
     }
     const current: AssetClassView | undefined = classes.find((item: AssetClassView): boolean => item.id === holding.classId);

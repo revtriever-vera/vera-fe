@@ -6,6 +6,9 @@ describe('settingsChangedBy', () => {
         expect(settingsChangedBy({ type: 'AI_CONSENT', allow: true })).toEqual([['ai']]);
     });
 
+    it('renova os totais de carteira e patrimônio quando confirma os saldos', () => {
+        expect(settingsChangedBy({ type: 'CONFIRM_POSITIONS' })).toEqual([['portfolio'], ['net-worth']]);
+    });
     it('a meta renova as configurações de Gastos, onde ficam a meta e a renda', () => {
         expect(settingsChangedBy({ type: 'GOAL', goalBps: 2000, incomeMinor: 800_000 })).toEqual([['spending', 'settings']]);
     });

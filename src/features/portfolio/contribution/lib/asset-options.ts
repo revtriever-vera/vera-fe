@@ -9,6 +9,10 @@ export interface AssetOption {
     readonly pick: ContributionPick;
 }
 
+function isBuyPosition(holding: HoldingView): holding is HoldingView & { assetId: string } {
+    return !holding.declared && holding.kind === 'position' && holding.assetId !== null;
+}
+
 function heldPick(holding: HoldingView, assetId: string): ContributionPick {
     return {
         assetId,
@@ -28,7 +32,7 @@ function heldPick(holding: HoldingView, assetId: string): ContributionPick {
 export function heldPositionsById(holdings: readonly HoldingView[]): ReadonlyMap<string, HoldingView> {
     const byAsset: Map<string, HoldingView> = new Map<string, HoldingView>();
     for (const holding of holdings) {
-        if (holding.kind === 'position' && holding.assetId !== null) {
+        if (isBuyPosition(holding)) {
             byAsset.set(holding.assetId, holding);
         }
     }
@@ -38,7 +42,7 @@ export function heldPositionsById(holdings: readonly HoldingView[]): ReadonlyMap
 export function heldOptions(holdings: readonly HoldingView[], classId: string, typeGroup: string | null = null): readonly AssetOption[] {
     return holdings.flatMap((holding: HoldingView): readonly AssetOption[] => {
         const fits: boolean = holding.classId === classId && (typeGroup === null || holding.typeGroup === typeGroup);
-        if (!fits || holding.kind !== 'position' || holding.assetId === null) {
+        if (!fits || !isBuyPosition(holding)) {
             return [];
         }
         return [{ key: `held:${holding.id}`, held: true, kind: null, pick: heldPick(holding, holding.assetId) }];

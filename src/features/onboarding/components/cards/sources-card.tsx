@@ -3,9 +3,10 @@ import { Check } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
-import { readSourceOptions, type SourceOption } from '../../lib/card-fields';
+import { positionMode, readSourceOptions, type SourceOption } from '../../lib/card-fields';
 import { PORTFOLIO_SOURCE_IDS, type PortfolioSourceId } from '../../types';
 import type { MessageCardProps } from './card-props';
+import { PositionInput } from './position-input';
 import { cardFrameClass } from './card-frame';
 
 const KNOWN_SOURCES: ReadonlySet<string> = new Set<string>(PORTFOLIO_SOURCE_IDS);
@@ -56,7 +57,17 @@ function SourceCheck({ option, checked, disabled, onToggle }: SourceCheckProps):
     );
 }
 
-export function SourcesCard({ card, open, busy, onAction }: MessageCardProps): ReactElement {
+export function SourcesCard(props: MessageCardProps): ReactElement | null {
+    const { card, open } = props;
+    const mode: ReturnType<typeof positionMode> = positionMode(card);
+    if (mode !== undefined) {
+        if (!open) return null;
+        return <PositionInput {...props} consent={mode === 'consent'} manual={<ManualSources {...props} />} />;
+    }
+    return <ManualSources {...props} />;
+}
+
+function ManualSources({ card, open, busy, onAction }: MessageCardProps): ReactElement {
     const { t }: UseTranslationResponse<'onboarding', undefined> = useTranslation('onboarding');
     const [picked, setPicked] = useState<ReadonlySet<string>>(new Set<string>());
     const options: readonly SourceOption[] = readSourceOptions(card);

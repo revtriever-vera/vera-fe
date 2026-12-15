@@ -44,7 +44,7 @@ export function HoldingRowActions({ holding, onEdit, onRemove, onPrice, priced =
     return (
         <div className="flex items-center justify-end gap-1">
             {priced && onPrice !== undefined ? <PriceButton holding={holding} onPrice={onPrice} /> : null}
-            {holding.kind === 'fixed_income' ? (
+            {!holding.declared && holding.kind === 'fixed_income' ? (
                 <Button
                     variant="ghost"
                     size="sm"

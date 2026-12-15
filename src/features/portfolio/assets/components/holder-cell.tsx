@@ -67,7 +67,7 @@ export function HolderCell({ holding }: HolderCellProps): ReactElement | null {
     if (!multi) {
         return null;
     }
-    if (canEdit) {
+    if (canEdit && !holding.declared) {
         return <EditableHolder holding={holding} />;
     }
     return <span className="text-sm text-content">{holding.holder?.name ?? t('holder.all')}</span>;

@@ -437,5 +437,6 @@
     },
     "removeTitle": "Apagar o preço de {{symbol}}?",
     "removeDescription": "A posição volta a ficar sem cotação e sai do total."
-  }
+  },
+  "declaredBalance": "Saldo fixo. Remova este saldo antes de cadastrar o investimento com os detalhes."
 }

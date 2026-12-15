@@ -16,6 +16,7 @@ export function settingsChangedBy(action: ConversationAction): readonly (readonl
     if (action.type === 'AI_CONSENT' && action.allow === true) {
         return [SETTINGS_KEYS.ai];
     }
+    if (action.type === 'CONFIRM_POSITIONS') return [SETTINGS_KEYS.portfolio, SETTINGS_KEYS.netWorth];
     if (action.type === 'GOAL') {
         return [SETTINGS_KEYS.spending];
     }
