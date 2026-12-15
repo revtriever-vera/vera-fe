@@ -36,6 +36,11 @@ describe('splitBlocks', () => {
         ]);
     });
 
+    it('aceita a separação com um traço só, que a trava da API também aceita', () => {
+        const blocks: readonly AnswerBlock[] = splitBlocks('| Classe | Valor |\n| - | - |\n| Ações | R$ 10 |');
+        expect(blocks).toEqual([{ kind: 'table', key: 'table-0', header: ['Classe', 'Valor'], rows: [['Ações', 'R$ 10']] }]);
+    });
+
     it('sem a linha de separação, a tabela fica como texto', () => {
         const blocks: readonly AnswerBlock[] = splitBlocks('| a | b |\n| c | d |');
         expect(blocks).toEqual([{ kind: 'paragraph', key: 'table-0', text: '| a | b |\n| c | d |' }]);

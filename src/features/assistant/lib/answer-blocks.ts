@@ -14,7 +14,7 @@ interface LineGroup {
 const BULLET: RegExp = /^[-*•]\s/;
 const NUMBERED: RegExp = /^(\d{1,3})[.)]\s/;
 const HEADING: RegExp = /^#{1,6}\s/;
-const RULE_CELL: RegExp = /^:?-{3,}:?$/;
+const RULE_CELL: RegExp = /^:?-+:?$/;
 const GROUPED: ReadonlySet<LineKind> = new Set<LineKind>(['bullet', 'numbered', 'table', 'text']);
 
 function isTableRow(trimmed: string): boolean {
