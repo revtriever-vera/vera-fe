@@ -113,6 +113,29 @@
     "declaredRequired": "Enter an amount greater than zero",
     "loading": "Loading the income source"
   },
+  "manualExpense": {
+    "open": "Log expense",
+    "title": "Log expense",
+    "description": "For an expense that did not go through the bank, such as cash. It goes to the Cash account and counts in the month at once.",
+    "amountLabel": "Amount",
+    "descriptionLabel": "What it was",
+    "descriptionPlaceholder": "Groceries",
+    "dateLabel": "Day",
+    "categoryLabel": "Category",
+    "categoryAuto": "Automatic",
+    "categoryHint": "On automatic, your rules and the Vera dictionary choose the category.",
+    "save": "Log expense",
+    "saving": "Logging",
+    "cancel": "Cancel",
+    "amountRequired": "Enter an amount greater than zero",
+    "amountTooLarge": "Use an amount up to {{max}}",
+    "descriptionRequired": "Enter what the expense was",
+    "descriptionTooLong": "Use up to {{max}} characters",
+    "dateOutOfRange": "Choose a day in the last 90 days, up to today",
+    "created": "Expense logged: {{amount}} on {{description}}",
+    "undo": "Undo",
+    "undone": "Entry undone"
+  },
   "errors": {
     "generic": "Could not finish. Try again in a moment.",
     "validationFailed": "Check the data you entered and try again.",
@@ -151,7 +174,10 @@
     "categoryKindMismatch": "That category does not apply to this kind of transaction.",
     "exportTooLarge": "There are too many transactions to export at once. Pick a shorter period.",
     "transactionsLimitReached": "You reached the limit of transactions or accounts.",
-    "transactionNotFound": "That transaction no longer exists."
+    "transactionNotFound": "That transaction no longer exists.",
+    "invalidManualExpense": "Check the amount, what it was and the day of the expense.",
+    "spendingOff": "Spending is turned off for this account. Turn it on in Settings to log expenses.",
+    "forbiddenRole": "Your access to this account is read-only."
   },
   "institution": {
     "logoAlt": "Logo of {{name}}",

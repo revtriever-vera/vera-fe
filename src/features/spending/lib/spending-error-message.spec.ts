@@ -40,7 +40,10 @@ const EPIC_CODES: readonly string[] = [
     'transactions.category_kind_mismatch',
     'transactions.export_too_large',
     'transactions.limit_reached',
-    'transactions.transaction_not_found'
+    'transactions.transaction_not_found',
+    'transactions.invalid_manual_expense',
+    'transactions.spending_off',
+    'members.forbidden_role'
 ];
 
 function problem(type: string): ApiError {

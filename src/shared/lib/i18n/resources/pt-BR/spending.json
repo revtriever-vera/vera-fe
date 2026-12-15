@@ -113,6 +113,29 @@
     "declaredRequired": "Informe um valor maior que zero",
     "loading": "Carregando a origem da renda"
   },
+  "manualExpense": {
+    "open": "Lançar gasto",
+    "title": "Lançar gasto",
+    "description": "Para um gasto que não passou pelo banco, como dinheiro vivo. Ele entra na conta Dinheiro e já conta no mês.",
+    "amountLabel": "Valor",
+    "descriptionLabel": "O que foi",
+    "descriptionPlaceholder": "Mercado",
+    "dateLabel": "Dia",
+    "categoryLabel": "Categoria",
+    "categoryAuto": "Automática",
+    "categoryHint": "Na automática, as suas regras e o dicionário da Vera escolhem a categoria.",
+    "save": "Lançar gasto",
+    "saving": "Lançando",
+    "cancel": "Cancelar",
+    "amountRequired": "Informe um valor maior que zero",
+    "amountTooLarge": "Use um valor de até {{max}}",
+    "descriptionRequired": "Informe o que foi o gasto",
+    "descriptionTooLong": "Use até {{max}} caracteres",
+    "dateOutOfRange": "Escolha um dia dos últimos 90 dias, até hoje",
+    "created": "Gasto lançado: {{amount}} em {{description}}",
+    "undo": "Desfazer",
+    "undone": "Lançamento desfeito"
+  },
   "errors": {
     "generic": "Não foi possível concluir. Tente de novo em instantes.",
     "validationFailed": "Confira os dados informados e tente de novo.",
@@ -151,7 +174,10 @@
     "categoryKindMismatch": "Essa categoria não vale para esse tipo de transação.",
     "exportTooLarge": "Há transações demais para exportar de uma vez. Escolha um período menor.",
     "transactionsLimitReached": "Você chegou ao limite de transações ou de contas.",
-    "transactionNotFound": "Essa transação não existe mais."
+    "transactionNotFound": "Essa transação não existe mais.",
+    "invalidManualExpense": "Confira o valor, o que foi e o dia do gasto.",
+    "spendingOff": "Gastos está desligado nesta conta. Ligue em Configurações para lançar gastos.",
+    "forbiddenRole": "Seu acesso a esta conta é só de leitura."
   },
   "institution": {
     "logoAlt": "Logo de {{name}}",
