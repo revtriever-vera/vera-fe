@@ -4,7 +4,7 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
 import { useTurnFeedback } from '../api/use-turn-feedback.mutation';
-import { IMPORT_TOOL, TURN_STATUS, type MessageView } from '../types';
+import { EXPENSE_CREATE_TOOL, IMPORT_TOOL, TURN_STATUS, type MessageView } from '../types';
 import { AnswerText } from './answer-text';
 import { AssistantAction } from './assistant-action';
 import { AssistantDraft } from './assistant-draft';
@@ -50,10 +50,13 @@ function Feedback({ id }: { readonly id: string }): ReactElement {
 }
 
 function Answer({ message, onRetry }: AssistantMessageProps): ReactElement {
+    const expense: boolean = message.action?.tool === EXPENSE_CREATE_TOOL;
     return (
         <>
-            <AnswerText text={message.text} />
-            {message.action === null ? null : <AssistantAction action={message.action} onAskAgain={onRetry} />}
+            {expense ? null : <AnswerText text={message.text} />}
+            {message.action === null ? null : (
+                <AssistantAction action={message.action} intro={expense ? message.text : undefined} onAskAgain={onRetry} />
+            )}
             {message.notice === null ? null : <p className="m-0 text-xs text-content-subtle italic">{message.notice}</p>}
             {message.sentAvailable ? <SeeSent id={message.id} /> : null}
             {message.access === 'ok' ? null : <AssistantUpgrade access={message.access} onGranted={onRetry} />}

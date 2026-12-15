@@ -12828,7 +12828,7 @@ export interface operations {
                         status: "pending" | "done" | "failed";
                         /** @description Present when the status is done */
                         answer?: {
-                            /** @description The answer, in markdown */
+                            /** @description The answer in markdown. For a proposed expense, only the introduction while open, empty once closed */
                             text: string;
                             /**
                              * @description help: from the help content; ai: from the language model with the account figures
@@ -12846,7 +12846,7 @@ export interface operations {
                             access: "ok" | "premium_required" | "permission_required";
                             /** @description Investment notice line, when the answer needs one */
                             notice: string | null;
-                            /** @description Pending action the answer proposes, waiting for the confirmation of the person */
+                            /** @description Current state of the action proposed in this answer */
                             action: {
                                 /**
                                  * Format: uuid
@@ -12858,15 +12858,26 @@ export interface operations {
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
                                 /**
-                                 * @description open while waiting for the person; expired is reported once the confirmation window passed
+                                 * @description open until confirmation or expiry; undone when the confirmed expense was removed
                                  * @enum {string}
                                  */
-                                status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                                status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                                 /** @description When the confirmation window ends, ISO 8601 */
                                 expiresAt: string;
-                                /** @description What was done, once confirmed */
+                                /** @description Original transaction_create details, including after undo; null for other actions */
+                                expense: {
+                                    /** @description Original expense amount in minor units, positive */
+                                    amountMinor: number;
+                                    /** @description ISO 4217 currency of the expense */
+                                    currency: string;
+                                    /** @description Original expense date, YYYY-MM-DD */
+                                    date: string;
+                                    /** @description Original expense description */
+                                    description: string;
+                                } | null;
+                                /** @description What was done, once confirmed; null after undo */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                                 reference: string | null;
                             } | null;
                         };
@@ -13200,15 +13211,26 @@ export interface operations {
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                         /** @description Categorize cards: whether the assistant proposed the "always to this category" rule; null for other actions */
                         always: boolean | null;
@@ -13364,15 +13386,26 @@ export interface operations {
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                     };
                 };
@@ -13552,15 +13585,26 @@ export interface operations {
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
                         /**
-                         * @description open while waiting for the person; expired is reported once the confirmation window passed
+                         * @description open until confirmation or expiry; undone when the confirmed expense was removed
                          * @enum {string}
                          */
-                        status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                        status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                         /** @description When the confirmation window ends, ISO 8601 */
                         expiresAt: string;
-                        /** @description What was done, once confirmed */
+                        /** @description Original transaction_create details, including after undo; null for other actions */
+                        expense: {
+                            /** @description Original expense amount in minor units, positive */
+                            amountMinor: number;
+                            /** @description ISO 4217 currency of the expense */
+                            currency: string;
+                            /** @description Original expense date, YYYY-MM-DD */
+                            date: string;
+                            /** @description Original expense description */
+                            description: string;
+                        } | null;
+                        /** @description What was done, once confirmed; null after undo */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                         reference: string | null;
                     };
                 };
@@ -13720,7 +13764,7 @@ export interface operations {
                              * @enum {string}
                              */
                             role: "person" | "vera" | "system";
-                            /** @description The text */
+                            /** @description The text. For a proposed expense, only the introduction while open, empty once closed */
                             text: string;
                             /**
                              * @description Status of the message
@@ -13738,7 +13782,7 @@ export interface operations {
                             sentAvailable: boolean;
                             /** @description Investment notice line, when the answer needs one */
                             notice: string | null;
-                            /** @description Pending action the message proposes */
+                            /** @description Current state of the action proposed in this message */
                             action: {
                                 /**
                                  * Format: uuid
@@ -13750,15 +13794,26 @@ export interface operations {
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
                                 /**
-                                 * @description open while waiting for the person; expired is reported once the confirmation window passed
+                                 * @description open until confirmation or expiry; undone when the confirmed expense was removed
                                  * @enum {string}
                                  */
-                                status: "open" | "confirmed" | "canceled" | "expired" | "stale";
+                                status: "open" | "confirmed" | "undone" | "canceled" | "expired" | "stale";
                                 /** @description When the confirmation window ends, ISO 8601 */
                                 expiresAt: string;
-                                /** @description What was done, once confirmed */
+                                /** @description Original transaction_create details, including after undo; null for other actions */
+                                expense: {
+                                    /** @description Original expense amount in minor units, positive */
+                                    amountMinor: number;
+                                    /** @description ISO 4217 currency of the expense */
+                                    currency: string;
+                                    /** @description Original expense date, YYYY-MM-DD */
+                                    date: string;
+                                    /** @description Original expense description */
+                                    description: string;
+                                } | null;
+                                /** @description What was done, once confirmed; null after undo */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undo with DELETE /spending/transactions/{id}; null after undo */
                                 reference: string | null;
                             } | null;
                             /** @description Onboarding script messages only: the `payload` of GET /onboarding/conversation (`chips`, `card`, `open`); `open` is true only on the last script message, when it has buttons or a card. Null for free questions and answers */
@@ -38959,7 +39014,7 @@ export interface operations {
                              * @enum {string|null}
                              */
                             classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
-                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                            /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do que você tem investido.", "Mercado está 35% acima da média dos últimos 3 meses.") */
                             reason: string;
                             /** @description The library material picked for the state, same shape as GET /study/materials */
                             material: {
@@ -39175,7 +39230,7 @@ export interface operations {
                              * @enum {string}
                              */
                             type: "study";
-                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do patrimônio."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
+                            /** @description Why the material is suggested for the account ("Seus FIIs são 42% do que você tem investido."); only on the suggestions at the top of the first page of all and study without search, null elsewhere */
                             suggestion: {
                                 /**
                                  * @description Account state that picked the material, in priority order: fgc_over_limit, maturity_soon, class_concentration, issuer_concentration, target_deviation, spending_above_average, cut_suggested, goal_behind
@@ -39187,7 +39242,7 @@ export interface operations {
                                  * @enum {string|null}
                                  */
                                 classKey: "rf_pos" | "rf_pre" | "rf_ipca" | "acoes_br" | "fii" | "acoes_eua" | "reits" | "cripto" | null;
-                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do patrimônio.", "Mercado está 35% acima da média dos últimos 3 meses.") */
+                                /** @description Why the material was picked, one sentence ready to display, in the account language, with the account figures already formatted ("Seus FIIs são 42% do que você tem investido.", "Mercado está 35% acima da média dos últimos 3 meses.") */
                                 reason: string;
                             } | null;
                         })[];

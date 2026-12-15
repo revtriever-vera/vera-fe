@@ -2,23 +2,39 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
-import { ApiError } from '@/shared/lib/api/api-error';
+import { formatCurrency } from '@/shared/lib/format/currency';
+import { formatIsoDate } from '@/shared/lib/format/date';
+import { useLocale } from '@/shared/lib/i18n';
+import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/button';
-import { useUndoExpense } from '../api/use-undo-expense.mutation';
+import type { ActionSummary } from '../types';
 
-const NOT_FOUND: number = 404;
-
-function alreadyGone(error: Error | null): boolean {
-    return error instanceof ApiError && error.status === NOT_FOUND;
+export function UndoneExpense({ expense }: { readonly expense: ActionSummary['expense'] }): ReactElement {
+    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
+    const locale: SupportedLocale = useLocale();
+    return (
+        <div className="flex flex-col gap-2">
+            <p className="m-0 font-semibold">{t('action.undone')}</p>
+            {expense ? (
+                <p className="m-0 tabular-nums">
+                    {t('action.expenseDetails', {
+                        amount: formatCurrency(expense.amountMinor, expense.currency, locale),
+                        date: formatIsoDate(expense.date, locale)
+                    })}
+                </p>
+            ) : null}
+        </div>
+    );
 }
 
-export function ExpenseUndo({ transactionId }: { readonly transactionId: string }): ReactElement | null {
+interface ExpenseUndoProps {
+    readonly transactionId: string;
+    readonly undo: UseMutationResult<void, Error, string>;
+}
+
+export function ExpenseUndo({ transactionId, undo }: ExpenseUndoProps): ReactElement | null {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const { canEdit }: { canEdit: boolean } = useRole();
-    const undo: UseMutationResult<void, Error, string> = useUndoExpense();
-    if (undo.isSuccess || alreadyGone(undo.error)) {
-        return <p className="m-0 basis-full text-content-muted">{t('action.undone')}</p>;
-    }
     if (!canEdit) {
         return null;
     }

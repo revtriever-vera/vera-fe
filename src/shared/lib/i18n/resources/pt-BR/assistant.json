@@ -86,7 +86,9 @@
     "seeAssets": "Ver ativos",
     "importExpired": "A conferência expirou. Solte o arquivo de novo para importar.",
     "undo": "Desfazer",
-    "undone": "Desfeito. O gasto saiu de Gastos.",
+    "undone": "Desfeito",
+    "expenseDetails": "{{amount}} em {{date}}",
+    "expenseIntro": "Confira os dados do gasto.",
     "undoFailed": "Não consegui desfazer agora. Tente de novo ou apague o gasto em Transações."
   },
   "delete": {

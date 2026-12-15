@@ -1,15 +1,20 @@
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { apiClient, unwrapEmpty } from '@/shared/lib/api/client';
-import { SPENDING_DATA_KEY } from './assistant-keys';
+import { refreshAction } from './use-resolve-action.mutations';
 
-export function useUndoExpense(): UseMutationResult<void, Error, string> {
+const NOT_FOUND: number = 404;
+
+export function useUndoExpense(actionId: string): UseMutationResult<void, Error, string> {
     const queryClient: QueryClient = useQueryClient();
     return useMutation({
         mutationFn: async (transactionId: string): Promise<void> => {
-            unwrapEmpty(await apiClient.DELETE('/spending/transactions/{id}', { params: { path: { id: transactionId } } }));
+            const { error, response } = await apiClient.DELETE('/spending/transactions/{id}', { params: { path: { id: transactionId } } });
+            if (response.status !== NOT_FOUND) {
+                unwrapEmpty({ error, response });
+            }
         },
         onSettled: async (): Promise<void> => {
-            await queryClient.invalidateQueries({ queryKey: SPENDING_DATA_KEY });
+            await refreshAction(queryClient, actionId);
         }
     });
 }
