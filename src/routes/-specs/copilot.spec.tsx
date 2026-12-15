@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi, type MockInstance } from 'vitest';
+import { configure, getConfig, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
@@ -42,6 +42,25 @@ function serve(initial: ConversationView): Backend {
 }
 
 describe('copiloto em tela cheia', () => {
+    it('mostra o começo da primeira resposta longa que chega pronta após a saudação', async ({ onTestFinished }) => {
+        serve(emptyConversation());
+        const user: UserEvent = userEvent.setup();
+        const height: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'offsetHeight', 'get').mockReturnValue(1600);
+        const scroll: MockInstance = vi.spyOn(HTMLLIElement.prototype, 'scrollIntoView');
+        const reactStrictMode: boolean = getConfig().reactStrictMode;
+        configure({ reactStrictMode: true });
+        onTestFinished((): void => {
+            configure({ reactStrictMode });
+            height.mockRestore();
+            scroll.mockRestore();
+        });
+        renderRouterAt('/copilot', { signedIn: true });
+        await user.click(await screen.findByRole('button', { name: 'Onde devo aportar este mês?' }));
+        const answer: HTMLElement = await screen.findByText('Ela soma o aporte pelas metas.');
+        expect(scroll).toHaveBeenLastCalledWith({ block: 'start' });
+        expect(scroll.mock.contexts.at(-1)).toBe(answer.closest('li'));
+    });
+
     it('mostra a conversa atual, foca o campo e esconde o botão flutuante', async () => {
         serve(conversationWith([QUESTION, ANSWER]));
         renderRouterAt('/copilot', { signedIn: true });

@@ -229,7 +229,16 @@ export function TransactionsPage(): ReactElement {
     const accounts: UseQueryResult<AccountsResponse> = useAccounts();
     return (
         <>
-            {isCompanyEmpty(accounts) ? <SpendingEmptyState /> : <TransactionsContent search={search} actions={actions} />}
+            {isCompanyEmpty(accounts) ? (
+                <section className="flex flex-col gap-section">
+                    <div className="empty:hidden">
+                        <ManualExpenseButton size="sm" variant="secondary" onCreated={actions.showExpense} />
+                    </div>
+                    <SpendingEmptyState showExpenseExample />
+                </section>
+            ) : (
+                <TransactionsContent search={search} actions={actions} />
+            )}
             {search.panel === 'rules' ? <RulesPanel onClose={actions.closeRules} /> : null}
         </>
     );

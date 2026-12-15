@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { z } from 'zod';
 import { createFileRoute } from '@tanstack/react-router';
 import { ASSISTANT_SLOTS } from '@/app/layouts/assistant-mount';
 import { AssistantSlotsContext } from '@/features/assistant/lib/assistant-slots';
@@ -13,5 +14,6 @@ function CopilotRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/_auth/_app/copilot')({
+    validateSearch: z.object({ example: z.literal('expense').optional().catch(undefined) }),
     component: CopilotRoute
 });
