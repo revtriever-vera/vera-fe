@@ -11,10 +11,11 @@ import { useCancelAction, useConfirmAction, type ConfirmActionVariables } from '
 import { actionTarget, type ActionTarget } from '../lib/action-targets';
 import { assistantErrorMessage } from '../lib/assistant-error-message';
 import type { ImportCorrections } from '../lib/assistant-slots';
-import { IMPORT_TOOL, type ActionCandidate, type ActionSummary, type ActionView } from '../types';
+import { EXPENSE_CREATE_TOOL, IMPORT_TOOL, type ActionCandidate, type ActionSummary, type ActionView } from '../types';
 import { ActionButtons } from './assistant-action-buttons';
 import { ActionAlways } from './assistant-action-always';
 import { ActionCandidates } from './assistant-action-candidates';
+import { ExpenseUndo } from './assistant-expense-undo';
 import { ImportOpenBody } from './assistant-import-action';
 
 export interface AssistantActionProps {
@@ -22,18 +23,32 @@ export interface AssistantActionProps {
     readonly onAskAgain: () => void;
 }
 
-function Done({ action }: { readonly action: ActionSummary }): ReactElement {
+function DoneActions({ action }: { readonly action: ActionSummary }): ReactElement | null {
     const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
     const target: ActionTarget | null = actionTarget(action);
+    const undoable: string | null = action.tool === EXPENSE_CREATE_TOOL ? action.reference : null;
+    if (target === null && undoable === null) {
+        return null;
+    }
     return (
-        <div className="flex flex-col items-start gap-2">
-            <p className="m-0 font-semibold text-positive">{t('action.done')}</p>
-            {action.resultText === null ? null : <p className="m-0">{action.resultText}</p>}
+        <div className="flex flex-wrap items-center gap-2">
             {target === null ? null : (
                 <Link to={target.to} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
                     {t(target.labelKey)}
                 </Link>
             )}
+            {undoable === null ? null : <ExpenseUndo transactionId={undoable} />}
+        </div>
+    );
+}
+
+function Done({ action }: { readonly action: ActionSummary }): ReactElement {
+    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
+    return (
+        <div className="flex flex-col items-start gap-2">
+            <p className="m-0 font-semibold text-positive">{t('action.done')}</p>
+            {action.resultText === null ? null : <p className="m-0">{action.resultText}</p>}
+            <DoneActions action={action} />
         </div>
     );
 }

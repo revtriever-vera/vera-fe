@@ -22,6 +22,13 @@
     "unavailableTitle": "O copiloto está desligado",
     "unavailableBody": "Ele volta assim que for religado. Enquanto isso, as telas da Vera seguem funcionando."
   },
+  "setupHistory": {
+    "show": "Ver o histórico da configuração",
+    "hide": "Esconder o histórico da configuração"
+  },
+  "followUps": {
+    "title": "Você também pode perguntar"
+  },
   "composer": {
     "label": "Sua pergunta",
     "placeholder": "Escreva sua pergunta",
@@ -62,7 +69,10 @@
     "seeGoals": "Ver objetivos",
     "seeTransactions": "Ver transações",
     "seeAssets": "Ver ativos",
-    "importExpired": "A conferência expirou. Solte o arquivo de novo para importar."
+    "importExpired": "A conferência expirou. Solte o arquivo de novo para importar.",
+    "undo": "Desfazer",
+    "undone": "Desfeito. O gasto saiu de Gastos.",
+    "undoFailed": "Não consegui desfazer agora. Tente de novo ou apague o gasto em Transações."
   },
   "delete": {
     "title": "Apagar a conversa?",

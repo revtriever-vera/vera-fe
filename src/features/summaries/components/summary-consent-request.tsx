@@ -9,7 +9,12 @@ import { LinkButton } from './link-button';
 import { PayloadTabsModal } from './payload-tabs-modal';
 import { AllowRow } from './summary-consent';
 
-function Request({ consent }: { readonly consent: ConsentState }): ReactElement {
+interface RequestProps {
+    readonly consent: ConsentState;
+    readonly onGranted: () => void;
+}
+
+function Request({ consent, onGranted }: RequestProps): ReactElement {
     const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
     const suffix: '' | 'SelfHosted' = useNoticeSuffix();
     const portfolioParams: SummaryParams = useSummaryParams(SUMMARY_KIND.portfolio, undefined, undefined);
@@ -17,7 +22,7 @@ function Request({ consent }: { readonly consent: ConsentState }): ReactElement 
     return (
         <div className="flex flex-col gap-3 rounded-card border border-border p-3">
             <p className="m-0 text-sm text-content-muted">
-                {t(`consent.notice${suffix}`)}{' '}
+                {t(`consent.noticeChat${suffix}`)}{' '}
                 <LinkButton
                     onClick={(): void => {
                         setOpen(true);
@@ -26,7 +31,7 @@ function Request({ consent }: { readonly consent: ConsentState }): ReactElement 
                     {t('consent.seeSent')}
                 </LinkButton>
             </p>
-            <AllowRow consent={consent} />
+            <AllowRow consent={consent} grantedTitle={t('consent.grantedChat')} onGranted={onGranted} />
             {open ? (
                 <PayloadTabsModal
                     portfolioParams={portfolioParams}
@@ -39,8 +44,8 @@ function Request({ consent }: { readonly consent: ConsentState }): ReactElement 
     );
 }
 
-/** The permission request of the summaries (same notice, same version), for screens that are not a summary card. */
-export function SummaryConsentRequest(): ReactElement | null {
+/** The permission request of the summaries (same notice, same version) inside the copilot chat; `onGranted` answers the pending question. */
+export function SummaryConsentRequest({ onGranted }: { readonly onGranted: () => void }): ReactElement | null {
     const consent: UseQueryResult<ConsentState> = useAiConsent();
-    return consent.data?.needsConsent === true ? <Request consent={consent.data} /> : null;
+    return consent.data?.needsConsent === true ? <Request consent={consent.data} onGranted={onGranted} /> : null;
 }
