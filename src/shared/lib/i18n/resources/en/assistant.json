@@ -16,6 +16,8 @@
   },
   "copilot": {
     "title": "Copilot",
+    "expenseExample": "I spent R$ 32 on lunch",
+    "expenseHint": "Open the example in Copilot and edit it before sending.",
     "greeting": "Hi, how can I help?",
     "hint": "Ask about your spending, your portfolio or how to use Vera. Pick a starter or write your own.",
     "newConversation": "New conversation",
@@ -46,6 +48,7 @@
     "warning": "{{percent}}% of the {{month}} quota used"
   },
   "message": {
+    "jumpToEnd": "Go to the end",
     "log": "Conversation",
     "person": "You",
     "vera": "Vera",

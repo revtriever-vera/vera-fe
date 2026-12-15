@@ -20,6 +20,7 @@ function ManualExpenseTrigger({ variant = 'primary', size = 'md', onCreated }: M
             <Button
                 variant={variant}
                 size={size}
+                className={variant === 'secondary' ? 'min-h-11 min-w-11 min-[861px]:min-h-0' : undefined}
                 onClick={(): void => {
                     setOpen(true);
                 }}

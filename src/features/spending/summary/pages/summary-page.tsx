@@ -63,7 +63,7 @@ function PartialNote(): ReactElement {
 
 function SummaryContent({ summary, onChangeIncome, kpiExtra }: SummaryContentProps): ReactElement {
     if (!summary.hasData) {
-        return <SpendingEmptyState />;
+        return <SpendingEmptyState showExpenseExample />;
     }
     return (
         <div className="flex flex-col gap-section">
