@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import type { ConversationCardType } from '../../types';
+import { AiConsentCard } from './ai-consent-card';
 import type { MessageCardProps } from './card-props';
 import { ComingSoonCard } from './coming-soon-card';
 import { ConsentCard } from './consent-card';
@@ -23,7 +24,8 @@ export const MESSAGE_CARDS: Readonly<Partial<Record<ConversationCardType, CardCo
     credentials: CredentialsCard,
     pluggyConnect: PluggyConnectCard,
     summary: SummaryCard,
-    evolutionPreview: EvolutionPreviewCard
+    evolutionPreview: EvolutionPreviewCard,
+    aiConsent: AiConsentCard
 };
 
 export function MessageCard(props: MessageCardProps): ReactElement {

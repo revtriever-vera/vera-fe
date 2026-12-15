@@ -1479,7 +1479,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings, and `incomeMinor`, when present, as the declared income (mode `declared`); `goalBps: null` without `incomeMinor` saves nothing. `AI_CONSENT` with `allow: true` gives the AI permission of the account (source `onboarding`, same notice version as PUT /ai/consent); the step only appears when the plan allows AI and the account has not given it yet.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -2769,7 +2769,11 @@ export interface paths {
          */
         get: operations["TransactionsController_listTransactions"];
         put?: never;
-        post?: never;
+        /**
+         * Record an expense by hand
+         * @description Records one expense in the Cash account of the company (created on first use), with `source = manual`, through the same path as an expense told to the assistant. Without `categoryId` the rules and the dictionary categorize it; with it the category is final. The month totals, the summary and the recurring detection count it at once. Undo with `DELETE /spending/transactions/{id}`.
+         */
+        post: operations["TransactionsController_createManual"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11145,6 +11149,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11209,6 +11215,8 @@ export interface operations {
                         baseCurrency: "BRL" | "USD";
                         /** @description Tolerance band in basis points (500 = 5 percentage points), 0 to 2000. A deviation with absolute value <= tolerance is "within" */
                         toleranceBps: number;
+                        /** @description False while the class targets are still the moderate suggestion the account started with; true once the person saved the class targets (PUT /allocation/targets/classes) */
+                        targetsDefined: boolean;
                     };
                 };
             };
@@ -11294,10 +11302,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -11373,10 +11381,10 @@ export interface operations {
                          */
                         grantedAt: string | null;
                         /**
-                         * @description Where the permission was given, null when never given
+                         * @description Where the permission was given (`onboarding`: the AI step of the setup conversation), null when never given
                          * @enum {string|null}
                          */
-                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | null;
+                        source: "summary_card" | "privacy_settings" | "whatsapp_link" | "onboarding" | null;
                         /** @description The signed-in member may turn the permission on and off (owner and editor) */
                         canChange: boolean;
                     };
@@ -11722,8 +11730,12 @@ export interface operations {
                                 rotulo_padrao?: string;
                                 /** @description Current share, formatted; null when no holding of the class has a known value */
                                 atual: string | null;
+                                /** @description Current value of the class in the base currency, formatted; null when no holding of the class has a known value */
+                                valor: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
+                                /** @description How much the class lacks to reach its target, formatted; absent when it is at or above the target or a value is unknown */
+                                falta_para_meta?: string;
                                 /**
                                  * @description Against the tolerance band; null when no holding of the class has a known value
                                  * @enum {string|null}
@@ -12841,7 +12853,7 @@ export interface operations {
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
@@ -12854,7 +12866,7 @@ export interface operations {
                                 expiresAt: string;
                                 /** @description What was done, once confirmed */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                                 reference: string | null;
                             } | null;
                         };
@@ -13176,7 +13188,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13189,7 +13201,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                         /** @description Categorize cards: whether the assistant proposed the "always to this category" rule; null for other actions */
                         always: boolean | null;
@@ -13340,7 +13352,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13353,7 +13365,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                     };
                 };
@@ -13528,7 +13540,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13541,7 +13553,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                     };
                 };
@@ -13726,7 +13738,7 @@ export interface operations {
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
@@ -13739,7 +13751,7 @@ export interface operations {
                                 expiresAt: string;
                                 /** @description What was done, once confirmed */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                                 reference: string | null;
                             } | null;
                             /** @description Onboarding script messages only: the `payload` of GET /onboarding/conversation (`chips`, `card`, `open`); `open` is true only on the last script message, when it has buttons or a card. Null for free questions and answers */
@@ -15416,6 +15428,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15459,6 +15476,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -15526,6 +15547,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15564,7 +15587,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -15637,14 +15660,14 @@ export interface operations {
                      * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
                      * @enum {string}
                      */
-                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "AI_CONSENT" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
                     /** @description CHOOSE_MODULES only: turn the investments module on */
                     portfolio?: boolean;
                     /** @description CHOOSE_MODULES only: turn the spending module on */
                     spending?: boolean;
                     /** @description TEXT only: what the person typed, up to 1000 characters */
                     text?: string;
-                    /** @description CONSENT only: `false` declines sending the file to the model. `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true */
+                    /** @description CONSENT: `false` declines sending the file to the model; `true` is never sent here: the front sends the same file again to POST /onboarding/conversation/files with modelConsent=true. AI_CONSENT: `true` gives the AI permission of the account (same notice and version as PUT /ai/consent, source `onboarding`); `false` skips it */
                     allow?: boolean;
                     /**
                      * @description ENABLE_MODULE and CONFIGURE_MODULE only: the module
@@ -15684,8 +15707,10 @@ export interface operations {
                      * @enum {string}
                      */
                     bank?: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
-                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves nothing */
+                    /** @description GOAL only: the monthly savings goal as a share of the income, in basis points (1000 = 10%, 2000 = 20%, 3000 = 30%); `null` for "Sem meta por enquanto", which saves no goal */
                     goalBps?: (number) | null;
+                    /** @description GOAL only, optional: the monthly income the person typed in the `income` card, in cents (BRL). Saved as the declared income of PUT /spending/settings, with `incomeMode` `declared`, also with `goalBps: null`. `null` (as the goal chips carry it) saves no income */
+                    incomeMinor?: number | null;
                 };
             };
         };
@@ -15725,6 +15750,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -15768,6 +15798,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -15835,6 +15869,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -15873,7 +15909,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -16068,6 +16104,11 @@ export interface operations {
                             /** @description Name of the pending item, as shown on the dashboard card */
                             label: string;
                         }[];
+                        /**
+                         * @description Screen to open when the person leaves the concluded conversation ("Ir para o painel"): `targets` is the target allocation editor, after "Definir agora" in the target step; null opens the home of the modules
+                         * @enum {string|null}
+                         */
+                        exitScreen: "targets" | null;
                         /** @description The whole conversation, oldest first */
                         messages: {
                             /**
@@ -16111,6 +16152,10 @@ export interface operations {
                                     } | {
                                         /** @enum {string} */
                                         type: "CONSENT";
+                                        allow: boolean;
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "AI_CONSENT";
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
@@ -16178,6 +16223,8 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "GOAL";
                                         goalBps: (number) | null;
+                                        /** @default null */
+                                        incomeMinor: number | null;
                                     } | {
                                         /** @enum {string} */
                                         type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
@@ -16216,7 +16263,7 @@ export interface operations {
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary" | "aiConsent" | "income";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -25218,7 +25265,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A later import or an edit of the position blocks it (import.undo_blocked), or it was already undone (positions.import_not_open) */
+            /** @description A later import, a contribution recorded later or an edit of the position blocks it (import.undo_blocked, meta.reason later_import, manual_contribution or position_changed), or it was already undone (positions.import_not_open) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -29180,6 +29227,238 @@ export interface operations {
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_createManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Amount spent in cents, positive and at most 100000000 (4500 for R$ 45,00); it is recorded as money out. Out of range answers 422 */
+                    amountMinor: number;
+                    /** @description What the expense was, 1 to 60 characters ("Mercado", "Uber") */
+                    description: string;
+                    /** @description Day of the expense, YYYY-MM-DD; today in the time zone of the company when absent. A day that does not exist, in the future or older than 90 days answers 422 */
+                    date?: string;
+                    /**
+                     * Format: uuid
+                     * @description Spending category chosen by the person; absent or null lets the rules and the dictionary choose
+                     */
+                    categoryId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The transaction recorded */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Transaction id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Financial account id
+                         */
+                        accountId: string;
+                        /** @description Name of the financial account */
+                        accountName: string;
+                        /** @description Calendar date the bank reports, YYYY-MM-DD; has no time zone */
+                        date: string;
+                        /** @description Signed amount in the smallest unit of the currency; negative is money out */
+                        amountMinor: number;
+                        /** @description Currency of the account, ISO 4217 */
+                        currency: string;
+                        /** @description Description as the bank reported it */
+                        description: string;
+                        /** @description Payee or payer name when the source reports it; never the document */
+                        counterpartyName: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Category of the transaction; null when it has none
+                         */
+                        categoryId: string | null;
+                        /**
+                         * @description How the category was chosen; `user` is never overwritten by a sync or a rule
+                         * @enum {string}
+                         */
+                        categorySource: "user" | "rule" | "dictionary" | "provider" | "none";
+                        /**
+                         * Format: uuid
+                         * @description Rule that categorized the transaction, when categorySource is `rule`
+                         */
+                        ruleId: string | null;
+                        /**
+                         * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                         * @enum {string}
+                         */
+                        source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                        /** @description Installment of a purchase paid in parts; null otherwise */
+                        installment: {
+                            number: number;
+                            total: number;
+                        } | null;
+                        /** @description True for example data created during onboarding */
+                        isSample: boolean;
+                        /** @description True when the transaction is a charge of a confirmed recurring series (subscription or bill) */
+                        isRecurring: boolean;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the user cannot write (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The category does not exist in this company (categories.category_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The spending module is turned off for the company (transactions.spending_off) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Amount not positive or above R$ 1.000.000,00, or a date that does not exist, is in the future or is older than 90 days (transactions.invalid_manual_expense, `meta.reason`); an income category (transactions.category_kind_mismatch); or the transactions limit (transactions.limit_reached) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

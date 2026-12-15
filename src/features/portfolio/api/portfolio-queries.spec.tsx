@@ -60,7 +60,7 @@ describe('hooks de leitura do patrimônio', () => {
             expect(result.current.isSuccess).toBe(true);
         });
 
-        expect(result.current.data).toEqual({ baseCurrency: 'BRL', toleranceBps: 500 });
+        expect(result.current.data).toEqual({ baseCurrency: 'BRL', toleranceBps: 500, targetsDefined: true });
         expect(client.getQueryData(portfolioKeys.settings())).toBeDefined();
     });
 

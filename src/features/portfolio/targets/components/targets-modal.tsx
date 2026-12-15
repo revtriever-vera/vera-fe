@@ -15,6 +15,7 @@ import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { cn } from '@/shared/lib/cn';
 import { useClasses } from '../../api/use-classes.query';
 import { useOverview } from '../../api/use-overview.query';
+import { usePortfolioSettings } from '../../api/use-portfolio-settings.query';
 import { formatShareBps, formatTargetBps } from '../../lib/format-bps';
 import { portfolioErrorMessage } from '../../lib/portfolio-error-message';
 import { toClassColorKey } from '../../lib/class-color';
@@ -175,12 +176,13 @@ function SaveFailure({ error }: { readonly error: Error | null }): ReactElement 
 interface EditorProps {
     readonly classes: readonly AssetClassView[];
     readonly overview: Overview;
+    readonly suggested: boolean;
     readonly onClose: () => void;
 }
 
-function TargetsEditor({ classes, overview, onClose }: EditorProps): ReactElement {
+function TargetsEditor({ classes, overview, suggested, onClose }: EditorProps): ReactElement {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
-    const state: ClassTargetsFormState = useClassTargetsForm(classes);
+    const state: ClassTargetsFormState = useClassTargetsForm(classes, undefined, suggested);
     const save: SaveMutation = useSaveClassTargets();
     const [order] = useState<readonly string[]>((): readonly string[] => targetsOrder(classes, overview));
     const submit: (event?: BaseSyntheticEvent) => Promise<void> = useSubmit(state, save, onClose);
@@ -194,8 +196,8 @@ function TargetsEditor({ classes, overview, onClose }: EditorProps): ReactElemen
     };
     return (
         <Modal
-            title={t('modal.title')}
-            description={t('modal.description')}
+            title={suggested ? t('modal.titleSuggested') : t('modal.title')}
+            description={suggested ? t('modal.descriptionSuggested') : t('modal.description')}
             onClose={onClose}
             footer={<TargetsFooter formId={formId} state={state} saving={save.isPending} onRestore={restore} onClose={onClose} />}
         >
@@ -258,6 +260,7 @@ function TargetsWaiting({
 export function TargetsModal({ onClose }: TargetsModalProps): ReactElement {
     const classes: UseQueryResult<ClassesResponse> = useClasses();
     const overview: UseQueryResult<Overview> = useOverview();
+    const suggested: boolean = usePortfolioSettings().data?.targetsDefined === false;
     if (classes.data === undefined || overview.data === undefined) {
         return (
             <TargetsWaiting
@@ -270,5 +273,5 @@ export function TargetsModal({ onClose }: TargetsModalProps): ReactElement {
             />
         );
     }
-    return <TargetsEditor classes={classes.data.data} overview={overview.data} onClose={onClose} />;
+    return <TargetsEditor classes={classes.data.data} overview={overview.data} suggested={suggested} onClose={onClose} />;
 }

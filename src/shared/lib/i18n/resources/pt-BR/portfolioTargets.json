@@ -83,6 +83,8 @@
   "modal": {
     "title": "Ajustar metas",
     "description": "Quanto da carteira você quer em cada classe. As metas precisam somar 100%.",
+    "titleSuggested": "Definir a meta da carteira",
+    "descriptionSuggested": "Já vem com uma sugestão de perfil moderado. Ajuste o que quiser ou salve como está para usar como sua meta. As metas precisam somar 100%.",
     "today": "hoje {{share}} · {{value}}",
     "todayEmpty": "hoje sem valor",
     "listLabel": "Metas por classe",

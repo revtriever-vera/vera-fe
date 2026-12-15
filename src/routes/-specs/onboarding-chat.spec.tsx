@@ -8,7 +8,7 @@ import { problem, sessionIdentity } from '../../../test/fixtures/auth';
 import { chip, conversation, message, MODULE_CHIPS, welcomeMessage } from '../../../test/fixtures/onboarding';
 import { failConversationActions, mockConversationApi, type ConversationApi } from '../../../test/helpers/onboarding-conversation-api';
 import { server } from '../../../test/msw/server';
-import type { ConversationCard } from '@/features/onboarding/types';
+import type { ConversationCard, ConversationMessage } from '@/features/onboarding/types';
 import { openNotices } from '../../../test/helpers/notices';
 import { renderRouterAt } from '../../../test/router';
 
@@ -288,5 +288,37 @@ describe('/onboarding: carga, papel e idioma', () => {
         expect(screen.getByRole('button', { name: 'Continue later' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Finish now' })).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Message to Vera' })).toBeInTheDocument();
+    });
+});
+
+describe('/onboarding: perguntas com IA no fim (hill climb #533)', () => {
+    function aiStep(): ConversationMessage {
+        return message('vera', 'Por último: quer que eu responda suas perguntas sobre os seus números com IA, no Perguntar à Vera?', {
+            card: { type: 'aiConsent' } as ConversationCard,
+            chips: [
+                chip('aiConsent.allow', 'Permitir', { type: 'AI_CONSENT', allow: true }),
+                chip('aiConsent.decline', 'Agora não', { type: 'AI_CONSENT', allow: false }, true)
+            ],
+            open: true
+        });
+    }
+
+    it('mostra o aviso do que vai ao modelo e Permitir manda a ação da conversa', async () => {
+        const api: ConversationApi = mockConversationApi(
+            conversation({ step: 'aiConsent', remainingSteps: 0, modules: { portfolio: true, spending: false }, messages: [aiStep()] })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(screen.getByRole('heading', { name: 'O que vai para o modelo' })).toBeInTheDocument();
+        expect(screen.getByText(/Para responder sobre os seus números, a Vera envia totais agregados/)).toBeInTheDocument();
+        expect(screen.getByText(/Dá para desligar em Configurações › Dados e privacidade/)).toBeInTheDocument();
+        expect(progressItem(/Investimentos: concluído/)).toBeInTheDocument();
+        expect(progressItem(/Pronto: em andamento/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Permitir' }));
+
+        await waitFor(() => {
+            expect(api.actions).toEqual([{ type: 'AI_CONSENT', allow: true }]);
+        });
     });
 });

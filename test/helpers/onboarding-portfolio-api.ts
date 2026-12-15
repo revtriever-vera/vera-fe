@@ -121,8 +121,9 @@ function denyConsent(script: Script): void {
 }
 
 function target(script: Script, choice: string | undefined): void {
-    if (choice === 'later') {
-        addPending(script, 'portfolio.target', 'Investimentos: definir a carteira-alvo');
+    addPending(script, 'portfolio.target', 'Investimentos: definir a carteira-alvo');
+    if (choice !== 'later') {
+        script.conversation = { ...script.conversation, exitScreen: 'targets' };
     }
     advance(script, [message('person', choice === 'later' ? 'Depois' : 'Definir agora'), message('vera', 'Ok, fica para depois.')]);
 }
