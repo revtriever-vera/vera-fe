@@ -119,7 +119,7 @@ export function SummaryPage({ kpiExtra }: SummaryPageProps): ReactElement {
     const search: { month?: string } = useSearch({ from: '/_auth/_app/spending/' });
     const navigate: UseNavigateResult<string> = useNavigate();
     const summary: UseQueryResult<MonthlySummary> = useSummary(search.month);
-    const redirecting: boolean = useLandingRedirect(search.month, summary.data);
+    const redirecting: boolean = useLandingRedirect(search.month, summary.isPlaceholderData ? undefined : summary.data);
     const [incomeOpen, setIncomeOpen] = useState<boolean>(false);
     const goToMonth = (month: string): void => {
         void navigate({ to: '/spending', search: { month } });

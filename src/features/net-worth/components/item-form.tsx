@@ -25,13 +25,13 @@ function ValueField({ form, kind }: { readonly form: FormApi; readonly kind: Net
         <Controller
             control={form.control}
             name="valueMinor"
-            render={({ field }): ReactElement => (
+            render={({ field, fieldState }): ReactElement => (
                 <MoneyInput
                     label={t('form.value')}
                     currency={NET_WORTH_INPUT_CURRENCY}
                     hint={<KindHint kind={kind} />}
                     value={field.value}
-                    error={form.formState.errors.valueMinor?.message}
+                    error={fieldState.isDirty || form.formState.isSubmitted ? fieldState.error?.message : undefined}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
                     ref={field.ref}

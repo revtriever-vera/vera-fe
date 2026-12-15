@@ -44,7 +44,7 @@ export function OnboardingChat({ conversation, busy, error, picker, onFile, onAc
         <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden bg-surface sm:my-4 sm:rounded-card sm:border sm:border-border sm:shadow-card">
             <ChatHeader conversation={conversation} />
             <ChatBand conversation={conversation} busy={busy} onAction={onAction} />
-            <div className="scrollbar-faint min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+            <div className="scrollbar-faint relative min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
                 <ChatMessages conversation={conversation} busy={busy} files={files} onAction={onAction} />
             </div>
             {error === null ? null : <ActionError error={error} />}

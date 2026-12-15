@@ -36,7 +36,7 @@ export function SpendingEmptyState(): ReactElement {
                     >
                         {t('emptyState.import')}
                     </Link>
-                    <SampleDataButton />
+                    <SampleDataButton size="lg" />
                 </>
             }
         />

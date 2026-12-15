@@ -75,6 +75,22 @@ describe('patrimônio: informar um item', () => {
         expect(writes(fake)).toEqual([]);
     });
 
+    it('abrir Mais opções antes de digitar o valor não acusa erro no valor (B22)', async () => {
+        fakeNetWorth([]);
+        const user: UserEvent = open();
+        await pickKind(user, 'Outro bem');
+        expect(screen.getByLabelText('Valor')).toHaveFocus();
+
+        await user.click(screen.getByRole('button', { name: 'Mais opções' }));
+
+        expect(screen.getByLabelText('Nome')).toBeVisible();
+        expect(screen.queryByText('Informe um valor maior que zero.')).not.toBeInTheDocument();
+        await user.type(screen.getByLabelText('Valor'), '0');
+        await user.clear(screen.getByLabelText('Valor'));
+        await user.click(screen.getByRole('button', { name: 'Salvar' }));
+        expect(await screen.findByText('Informe um valor maior que zero.')).toBeInTheDocument();
+    });
+
     it('depois do imóvel, oferece a dívida já no tipo certo', async () => {
         fakeNetWorth([]);
         const user: UserEvent = open();

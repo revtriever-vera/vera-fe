@@ -9,6 +9,8 @@ export interface ChatBandProps {
     readonly onAction: (action: ConversationAction) => void;
 }
 
+const BAND_BUTTON: string = 'max-sm:h-11';
+
 const BAND: string =
     'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-surface-muted px-4 py-2 text-xs text-content-muted sm:px-5';
 
@@ -18,6 +20,7 @@ function FinishButton({ busy, onAction }: Omit<ChatBandProps, 'conversation'>): 
         <Button
             variant="secondary"
             size="sm"
+            className={BAND_BUTTON}
             disabled={busy}
             onClick={(): void => {
                 onAction({ type: 'FINISH_NOW' });
@@ -36,6 +39,7 @@ function PausedBand({ conversation, busy, onAction }: ChatBandProps): ReactEleme
             <div className="flex flex-wrap gap-2">
                 <Button
                     size="sm"
+                    className={BAND_BUTTON}
                     disabled={busy}
                     onClick={(): void => {
                         onAction({ type: 'RESUME' });
@@ -58,6 +62,7 @@ function ActiveBand({ busy, onAction }: Omit<ChatBandProps, 'conversation'>): Re
                 <Button
                     variant="secondary"
                     size="sm"
+                    className={BAND_BUTTON}
                     disabled={busy}
                     onClick={(): void => {
                         onAction({ type: 'SKIP' });

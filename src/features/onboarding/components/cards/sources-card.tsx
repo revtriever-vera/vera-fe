@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { Check } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
@@ -24,20 +25,29 @@ function SourceCheck({ option, checked, disabled, onToggle }: SourceCheckProps):
     return (
         <label
             className={cn(
-                'flex items-start gap-2.5 rounded-control border px-3 py-2 text-sm',
+                'relative flex min-h-11 items-start gap-2.5 rounded-control border px-3 py-2 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
                 checked ? 'border-accent bg-accent-soft' : 'border-border',
                 disabled ? 'cursor-default' : 'cursor-pointer'
             )}
         >
             <input
                 type="checkbox"
-                className="mt-1 size-4 shrink-0 accent-accent"
+                className="peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none rounded-control opacity-0"
                 checked={checked}
                 disabled={disabled}
                 onChange={(): void => {
                     onToggle(option.id);
                 }}
             />
+            <span
+                aria-hidden="true"
+                className={cn(
+                    'mt-1 flex size-4 shrink-0 items-center justify-center rounded-sm border peer-disabled:opacity-60',
+                    checked ? 'border-accent bg-accent text-accent-contrast' : 'border-border-strong bg-surface'
+                )}
+            >
+                {checked ? <Check className="size-3" strokeWidth={3} /> : null}
+            </span>
             <span className="flex flex-col font-bold">
                 {option.label}
                 <small className="text-xs font-normal text-content-subtle">{option.hint}</small>
@@ -67,7 +77,7 @@ export function SourcesCard({ card, open, busy, onAction }: MessageCardProps): R
                 onAction({ type: 'PICK_SOURCES', sources: [...picked].filter(isSourceId) });
             }}
         >
-            <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+            <fieldset className="relative m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
                 <legend className="sr-only">{t('sourcesLegend')}</legend>
                 {options.map((option: SourceOption): ReactElement => (
                     <SourceCheck key={option.id} option={option} checked={picked.has(option.id)} disabled={disabled} onToggle={toggle} />

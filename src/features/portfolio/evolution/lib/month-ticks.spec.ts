@@ -18,6 +18,28 @@ describe('monthTicks', () => {
 
         expect(ticks.map((tick: XTick): string => tick.label)).toEqual(['0', '3', '6', '9', '12', '15', '18', '21', '24']);
     });
+
+    it('o rótulo do fim nunca encosta no anterior, nem no celular (B25)', () => {
+        const labels: readonly string[] = Array.from({ length: 22 }, (_: unknown, index: number): string =>
+            index === 21 ? 'Hoje' : String(index)
+        );
+        const ticks: readonly XTick[] = monthTicks(labels);
+        const narrow: readonly string[] = ticks
+            .filter((tick: XTick): boolean => !tick.narrowHidden)
+            .map((tick: XTick): string => tick.label);
+
+        expect(ticks.map((tick: XTick): string => tick.label)).toEqual(['0', '2', '4', '6', '8', '10', '12', '14', '16', '18', 'Hoje']);
+        expect(narrow).toEqual(['0', '4', '8', '12', '16', 'Hoje']);
+    });
+
+    it('com um mês por rótulo, o fim aparece no celular e o vizinho sai', () => {
+        const labels: readonly string[] = Array.from({ length: 12 }, (_: unknown, index: number): string => String(index));
+        const narrow: readonly string[] = monthTicks(labels)
+            .filter((tick: XTick): boolean => !tick.narrowHidden)
+            .map((tick: XTick): string => tick.label);
+
+        expect(narrow).toEqual(['0', '2', '4', '6', '8', '11']);
+    });
 });
 
 describe('calendarMonthTicks', () => {

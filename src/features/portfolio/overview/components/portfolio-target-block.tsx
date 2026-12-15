@@ -52,7 +52,7 @@ function useBlockInfo(overview: Overview, holder: HolderParam, suggested: boolea
 }
 
 function BlockContent({ overview, holder }: { readonly overview: Overview; readonly holder: HolderParam }): ReactElement {
-    const suggested: boolean = usePortfolioSettings().data?.targetsDefined === false;
+    const suggested: boolean = usePortfolioSettings().data?.targetsDefined !== true;
     const { info, coingecko } = useBlockInfo(overview, holder, suggested);
     return (
         <PortfolioTargetCard
