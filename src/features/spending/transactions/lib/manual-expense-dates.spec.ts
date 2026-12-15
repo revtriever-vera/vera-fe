@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { localTodayIso, manualExpenseWindow, monthOfIso } from './manual-expense-dates';
+import { companyTodayIso, manualExpenseWindow, monthOfIso } from './manual-expense-dates';
 
 describe('manual-expense-dates', () => {
-    it('hoje vem do relógio local, no formato do campo de data', () => {
-        expect(localTodayIso(new Date(2026, 11, 4, 23, 30))).toBe('2026-12-04');
+    it('usa a data civil no fuso da conta e mantém o padrão de São Paulo para a API anterior', () => {
+        const instant: Date = new Date('2026-12-01T01:00:00Z');
+        expect(companyTodayIso(undefined, instant)).toBe('2026-11-30');
+        expect(companyTodayIso('Asia/Tokyo', instant)).toBe('2026-12-01');
+        expect(manualExpenseWindow(companyTodayIso('America/Sao_Paulo', instant))).toEqual({ min: '2026-09-01', max: '2026-11-30' });
     });
 
     it('a janela vai de 90 dias atrás até hoje, atravessando o ano', () => {

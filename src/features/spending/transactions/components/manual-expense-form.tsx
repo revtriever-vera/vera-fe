@@ -60,6 +60,7 @@ function DayField({
                         value={field.value}
                         min={window.min}
                         max={window.max}
+                        today={window.max}
                         onChange={field.onChange}
                     />
                     {fieldState.error?.message === undefined ? null : (

@@ -114,6 +114,9 @@
     "loading": "Carregando a origem da renda"
   },
   "manualExpense": {
+    "loading": "Carregando a data da conta",
+    "dateFailure": "Não foi possível carregar a data da conta. Tente de novo.",
+    "retry": "Tentar de novo",
     "open": "Lançar gasto",
     "title": "Lançar gasto",
     "description": "Para um gasto que não passou pelo banco, como dinheiro vivo. Ele entra na conta Dinheiro e já conta no mês.",

@@ -31680,6 +31680,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description IANA time zone of the company for calendar dates in spending */
+                        timezone?: string;
                         /** @description Savings goal as a share of the income, in basis points (2000 = 20%), 0 to 9000 */
                         savingsGoalBps: number;
                         /**
@@ -31748,6 +31750,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description IANA time zone of the company for calendar dates in spending */
+                        timezone?: string;
                         /** @description Savings goal as a share of the income, in basis points (2000 = 20%), 0 to 9000 */
                         savingsGoalBps: number;
                         /**

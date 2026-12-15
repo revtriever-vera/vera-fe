@@ -193,6 +193,7 @@ describe('/spending/transactions: lista', () => {
         await loaded();
 
         await user.click(screen.getByRole('button', { name: 'Lançar gasto' }));
+        await screen.findByLabelText('O que foi');
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Lançar gasto' });
         await user.type(within(dialog).getByLabelText('Valor'), '30');
         await user.type(within(dialog).getByLabelText('O que foi'), 'Mercado');

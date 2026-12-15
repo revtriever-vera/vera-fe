@@ -1,12 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
-import { manualTransaction } from '../../../../../test/fixtures/spending';
+import { manualTransaction, spendingSettings } from '../../../../../test/fixtures/spending';
 import { server } from '../../../../../test/msw/server';
 import { renderRouterAt } from '../../../../../test/router';
-import { localTodayIso, manualExpenseWindow } from '../lib/manual-expense-dates';
 
 interface ExpenseApi {
     readonly bodies: unknown[];
@@ -32,6 +31,7 @@ async function openDialog(): Promise<{ user: UserEvent; router: AnyRouter; dialo
     const user: UserEvent = userEvent.setup();
     const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
     await user.click(await screen.findByRole('button', { name: 'Lançar gasto' }));
+    await screen.findByLabelText('Valor');
     const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Lançar gasto' });
     return { user, router, dialog };
 }
@@ -42,46 +42,49 @@ async function fillAndSubmit(user: UserEvent, dialog: HTMLElement, amount: strin
     await user.click(within(dialog).getByRole('button', { name: 'Lançar gasto' }));
 }
 
+function atMonthChange(timezone?: string): void {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-01T01:00:00Z') });
+    server.use(http.get('*/spending/settings', () => HttpResponse.json({ ...spendingSettings(), timezone })));
+}
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+it.each([
+    ['America/Sao_Paulo', '30/11/2026', '2026-11-30'],
+    ['Asia/Tokyo', '01/12/2026', '2026-12-01'],
+    [undefined, '30/11/2026', '2026-11-30']
+] as const)('na virada do mês mostra e envia o dia da conta com fuso %s', async (timezone, displayed, date) => {
+    atMonthChange(timezone);
+    const api: ExpenseApi = installExpenseApi(() => HttpResponse.json(manualTransaction({ date }), { status: 201 }));
+    const { user, router, dialog } = await openDialog();
+    await waitFor(() => {
+        expect(within(dialog).getByLabelText('Valor')).toHaveFocus();
+    });
+    expect(within(dialog).getByLabelText('Dia')).toHaveValue(displayed);
+    expect(within(dialog).getByText('Automática')).toBeInTheDocument();
+    await fillAndSubmit(user, dialog, '30', ' Mercado ');
+    await waitFor(() => {
+        expect(screen.queryByRole('dialog', { name: 'Lançar gasto' })).not.toBeInTheDocument();
+    });
+    expect(api.bodies).toEqual([{ amountMinor: 3000, description: 'Mercado', categoryId: null, date }]);
+    expect(await screen.findByText(/^Gasto lançado: R\$\s80,00 em Feira de domingo$/)).toBeInTheDocument();
+    await waitFor(() => {
+        expect(router.state.location.search).toEqual({ month: date.slice(0, 7) });
+    });
+});
+
 describe('lançar gasto à mão: caminho feliz', () => {
-    it('abre com o valor em foco e o dia de hoje preenchido', async () => {
-        const { dialog } = await openDialog();
-
-        await waitFor(() => {
-            expect(within(dialog).getByLabelText('Valor')).toHaveFocus();
-        });
-        const [year, month, day]: string[] = localTodayIso().split('-');
-        expect(within(dialog).getByLabelText('Dia')).toHaveValue(`${day ?? ''}/${month ?? ''}/${year ?? ''}`);
-        expect(within(dialog).getByText('Automática')).toBeInTheDocument();
-    });
-
-    it('lança com hoje, sem mandar a data, avisa e leva ao mês do gasto', async () => {
-        const api: ExpenseApi = installExpenseApi();
-        const { user, router, dialog } = await openDialog();
-
-        await fillAndSubmit(user, dialog, '30', ' Mercado ');
-
-        await waitFor(() => {
-            expect(screen.queryByRole('dialog', { name: 'Lançar gasto' })).not.toBeInTheDocument();
-        });
-        expect(api.bodies).toEqual([{ amountMinor: 3000, description: 'Mercado', categoryId: null }]);
-        expect(await screen.findByText(/^Gasto lançado: R\$\s80,00 em Feira de domingo$/)).toBeInTheDocument();
-        await waitFor(() => {
-            expect(router.state.location.search).toEqual({ month: '2026-09' });
-        });
-    });
-
-    it('manda a data quando a pessoa escolhe outro dia', async () => {
+    it('aceita o primeiro dia da janela de 90 dias no fuso da conta e envia a data escolhida', async () => {
+        atMonthChange('America/Sao_Paulo');
         const api: ExpenseApi = installExpenseApi();
         const { user, dialog } = await openDialog();
-        const oldest: string = manualExpenseWindow(localTodayIso()).min;
-        const [year, month, day]: string[] = oldest.split('-');
-
         await user.clear(within(dialog).getByLabelText('Dia'));
-        await user.type(within(dialog).getByLabelText('Dia'), `${day ?? ''}${month ?? ''}${year ?? ''}`);
+        await user.type(within(dialog).getByLabelText('Dia'), '01092026');
         await fillAndSubmit(user, dialog, '12,5', 'Uber');
-
         await waitFor(() => {
-            expect(api.bodies).toEqual([{ amountMinor: 1250, description: 'Uber', categoryId: null, date: oldest }]);
+            expect(api.bodies).toEqual([{ amountMinor: 1250, description: 'Uber', categoryId: null, date: '2026-09-01' }]);
         });
     });
 
@@ -153,4 +156,25 @@ describe('lançar gasto à mão: erros', () => {
         expect(screen.queryByRole('dialog', { name: 'Lançar gasto' })).not.toBeInTheDocument();
         expect(api.bodies).toEqual([]);
     });
+});
+
+it('permite tentar outra vez quando não consegue obter o fuso da conta', async () => {
+    const user: UserEvent = userEvent.setup();
+    server.use(http.get('*/spending/settings', () => HttpResponse.json({ type: 'settings.failed' }, { status: 503 })));
+    renderRouterAt('/spending/transactions', { signedIn: true });
+    await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' });
+    await user.click(await screen.findByRole('button', { name: 'Lançar gasto' }));
+    const retry: HTMLElement = await screen.findByRole('button', { name: 'Tentar de novo' });
+    expect(screen.queryByLabelText('Dia')).toBeNull();
+    server.use(http.get('*/spending/settings', () => HttpResponse.json(spendingSettings())));
+    await user.click(retry);
+    expect(await screen.findByLabelText('Dia')).toBeEnabled();
+});
+
+it('marca hoje no calendário pelo fuso da conta e impede escolher o dia seguinte', async () => {
+    atMonthChange('America/Sao_Paulo');
+    const { user, dialog } = await openDialog();
+    await user.click(within(dialog).getByRole('button', { name: 'Abrir calendário de dia' }));
+    expect(await screen.findByRole('button', { current: 'date' })).toHaveAccessibleName('30 de novembro de 2026');
+    expect(screen.getByRole('button', { name: '1 de dezembro de 2026' })).toBeDisabled();
 });
