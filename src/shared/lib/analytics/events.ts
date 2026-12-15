@@ -78,6 +78,8 @@ export interface AnalyticsEventMap {
     spending_import_previewed: { format: SpendingImportFormatName };
     spending_import_completed: { format: SpendingImportFormatName; inserted: number; duplicates: number };
     spending_import_undone: undefined;
+    spending_manual_expense_created: { withCategory: boolean };
+    spending_manual_expense_undone: undefined;
     spending_transaction_recategorized: { withRule: boolean; scope: 'counterparty' | 'description' | null };
     spending_group_categorized: { scope: 'counterparty' | 'description'; count: number };
     spending_rule_created: { matchType: SpendingRuleMatchName };

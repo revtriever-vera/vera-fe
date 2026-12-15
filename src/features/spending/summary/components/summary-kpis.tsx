@@ -1,11 +1,14 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { useRole } from '@/app/providers/use-role';
 import { formatCurrency } from '@/shared/lib/format/currency';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
+import { Button } from '@/shared/ui/button';
 import { KpiTile } from '@/shared/ui/kpi';
 import { formatRateBps } from '../../lib/format-bps';
 import type { MonthlySummary } from '../../types';
+import { isIncomeMissing } from '../lib/income-missing';
 
 export interface SummaryKpisProps {
     readonly summary: MonthlySummary;
@@ -33,9 +36,48 @@ function IncomeSupport({ mode, onChangeIncome }: { readonly mode: string; readon
     );
 }
 
+function IncomeInvite({ onChangeIncome }: { readonly onChangeIncome: () => void }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
+    const { canEdit } = useRole();
+    return (
+        <div className="surface-card flex flex-col items-start justify-between gap-3 p-5 lg:col-span-2 lg:last:col-span-3">
+            <div className="flex flex-col gap-1">
+                <h2 className="text-sm font-semibold text-content">{t('kpis.incomeInviteTitle')}</h2>
+                <p className="text-sm text-pretty text-content-muted">
+                    {canEdit ? t('kpis.incomeInviteText') : t('kpis.incomeInviteViewerText')}
+                </p>
+            </div>
+            {canEdit ? (
+                <Button variant="secondary" size="sm" onClick={onChangeIncome}>
+                    {t('kpis.incomeInviteAction')}
+                </Button>
+            ) : null}
+        </div>
+    );
+}
+
+function NoIncomeKpis({ summary, onChangeIncome, extra = null }: SummaryKpisProps): ReactElement {
+    const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
+    const locale: SupportedLocale = useLocale();
+    return (
+        <section aria-label={t('kpis.label')} className={GRID}>
+            <KpiTile
+                label={t('kpis.expenses')}
+                info={t('kpis.expensesInfo')}
+                value={formatCurrency(summary.expensesMinor, summary.currency, locale)}
+            />
+            <IncomeInvite onChangeIncome={onChangeIncome} />
+            {extra}
+        </section>
+    );
+}
+
 export function SummaryKpis({ summary, onChangeIncome, extra = null }: SummaryKpisProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingSummary', undefined> = useTranslation('spendingSummary');
     const locale: SupportedLocale = useLocale();
+    if (isIncomeMissing(summary)) {
+        return <NoIncomeKpis summary={summary} onChangeIncome={onChangeIncome} extra={extra} />;
+    }
     const money = (minor: number): string => formatCurrency(minor, summary.currency, locale);
     const rate: string | undefined = summary.savingsRateBps === null ? undefined : formatRateBps(summary.savingsRateBps, locale);
     return (

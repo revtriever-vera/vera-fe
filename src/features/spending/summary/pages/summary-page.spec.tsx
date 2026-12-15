@@ -376,24 +376,38 @@ describe('resumo do mês: estados', () => {
         expect(screen.getByRole('button', { name: 'Explorar com dados de exemplo' })).toBeInTheDocument();
     });
 
-    it('renda zerada no modo transações mostra o alerta e o botão abre o diálogo', async () => {
+    it('sem renda no mês, troca Renda, Guardado e Meta pelo convite, que abre o diálogo', async () => {
         installSummary(() =>
             canonicalSummary({
                 income: { minor: 0, mode: 'transactions', fromTransactionsMinor: 0 },
+                savedMinor: -20540,
                 savingsRateBps: null,
+                goal: { bps: 2000, minor: 0 },
                 fixedShareBps: null
             })
         );
         const user: UserEvent = userEvent.setup();
         await openSummary();
 
-        const alert: HTMLElement = screen.getByRole('alert');
-        expect(alert).toHaveTextContent(
-            'Não encontramos sua renda neste mês. Se o salário cai num banco que não está conectado, informe um valor fixo.'
-        );
-        await user.click(within(alert).getByRole('button', { name: 'Informar renda' }));
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByText('R$ 24.640,00')).toBeInTheDocument();
+        expect(within(kpis).queryByText('Meta')).not.toBeInTheDocument();
+        expect(within(kpis).queryByText('Guardado')).not.toBeInTheDocument();
+        expect(within(kpis).queryByText(/-R\$\s205,40/)).not.toBeInTheDocument();
+        expect(within(kpis).getByRole('heading', { name: 'Falta a sua renda' })).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        await user.click(within(kpis).getByRole('button', { name: 'Informar renda' }));
 
         expect(await screen.findByText('De onde vem a sua renda')).toBeInTheDocument();
+    });
+
+    it('renda declarada mantém os quatro indicadores', async () => {
+        installSummary(() => canonicalSummary({ income: { minor: 500000, mode: 'declared', fromTransactionsMinor: 0 } }));
+        await openSummary();
+
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByText('Meta')).toBeInTheDocument();
+        expect(within(kpis).queryByRole('heading', { name: 'Falta a sua renda' })).not.toBeInTheDocument();
     });
 
     it('mostra o esqueleto enquanto carrega', async () => {
@@ -496,5 +510,38 @@ describe('resumo do mês: inglês', () => {
         expect(screen.getByText('+40%')).toBeInTheDocument();
         expect(screen.getByText('Where the money went')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'See where to cut' })).toBeInTheDocument();
+    });
+});
+
+describe('resumo do mês: mês de abertura', () => {
+    it('sem mês na URL e com o mês padrão vazio, abre no mês mais recente com dados', async () => {
+        const api: SummaryApi = installSummary((month: string | null): MonthlySummary =>
+            month === null
+                ? emptySummary(CANONICAL_MONTH, { hasData: true, availableMonths: ['2026-08', CURRENT_MONTH] })
+                : canonicalSummary({ month, availableMonths: ['2026-08', CURRENT_MONTH] })
+        );
+        const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
+
+        await waitFor(() => {
+            expect(router.state.location.search).toEqual({ month: CURRENT_MONTH });
+        });
+        expect(await screen.findByText('Outubro de 2026')).toBeInTheDocument();
+        expect(api.requests).toEqual(['', CURRENT_MONTH]);
+    });
+
+    it('com o mês padrão com dados, fica nele', async () => {
+        const api: SummaryApi = installSummary();
+        const router: AnyRouter = await openSummary();
+
+        expect(router.state.location.search).toEqual({});
+        expect(api.requests).toEqual(['']);
+    });
+
+    it('o botão de lançar gasto aparece mesmo sem nenhum gasto', async () => {
+        installSummary(() => emptySummary());
+        renderRouterAt('/spending', { signedIn: true });
+
+        expect(await screen.findByRole('heading', { name: 'Nenhum gasto por aqui ainda' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Lançar gasto' })).toBeInTheDocument();
     });
 });

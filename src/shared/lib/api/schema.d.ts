@@ -2769,7 +2769,11 @@ export interface paths {
          */
         get: operations["TransactionsController_listTransactions"];
         put?: never;
-        post?: never;
+        /**
+         * Record an expense by hand
+         * @description Records one expense in the Cash account of the company (created on first use), with `source = manual`, through the same path as an expense told to the assistant. Without `categoryId` the rules and the dictionary categorize it; with it the category is final. The month totals, the summary and the recurring detection count it at once. Undo with `DELETE /spending/transactions/{id}`.
+         */
+        post: operations["TransactionsController_createManual"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11722,8 +11726,12 @@ export interface operations {
                                 rotulo_padrao?: string;
                                 /** @description Current share, formatted; null when no holding of the class has a known value */
                                 atual: string | null;
+                                /** @description Current value of the class in the base currency, formatted; null when no holding of the class has a known value */
+                                valor: string | null;
                                 /** @description Target share, formatted */
                                 meta: string;
+                                /** @description How much the class lacks to reach its target, formatted; absent when it is at or above the target or a value is unknown */
+                                falta_para_meta?: string;
                                 /**
                                  * @description Against the tolerance band; null when no holding of the class has a known value
                                  * @enum {string|null}
@@ -12841,7 +12849,7 @@ export interface operations {
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
@@ -12854,7 +12862,7 @@ export interface operations {
                                 expiresAt: string;
                                 /** @description What was done, once confirmed */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                                 reference: string | null;
                             } | null;
                         };
@@ -13176,7 +13184,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13189,7 +13197,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                         /** @description Categorize cards: whether the assistant proposed the "always to this category" rule; null for other actions */
                         always: boolean | null;
@@ -13340,7 +13348,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13353,7 +13361,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                     };
                 };
@@ -13528,7 +13536,7 @@ export interface operations {
                          * @description Pending action id
                          */
                         id: string;
-                        /** @description Action kind: goal_create or transaction_categorize */
+                        /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                         tool: string;
                         /** @description What will happen if the person confirms, in the voice of Vera */
                         summary: string;
@@ -13541,7 +13549,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description What was done, once confirmed */
                         resultText: string | null;
-                        /** @description Id of what the action created, once confirmed: the importId for an import */
+                        /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                         reference: string | null;
                     };
                 };
@@ -13726,7 +13734,7 @@ export interface operations {
                                  * @description Pending action id
                                  */
                                 id: string;
-                                /** @description Action kind: goal_create or transaction_categorize */
+                                /** @description Action kind: goal_create, transaction_categorize, transaction_create, investment_import or manual_price_update */
                                 tool: string;
                                 /** @description What will happen if the person confirms, in the voice of Vera */
                                 summary: string;
@@ -13739,7 +13747,7 @@ export interface operations {
                                 expiresAt: string;
                                 /** @description What was done, once confirmed */
                                 resultText: string | null;
-                                /** @description Id of what the action created, once confirmed: the importId for an import */
+                                /** @description Id of what the action created, once confirmed: the importId for an import; the transaction id for transaction_create, undone with DELETE /spending/transactions/{id} */
                                 reference: string | null;
                             } | null;
                             /** @description Onboarding script messages only: the `payload` of GET /onboarding/conversation (`chips`, `card`, `open`); `open` is true only on the last script message, when it has buttons or a card. Null for free questions and answers */
@@ -25218,7 +25226,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A later import or an edit of the position blocks it (import.undo_blocked), or it was already undone (positions.import_not_open) */
+            /** @description A later import, a contribution recorded later or an edit of the position blocks it (import.undo_blocked, meta.reason later_import, manual_contribution or position_changed), or it was already undone (positions.import_not_open) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -29180,6 +29188,238 @@ export interface operations {
             };
             /** @description Missing or invalid access token (identity.unauthorized) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    TransactionsController_createManual: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Amount spent in cents, positive and at most 100000000 (4500 for R$ 45,00); it is recorded as money out. Out of range answers 422 */
+                    amountMinor: number;
+                    /** @description What the expense was, 1 to 60 characters ("Mercado", "Uber") */
+                    description: string;
+                    /** @description Day of the expense, YYYY-MM-DD; today in the time zone of the company when absent. A day that does not exist, in the future or older than 90 days answers 422 */
+                    date?: string;
+                    /**
+                     * Format: uuid
+                     * @description Spending category chosen by the person; absent or null lets the rules and the dictionary choose
+                     */
+                    categoryId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The transaction recorded */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @description Transaction id
+                         */
+                        id: string;
+                        /**
+                         * Format: uuid
+                         * @description Financial account id
+                         */
+                        accountId: string;
+                        /** @description Name of the financial account */
+                        accountName: string;
+                        /** @description Calendar date the bank reports, YYYY-MM-DD; has no time zone */
+                        date: string;
+                        /** @description Signed amount in the smallest unit of the currency; negative is money out */
+                        amountMinor: number;
+                        /** @description Currency of the account, ISO 4217 */
+                        currency: string;
+                        /** @description Description as the bank reported it */
+                        description: string;
+                        /** @description Payee or payer name when the source reports it; never the document */
+                        counterpartyName: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Category of the transaction; null when it has none
+                         */
+                        categoryId: string | null;
+                        /**
+                         * @description How the category was chosen; `user` is never overwritten by a sync or a rule
+                         * @enum {string}
+                         */
+                        categorySource: "user" | "rule" | "dictionary" | "provider" | "none";
+                        /**
+                         * Format: uuid
+                         * @description Rule that categorized the transaction, when categorySource is `rule`
+                         */
+                        ruleId: string | null;
+                        /**
+                         * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                         * @enum {string}
+                         */
+                        source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                        /** @description Installment of a purchase paid in parts; null otherwise */
+                        installment: {
+                            number: number;
+                            total: number;
+                        } | null;
+                        /** @description True for example data created during onboarding */
+                        isSample: boolean;
+                        /** @description True when the transaction is a charge of a confirmed recurring series (subscription or bill) */
+                        isRecurring: boolean;
+                    };
+                };
+            };
+            /** @description Invalid query or payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The role of the user cannot write (members.forbidden_role) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The category does not exist in this company (categories.category_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The spending module is turned off for the company (transactions.spending_off) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Amount not positive or above R$ 1.000.000,00, or a date that does not exist, is in the future or is older than 90 days (transactions.invalid_manual_expense, `meta.reason`); an income category (transactions.category_kind_mismatch); or the transactions limit (transactions.limit_reached) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
