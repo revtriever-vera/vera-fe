@@ -56,6 +56,7 @@ describe('resposta enquanto é escrita', () => {
         await user.type(await screen.findByRole('textbox', { name: 'Sua pergunta' }), `${QUESTION}{Enter}`);
 
         expect(await screen.findByText('Consultando sua carteira...')).toBeInTheDocument();
+        expect(screen.getByRole('log', { name: 'Conversa' })).toHaveAttribute('aria-busy', 'false');
         expect(await screen.findByText('Sua carteira:')).toBeInTheDocument();
         expect(screen.queryByText('| Classe | Valor |')).not.toBeInTheDocument();
         expect(screen.getByRole('log', { name: 'Conversa' })).toHaveAttribute('aria-busy', 'true');

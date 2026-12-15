@@ -17,7 +17,7 @@ export function AssistantMessages({ messages: all, onRetry }: AssistantMessagesP
     const list: RefObject<HTMLUListElement | null> = useRef<HTMLUListElement | null>(null);
     const end: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
     const messages: readonly MessageView[] = visibleMessages(all);
-    const writing: boolean = all.some((message: MessageView): boolean => message.status === TURN_STATUS.pending);
+    const writing: boolean = all.some((message: MessageView): boolean => message.status === TURN_STATUS.pending && message.text !== '');
     useScrollToEnd(list, end, all);
     return (
         <ul
