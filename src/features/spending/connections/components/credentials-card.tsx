@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from 'react';
+import { useId, useLayoutEffect, useState, type ReactElement } from 'react';
 import { Landmark } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
@@ -24,21 +24,33 @@ export interface CredentialsCardProps {
 function EditSection({ credentials, editing, hasBanks, onStart, onEditingChange }: CredentialsCardProps): ReactElement | null {
     const toast: ToastApi = useToast();
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const connectId: string = useId();
+    const [saved, setSaved] = useState<boolean>(false);
+    useLayoutEffect((): void => {
+        if (saved && credentials.configured) {
+            document.getElementById(connectId)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+    }, [connectId, saved, credentials.configured]);
     const connected = (): void => {
+        setSaved(false);
         toast.show({ tone: 'positive', title: t('banks.toasts.connected') });
         onEditingChange(null);
     };
     const close = (): void => {
         onEditingChange(null);
     };
+    const savedFirstCredentials = (): void => {
+        setSaved(true);
+        close();
+    };
     if (!credentials.configured) {
-        return <PluggyCredentialsForm mode="full" disabled={false} onStart={onStart} onSaved={close} />;
+        return <PluggyCredentialsForm mode="full" disabled={false} onStart={onStart} onSaved={savedFirstCredentials} />;
     }
     if (editing === 'rotate') {
         return <PluggyCredentialsForm mode="rotate" disabled={false} onSaved={close} onCancel={close} />;
     }
     if (editing === 'connect' || !hasBanks) {
-        return <PluggyConnectButton disabled={false} onConnected={connected} />;
+        return <PluggyConnectButton id={connectId} disabled={false} onConnected={connected} />;
     }
     return null;
 }
