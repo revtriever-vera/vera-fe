@@ -97,6 +97,30 @@ describe('resumo do mês: cabeçalho e indicadores', () => {
     });
 });
 
+describe('resumo do mês: convite de renda', () => {
+    it('mês fechado sem renda, depois de abrir Gastos sem mês, continua com o convite de renda', async () => {
+        installSummary((month: string | null): MonthlySummary =>
+            month === '2026-08'
+                ? canonicalSummary({
+                      month: '2026-08',
+                      income: { minor: 0, mode: 'transactions', fromTransactionsMinor: 0 },
+                      savingsRateBps: null,
+                      isPartial: false
+                  })
+                : canonicalSummary()
+        );
+        const router: AnyRouter = renderRouterAt('/spending', { signedIn: true });
+        await screen.findByText('Setembro de 2026');
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/spending', search: { month: '2026-08' } });
+        });
+        await screen.findByText('Agosto de 2026');
+
+        const kpis: HTMLElement = screen.getByRole('region', { name: 'Indicadores do mês' });
+        expect(within(kpis).getByRole('heading', { name: 'Falta a sua renda' })).toBeInTheDocument();
+    });
+});
+
 describe('resumo do mês: o que saiu da tela', () => {
     it('não mostra o cartão do sustento nem o resumo escrito pela IA', async () => {
         installSummary();

@@ -260,7 +260,7 @@ function TargetsWaiting({
 export function TargetsModal({ onClose }: TargetsModalProps): ReactElement {
     const classes: UseQueryResult<ClassesResponse> = useClasses();
     const overview: UseQueryResult<Overview> = useOverview();
-    const suggested: boolean = usePortfolioSettings().data?.targetsDefined === false;
+    const suggested: boolean = usePortfolioSettings().data?.targetsDefined !== true;
     if (classes.data === undefined || overview.data === undefined) {
         return (
             <TargetsWaiting

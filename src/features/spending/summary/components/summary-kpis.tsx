@@ -41,8 +41,9 @@ function IncomeSupport({ mode, onChangeIncome }: { readonly mode: string; readon
 }
 
 function useIncomeStillComing(summary: MonthlySummary): boolean {
-    const previous: UseQueryResult<MonthlySummary> = useMonthSummary(summary.isPartial ? summary.previousMonth : null);
-    return previous.data !== undefined && previous.data.income.minor > 0;
+    const previousMonth: string | null = summary.isPartial ? summary.previousMonth : null;
+    const previous: UseQueryResult<MonthlySummary> = useMonthSummary(previousMonth);
+    return previousMonth !== null && previous.data !== undefined && previous.data.income.minor > 0;
 }
 
 function inviteTextKey(stillComing: boolean, canEdit: boolean): SpendingSummaryKey {
