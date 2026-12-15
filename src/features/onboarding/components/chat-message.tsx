@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { messageParagraphs } from '../lib/message-paragraphs';
-import { MESSAGE_ROLE, type ConversationAction, type ConversationMessage, type OnboardingConversation } from '../types';
+import { INCOME_CARD, MESSAGE_ROLE, type ConversationAction, type ConversationMessage, type OnboardingConversation } from '../types';
 import type { CardFiles } from './cards/card-props';
+import { IncomeGoal } from './cards/income-goal';
 import { MessageCard } from './cards/message-card';
 import { ChatChips } from './chat-chips';
 
@@ -21,6 +22,9 @@ function Extras({ message, conversation, busy, files, onAction }: ChatMessagePro
         return null;
     }
     const open: boolean = payload.open && !busy;
+    if (payload.card?.type === INCOME_CARD) {
+        return <IncomeGoal chips={payload.chips ?? []} open={payload.open} busy={busy} onAction={onAction} />;
+    }
     return (
         <>
             {payload.card === undefined ? null : (

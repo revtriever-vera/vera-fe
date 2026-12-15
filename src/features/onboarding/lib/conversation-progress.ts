@@ -1,4 +1,5 @@
 import {
+    CLOSING_STEPS,
     CONVERSATION_STATUS,
     MODULES_PENDING_KEY,
     PORTFOLIO_STEPS,
@@ -35,19 +36,27 @@ function moduleState(on: boolean, finished: boolean, current: boolean): SegmentS
     return current ? SEGMENT_STATE.current : SEGMENT_STATE.ahead;
 }
 
+function finalState(done: boolean, closing: boolean): SegmentState {
+    if (done) {
+        return SEGMENT_STATE.done;
+    }
+    return closing ? SEGMENT_STATE.current : SEGMENT_STATE.ahead;
+}
+
 export function conversationProgress(conversation: ProgressInput): readonly ProgressItem[] {
     const chosen: boolean = hasChosenModules(conversation);
     const done: boolean = conversation.status === CONVERSATION_STATUS.done;
+    const closing: boolean = !done && CLOSING_STEPS.includes(conversation.step);
     const inSpending: boolean = SPENDING_STEPS.includes(conversation.step);
     const inPortfolio: boolean = PORTFOLIO_STEPS.includes(conversation.step);
     const portfolio: SegmentState = chosen
-        ? moduleState(conversation.modules.portfolio, done || inSpending, inPortfolio)
+        ? moduleState(conversation.modules.portfolio, done || closing || inSpending, inPortfolio)
         : SEGMENT_STATE.ahead;
-    const spending: SegmentState = chosen ? moduleState(conversation.modules.spending, done, inSpending) : SEGMENT_STATE.ahead;
+    const spending: SegmentState = chosen ? moduleState(conversation.modules.spending, done || closing, inSpending) : SEGMENT_STATE.ahead;
     return [
         { segment: 'modules', state: chosen ? SEGMENT_STATE.done : SEGMENT_STATE.current },
         { segment: 'portfolio', state: portfolio },
         { segment: 'spending', state: spending },
-        { segment: 'done', state: done ? SEGMENT_STATE.done : SEGMENT_STATE.ahead }
+        { segment: 'done', state: finalState(done, closing) }
     ];
 }

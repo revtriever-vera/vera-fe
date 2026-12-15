@@ -10,7 +10,8 @@
     "action": "Invest",
     "onTarget": "The portfolio is on target.",
     "noTargets": "Set how much you want in each class to see the distance to the target.",
-    "targets": "Adjust targets"
+    "targets": "Adjust targets",
+    "suggested": "Suggested target (moderate), filled in at the start: not yours yet. Set the target to compare the portfolio with what you want."
   },
   "tooltip": {
     "actual": "Current: {{share}} · {{value}}",
@@ -47,7 +48,9 @@
   },
   "block": {
     "title": "Your portfolio × target",
+    "titleSuggested": "Your portfolio × suggested target",
     "info": "Compares each class's share of the portfolio today with the target you set and highlights the one furthest off. Invest records your next contribution, starting with the class furthest from its target; Adjust targets changes the targets.",
+    "infoSuggested": "Compares each class's share of the portfolio today with a suggested moderate target that Vera filled in at the start. Set the portfolio target opens the editor: adjust the shares or save them as they are.",
     "sources": "Where the data comes from:",
     "barsLabel": "Portfolio classes: current and target",
     "totals": "Total invested: {{total}}. Dollar exposure: {{exposure}}.",

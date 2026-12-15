@@ -71,6 +71,28 @@ async function confirmReview(user: UserEvent): Promise<void> {
 }
 
 describe('/onboarding: roteiro "Só investimentos"', () => {
+    it('"Definir agora" faz o "Ir para o painel" abrir a carteira-alvo já preenchida', async () => {
+        const api: PortfolioApi = mockPortfolioScript();
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = await openChat();
+
+        await pickSources(user, 'Corretora no Brasil');
+        await screen.findByText('Negociação da B3 (compras e vendas)');
+        fireEvent.drop(lastUploadZone(), { dataTransfer: { files: [NEGOCIACAO()] } });
+        await confirmReview(user);
+        await screen.findByText(/Movimentação da B3/, { selector: 'summary' });
+        await user.upload(fileInput(), MOVIMENTACAO());
+        await confirmReview(user);
+        await user.click(await lastEnabled('Definir agora'));
+        await user.click(await screen.findByRole('button', { name: 'Ir para o painel' }));
+
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/net-worth');
+        });
+        expect(router.state.location.search).toMatchObject({ open: 'targets' });
+        expect(api.actions.at(-2)).toEqual({ type: 'TARGET', choice: 'now' });
+    });
+
     it('marca a B3, manda Negociação e Movimentação, confere e chega ao resumo', async () => {
         const api: PortfolioApi = mockPortfolioScript();
         const user: UserEvent = userEvent.setup();

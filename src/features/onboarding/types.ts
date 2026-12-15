@@ -69,6 +69,18 @@ export const SPENDING_STEPS: readonly string[] = [
     'goal'
 ];
 
+export const CLOSING_STEPS: readonly string[] = ['aiConsent'];
+
+export const EXIT_SCREENS = {
+    targets: 'targets'
+} as const satisfies Record<string, NonNullable<OnboardingConversation['exitScreen']>>;
+
+export const INCOME_CARD = 'income' as const satisfies ConversationCardType;
+
+export const INCOME_CURRENCY: string = 'BRL';
+
+export const MAX_INCOME_MINOR: number = 1_000_000_000_000;
+
 export const SPENDING_PENDING_PREFIX: string = 'spending.';
 
 export const UNCATEGORIZED_PENDING_KEY: string = 'spending.uncategorized';

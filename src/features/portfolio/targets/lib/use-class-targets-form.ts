@@ -34,7 +34,11 @@ function allFinite(values: ClassTargetsFormValues): boolean {
     return values.targets.every((item: ClassTargetValue): boolean => Number.isFinite(item.targetBps));
 }
 
-export function useClassTargetsForm(classes: readonly AssetClassView[], prefill?: ClassTargetsFormValues): ClassTargetsFormState {
+export function useClassTargetsForm(
+    classes: readonly AssetClassView[],
+    prefill?: ClassTargetsFormValues,
+    acceptAsIs: boolean = false
+): ClassTargetsFormState {
     const { t }: UseTranslationResponse<'portfolioTargets', undefined> = useTranslation('portfolioTargets');
     const schema: ZodType<ClassTargetsFormValues> = useMemo((): ZodType<ClassTargetsFormValues> => createClassTargetsSchema(t), [t]);
     const form: UseFormReturn<ClassTargetsFormValues> = useForm<ClassTargetsFormValues>({
@@ -47,5 +51,5 @@ export function useClassTargetsForm(classes: readonly AssetClassView[], prefill?
     const values: ClassTargetsFormValues = useWatch({ control: form.control }) as ClassTargetsFormValues;
     const sum: number = sumTargets(values);
     const dirty: boolean = hasUnsavedChanges(values, classes);
-    return { form, fields, sum, dirty, canSave: dirty && sum === FULL_TARGET_BPS && allFinite(values) };
+    return { form, fields, sum, dirty, canSave: (dirty || acceptAsIs) && sum === FULL_TARGET_BPS && allFinite(values) };
 }
