@@ -13,6 +13,7 @@ interface EmailLoginState {
     readonly email: string;
     readonly error: Error | null;
     readonly resent: boolean;
+    readonly codesSent: number;
 }
 
 export interface EmailLogin extends EmailLoginState {
@@ -31,7 +32,7 @@ type CodeRequest = UseMutationResult<LoginCodeSent, Error, string>;
 type CodeVerification = UseMutationResult<CompletedSignIn, Error, LoginCodeVerification>;
 type Generation = RefObject<number>;
 
-const INITIAL_STATE: EmailLoginState = { step: EMAIL_LOGIN_STEP.email, email: '', error: null, resent: false };
+const INITIAL_STATE: EmailLoginState = { step: EMAIL_LOGIN_STEP.email, email: '', error: null, resent: false, codesSent: 0 };
 
 function withoutError(current: EmailLoginState): EmailLoginState {
     return { ...current, error: null, resent: false };
@@ -44,6 +45,26 @@ function keepWithoutError(current: EmailLoginState): EmailLoginState {
 function stillCurrent(generation: Generation): () => boolean {
     const ticket: number = generation.current;
     return (): boolean => generation.current === ticket;
+}
+
+function codeSent(email: string, isResend: boolean): (current: EmailLoginState) => EmailLoginState {
+    return (current: EmailLoginState): EmailLoginState => ({
+        step: EMAIL_LOGIN_STEP.code,
+        email,
+        error: null,
+        resent: isResend,
+        codesSent: current.codesSent + 1
+    });
+}
+
+function codeOnHold(email: string, failure: Error): (current: EmailLoginState) => EmailLoginState {
+    return (current: EmailLoginState): EmailLoginState => ({
+        ...current,
+        step: EMAIL_LOGIN_STEP.code,
+        email,
+        error: failure,
+        resent: false
+    });
 }
 
 interface RequestContext {
@@ -65,7 +86,7 @@ function sendCode({ request, setState, countdown, generation }: RequestContext, 
                 return;
             }
             countdown.start(sent.resendAfterSeconds);
-            setState({ step: EMAIL_LOGIN_STEP.code, email, error: null, resent: isResend });
+            setState(codeSent(email, isResend));
         },
         onError: (failure: Error): void => {
             track('auth_failed', { provider: 'email', code: loginErrorCode(failure) });
@@ -78,7 +99,7 @@ function sendCode({ request, setState, countdown, generation }: RequestContext, 
                 return;
             }
             countdown.start(wait);
-            setState({ step: EMAIL_LOGIN_STEP.code, email, error: failure, resent: false });
+            setState(codeOnHold(email, failure));
         }
     });
 }

@@ -259,6 +259,61 @@ describe('SignInMethods: resend', () => {
     });
 });
 
+async function resendNow(user: UserEvent): Promise<void> {
+    await user.click(screen.getByRole('button', { name: 'Reenviar código' }));
+    await screen.findByText('Enviamos um código novo. Use só o último que chegou.');
+}
+
+describe('SignInMethods: resend leaves the code field clean', () => {
+    beforeEach((): void => {
+        server.use(
+            http.post('*/auth/email/code', (): Response => HttpResponse.json(loginCodeSent({ resendAfterSeconds: 0 }), { status: 202 }))
+        );
+    });
+
+    it('does not mark the empty field when the person resends the code', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+
+        await resendNow(user);
+
+        expect(screen.queryByText('Digite os 6 números do código.')).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Código' })).not.toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('clears the field error once a new code is sent', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '123');
+        await user.click(screen.getByRole('button', { name: 'Entrar' }));
+        expect(await screen.findByText('Digite os 6 números do código.')).toBeInTheDocument();
+
+        await resendNow(user);
+
+        expect(screen.queryByText('Digite os 6 números do código.')).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Código' })).not.toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('clears the field error on every new code, not only the first', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+        await resendNow(user);
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '123');
+        await user.click(screen.getByRole('button', { name: 'Entrar' }));
+        expect(await screen.findByText('Digite os 6 números do código.')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Reenviar código' }));
+
+        await waitFor((): void => {
+            expect(screen.queryByText('Digite os 6 números do código.')).not.toBeInTheDocument();
+        });
+        expect(screen.getByRole('textbox', { name: 'Código' })).not.toHaveAttribute('aria-invalid', 'true');
+    });
+});
+
 interface VerifyErrorCase {
     readonly type: string;
     readonly status: number;
