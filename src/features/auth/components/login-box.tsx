@@ -4,10 +4,11 @@ import { track } from '@/shared/lib/analytics';
 import { Alert } from '@/shared/ui/alert';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { authErrorMessage } from '../lib/auth-error-message';
+import { useEmailLogin, type EmailLogin } from '../lib/use-email-login';
 import { useProviderAvailability, type ProviderAvailability } from '../lib/use-provider-availability';
 import { useSocialLogin, type SocialLogin } from '../lib/use-social-login';
 import { LegalNote } from './legal-note';
-import { SocialButtons } from './social-buttons';
+import { SignInMethods } from './sign-in-methods';
 
 interface LoginBoxProps {
     readonly accountDeleted?: boolean;
@@ -18,6 +19,7 @@ export function LoginBox({ accountDeleted = false, accountLeft = false }: LoginB
     const { t }: UseTranslationResponse<'auth', undefined> = useTranslation('auth');
     const providers: ProviderAvailability = useProviderAvailability();
     const login: SocialLogin = useSocialLogin();
+    const email: EmailLogin = useEmailLogin();
 
     useEffect((): void => {
         track('auth_screen_viewed');
@@ -32,8 +34,7 @@ export function LoginBox({ accountDeleted = false, accountLeft = false }: LoginB
             <div className="mt-10 flex flex-col gap-2.5">
                 {accountDeleted ? <Alert tone="positive" title={t('accountDeleted')} /> : null}
                 {accountLeft ? <Alert tone="positive" title={t('accountLeft')} /> : null}
-                {login.error ? <Alert title={authErrorMessage(t, login.error)} /> : null}
-                <SocialButtons providers={providers} login={login} />
+                <SignInMethods providers={providers} login={login} email={email} errorMessage={authErrorMessage} />
             </div>
             <LegalNote className="text-center" />
         </div>

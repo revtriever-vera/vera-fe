@@ -129,15 +129,32 @@ describe('login route providers', () => {
         expect(screen.getByRole('group', { name: 'Continuar com Google' })).toBeInTheDocument();
     });
 
-    it('says sign-in is not set up when no provider is configured', async () => {
+    it('shows only the e-mail when no provider is configured and lets the person in', async () => {
         mocks.env['VITE_GOOGLE_CLIENT_ID'] = '';
         mocks.env['VITE_FACEBOOK_APP_ID'] = '';
+        const bodies: unknown[] = [];
+        server.use(
+            http.post('*/auth/email/verify', async ({ request }): Promise<Response> => {
+                bodies.push(await request.json());
+                return HttpResponse.json(loginSession({ accessToken: 'access-email' }));
+            }),
+            http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ loginProvider: 'email' })))
+        );
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = await openLogin();
 
-        await openLogin();
-
-        expect(screen.getByRole('alert')).toHaveTextContent('O login ainda não está configurado neste servidor.');
-        expect(screen.getByRole('alert')).not.toHaveTextContent(/conexão|bloqueadores/);
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryByText('ou')).not.toBeInTheDocument();
         expect(screen.getByText(/Ao continuar, você concorda/)).toBeInTheDocument();
+        await user.type(screen.getByRole('textbox', { name: 'E-mail' }), 'maria@exemplo.com');
+        await user.click(screen.getByRole('button', { name: 'Continuar com e-mail' }));
+        await user.type(await screen.findByRole('textbox', { name: 'Código' }), '123456');
+
+        await waitFor((): void => {
+            expect(router.state.location.pathname).toBe('/net-worth');
+        });
+        expect(bodies).toEqual([{ email: 'maria@exemplo.com', code: '123456' }]);
+        expect(tokenStore.get()).toBe('access-email');
     });
 
     it('hides only Google when its script fails to load', async () => {
@@ -165,13 +182,28 @@ describe('login route providers', () => {
         expect(screen.getByRole('group', { name: 'Continuar com Google' })).toBeInTheDocument();
     });
 
-    it('shows the unavailable warning when both scripts fail to load', async () => {
+    it('keeps the e-mail, with no warning, when both scripts fail to load', async () => {
         mocks.loadGoogle.mockRejectedValue(new Error('blocked'));
         mocks.loadFacebook.mockRejectedValue(new Error('blocked'));
 
         await openLogin();
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar as opções de entrada.');
+        await waitFor((): void => {
+            expect(screen.queryByRole('button', { name: 'Continuar com Facebook' })).not.toBeInTheDocument();
+        });
+        expect(screen.queryByRole('group', { name: 'Continuar com Google' })).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('puts the e-mail below the social buttons as the secondary way in', async () => {
+        connectProviders();
+
+        await openLogin();
+
+        expect(screen.getByText('ou')).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Continuar com e-mail' })).toBeEnabled();
     });
 });
 
