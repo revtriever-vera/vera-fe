@@ -145,6 +145,7 @@ describe('login route providers', () => {
 
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.queryByText('ou')).not.toBeInTheDocument();
+        expect(screen.queryByText(/não carregou/)).not.toBeInTheDocument();
         expect(screen.getByText(/Ao continuar, você concorda/)).toBeInTheDocument();
         await user.type(screen.getByRole('textbox', { name: 'E-mail' }), 'maria@exemplo.com');
         await user.click(screen.getByRole('button', { name: 'Continuar com e-mail' }));
@@ -168,6 +169,7 @@ describe('login route providers', () => {
         });
         expect(screen.getByRole('button', { name: 'Continuar com Facebook' })).toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.getByText(/O Google ou o Facebook não carregou/)).toBeInTheDocument();
     });
 
     it('hides only Facebook when its SDK fails to load', async () => {
@@ -194,6 +196,11 @@ describe('login route providers', () => {
         expect(screen.queryByRole('group', { name: 'Continuar com Google' })).not.toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'O Google ou o Facebook não carregou. Se você usa um bloqueador de conteúdo, desative-o para ver essas opções.'
+            )
+        ).toBeInTheDocument();
     });
 
     it('puts the e-mail below the social buttons as the secondary way in', async () => {
@@ -202,6 +209,7 @@ describe('login route providers', () => {
         await openLogin();
 
         expect(screen.getByText('ou')).toBeInTheDocument();
+        expect(screen.queryByText(/não carregou/)).not.toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Continuar com e-mail' })).toBeEnabled();
     });

@@ -20,7 +20,7 @@ describe('loginCodeErrorMessage', () => {
         [
             'identity.email_in_use',
             409,
-            'Já existe uma conta com este e-mail, criada por outro provedor. Entre com o provedor que você usou antes.'
+            'Este e-mail já tem uma conta criada por outro jeito de entrar. Use Trocar e-mail para voltar e entrar como da primeira vez.'
         ],
         ['validation_failed', 400, 'Digite um e-mail válido, como nome@exemplo.com.']
     ])('maps %s', (type: string, status: number, message: string): void => {

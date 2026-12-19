@@ -17,7 +17,7 @@ const CODE_KEYS: Readonly<Record<string, AuthKey>> = {
     [LOGIN_CODE_ERROR.spent]: 'codeErrorSpent',
     [LOGIN_CODE_ERROR.cooldown]: 'codeErrorCooldown',
     'core.too_many_attempts': 'errorTooManyAttempts',
-    'identity.email_in_use': 'errorEmailInUse',
+    'identity.email_in_use': 'codeErrorEmailInUse',
     validation_failed: 'emailInvalid'
 };
 

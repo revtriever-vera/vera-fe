@@ -32,6 +32,7 @@ function OrDivider(): ReactElement {
 export function SignInMethods({ providers, login, email, errorMessage, showFacebook = true }: SignInMethodsProps): ReactElement {
     const { t }: UseTranslationResponse<'auth', undefined> = useTranslation('auth');
     const hasSocial: boolean = providers.google || (showFacebook && providers.facebook);
+    const socialFailed: boolean = providers.googleFailed || (showFacebook && providers.facebookFailed);
 
     if (email.step === EMAIL_LOGIN_STEP.code) {
         return <LoginCodeStep email={email} errorMessage={errorMessage} />;
@@ -42,6 +43,7 @@ export function SignInMethods({ providers, login, email, errorMessage, showFaceb
             <SocialButtons providers={providers} login={login} showFacebook={showFacebook} />
             {hasSocial ? <OrDivider /> : null}
             <EmailStep email={email} errorMessage={errorMessage} primary={!hasSocial} disabled={login.pending} />
+            {socialFailed ? <p className="text-center text-xs text-content-muted">{t('socialBlockedHint')}</p> : null}
         </div>
     );
 }

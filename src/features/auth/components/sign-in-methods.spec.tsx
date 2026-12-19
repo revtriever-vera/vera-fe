@@ -270,7 +270,8 @@ const VERIFY_ERRORS: readonly VerifyErrorCase[] = [
     {
         type: 'identity.email_in_use',
         status: 409,
-        message: 'Já existe uma conta com este e-mail, criada por outro provedor. Entre com o provedor que você usou antes.'
+        message:
+            'Este e-mail já tem uma conta criada por outro jeito de entrar. Use Trocar e-mail para voltar e entrar como da primeira vez.'
     },
     { type: 'identity.algo_novo', status: 400, message: 'Não foi possível entrar. Tente novamente em instantes.' }
 ];
