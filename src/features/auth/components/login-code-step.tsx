@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { Trans, useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
@@ -28,7 +28,8 @@ function CodeSentTo({ email }: { readonly email: EmailLogin }): ReactElement {
             <button
                 type="button"
                 onClick={email.changeEmail}
-                className="min-h-6 text-sm font-semibold text-content underline underline-offset-2"
+                disabled={email.requesting || email.verifying}
+                className="min-h-6 text-sm font-semibold text-content underline underline-offset-2 disabled:opacity-50"
             >
                 {t('codeChangeEmail')}
             </button>
@@ -56,7 +57,7 @@ function ResendButton({ email, primary }: { readonly email: EmailLogin; readonly
             block
             className="h-12 tabular-nums"
             loading={email.requesting}
-            disabled={email.secondsLeft > 0}
+            disabled={email.secondsLeft > 0 || email.verifying}
             onClick={email.resend}
         >
             {resendLabel(t, email)}
@@ -64,15 +65,40 @@ function ResendButton({ email, primary }: { readonly email: EmailLogin; readonly
     );
 }
 
+function useFocusOnSpent(spent: boolean): {
+    readonly spentRef: RefObject<HTMLDivElement | null>;
+    readonly actionsRef: RefObject<HTMLDivElement | null>;
+} {
+    const spentRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
+    const actionsRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
+    useEffect((): void => {
+        if (!spent) {
+            return;
+        }
+        const resend: HTMLButtonElement | null | undefined = actionsRef.current?.querySelector('button');
+        if (resend && !resend.disabled) {
+            resend.focus();
+            return;
+        }
+        spentRef.current?.focus();
+    }, [spent]);
+    return { spentRef, actionsRef };
+}
+
 export function LoginCodeStep({ email, errorMessage }: LoginCodeStepProps): ReactElement {
     const { t }: UseTranslationResponse<'auth', undefined> = useTranslation('auth');
     const spent: boolean = email.error !== null && loginErrorCode(email.error) === LOGIN_CODE_ERROR.spent;
+    const { spentRef, actionsRef } = useFocusOnSpent(spent);
     return (
         <div className="flex flex-col gap-4">
             <CodeSentTo email={email} />
-            {spent && email.error ? <Alert title={loginCodeErrorMessage(t, email.error, errorMessage)} /> : null}
+            {spent && email.error ? (
+                <div ref={spentRef} tabIndex={-1}>
+                    <Alert title={loginCodeErrorMessage(t, email.error, errorMessage)} />
+                </div>
+            ) : null}
             {spent ? null : <LoginCodeForm email={email} errorMessage={errorMessage} />}
-            <div className="flex flex-col gap-1">
+            <div ref={actionsRef} className="flex flex-col gap-1">
                 <ResendButton email={email} primary={spent} />
                 <p className="text-center text-xs text-content-muted">{t('codeHint')}</p>
             </div>

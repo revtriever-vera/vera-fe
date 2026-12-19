@@ -21,6 +21,17 @@ const CODE_KEYS: Readonly<Record<string, AuthKey>> = {
     validation_failed: 'emailInvalid'
 };
 
+const CODE_ERRORS: ReadonlySet<string> = new Set<string>([
+    LOGIN_CODE_ERROR.invalid,
+    LOGIN_CODE_ERROR.spent,
+    LOGIN_CODE_ERROR.cooldown,
+    'core.too_many_attempts'
+]);
+
+export function isLoginCodeError(error: Error): boolean {
+    return CODE_ERRORS.has(loginErrorCode(error));
+}
+
 export function loginErrorCode(error: Error): string {
     return error instanceof ApiError ? error.problem.type : 'unknown';
 }

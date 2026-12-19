@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TFunction } from 'i18next';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { i18n } from '@/shared/lib/i18n';
-import { cooldownSeconds, loginCodeErrorMessage, loginErrorCode } from './login-code-error';
+import { cooldownSeconds, isLoginCodeError, loginCodeErrorMessage, loginErrorCode } from './login-code-error';
 
 const t: TFunction<'auth'> = i18n.getFixedT('pt-BR', 'auth');
 const en: TFunction<'auth'> = i18n.getFixedT('en', 'auth');
@@ -44,6 +44,16 @@ describe('loginCodeErrorMessage', () => {
             'Não foi possível entrar. Tente novamente em instantes.'
         );
         expect(loginCodeErrorMessage(t, new Error('network'))).toBe('Não foi possível entrar. Tente novamente em instantes.');
+    });
+});
+
+describe('isLoginCodeError', () => {
+    it('is true for the errors of the code itself and false for the rest', (): void => {
+        expect(isLoginCodeError(apiError('identity.login_code_invalid', 400))).toBe(true);
+        expect(isLoginCodeError(apiError('identity.login_code_spent', 400))).toBe(true);
+        expect(isLoginCodeError(apiError('core.too_many_attempts', 429))).toBe(true);
+        expect(isLoginCodeError(apiError('invites.email_mismatch', 409))).toBe(false);
+        expect(isLoginCodeError(new Error('network'))).toBe(false);
     });
 });
 

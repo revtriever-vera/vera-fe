@@ -159,6 +159,22 @@ describe('invite route', () => {
         expect(mocks.track).toHaveBeenCalledWith('invite_failed', { code: 'invites.email_mismatch' });
     });
 
+    it('does not count a wrong code as a failed invite', async () => {
+        server.use(
+            http.post('*/auth/email/verify', (): Response =>
+                HttpResponse.json(problem('identity.login_code_invalid', 400), { status: 400 })
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        await openInvite();
+
+        await signInWithEmailCode(user);
+
+        expect(await screen.findByText('Código incorreto. Confira os números no e-mail e tente de novo.')).toBeInTheDocument();
+        expect(mocks.track).toHaveBeenCalledWith('auth_failed', { provider: 'email', code: 'identity.login_code_invalid' });
+        expect(mocks.track).not.toHaveBeenCalledWith('invite_failed', expect.anything());
+    });
+
     it('explains an expired link and offers no sign in', async () => {
         server.use(http.get('*/invites/:token', (): Response => HttpResponse.json(problem('invites.invalid', 410), { status: 410 })));
         renderRouterAt(`/convite/${TOKEN}`);

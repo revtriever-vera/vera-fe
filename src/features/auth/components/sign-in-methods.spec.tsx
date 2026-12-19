@@ -57,6 +57,24 @@ function captureCodeRequests(): CapturedRequest[] {
     return requests;
 }
 
+interface Gate {
+    readonly wait: Promise<void>;
+    readonly open: () => void;
+}
+
+function gate(): Gate {
+    let open: () => void = (): void => undefined;
+    const wait: Promise<void> = new Promise<void>((resolve: () => void): void => {
+        open = resolve;
+    });
+    return {
+        wait,
+        open: (): void => {
+            open();
+        }
+    };
+}
+
 function failVerify(type: string, status: number): void {
     server.use(http.post('*/auth/email/verify', (): Response => HttpResponse.json(problem(type, status), { status })));
 }
@@ -315,5 +333,88 @@ describe('SignInMethods: English', () => {
 
         expect(await screen.findByText('That code is not right. Check the digits in the email and try again.')).toBeInTheDocument();
         expect(requests[0]?.language).toBe('en');
+    });
+});
+
+describe('SignInMethods: pending requests', () => {
+    it('blocks changing the e-mail while a new code is on its way', async () => {
+        const held: Gate = gate();
+        let calls: number = 0;
+        server.use(
+            http.post('*/auth/email/code', async (): Promise<Response> => {
+                calls += 1;
+                if (calls > 1) {
+                    await held.wait;
+                }
+                return HttpResponse.json(loginCodeSent({ resendAfterSeconds: 0 }), { status: 202 });
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+
+        await user.click(screen.getByRole('button', { name: 'Reenviar código' }));
+
+        expect(await screen.findByRole('button', { name: 'Reenviando o código' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Trocar e-mail' })).toBeDisabled();
+        held.open();
+        await waitFor((): void => {
+            expect(screen.getByRole('button', { name: 'Trocar e-mail' })).toBeEnabled();
+        });
+    });
+
+    it('blocks resending and changing the e-mail while the code is being checked', async () => {
+        const held: Gate = gate();
+        server.use(
+            http.post('*/auth/email/code', (): Response => HttpResponse.json(loginCodeSent({ resendAfterSeconds: 0 }), { status: 202 })),
+            http.post('*/auth/email/verify', async (): Promise<Response> => {
+                await held.wait;
+                return HttpResponse.json(problem('identity.login_code_invalid', 400), { status: 400 });
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '111111');
+
+        expect(await screen.findByRole('button', { name: 'Entrando' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Reenviar código' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Trocar e-mail' })).toBeDisabled();
+        held.open();
+        expect(await screen.findByText('Código incorreto. Confira os números no e-mail e tente de novo.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Reenviar código' })).toBeEnabled();
+    });
+});
+
+describe('SignInMethods: focus when the code is spent', () => {
+    it('moves the focus to the resend button when it can be used', async () => {
+        server.use(
+            http.post('*/auth/email/code', (): Response => HttpResponse.json(loginCodeSent({ resendAfterSeconds: 0 }), { status: 202 }))
+        );
+        failVerify('identity.login_code_spent', 400);
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '111111');
+
+        await waitFor((): void => {
+            expect(screen.getByRole('button', { name: 'Reenviar código' })).toHaveFocus();
+        });
+    });
+
+    it('moves the focus to the message while the countdown runs', async () => {
+        failVerify('identity.login_code_spent', 400);
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '111111');
+
+        const alert: HTMLElement = await screen.findByRole('alert');
+        await waitFor((): void => {
+            expect(alert.parentElement).toHaveFocus();
+        });
     });
 });

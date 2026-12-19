@@ -14,6 +14,7 @@ export interface LoginOptions {
 export interface LoginOutcome {
     readonly succeeded: (completed: CompletedSignIn, provider: AuthProviderName) => void;
     readonly failed: (failure: Error, provider: AuthProviderName) => void;
+    readonly refused: (failure: Error, provider: AuthProviderName) => void;
 }
 
 export function useLoginOutcome({ onSignedIn, onFailed }: LoginOptions): LoginOutcome {
@@ -27,6 +28,9 @@ export function useLoginOutcome({ onSignedIn, onFailed }: LoginOptions): LoginOu
         failed: (failure: Error, provider: AuthProviderName): void => {
             track('auth_failed', { provider, code: loginErrorCode(failure) });
             onFailed?.(failure, provider);
+        },
+        refused: (failure: Error, provider: AuthProviderName): void => {
+            track('auth_failed', { provider, code: loginErrorCode(failure) });
         }
     };
 }
