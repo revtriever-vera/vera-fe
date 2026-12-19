@@ -144,6 +144,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/email/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a sign-in code to an email
+         * @description Sends a 6-digit code, valid for 10 minutes and usable once, in the locale of the request. The answer is the same whether or not an account exists for the email: an unknown email gets the code too, because entering it creates the account. A new code replaces the previous one. Asking again within 60 seconds answers 429 with the seconds left. Only for the app: the platform admin keeps signing in with Google and the second factor.
+         */
+        post: operations["AuthController_requestLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in (or sign up) with the code sent by email
+         * @description Checks the code and signs the person in exactly like the social sign-in: a person never seen before gets a company and an owner user, an account whose email was verified (created with Google) is entered, and an account whose email was never verified (created with Facebook) is refused with identity.email_in_use. Each code allows 5 attempts; the 5th wrong one spends it. Sets the rt_refresh cookie. Only for the app audience.
+         */
+        post: operations["AuthController_verifyLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/refresh": {
         parameters: {
             query?: never;
@@ -5098,6 +5138,285 @@ export interface operations {
             };
         };
     };
+    AuthController_requestLoginCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @description Email that receives the sign-in code; compared in lowercase, without surrounding spaces
+                     */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent (queued for delivery) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Seconds before another code can be requested for this email */
+                        resendAfterSeconds: number;
+                        /** @description Seconds the code stays valid */
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+            /** @description Invalid payload (zod validation details in meta.errors) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A code was sent to this email less than 60 seconds ago (identity.login_code_cooldown, seconds left in meta.retryAfterSeconds and in the Retry-After header), or too many requests for this email or from this IP (core.too_many_attempts) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AuthController_verifyLoginCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @description Email that receives the sign-in code; compared in lowercase, without surrounding spaces
+                     */
+                    email: string;
+                    /** @description The 6-digit code sent to the email */
+                    code: string;
+                    /** @description Token of the invite link, to enter the account that invited */
+                    inviteToken?: string;
+                    /** @description Token of a signup link (from /entrar?oferta=). A refusal does not fail the login: it comes back in `offer.reason` */
+                    offerToken?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Session issued — refresh cookie set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description The provider credential was verified and a session was issued
+                         * @enum {string}
+                         */
+                        outcome: "authenticated";
+                        /** @description JWT access token (~10 min TTL) — send as Authorization: Bearer */
+                        accessToken: string;
+                        user: {
+                            /**
+                             * Format: uuid
+                             * @description User id
+                             */
+                            id: string;
+                            /** @description User display name */
+                            name: string;
+                            /** @description User email */
+                            email: string;
+                            /**
+                             * @description `owner` runs the company, `editor` changes its data, `viewer` only reads
+                             * @enum {string}
+                             */
+                            role: "owner" | "editor" | "viewer";
+                            /**
+                             * Format: uuid
+                             * @description Company the user belongs to
+                             */
+                            companyId: string;
+                        };
+                        /** @description True when this login created the company and the user */
+                        isNewAccount: boolean;
+                        /** @description True when this login entered an account through an invite (no company was created) */
+                        joinedAccount: boolean;
+                        /** @description Result of the `offerToken` sent with the login; null when no token was sent, the login joined an account by invite or the deployment is self-hosted */
+                        offer: {
+                            /** @description True when the signup link was redeemed by this login */
+                            redeemed: boolean;
+                            /** @description Error code of the refusal (for example signup_links.account_not_eligible); null when redeemed */
+                            reason: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Wrong code with attempts left (identity.login_code_invalid); code expired, already used, replaced, never requested or out of attempts, including the 5th wrong attempt (identity.login_code_spent); or invalid payload (validation_failed) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The email belongs to a person of the platform company, who signs in through the admin only (identity.admin_audience_required) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Email already belongs to an account that cannot be linked (identity.email_in_use). With an invite: the email is not the invited one (invites.email_mismatch) or the person already has an account with data or with other people (members.account_not_empty) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The invite does not exist, expired, was revoked or was already used (invites.invalid) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Too many attempts for this email or from this IP (core.too_many_attempts) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     AuthController_refresh: {
         parameters: {
             query?: never;
@@ -5237,7 +5556,7 @@ export interface operations {
                          * @description Provider the current session signed in with
                          * @enum {string}
                          */
-                        loginProvider: "google" | "facebook";
+                        loginProvider: "google" | "facebook" | "email";
                         /** @description Name of the current tenant */
                         companyName: string;
                         /** @description Modules the account chose to use; a disabled module is only hidden, its data stays */
@@ -5335,7 +5654,7 @@ export interface operations {
                          * @description Provider the current session signed in with
                          * @enum {string}
                          */
-                        loginProvider: "google" | "facebook";
+                        loginProvider: "google" | "facebook" | "email";
                         /** @description Name of the current tenant */
                         companyName: string;
                         /** @description Modules the account chose to use; a disabled module is only hidden, its data stays */
@@ -25218,7 +25537,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A later import or an edit of the position blocks it (import.undo_blocked), or it was already undone (positions.import_not_open) */
+            /** @description A later import, a contribution recorded later or an edit of the position blocks it (import.undo_blocked, meta.reason later_import, manual_contribution or position_changed), or it was already undone (positions.import_not_open) */
             409: {
                 headers: {
                     [name: string]: unknown;
