@@ -39,6 +39,7 @@
   "viaProvider": "via {{provider}}",
   "providerGoogle": "Google",
   "providerFacebook": "Facebook",
+  "providerEmail": "Email",
   "navCopilot": "Copilot",
   "navNetWorth": "Net worth",
   "navNetWorthOverview": "Overview",

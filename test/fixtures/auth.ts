@@ -1,5 +1,5 @@
 import type { SessionUser } from '@/app/providers/session-context';
-import type { LoginSession, SessionIdentity } from '@/features/auth/types';
+import type { LoginCodeSent, LoginSession, SessionIdentity } from '@/features/auth/types';
 
 export function sessionIdentity(overrides: Partial<SessionIdentity> = {}): SessionIdentity {
     return {
@@ -43,6 +43,14 @@ export function loginSession(overrides: Partial<LoginSession> = {}): LoginSessio
         offer: null,
         ...overrides
     };
+}
+
+export function loginCodeSent(overrides: Partial<LoginCodeSent> = {}): LoginCodeSent {
+    return { resendAfterSeconds: 60, expiresInSeconds: 600, ...overrides };
+}
+
+export function codeCooldown(retryAfterSeconds: number): ReturnType<typeof problem> & { meta: { retryAfterSeconds: number } } {
+    return { ...problem('identity.login_code_cooldown', 429), meta: { retryAfterSeconds } };
 }
 
 export function problem(type: string, status: number): { type: string; title: string; status: number; detail: string; requestId: string } {

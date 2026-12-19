@@ -20,10 +20,14 @@ const PLAN_PARAMS: { readonly tab: string } = { tab: SETTINGS_TAB.plan };
 const TRIGGER: string =
     'grid size-11 shrink-0 place-items-center rounded-full outline-offset-2 transition-shadow hover:shadow-[0_0_0_3px_var(--color-accent-soft)] data-[state=open]:shadow-[0_0_0_3px_var(--color-accent-soft)]';
 const SEPARATOR: string = 'mx-0.5 my-1 h-px bg-border';
+const PROVIDER_KEYS: Readonly<Record<SessionUser['loginProvider'], 'providerGoogle' | 'providerFacebook' | 'providerEmail'>> = {
+    google: 'providerGoogle',
+    facebook: 'providerFacebook',
+    email: 'providerEmail'
+};
 
 function providerLabel(user: SessionUser, t: UseTranslationResponse<'common', undefined>['t']): string {
-    const provider: string = user.loginProvider === 'google' ? t('providerGoogle') : t('providerFacebook');
-    return t('viaProvider', { provider });
+    return t('viaProvider', { provider: t(PROVIDER_KEYS[user.loginProvider]) });
 }
 
 function FocusFirstItem({ container }: { readonly container: RefObject<HTMLDivElement | null> }): null {

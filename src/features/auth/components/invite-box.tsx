@@ -1,6 +1,7 @@
 import { useEffect, type ReactElement } from 'react';
 import { Navigate, useNavigate, type UseNavigateResult } from '@tanstack/react-router';
 import type { UseQueryResult } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useSession } from '@/app/providers/session-provider';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
@@ -12,23 +13,25 @@ import { Loading, SkeletonText } from '@/shared/ui/skeleton';
 import { useInvitePreview } from '../api/use-invite-preview.query';
 import { inviteErrorMessage, inviteFailureCode } from '../lib/invite-error-message';
 import { inviteRoleKey } from '../lib/invite-role-key';
+import type { LoginErrorMessage } from '../lib/login-code-error';
+import { useEmailLogin, type EmailLogin } from '../lib/use-email-login';
+import type { LoginOptions } from '../lib/use-login-outcome';
 import { useProviderAvailability, type ProviderAvailability } from '../lib/use-provider-availability';
 import { useSocialLogin, type SocialLogin } from '../lib/use-social-login';
 import type { InvitePreview } from '../types';
 import { LegalNote } from './legal-note';
-import { SocialButtons } from './social-buttons';
+import { SignInMethods } from './sign-in-methods';
 
 interface InviteSignInProps {
     readonly token: string;
     readonly invite: InvitePreview;
 }
 
-function InviteSignIn({ token, invite }: InviteSignInProps): ReactElement {
+function useInviteLoginOptions(token: string, invite: InvitePreview): LoginOptions {
     const { t }: UseTranslationResponse<'auth', undefined> = useTranslation('auth');
     const toast: ToastApi = useToast();
     const navigate: UseNavigateResult<string> = useNavigate();
-    const providers: ProviderAvailability = useProviderAvailability();
-    const login: SocialLogin = useSocialLogin({
+    return {
         inviteToken: token,
         onSignedIn: (_completed, provider): void => {
             track('invite_accepted', { provider });
@@ -38,14 +41,18 @@ function InviteSignIn({ token, invite }: InviteSignInProps): ReactElement {
         onFailed: (failure: Error): void => {
             track('invite_failed', { code: inviteFailureCode(failure) });
         }
-    });
+    };
+}
 
-    return (
-        <div className="flex flex-col gap-2.5">
-            {login.error ? <Alert title={inviteErrorMessage(t, login.error, invite.emailMasked)} /> : null}
-            <SocialButtons providers={providers} login={login} showFacebook={false} />
-        </div>
-    );
+function InviteSignIn({ token, invite }: InviteSignInProps): ReactElement {
+    const options: LoginOptions = useInviteLoginOptions(token, invite);
+    const providers: ProviderAvailability = useProviderAvailability();
+    const login: SocialLogin = useSocialLogin(options);
+    const email: EmailLogin = useEmailLogin(options);
+    const errorMessage: LoginErrorMessage = (t: TFunction<'auth'>, error: Error): string =>
+        inviteErrorMessage(t, error, invite.emailMasked);
+
+    return <SignInMethods providers={providers} login={login} email={email} errorMessage={errorMessage} showFacebook={false} />;
 }
 
 function SwitchAccount({ onSwitch }: { readonly onSwitch: () => void }): ReactElement {

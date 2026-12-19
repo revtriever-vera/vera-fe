@@ -1,6 +1,6 @@
 import type { ExplainPoint } from '@/shared/lib/explain/explain-topic.types';
 
-export type AuthProviderName = 'google' | 'facebook';
+export type AuthProviderName = 'google' | 'facebook' | 'email';
 export type MemberRoleName = 'owner' | 'editor' | 'viewer';
 export type AssetTypeName = 'fixed_income' | 'tesouro' | 'acoes_br' | 'fii' | 'acoes_eua' | 'reits' | 'cripto' | 'fundos';
 export type AddAssetSource = 'search' | 'fixed_income';

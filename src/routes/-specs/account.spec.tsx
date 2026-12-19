@@ -48,7 +48,7 @@ describe('account profile', () => {
         const profile: HTMLElement = screen.getByRole('region', { name: 'Perfil' });
         expect(within(profile).getByText('Maria Teste')).toBeInTheDocument();
         expect(within(profile).getByText(EMAIL)).toBeInTheDocument();
-        expect(within(profile).getByText('Você entra com o Google')).toBeInTheDocument();
+        expect(within(profile).getByText('Forma de entrar: Google')).toBeInTheDocument();
         expect(within(profile).queryByRole('button')).not.toBeInTheDocument();
         expect(within(profile).queryByRole('textbox')).not.toBeInTheDocument();
     });
@@ -56,7 +56,13 @@ describe('account profile', () => {
     it('shows Facebook for a Facebook login', async () => {
         await openAccount({ loginProvider: 'facebook' }, 'preferences');
 
-        expect(screen.getByText('Você entra com o Facebook')).toBeInTheDocument();
+        expect(screen.getByText('Forma de entrar: Facebook')).toBeInTheDocument();
+    });
+
+    it('shows E-mail for a login by e-mail code', async () => {
+        await openAccount({ loginProvider: 'email' }, 'preferences');
+
+        expect(screen.getByText('Forma de entrar: E-mail')).toBeInTheDocument();
     });
 });
 

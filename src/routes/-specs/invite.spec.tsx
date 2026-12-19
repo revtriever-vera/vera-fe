@@ -50,6 +50,12 @@ async function signInWithGoogle(): Promise<void> {
     emitGoogleCredential('google-token-1');
 }
 
+async function signInWithEmailCode(user: UserEvent): Promise<void> {
+    await user.type(await screen.findByRole('textbox', { name: 'E-mail' }), 'lucia@exemplo.com');
+    await user.click(screen.getByRole('button', { name: 'Continuar com e-mail' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Código' }), '123456');
+}
+
 beforeEach((): void => {
     Object.assign(mocks.env, {
         VITE_API_URL: 'http://localhost:3333',
@@ -71,9 +77,7 @@ describe('invite route', () => {
         await openInvite();
 
         expect(screen.getByText('Papel: Editor. Editor mexe em carteira e gastos.')).toBeInTheDocument();
-        expect(
-            screen.getByText('Entre com a conta do Google de l***@exemplo.com. O convite só vale para esse e-mail.')
-        ).toBeInTheDocument();
+        expect(screen.getByText('Entre com o e-mail l***@exemplo.com. O convite só vale para esse e-mail.')).toBeInTheDocument();
         expect(mocks.track).toHaveBeenCalledWith('invite_viewed');
     });
 
@@ -114,6 +118,61 @@ describe('invite route', () => {
 
         expect(await screen.findByText(message)).toBeInTheDocument();
         expect(mocks.track).toHaveBeenCalledWith('invite_failed', { code: type });
+    });
+
+    it('signs in by the e-mail code with the invite token', async () => {
+        const bodies: unknown[] = [];
+        server.use(
+            http.post('*/auth/email/verify', async ({ request }): Promise<Response> => {
+                bodies.push(await request.json());
+                return HttpResponse.json(loginSession());
+            }),
+            http.get('*/auth/me', (): Response =>
+                HttpResponse.json(sessionIdentity({ companyName: 'Marcos Lima', loginProvider: 'email' }))
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = await openInvite();
+
+        await signInWithEmailCode(user);
+
+        expect(await screen.findByText('Você entrou na conta de Marcos')).toBeInTheDocument();
+        expect(bodies).toEqual([{ email: 'lucia@exemplo.com', code: '123456', inviteToken: TOKEN }]);
+        await waitFor((): void => {
+            expect(router.state.location.pathname).not.toContain('/convite');
+        });
+        expect(mocks.track).toHaveBeenCalledWith('invite_accepted', { provider: 'email' });
+    });
+
+    it('shows the invite message when the e-mail is not the invited one', async () => {
+        server.use(
+            http.post('*/auth/email/verify', (): Response => HttpResponse.json(problem('invites.email_mismatch', 409), { status: 409 }))
+        );
+        const user: UserEvent = userEvent.setup();
+        await openInvite();
+
+        await signInWithEmailCode(user);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Entre com a conta de l***@exemplo.com, o e-mail que recebeu o convite.'
+        );
+        expect(mocks.track).toHaveBeenCalledWith('invite_failed', { code: 'invites.email_mismatch' });
+    });
+
+    it('does not count a wrong code as a failed invite', async () => {
+        server.use(
+            http.post('*/auth/email/verify', (): Response =>
+                HttpResponse.json(problem('identity.login_code_invalid', 400), { status: 400 })
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        await openInvite();
+
+        await signInWithEmailCode(user);
+
+        expect(await screen.findByText('Código incorreto. Confira os números no e-mail e tente de novo.')).toBeInTheDocument();
+        expect(mocks.track).toHaveBeenCalledWith('auth_failed', { provider: 'email', code: 'identity.login_code_invalid' });
+        expect(mocks.track).not.toHaveBeenCalledWith('invite_failed', expect.anything());
     });
 
     it('explains an expired link and offers no sign in', async () => {

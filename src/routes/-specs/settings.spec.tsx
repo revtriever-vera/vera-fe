@@ -7,6 +7,7 @@ import * as analytics from '@/shared/lib/analytics';
 import { tokenStore } from '@/shared/lib/api/token-store';
 import type { BillingMe } from '@/features/billing/types';
 import { billingMe, freeBilling, selfHostedBilling } from '../../../test/fixtures/billing';
+import { sessionIdentity } from '../../../test/fixtures/auth';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
 import { renderRouterAt } from '../../../test/router';
@@ -198,6 +199,20 @@ describe('menu do avatar', () => {
             expect(within(menu).getByRole('menuitem', { name: /Plano e uso/ })).toHaveFocus();
         });
         expect(analytics.track).toHaveBeenCalledWith('user_menu_opened');
+    });
+
+    it('mostra E-mail para quem entrou pelo código do e-mail', async () => {
+        server.use(
+            http.get('*/billing/me', () => HttpResponse.json(freeBilling())),
+            http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ loginProvider: 'email' }))),
+            ...signedInHandlers()
+        );
+        renderRouterAt('/portfolio');
+        const [trigger] = await screen.findAllByRole('button', { name: 'Abrir menu da conta' });
+        await userEvent.setup().click(trigger as HTMLElement);
+
+        const menu: HTMLElement = await screen.findByRole('menu', { name: 'Abrir menu da conta' });
+        expect(within(menu).getByText('via E-mail')).toBeInTheDocument();
     });
 
     it('fecha com Esc e com clique fora', async () => {

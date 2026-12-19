@@ -4,9 +4,15 @@ import type { SessionUser } from '@/app/providers/session-context';
 import { Avatar } from '@/shared/ui/avatar';
 import { AccountSection } from './account-section';
 
+const PROVIDER_KEYS: Readonly<Record<SessionUser['loginProvider'], 'providerGoogle' | 'providerFacebook' | 'providerEmail'>> = {
+    google: 'providerGoogle',
+    facebook: 'providerFacebook',
+    email: 'providerEmail'
+};
+
 export function ProfileCard({ user }: { readonly user: SessionUser }): ReactElement {
     const { t }: UseTranslationResponse<'account', undefined> = useTranslation('account');
-    const provider: string = user.loginProvider === 'google' ? t('providerGoogle') : t('providerFacebook');
+    const provider: string = t(PROVIDER_KEYS[user.loginProvider]);
 
     return (
         <AccountSection title={t('profileTitle')}>
