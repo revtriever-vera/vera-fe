@@ -33,10 +33,8 @@ function useCodeForm(email: EmailLogin): CodeFormState {
         defaultValues: { code: '' }
     });
     useEffect((): void => {
-        if (email.resent) {
-            form.clearErrors('code');
-        }
-    }, [email.resent, form]);
+        form.clearErrors('code');
+    }, [email.codesSent, form]);
     const submit: () => Promise<void> = form.handleSubmit((input: LoginCodeInput): void => {
         email.verify(input.code);
     });

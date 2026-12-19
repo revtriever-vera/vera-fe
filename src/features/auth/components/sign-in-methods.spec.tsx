@@ -295,6 +295,23 @@ describe('SignInMethods: resend leaves the code field clean', () => {
         expect(screen.queryByText('Digite os 6 números do código.')).not.toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Código' })).not.toHaveAttribute('aria-invalid', 'true');
     });
+
+    it('clears the field error on every new code, not only the first', async () => {
+        const user: UserEvent = userEvent.setup();
+        renderMethods();
+        await requestCode(user);
+        await resendNow(user);
+        await user.type(screen.getByRole('textbox', { name: 'Código' }), '123');
+        await user.click(screen.getByRole('button', { name: 'Entrar' }));
+        expect(await screen.findByText('Digite os 6 números do código.')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Reenviar código' }));
+
+        await waitFor((): void => {
+            expect(screen.queryByText('Digite os 6 números do código.')).not.toBeInTheDocument();
+        });
+        expect(screen.getByRole('textbox', { name: 'Código' })).not.toHaveAttribute('aria-invalid', 'true');
+    });
 });
 
 interface VerifyErrorCase {
