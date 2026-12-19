@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
-import { useSession } from '@/app/providers/session-provider';
-import { ApiError } from '@/shared/lib/api/api-error';
 import { track } from '@/shared/lib/analytics';
 import type { AuthProviderName } from '@/shared/lib/analytics/events';
 import type { CompletedSignIn } from '../api/complete-sign-in';
 import { useFacebookLogin } from '../api/use-facebook-login.mutation';
 import { useGoogleLogin } from '../api/use-google-login.mutation';
+import { useLoginOutcome, type LoginOptions, type LoginOutcome } from './use-login-outcome';
 
 export interface SocialLogin {
     readonly error: Error | null;
@@ -15,34 +14,20 @@ export interface SocialLogin {
     readonly loginWithFacebook: (accessToken: string) => void;
 }
 
-function failureCode(failure: Error): string {
-    return failure instanceof ApiError ? failure.problem.type : 'unknown';
-}
-
-export interface SocialLoginOptions {
-    readonly inviteToken?: string;
-    readonly offerToken?: string;
-    readonly onSignedIn?: (completed: CompletedSignIn, provider: AuthProviderName) => void;
-    readonly onFailed?: (failure: Error, provider: AuthProviderName) => void;
-}
-
-export function useSocialLogin({ inviteToken, offerToken, onSignedIn, onFailed }: SocialLoginOptions = {}): SocialLogin {
-    const { signIn } = useSession();
-    const google: UseMutationResult<CompletedSignIn, Error, string> = useGoogleLogin(inviteToken, offerToken);
-    const facebook: UseMutationResult<CompletedSignIn, Error, string> = useFacebookLogin(inviteToken, offerToken);
+export function useSocialLogin(options: LoginOptions = {}): SocialLogin {
+    const outcome: LoginOutcome = useLoginOutcome(options);
+    const google: UseMutationResult<CompletedSignIn, Error, string> = useGoogleLogin(options.inviteToken, options.offerToken);
+    const facebook: UseMutationResult<CompletedSignIn, Error, string> = useFacebookLogin(options.inviteToken, options.offerToken);
     const [error, setError] = useState<Error | null>(null);
     const callbacksFor = (
         provider: AuthProviderName
     ): { onSuccess: (completed: CompletedSignIn) => void; onError: (failure: Error) => void } => ({
         onSuccess: (completed: CompletedSignIn): void => {
-            track('auth_authenticated', { provider, isNewAccount: completed.isNewAccount });
-            signIn(completed.accessToken, completed.user);
-            onSignedIn?.(completed, provider);
+            outcome.succeeded(completed, provider);
         },
         onError: (failure: Error): void => {
-            track('auth_failed', { provider, code: failureCode(failure) });
             setError(failure);
-            onFailed?.(failure, provider);
+            outcome.failed(failure, provider);
         }
     });
     return {

@@ -165,6 +165,30 @@ describe('entrar com oferta: sem sessão', () => {
         expect(mocks.track).not.toHaveBeenCalledWith('offer_redeemed', expect.anything());
     });
 
+    it('entra pelo código do e-mail com o token da oferta', async () => {
+        const bodies: unknown[] = [];
+        server.use(
+            http.post('*/auth/email/verify', async ({ request }): Promise<Response> => {
+                bodies.push(await request.json());
+                return HttpResponse.json(loginSession({ isNewAccount: false, offer: { redeemed: true, reason: null } }));
+            }),
+            http.get('*/auth/me', (): Response => HttpResponse.json(sessionIdentity({ loginProvider: 'email' })))
+        );
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = await openOffer();
+
+        expect(screen.getByText(/Entre para resgatar/)).toBeInTheDocument();
+        await user.type(screen.getByRole('textbox', { name: 'E-mail' }), 'maria@exemplo.com');
+        await user.click(screen.getByRole('button', { name: 'Continuar com e-mail' }));
+        await user.type(await screen.findByRole('textbox', { name: 'Código' }), '123456');
+
+        expect(await screen.findByText('Oferta resgatada. Os detalhes estão em Plano e uso.')).toBeInTheDocument();
+        expect(bodies).toEqual([{ email: 'maria@exemplo.com', code: '123456', offerToken: TOKEN }]);
+        await waitFor((): void => {
+            expect(router.state.location.pathname).toBe('/settings/plan');
+        });
+    });
+
     it('mostra a mensagem de uma falha no login', async () => {
         server.use(http.post('*/auth/google', (): Response => HttpResponse.json(problem('core.too_many_attempts', 429), { status: 429 })));
         await openOffer();

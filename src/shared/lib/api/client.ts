@@ -11,6 +11,8 @@ const OWN_CREDENTIAL_PATHS: readonly string[] = [
     '/auth/logout',
     '/auth/google',
     '/auth/facebook',
+    '/auth/email/code',
+    '/auth/email/verify',
     '/auth/totp/enroll',
     '/auth/totp/activate',
     '/auth/totp/verify'

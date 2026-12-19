@@ -1,7 +1,5 @@
 import type { ReactElement } from 'react';
-import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { env } from '@/shared/config/env';
-import { Alert } from '@/shared/ui/alert';
 import type { ProviderAvailability } from '../lib/use-provider-availability';
 import type { SocialLogin } from '../lib/use-social-login';
 import { FacebookSignIn } from './facebook-sign-in';
@@ -14,18 +12,8 @@ interface SocialButtonsProps {
 }
 
 export function SocialButtons({ providers, login, showFacebook = true }: SocialButtonsProps): ReactElement {
-    const { t }: UseTranslationResponse<'auth', undefined> = useTranslation('auth');
-    const facebookVisible: boolean = showFacebook && providers.facebook;
-    const noProvider: boolean = !providers.google && !facebookVisible;
-
     return (
         <>
-            {noProvider && providers.configured ? (
-                <Alert tone="caution" title={t('unavailableTitle')} detail={t('unavailableDetail')} />
-            ) : null}
-            {noProvider && !providers.configured ? (
-                <Alert tone="caution" title={t('notConfiguredTitle')} detail={t('notConfiguredDetail')} />
-            ) : null}
             {providers.google ? (
                 <GoogleSignIn
                     clientId={env.VITE_GOOGLE_CLIENT_ID}
@@ -34,7 +22,7 @@ export function SocialButtons({ providers, login, showFacebook = true }: SocialB
                     disabled={login.pending}
                 />
             ) : null}
-            {facebookVisible ? (
+            {showFacebook && providers.facebook ? (
                 <FacebookSignIn
                     appId={env.VITE_FACEBOOK_APP_ID}
                     onAccessToken={login.loginWithFacebook}
