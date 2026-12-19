@@ -16,12 +16,12 @@ The repositories are public. A contributor's pull request goes through the same 
 
 Classify every request before acting, and name the class in your first reply.
 
-| Class             | What it is                                                                                                                                                            | What you do                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Question          | asks to know or understand; names no change                                                                                                                           | answer from source, runtime or production evidence                     |
+| Class             | What it is                                                                                                                                                         | What you do                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Question          | asks to know or understand; names no change                                                                                                                        | answer from source, runtime or production evidence                     |
 | Hotfix            | a defect in production: something plainly broken (an error, a crash, lost data), or behavior that differs from what an issue, a PRD or `docs/regras/` already decided | reproduce it (`diagnosing-bugs`), fix it in one PR into `main`, report |
-| Small improvement | new or different behavior that fits one card in one repo                                                                                                              | propose, wait for the GO, deliver in one PR into `main`                |
-| Epic              | an improvement that takes several cards, or the API and the web app together                                                                                          | propose, wait for the GO, deliver through a milestone                  |
+| Small improvement | new or different behavior that fits one card in one repo                                                                                                           | propose, wait for the GO, deliver in one PR into `main`                |
+| Epic              | an improvement that takes several cards, or the API and the web app together                                                                                       | propose, wait for the GO, deliver through a milestone                  |
 
 Work that changes no behavior (a refactor, an upgrade, tooling) follows Small improvement or Epic, by its size.
 
@@ -43,13 +43,13 @@ A skill named in this contract is loaded whole at that step, before you act: its
 
 ### Done
 
-| Step                                    | What makes it done                                                                                                                                                                            |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| card PR into `milestone/<slug>`         | lint, typecheck and the tests localized to the change; CI and the automatic review run only on PRs into `main`, so nothing reads this PR but you: say in it what ran                          |
-| Epic ready                              | pull `main` into the milestone and let the CI of every repo it touches pass on the PR into `main`; then the QA round, run by an agent that built none of it (`qa-run`)                        |
-| QA round                                | each failure is a bug PR against the milestone; the round is finished when every case passes. A case that stays blocked goes to the maintainer, who decides whether the Epic ships without it |
-| `milestone/<slug>` into `main`          | QA finished; pull `main` again, CI green and the review with no blocking finding open, and merge in every repo the Epic touches, the API first                                                |
-| Hotfix or Small improvement into `main` | lint, typecheck and the localized tests before opening the PR, CI green; for a Hotfix, a test that fails on the current code and passes with the fix; review with no blocking finding open    |
+| Step                                    | What makes it done                                                                                                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| card PR into `milestone/<slug>`         | lint, typecheck and the tests localized to the change; the automatic review runs on it too, but the CI runs only on PRs into `main`: say in it what ran                                                             |
+| Epic ready                              | pull `main` into the milestone and let the CI of every repo it touches pass on the PR into `main`; then the QA round, run by an agent that built none of it (`qa-run`)                                              |
+| QA round                                | each failure is a bug PR against the milestone; the round is finished when every case passes. A case that stays blocked goes to the maintainer, who decides whether the Epic ships without it                       |
+| `milestone/<slug>` into `main`          | QA finished; pull `main` again, CI green and the review with no blocking finding open, and merge in every repo the Epic touches, the API first                                                                     |
+| Hotfix or Small improvement into `main` | lint, typecheck and the localized tests before opening the PR, CI green; for a Hotfix, a test that fails on the current code and passes with the fix; review with no blocking finding open                          |
 
 The checks are the ones the repo's `package.json` and CI name. The review is one read of the finished PR (`pr-review`): the one that runs on the PR by itself, or a fresh agent where none ran. It approves with `VEREDITO: APROVADO` or says `Nenhum achado`. A risk PR touches what waits for the maintainer's sign-off (Stops) or the tooling that builds what production runs, such as the compiler or the image: a fresh agent reads it whole, with proof, even where the automatic review ran, and the two count as one read. PRs that mirror one change across repos go to one reviewer. A fresh agent means what Delegating says.
 
@@ -96,7 +96,7 @@ Web app of Vera, an open source personal finance platform. React 19, Vite, TanSt
 
 ## Commands
 
-Scripts live in `package.json`; the ones that matter before a PR:
+Scripts live in `package.json`. Before a PR, follow the `verify` skill; these are the commands it and the daily work use:
 
 - `npm run dev` starts Vite. `cp .env.example .env` first; `VITE_API_URL` points at a local `vera-api` (port 3333 by default).
 - `npm run lint` and `npm run format:check` (`npm run format` writes). Lint also enforces the layer boundaries.
@@ -118,26 +118,43 @@ test/           MSW handlers, fixtures, render helpers, setup
 eslint-rules/   the local lint rules (no-comments, no-else, no-search-in-loop, no-fixed-color)
 ```
 
-Authenticated screens live in `src/routes/_auth/_app/` and register in `APP_NAV_ITEMS` (`src/app/layouts/app-nav.ts`). Only `/login` and `/_dev/*` may sit outside `_auth`.
+Authenticated screens live in `src/routes/_auth/_app/` and register in `APP_NAV_AREAS` (`src/app/layouts/app-nav.ts`). Outside `_auth` sit only the public screens (`login`, `entrar`, `convite.$token`, `avisos.sair.$token`, `admin.login`, `_dev/`) and the platform admin under `_platform/`, which has its own session guard.
 
 ## Skills
 
 Load the skill whole before the first edit that touches its subject. They live in `.claude/skills/` and are synced from `revtriever-vera/.github`: change one there, never here.
 
-| Skill                   | Load it when                                                                                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conventions`           | naming, comments, lint rules, commits, branches, PRs, anything public or sensitive                                                                             |
-| `frontend-architecture` | creating a page, feature, route or provider, or when the lint reports a forbidden import boundary                                                              |
-| `data-fetching`         | calling the API: generated client, query hooks, keys, invalidation, API errors, token refresh                                                                  |
-| `forms`                 | building or changing a form or its validation                                                                                                                  |
-| `ui-and-styling`        | building UI, styling, adding a string the user reads or a translation key, formatting money or dates                                                           |
-| `testing`               | writing a spec, an MSW handler or a fixture, or when coverage fails                                                                                            |
-| `better-*`              | a person sees the change: use the one that matches (accessibility, colors, layout, motion, typography, ui, writing); `better-interface` reviews a whole screen |
-| `interface-review`      | before the PR of a change a person sees                                                                                                                        |
-| `pr-review`             | reviewing a PR                                                                                                                                                 |
-| `writing-for-agents`    | editing this file or a skill                                                                                                                                   |
-
-The working-contract skills (`planning`, `grilling`, `diagnosing-bugs`, `prototype`, `product-ux-framing`, `interaction-design`, `to-questionnaire`, `qa-run`, `prod-check`, `retro`, `wait-what`) are named by the contract below at the step that needs them.
+| Skill                   | Load it when                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `conventions`           | naming, comments, lint rules, commits, branches, PRs, epics, anything public or sensitive                                          |
+| `frontend-architecture` | creating a page, feature, route or provider, deciding where a file belongs, or when the lint reports a forbidden import boundary   |
+| `data-fetching`         | calling the API: generated client, query and mutation hooks, keys, invalidation, API errors, token refresh, regenerating API types |
+| `forms`                 | building or changing a form, its validation or its submit handling                                                                 |
+| `ui-and-styling`        | building UI, styling, adding a string the user reads or a translation key, formatting money, numbers or dates                      |
+| `testing`               | writing a spec, an MSW handler or a fixture, or when coverage fails                                                                |
+| `verify`                | the implementation settles: before opening or updating a PR, and before calling a change done                                      |
+| `better-accessibility`  | a visible change touches keyboard, focus, ARIA, screen readers or zoom                                                             |
+| `better-colors`         | a visible change touches color, a semantic token or contrast                                                                       |
+| `better-layout`         | a visible change touches grouping, alignment, reading order or responsive structure                                                |
+| `better-motion`         | a visible change animates something                                                                                                |
+| `better-typography`     | a visible change touches the type scale, wrapping or truncation                                                                    |
+| `better-ui`             | a visible change touches radius, shadows, icons or optical alignment                                                               |
+| `better-writing`        | a visible change touches interface copy: labels, errors, empty states, confirmations                                               |
+| `better-interface`      | reviewing a whole screen or flow across every `better-*` area                                                                      |
+| `interface-review`      | before the PR of a change a person sees                                                                                            |
+| `writing-for-agents`    | editing this file or a skill                                                                                                       |
+| `planning`              | right after a GO, before creating a milestone or its issues, and when resuming work whose plan is missing or stale                 |
+| `grilling`              | before proposing an Epic or a change with open product decisions                                                                   |
+| `to-questionnaire`      | the work depends on an answer from someone outside the conversation                                                                |
+| `product-ux-framing`    | an idea or proposal whose product outcome is unclear                                                                               |
+| `interaction-design`    | specifying, building or reviewing how a person completes a task                                                                    |
+| `prototype`             | proposing something a person will see, or a flow that is hard to judge on paper                                                    |
+| `diagnosing-bugs`       | a Hotfix, or a bug that is hard, intermittent or a performance regression                                                          |
+| `pr-review`             | reviewing a PR                                                                                                                     |
+| `qa-run`                | a milestone is finished and its QA round is due                                                                                    |
+| `prod-check`            | after a merge into `main`, before calling anything published                                                                       |
+| `retro`                 | a defect reached production, a review reached a third read, a step was skipped or a rule no longer fits                            |
+| `wait-what`             | the person did not follow the last message                                                                                         |
 
 ## Rules that only hold here
 
