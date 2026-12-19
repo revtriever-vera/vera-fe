@@ -28,9 +28,15 @@ function useCodeForm(email: EmailLogin): CodeFormState {
     const schema: ZodObject<{ code: ZodString }> = useMemo((): ZodObject<{ code: ZodString }> => createLoginCodeSchema(t), [t]);
     const form: UseFormReturn<LoginCodeInput> = useForm<LoginCodeInput>({
         resolver: zodResolver(schema),
-        mode: 'onTouched',
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
         defaultValues: { code: '' }
     });
+    useEffect((): void => {
+        if (email.resent) {
+            form.clearErrors('code');
+        }
+    }, [email.resent, form]);
     const submit: () => Promise<void> = form.handleSubmit((input: LoginCodeInput): void => {
         email.verify(input.code);
     });
