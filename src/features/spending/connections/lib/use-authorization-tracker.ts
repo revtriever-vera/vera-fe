@@ -192,11 +192,16 @@ function useTrackedPoll(params: {
     return poll.timedOut;
 }
 
-export function useAuthorizationTracker(
-    connections: readonly ConnectionView[],
-    onSyncStarted: (since?: number) => void
-): AuthorizationTracker {
-    const check: UseMutationResult<ConnectionCheckResponse, ApiError, string> = useCheckConnection();
+interface TrackedState {
+    readonly tracked: ConnectionView | null;
+    readonly attempt: number;
+    readonly setSnapshot: (connection: ConnectionView) => void;
+    readonly bumpAttempt: (connectionId: string) => void;
+    readonly trackConnection: (connection: ConnectionView) => void;
+    readonly dismissTracked: () => void;
+}
+
+function useTrackedState(connections: readonly ConnectionView[], onSyncStarted: (since?: number) => void): TrackedState {
     const [trackedId, setTrackedId] = useState<string | null>(null);
     const [snapshot, setSnapshot] = useState<ConnectionView | null>(null);
     const [attempt, setAttempt] = useState<number>(0);
@@ -209,18 +214,6 @@ export function useAuthorizationTracker(
         },
         [trackedId]
     );
-    const manual: { readonly checkingId: string | null; readonly checkNow: (connectionId: string) => void } = useManualCheck(
-        check,
-        onSyncStarted,
-        bumpAttempt
-    );
-    const stalled: boolean = useTrackedPoll({
-        tracked,
-        attempt,
-        mutateAsync: check.mutateAsync,
-        onSnapshot: setSnapshot,
-        onSyncStarted
-    });
     const trackConnection: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
             setTrackedId(connection.id);
@@ -236,5 +229,33 @@ export function useAuthorizationTracker(
         setTrackedId(null);
         setSnapshot(null);
     }, []);
-    return { tracked, stalled, checkingId: manual.checkingId, trackConnection, dismissTracked, checkNow: manual.checkNow };
+    return { tracked, attempt, setSnapshot, bumpAttempt, trackConnection, dismissTracked };
+}
+
+export function useAuthorizationTracker(
+    connections: readonly ConnectionView[],
+    onSyncStarted: (since?: number) => void
+): AuthorizationTracker {
+    const check: UseMutationResult<ConnectionCheckResponse, ApiError, string> = useCheckConnection();
+    const state: TrackedState = useTrackedState(connections, onSyncStarted);
+    const manual: { readonly checkingId: string | null; readonly checkNow: (connectionId: string) => void } = useManualCheck(
+        check,
+        onSyncStarted,
+        state.bumpAttempt
+    );
+    const stalled: boolean = useTrackedPoll({
+        tracked: state.tracked,
+        attempt: state.attempt,
+        mutateAsync: check.mutateAsync,
+        onSnapshot: state.setSnapshot,
+        onSyncStarted
+    });
+    return {
+        tracked: state.tracked,
+        stalled,
+        checkingId: manual.checkingId,
+        trackConnection: state.trackConnection,
+        dismissTracked: state.dismissTracked,
+        checkNow: manual.checkNow
+    };
 }

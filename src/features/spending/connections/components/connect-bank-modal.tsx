@@ -185,7 +185,6 @@ export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
     const [step, setStep] = useState<Step>({ kind: 'bank' });
     const [cpfBusy, setCpfBusy] = useState<boolean>(false);
     const reauthorizing: boolean = step.kind === 'existing' && reauthorizingId === step.existing.id;
-    const busy: boolean = cpfBusy || reauthorizing;
     const goToBanks = (): void => {
         setCpfBusy(false);
         setStep({ kind: 'bank' });
@@ -200,14 +199,11 @@ export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
         onStartedWithoutRedirect,
         onStartConflict
     });
+    const footer: ReactElement = (
+        <ModalFooter step={step} formId={formId} busy={cpfBusy || reauthorizing} onBack={goToBanks} onClose={onClose} />
+    );
     return (
-        <Modal
-            title={t('connect.title')}
-            description={modalDescription(t, step)}
-            fullOnMobile
-            onClose={onClose}
-            footer={<ModalFooter step={step} formId={formId} busy={busy} onBack={goToBanks} onClose={onClose} />}
-        >
+        <Modal title={t('connect.title')} description={modalDescription(t, step)} fullOnMobile onClose={onClose} footer={footer}>
             <StepContent
                 step={step}
                 formId={formId}

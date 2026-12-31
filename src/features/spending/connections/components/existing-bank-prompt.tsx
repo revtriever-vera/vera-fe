@@ -46,22 +46,31 @@ function PrimaryAction({
         );
     }
     return (
-        <Button type="button" loading={reauthorizing} disabled={reauthorizeDisabled && !reauthorizing} onClick={onReauthorize}>
+        <Button type="button" loading={reauthorizing} disabled={reauthorizeDisabled} onClick={onReauthorize}>
             {reauthorizing ? t('banks.reauthorizing') : t('connect.existing.renewAction')}
         </Button>
     );
 }
 
-export function ExistingBankPrompt({
+function ExistingBankHeader({
     institution,
-    existing,
-    reauthorizing,
-    reauthorizeDisabled,
-    onReauthorize,
-    onViewExisting,
-    onConnectAnother,
-    onClose
-}: ExistingBankPromptProps): ReactElement {
+    headingRef
+}: {
+    readonly institution: InstitutionView;
+    readonly headingRef: RefObject<HTMLHeadingElement | null>;
+}): ReactElement {
+    return (
+        <div className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
+            <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
+            <h3 ref={headingRef} tabIndex={-1} className="m-0 break-words text-sm font-semibold text-content focus:outline-none">
+                {institution.name}
+            </h3>
+        </div>
+    );
+}
+
+export function ExistingBankPrompt(props: ExistingBankPromptProps): ReactElement {
+    const { institution, existing, reauthorizing, reauthorizeDisabled, onReauthorize, onViewExisting, onConnectAnother, onClose } = props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement | null>(null);
     const mountedRef: RefObject<boolean> = useRef<boolean>(true);
@@ -76,20 +85,12 @@ export function ExistingBankPrompt({
     }, []);
 
     const handleReauthorize = (): void => {
-        onReauthorize(existing, {
-            isDiscarded: (): boolean => !mountedRef.current,
-            onFinished: onClose
-        });
+        onReauthorize(existing, { isDiscarded: (): boolean => !mountedRef.current, onFinished: onClose });
     };
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
-                <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
-                <h3 ref={headingRef} tabIndex={-1} className="m-0 break-words text-sm font-semibold text-content focus:outline-none">
-                    {institution.name}
-                </h3>
-            </div>
+            <ExistingBankHeader institution={institution} headingRef={headingRef} />
             <Alert
                 tone="caution"
                 title={t(isAwaiting ? 'connect.existing.awaitingTitle' : 'connect.existing.renewTitle', { bank: institution.name })}

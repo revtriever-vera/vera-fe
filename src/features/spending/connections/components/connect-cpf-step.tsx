@@ -101,6 +101,17 @@ function handleStartFailure(
     deps.setSubmitError(error);
 }
 
+function useMountedRef(): RefObject<boolean> {
+    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
+    useEffect((): (() => void) => {
+        mountedRef.current = true;
+        return (): void => {
+            mountedRef.current = false;
+        };
+    }, []);
+    return mountedRef;
+}
+
 function useStartSubmit(
     form: UseFormReturn<StartConnectionInput>,
     institution: InstitutionView,
@@ -110,14 +121,7 @@ function useStartSubmit(
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const start: StartConnectionResult = useStartConnection();
     const [submitError, setSubmitError] = useState<Error | null>(null);
-    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
-
-    useEffect((): (() => void) => {
-        mountedRef.current = true;
-        return (): void => {
-            mountedRef.current = false;
-        };
-    }, []);
+    const mountedRef: RefObject<boolean> = useMountedRef();
 
     const submit = async (input: StartConnectionInput): Promise<void> => {
         setSubmitError(null);

@@ -210,6 +210,20 @@ function useConnectionsControllers(data: ConnectionsResponse, state: Connections
     };
 }
 
+function ReauthorizeModalSlot({ ctrl }: { readonly ctrl: PageControllers }): ReactElement | null {
+    if (ctrl.reauthorizeTarget === null) {
+        return null;
+    }
+    return (
+        <ReauthorizeModal
+            connection={ctrl.reauthorizeTarget}
+            pending={ctrl.reauth.pendingId === ctrl.reauthorizeTarget.id}
+            onConfirm={ctrl.reauth.reauthorize}
+            onClose={ctrl.closeReauthorize}
+        />
+    );
+}
+
 function ConnectionsContent({ data, state }: ContentProps): ReactElement {
     const ctrl: PageControllers = useConnectionsControllers(data, state);
     return (
@@ -241,14 +255,7 @@ function ConnectionsContent({ data, state }: ContentProps): ReactElement {
                 onFocusConnection={ctrl.highlight}
                 onStartConflict={ctrl.handleStartConflict}
             />
-            {ctrl.reauthorizeTarget === null ? null : (
-                <ReauthorizeModal
-                    connection={ctrl.reauthorizeTarget}
-                    pending={ctrl.reauth.pendingId === ctrl.reauthorizeTarget.id}
-                    onConfirm={ctrl.reauth.reauthorize}
-                    onClose={ctrl.closeReauthorize}
-                />
-            )}
+            <ReauthorizeModalSlot ctrl={ctrl} />
         </div>
     );
 }

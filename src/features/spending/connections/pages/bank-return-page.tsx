@@ -292,18 +292,22 @@ function SyncActionRow({
     return null;
 }
 
+function ReadyActionRow(): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    return (
+        <div className="flex flex-wrap gap-2">
+            <Link to="/spending" className={buttonVariants({ variant: 'primary' })}>
+                {t('bankReturn.goToSpending')}
+            </Link>
+            <BanksLinkButton primary={false} />
+        </div>
+    );
+}
+
 function PhaseActions(props: PhaseActionsProps): ReactElement {
     const { phase, timedOut, connection, checking, syncing, reauthorizing, onCheckAgain, onSyncNow, onReauthorize } = props;
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     if (phase === 'ready') {
-        return (
-            <div className="flex flex-wrap gap-2">
-                <Link to="/spending" className={buttonVariants({ variant: 'primary' })}>
-                    {t('bankReturn.goToSpending')}
-                </Link>
-                <BanksLinkButton primary={false} />
-            </div>
-        );
+        return <ReadyActionRow />;
     }
     if (phase === 'awaiting') {
         return (
@@ -442,51 +446,71 @@ function useReturnFetchState(connectionId: string): ReturnFetchState {
     return { connection, error: fetchError, initialChecking, runFetch, clearError, setConnection };
 }
 
-function useBankReturnController(connectionId: string): ReturnController {
-    const state: ReturnFetchState = useReturnFetchState(connectionId);
+interface ManualReturnActions {
+    readonly manualChecking: boolean;
+    readonly syncPending: boolean;
+    readonly checkAgain: () => void;
+    readonly syncNow: () => void;
+    readonly applyConnection: (next: ConnectionView) => void;
+}
+
+function useManualReturnActions(params: {
+    readonly connectionId: string;
+    readonly phase: ConnectionPhase | null;
+    readonly state: ReturnFetchState;
+    readonly bumpAttempt: () => void;
+}): ManualReturnActions {
+    const { connectionId, phase, state, bumpAttempt } = params;
+    const { runFetch, clearError, setConnection } = state;
     const [manualChecking, setManualChecking] = useState<boolean>(false);
-    const [attempt, setAttempt] = useState<number>(0);
-    const phase: ConnectionPhase | null = state.connection === null ? null : classifyConnectionPhase(state.connection);
-    const pollTick: () => Promise<void> = useCallback(async (): Promise<void> => {
-        await state.runFetch(phase === 'syncing' ? 'list' : 'check');
-    }, [phase, state]);
-    const pollActive: boolean = !state.initialChecking && state.error === null && (phase === 'awaiting' || phase === 'syncing');
-    const poll: DeadlinePollState = useDeadlinePoll({ scope: `${connectionId}:${String(attempt)}`, active: pollActive, onTick: pollTick });
     const checkAgain: () => void = useCallback((): void => {
         setManualChecking(true);
-        state.clearError();
-        setAttempt((current: number): number => current + 1);
-        void state.runFetch(phase === 'syncing' ? 'list' : 'check').finally((): void => {
+        clearError();
+        bumpAttempt();
+        void runFetch(phase === 'syncing' ? 'list' : 'check').finally((): void => {
             setManualChecking(false);
         });
-    }, [phase, state]);
+    }, [bumpAttempt, clearError, phase, runFetch]);
     const onSyncQueued: () => void = useCallback((): void => {
-        state.setConnection((current: ConnectionView | null): ConnectionView | null =>
+        setConnection((current: ConnectionView | null): ConnectionView | null =>
             current === null ? null : { ...current, syncing: true, lastRun: null }
         );
-        state.clearError();
-        setAttempt((current: number): number => current + 1);
-    }, [state]);
+        clearError();
+        bumpAttempt();
+    }, [bumpAttempt, clearError, setConnection]);
     const syncAction: { readonly pending: boolean; readonly syncNow: () => void } = useReturnSyncAction(connectionId, onSyncQueued);
     const applyConnection: (next: ConnectionView) => void = useCallback(
         (next: ConnectionView): void => {
-            state.setConnection(next);
-            state.clearError();
-            setAttempt((current: number): number => current + 1);
+            setConnection(next);
+            clearError();
+            bumpAttempt();
         },
-        [state]
+        [bumpAttempt, clearError, setConnection]
     );
+    return { manualChecking, syncPending: syncAction.pending, checkAgain, syncNow: syncAction.syncNow, applyConnection };
+}
+
+function useBankReturnController(connectionId: string): ReturnController {
+    const state: ReturnFetchState = useReturnFetchState(connectionId);
+    const { runFetch } = state;
+    const [attempt, setAttempt] = useState<number>(0);
+    const bumpAttempt: () => void = useCallback((): void => {
+        setAttempt((current: number): number => current + 1);
+    }, []);
+    const phase: ConnectionPhase | null = state.connection === null ? null : classifyConnectionPhase(state.connection);
+    const pollTick: () => Promise<void> = useCallback(async (): Promise<void> => {
+        await runFetch(phase === 'syncing' ? 'list' : 'check');
+    }, [phase, runFetch]);
+    const pollActive: boolean = !state.initialChecking && state.error === null && (phase === 'awaiting' || phase === 'syncing');
+    const poll: DeadlinePollState = useDeadlinePoll({ scope: `${connectionId}:${String(attempt)}`, active: pollActive, onTick: pollTick });
+    const actions: ManualReturnActions = useManualReturnActions({ connectionId, phase, state, bumpAttempt });
     return {
         connection: state.connection,
         phase,
         error: state.error,
         initialChecking: state.initialChecking,
-        manualChecking,
-        syncPending: syncAction.pending,
         timedOut: poll.timedOut,
-        checkAgain,
-        syncNow: syncAction.syncNow,
-        applyConnection
+        ...actions
     };
 }
 
