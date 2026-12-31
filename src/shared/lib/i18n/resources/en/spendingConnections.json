@@ -208,7 +208,6 @@
     "title": "Connect bank",
     "stepBankDescription": "Choose the bank you want to connect.",
     "stepCpfDescription": "Enter your CPF to start authorizing {{bank}}.",
-    "stepExistingDescription": "You already have a connection with {{bank}}.",
     "searchPlaceholder": "Search bank",
     "searchLabel": "Search bank by name",
     "clearSearch": "Clear search",
@@ -226,7 +225,6 @@
       "offline": "unavailable"
     },
     "unstableNotice": "{{bank}} is experiencing instability right now. You can still try to connect or come back later.",
-    "changeBank": "Change bank",
     "cpfLabel": "CPF",
     "cpfPlaceholder": "000.000.000-00",
     "cpfHint": "Used only now to start the authorization. Vera does not store your CPF.",
@@ -239,12 +237,12 @@
     "back": "Back",
     "cancel": "Cancel",
     "existing": {
-      "renewTitle": "Renew your existing {{bank}} connection",
-      "renewDetail": "You already have {{bank}} on this account needing authorization. Authorizing again keeps your accounts without duplicating spending.",
+      "renewTitle": "Renew your {{bank}} connection",
+      "renewDetail": "Authorizing again keeps your accounts and does not duplicate spending.",
       "renewAction": "Authorize again",
       "connectAnother": "Connect another {{bank}} account",
-      "awaitingTitle": "An authorization for {{bank}} is already in progress",
-      "awaitingDetail": "Follow or finish that connection in the banks list before starting another one.",
+      "awaitingTitle": "Authorization in progress for {{bank}}",
+      "awaitingDetail": "Follow that connection in the banks list before starting another one.",
       "viewExisting": "View ongoing connection",
       "activeWarning": "{{bank}} is already connected. Continue only if you want to link another account from this bank, since connecting the same account again duplicates the period."
     },

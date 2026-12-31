@@ -125,9 +125,23 @@ describe('ConnectionsPage: conectar banco', () => {
         expect(document.body.innerHTML).not.toContain(VALID_CPF);
     });
 
+    it('ao abrir o modal põe o foco na busca com fonte de 16 px no celular e lista expansível com rolagem interna', async () => {
+        const { dialog } = await openConnectModal();
+        const search: HTMLElement = await within(dialog).findByRole('searchbox', { name: 'Buscar banco pelo nome' });
+
+        await waitFor(() => {
+            expect(search).toHaveFocus();
+        });
+        expect(search.parentElement).toHaveClass('[&_input]:text-base', 'sm:[&_input]:text-sm');
+
+        const list: HTMLElement = within(dialog).getByRole('list', { name: 'Bancos disponíveis' });
+        expect(list).toHaveClass('flex-1', 'min-h-0', 'overflow-y-auto', 'overscroll-contain');
+        expect(list).not.toHaveClass('max-h-72');
+    });
+
     it('permite limpar busca sem resultados e navegar por teclado', async () => {
         const { user, dialog } = await openConnectModal();
-        const search: HTMLElement = within(dialog).getByRole('searchbox', { name: 'Buscar banco pelo nome' });
+        const search: HTMLElement = await within(dialog).findByRole('searchbox', { name: 'Buscar banco pelo nome' });
 
         await user.type(search, 'Inexistente');
         expect(within(dialog).getByText('Nenhum banco encontrado para “Inexistente”.')).toBeInTheDocument();

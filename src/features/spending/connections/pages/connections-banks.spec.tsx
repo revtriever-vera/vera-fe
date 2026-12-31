@@ -122,7 +122,7 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         expect(navigated.urls).toEqual([]);
     });
 
-    it('escolher banco já conectado e vencido oferece Autorizar de novo primeiro, mantendo opção de outra conta', async () => {
+    it('escolher banco já conectado e vencido oferece Autorizar de novo primeiro, volta à lista e permite outra conta', async () => {
         const { user, api } = await openConnectionsPage({
             connections: [connectionView({ id: 'conn-nubank-exp', connectorName: 'Nubank', status: 'expired' })],
             authorizationUrl: 'https://bank.example/oauth/new-account'
@@ -132,10 +132,17 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
         await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
 
-        expect(within(dialog).getByText('Renove a conexão existente de Nubank')).toBeInTheDocument();
+        expect(within(dialog).getByText('Renove a conexão com Nubank')).toBeInTheDocument();
+        expect(within(dialog).getByText('Autorizar de novo mantém suas contas e não duplica gastos.')).toBeInTheDocument();
+        expect(within(dialog).queryByRole('button', { name: 'Trocar banco' })).not.toBeInTheDocument();
+        expect(within(dialog).queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
         expect(within(dialog).getByRole('button', { name: 'Autorizar de novo' })).toBeInTheDocument();
 
+        await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+
         await user.click(within(dialog).getByRole('button', { name: 'Conectar outra conta de Nubank' }));
+        expect(within(dialog).queryByRole('button', { name: 'Trocar banco' })).not.toBeInTheDocument();
         await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
         await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 

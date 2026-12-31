@@ -208,7 +208,6 @@
     "title": "Conectar banco",
     "stepBankDescription": "Escolha o banco que deseja conectar.",
     "stepCpfDescription": "Informe seu CPF para iniciar a autorização em {{bank}}.",
-    "stepExistingDescription": "Você já tem uma conexão com {{bank}}.",
     "searchPlaceholder": "Buscar banco",
     "searchLabel": "Buscar banco pelo nome",
     "clearSearch": "Limpar busca",
@@ -226,7 +225,6 @@
       "offline": "indisponível"
     },
     "unstableNotice": "{{bank}} está com instabilidade agora. Você pode tentar conectar mesmo assim ou voltar mais tarde.",
-    "changeBank": "Trocar banco",
     "cpfLabel": "CPF",
     "cpfPlaceholder": "000.000.000-00",
     "cpfHint": "Usado só agora para abrir a autorização. A Vera não guarda seu CPF.",
@@ -239,12 +237,12 @@
     "back": "Voltar",
     "cancel": "Cancelar",
     "existing": {
-      "renewTitle": "Renove a conexão existente de {{bank}}",
-      "renewDetail": "Você já tem {{bank}} nesta conta precisando de autorização. Autorizar de novo mantém suas contas sem duplicar gastos.",
+      "renewTitle": "Renove a conexão com {{bank}}",
+      "renewDetail": "Autorizar de novo mantém suas contas e não duplica gastos.",
       "renewAction": "Autorizar de novo",
       "connectAnother": "Conectar outra conta de {{bank}}",
-      "awaitingTitle": "Já existe uma autorização em andamento para {{bank}}",
-      "awaitingDetail": "Acompanhe ou conclua essa conexão na lista de bancos antes de criar outra.",
+      "awaitingTitle": "Autorização em andamento para {{bank}}",
+      "awaitingDetail": "Acompanhe essa conexão na lista de bancos antes de criar outra.",
       "viewExisting": "Ver conexão em andamento",
       "activeWarning": "{{bank}} já está conectado. Continue só se quiser ligar outra conta desse banco, pois conectar a mesma conta de novo duplica o período."
     },

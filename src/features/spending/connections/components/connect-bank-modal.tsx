@@ -42,12 +42,12 @@ function nextStepFor(connections: readonly ConnectionView[], institution: Instit
     return { kind: 'cpf', institution, hasActiveConnection: existing?.status === CONNECTION_STATUS.active };
 }
 
-function modalDescription(t: UseTranslationResponse<'spendingConnections', undefined>['t'], step: Step): string {
+function modalDescription(t: UseTranslationResponse<'spendingConnections', undefined>['t'], step: Step): string | undefined {
     if (step.kind === 'bank') {
         return t('connect.stepBankDescription');
     }
     if (step.kind === 'existing') {
-        return t('connect.stepExistingDescription', { bank: step.institution.name });
+        return undefined;
     }
     return t('connect.stepCpfDescription', { bank: step.institution.name });
 }
@@ -74,6 +74,13 @@ function ModalFooter({ step, formId, busy, onBack, onClose }: ModalFooterProps):
             </>
         );
     }
+    if (step.kind === 'existing') {
+        return (
+            <Button type="button" variant="ghost" disabled={busy} onClick={onBack}>
+                {t('connect.back')}
+            </Button>
+        );
+    }
     return (
         <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
             {t('connect.cancel')}
@@ -83,7 +90,6 @@ function ModalFooter({ step, formId, busy, onBack, onClose }: ModalFooterProps):
 
 interface StepActions {
     readonly onSelectBank: (institution: InstitutionView) => void;
-    readonly onBack: () => void;
     readonly onConnectAnother: (institution: InstitutionView) => void;
     readonly onBusyChange: (busy: boolean) => void;
     readonly onReauthorize: (connection: ConnectionView) => void;
@@ -116,7 +122,6 @@ function StepContent({ step, formId, institutions, reauthorizing, actions }: Ste
                 onReauthorize={actions.onReauthorize}
                 onViewExisting={actions.onViewExisting}
                 onConnectAnother={connectAnother}
-                onChangeBank={actions.onBack}
             />
         );
     }
@@ -125,7 +130,6 @@ function StepContent({ step, formId, institutions, reauthorizing, actions }: Ste
             formId={formId}
             institution={step.institution}
             hasActiveConnection={step.hasActiveConnection}
-            onChangeBank={actions.onBack}
             onBusyChange={actions.onBusyChange}
             onStartedWithoutRedirect={actions.onStartedWithoutRedirect}
             onConflict={actions.onConflict}
@@ -137,7 +141,6 @@ function buildStepActions(params: {
     readonly connections: readonly ConnectionView[];
     readonly setStep: (next: Step) => void;
     readonly setCpfBusy: (busy: boolean) => void;
-    readonly goToBanks: () => void;
     readonly onClose: () => void;
     readonly onReauthorize: (connection: ConnectionView) => void;
     readonly onFocusConnection: (connectionId: string) => void;
@@ -148,7 +151,6 @@ function buildStepActions(params: {
         onSelectBank: (institution: InstitutionView): void => {
             params.setStep(nextStepFor(params.connections, institution));
         },
-        onBack: params.goToBanks,
         onConnectAnother: (institution: InstitutionView): void => {
             params.setStep({ kind: 'cpf', institution, hasActiveConnection: false });
         },
@@ -189,7 +191,6 @@ export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
         connections,
         setStep,
         setCpfBusy,
-        goToBanks,
         onClose,
         onReauthorize,
         onFocusConnection,

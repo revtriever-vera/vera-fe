@@ -7,7 +7,6 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { z } from 'zod';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { Alert } from '@/shared/ui/alert';
-import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
@@ -22,7 +21,6 @@ export interface ConnectCpfStepProps {
     readonly formId: string;
     readonly institution: InstitutionView;
     readonly hasActiveConnection: boolean;
-    readonly onChangeBank: () => void;
     readonly onBusyChange: (busy: boolean) => void;
     readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
     readonly onConflict: (bankName: string) => void;
@@ -38,25 +36,11 @@ const INVALID_CPF_CODE: string = 'connections.invalid_cpf';
 const CREATION_IN_PROGRESS_CODE: string = 'connections.creation_in_progress';
 const PROVIDER_DISABLED_CODE: string = 'connections.provider_disabled';
 
-function SelectedBankBar({
-    institution,
-    disabled,
-    onChangeBank
-}: {
-    readonly institution: InstitutionView;
-    readonly disabled: boolean;
-    readonly onChangeBank: () => void;
-}): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+function SelectedBankBar({ institution }: { readonly institution: InstitutionView }): ReactElement {
     return (
-        <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
-            <span className="flex min-w-0 items-center gap-3">
-                <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
-                <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
-            </span>
-            <Button type="button" variant="ghost" size="sm" onClick={onChangeBank} disabled={disabled}>
-                {t('connect.changeBank')}
-            </Button>
+        <div className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
+            <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
+            <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
         </div>
     );
 }
@@ -190,7 +174,7 @@ function BankWarnings({
 }
 
 export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
-    const { formId, institution, hasActiveConnection, onChangeBank, onBusyChange, onStartedWithoutRedirect, onConflict } = props;
+    const { formId, institution, hasActiveConnection, onBusyChange, onStartedWithoutRedirect, onConflict } = props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const schema: z.ZodType<StartConnectionInput> = useMemo((): z.ZodType<StartConnectionInput> => createStartConnectionSchema(t), [t]);
     const form: UseFormReturn<StartConnectionInput> = useForm<StartConnectionInput>({
@@ -217,7 +201,7 @@ export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
             className="flex flex-col gap-4"
             onSubmit={(event): void => void form.handleSubmit(flow.submit)(event)}
         >
-            <SelectedBankBar institution={institution} disabled={busy} onChangeBank={onChangeBank} />
+            <SelectedBankBar institution={institution} />
             <BankWarnings institution={institution} hasActiveConnection={hasActiveConnection} />
             <CpfInput form={form} disabled={busy} />
             <AuthorizationNotice />

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { CircleOff, TriangleAlert } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -123,7 +123,10 @@ function FilteredList({
         return <p className="m-0 py-4 text-sm text-content-muted">{t('connect.emptyList')}</p>;
     }
     return (
-        <ul aria-label={t('connect.banksListLabel')} className="flex max-h-72 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
+        <ul
+            aria-label={t('connect.banksListLabel')}
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 sm:max-h-80"
+        >
             {institutions.map((institution: InstitutionView): ReactElement => (
                 <InstitutionRow key={institution.id} institution={institution} onSelect={onSelect} />
             ))}
@@ -139,17 +142,23 @@ function PickerSearch({
     readonly onSelect: (institution: InstitutionView) => void;
 }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const searchRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement | null>(null);
     const [search, setSearch] = useState<string>('');
     const filtered: readonly InstitutionView[] = useMemo(
         (): readonly InstitutionView[] => filterInstitutions(institutions, search),
         [institutions, search]
     );
+    useEffect((): void => {
+        searchRef.current?.focus();
+    }, []);
     const clearSearch = (): void => {
         setSearch('');
     };
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex h-full min-h-0 flex-col gap-3">
             <SearchInput
+                inputRef={searchRef}
+                className="shrink-0 [&_input]:text-base sm:[&_input]:text-sm"
                 value={search}
                 onChange={setSearch}
                 placeholder={t('connect.searchPlaceholder')}
