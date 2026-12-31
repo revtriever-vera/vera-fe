@@ -54,7 +54,7 @@ describe('rotas de /spending', () => {
     it('/spending/connections redireciona para Configurações, Bancos, mantendo o import', async () => {
         const router: AnyRouter = renderRouterAt('/spending/connections?import=true', { signedIn: true });
 
-        expect(await screen.findByRole('region', { name: 'Suas credenciais' })).toBeInTheDocument();
+        expect(await screen.findByRole('region', { name: 'Bancos conectados' })).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/settings/banks');
         expect(router.state.location.search).toEqual({ import: true });
     });

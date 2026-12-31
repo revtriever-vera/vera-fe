@@ -1,18 +1,12 @@
 import { http, HttpResponse } from 'msw';
-import type { ConnectionView, CredentialsView } from '@/features/spending/types';
-import type { AddItemsBody, ItemResult, SaveCredentialsBody } from '@/features/spending/connections/types';
-import { connectionView, notConfiguredCredentials, validCredentials } from '../fixtures/spending';
+import type { ConnectionView } from '@/features/spending/types';
+import type { InstitutionView, StartConnectionBody } from '@/features/spending/connections/types';
+import { NUBANK_LOGO_URL, accountId, canonicalInstitutions, connectionView, notConfiguredCredentials } from '../fixtures/spending';
 import { server } from '../msw/server';
 import { problemBody } from './rules-api';
 
-export const CLIENT_ID: string = '3f9a1c2e-5b7d-4e8f-9a0b-1c2d3e4f5a6b';
-export const SECRET_SENTINEL: string = 'sentinel-secret-9d41f0c2';
-export const INVALID_SECRET: string = 'mock-invalid-secret';
-export const UNAVAILABLE_SECRET: string = 'mock-unavailable-secret';
-export const DISABLED_SECRET: string = 'mock-disabled-secret';
-export const ITEM_NUBANK: string = '00000000-0000-4000-8000-00000000a001';
-export const ITEM_ITAU: string = '00000000-0000-4000-8000-00000000a002';
-export const ITEM_MISSING: string = '00000000-0000-4000-8000-00000000a404';
+export const VALID_CPF: string = '529.982.247-25';
+export const VALID_CPF_DIGITS: string = '52998224725';
 
 const SYNC_ERRORS: Readonly<Record<number, string>> = {
     409: 'connections.sync_in_progress',
@@ -21,46 +15,32 @@ const SYNC_ERRORS: Readonly<Record<number, string>> = {
 };
 
 export interface ConnectionsApi {
-    credentials: CredentialsView;
     connections: ConnectionView[];
-    saved: SaveCredentialsBody[];
-    added: string[][];
-    tests: number;
-    removedCredentials: (string | null)[];
+    institutions: InstitutionView[];
+    started: StartConnectionBody[];
+    reauthorized: string[];
+    checked: string[];
     removedConnections: { id: string; purge: string | null }[];
     syncs: string[];
     syncAll: number;
     gets: number;
     settleOnGet: number | null;
     syncStatus: number;
+    authorizationUrl: string | null;
+    reauthorizeUrl: string | null;
+    reauthorizeActiveValid: boolean;
+    checkStatusOnPoll: ConnectionView['status'];
 }
 
 export interface ConnectionsApiOptions {
-    readonly credentials?: CredentialsView;
     readonly connections?: ConnectionView[];
+    readonly institutions?: InstitutionView[];
     readonly settleOnGet?: number;
     readonly syncStatus?: number;
-}
-
-const BANKS: Readonly<Record<string, string>> = { a001: 'Nubank', a002: 'Itaú' };
-
-function itemResult(itemId: string, api: ConnectionsApi): ItemResult {
-    const suffix: string = itemId.slice(-4);
-    const hint: string = `••••${suffix}`;
-    const name: string | undefined = BANKS[suffix];
-    if (name === undefined) {
-        return { itemIdHint: hint, outcome: suffix === 'a500' ? 'failed' : 'not_found', connection: null };
-    }
-    const connection: ConnectionView = connectionView({
-        id: `conn-${suffix}`,
-        itemIdHint: hint,
-        connectorName: name,
-        syncing: true,
-        lastSuccessAt: null,
-        lastRun: null
-    });
-    api.connections = [...api.connections, connection];
-    return { itemIdHint: hint, outcome: 'connected', connection };
+    readonly authorizationUrl?: string | null;
+    readonly reauthorizeUrl?: string | null;
+    readonly reauthorizeActiveValid?: boolean;
+    readonly checkStatusOnPoll?: ConnectionView['status'];
 }
 
 function settle(api: ConnectionsApi): void {
@@ -69,62 +49,96 @@ function settle(api: ConnectionsApi): void {
     }
     api.connections = api.connections.map((connection: ConnectionView): ConnectionView => ({
         ...connection,
+        status: 'active',
         syncing: false,
-        lastSuccessAt: new Date().toISOString()
+        lastSuccessAt: new Date().toISOString(),
+        accounts:
+            connection.accounts.length > 0
+                ? connection.accounts
+                : [
+                      { accountId: accountId('nubank-card'), name: 'Nubank Cartão', kind: 'credit_card', numberLast4: '4321' },
+                      { accountId: accountId('nubank-checking'), name: 'Nubank Conta', kind: 'checking', numberLast4: '8765' }
+                  ]
     }));
 }
 
-function credentialErrorFor(secret: string): Response | null {
-    if (secret === INVALID_SECRET) {
-        return HttpResponse.json(problemBody('connections.invalid_credentials', 422), { status: 422 });
-    }
-    if (secret === UNAVAILABLE_SECRET) {
-        return HttpResponse.json(problemBody('connections.provider_unavailable', 502), { status: 502 });
-    }
-    return secret === DISABLED_SECRET ? HttpResponse.json(problemBody('connections.provider_disabled', 503), { status: 503 }) : null;
+function createdConnection(body: StartConnectionBody, institutions: readonly InstitutionView[]): ConnectionView {
+    const bank: InstitutionView | undefined = institutions.find((item: InstitutionView): boolean => item.id === body.connectorId);
+    return connectionView({
+        id: `conn-${String(body.connectorId)}`,
+        connectorName: bank?.name ?? 'Nubank',
+        institutionLogoUrl: bank?.logoUrl ?? NUBANK_LOGO_URL,
+        status: 'awaiting_authorization',
+        statusReason: null,
+        consentExpiresAt: null,
+        lastSyncAt: null,
+        lastSuccessAt: null,
+        syncing: false,
+        accounts: [],
+        lastRun: null
+    });
+}
+
+function updateChecked(api: ConnectionsApi, id: string): ConnectionView {
+    const existing: ConnectionView =
+        api.connections.find((item: ConnectionView): boolean => item.id === id) ?? connectionView({ id, status: 'awaiting_authorization' });
+    const updated: ConnectionView =
+        api.checkStatusOnPoll === 'active'
+            ? { ...existing, status: 'active', syncing: true }
+            : { ...existing, status: api.checkStatusOnPoll };
+    api.connections = api.connections.map((item: ConnectionView): ConnectionView => (item.id === id ? updated : item));
+    return updated;
 }
 
 export function installConnectionsApi(options: ConnectionsApiOptions = {}): ConnectionsApi {
     const api: ConnectionsApi = {
-        credentials: options.credentials ?? notConfiguredCredentials(),
         connections: options.connections ?? [],
-        saved: [],
-        added: [],
-        tests: 0,
-        removedCredentials: [],
+        institutions: options.institutions ?? [...canonicalInstitutions().institutions],
+        started: [],
+        reauthorized: [],
+        checked: [],
         removedConnections: [],
         syncs: [],
         syncAll: 0,
         gets: 0,
         settleOnGet: options.settleOnGet ?? null,
-        syncStatus: options.syncStatus ?? 202
+        syncStatus: options.syncStatus ?? 202,
+        authorizationUrl: options.authorizationUrl ?? null,
+        reauthorizeUrl: options.reauthorizeUrl ?? null,
+        reauthorizeActiveValid: options.reauthorizeActiveValid ?? false,
+        checkStatusOnPoll: options.checkStatusOnPoll ?? 'active'
     };
     server.use(
         http.get('*/spending/connections', () => {
             api.gets += 1;
             settle(api);
-            return HttpResponse.json({ credentials: api.credentials, connections: api.connections });
+            return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: api.connections });
         }),
-        http.put('*/spending/connections/credentials', async ({ request }) => {
-            const body: SaveCredentialsBody = (await request.json()) as SaveCredentialsBody;
-            api.saved.push(body);
-            const failure: Response | null = credentialErrorFor(body.clientSecret);
-            if (failure !== null) {
-                return failure;
+        http.get('*/spending/connections/institutions', () => HttpResponse.json({ institutions: api.institutions })),
+        http.post('*/spending/connections', async ({ request }) => {
+            const body: StartConnectionBody = (await request.json()) as StartConnectionBody;
+            api.started.push(body);
+            const connection: ConnectionView = createdConnection(body, api.institutions);
+            api.connections = [...api.connections, connection];
+            return HttpResponse.json({ connection, authorizationUrl: api.authorizationUrl }, { status: 201 });
+        }),
+        http.post('*/spending/connections/:id/check', ({ params }) => {
+            const id: string = String(params['id']);
+            api.checked.push(id);
+            return HttpResponse.json({ connection: updateChecked(api, id) });
+        }),
+        http.post('*/spending/connections/:id/reauthorize', ({ params }) => {
+            const id: string = String(params['id']);
+            api.reauthorized.push(id);
+            const existing: ConnectionView =
+                api.connections.find((item: ConnectionView): boolean => item.id === id) ?? connectionView({ id });
+            if (api.reauthorizeActiveValid) {
+                const active: ConnectionView = { ...existing, status: 'active', syncing: false };
+                return HttpResponse.json({ connection: active, authorizationUrl: null });
             }
-            api.credentials = validCredentials({ clientIdHint: '3f9a…c2e1' });
-            return HttpResponse.json(api.credentials);
-        }),
-        http.post('*/spending/connections/credentials/test', () => {
-            api.tests += 1;
-            api.credentials = { ...api.credentials, status: 'valid', lastVerifiedAt: '2026-10-11T17:02:00.000Z' };
-            return HttpResponse.json(api.credentials);
-        }),
-        http.delete('*/spending/connections/credentials', ({ request }) => {
-            api.removedCredentials.push(new URL(request.url).searchParams.get('purgeTransactions'));
-            api.credentials = notConfiguredCredentials();
-            api.connections = [];
-            return new HttpResponse(null, { status: 204 });
+            const awaiting: ConnectionView = { ...existing, status: 'awaiting_authorization', statusReason: null, syncing: false };
+            api.connections = api.connections.map((item: ConnectionView): ConnectionView => (item.id === id ? awaiting : item));
+            return HttpResponse.json({ connection: awaiting, authorizationUrl: api.reauthorizeUrl });
         }),
         http.post('*/spending/connections/sync', () => {
             api.syncAll += 1;
@@ -141,11 +155,6 @@ export function installConnectionsApi(options: ConnectionsApiOptions = {}): Conn
                 : HttpResponse.json(problemBody(SYNC_ERRORS[api.syncStatus] ?? 'connections.sync_in_progress', api.syncStatus), {
                       status: api.syncStatus
                   });
-        }),
-        http.post('*/spending/connections', async ({ request }) => {
-            const body: AddItemsBody = (await request.json()) as AddItemsBody;
-            api.added.push(body.itemIds);
-            return HttpResponse.json({ results: body.itemIds.map((itemId: string): ItemResult => itemResult(itemId, api)) });
         }),
         http.delete('*/spending/connections/:id', ({ params, request }) => {
             api.removedConnections.push({ id: String(params['id']), purge: new URL(request.url).searchParams.get('purgeTransactions') });

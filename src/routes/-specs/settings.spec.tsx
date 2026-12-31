@@ -114,10 +114,11 @@ describe('rota /settings', () => {
 });
 
 describe('Bancos', () => {
-    it('mostra o passo a passo, as credenciais e a área de soltar', async () => {
+    it('mostra os bancos conectados e a área de soltar', async () => {
         renderRouterAt('/settings/banks', { signedIn: true });
 
-        expect(await screen.findByRole('region', { name: 'Suas credenciais' })).toBeInTheDocument();
+        expect(await screen.findByRole('region', { name: 'Bancos conectados' })).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Conectar banco' })).toBeInTheDocument();
         expect(await screen.findByRole('heading', { name: 'Importar extrato' })).toBeInTheDocument();
         expect(screen.getByText('Arraste o extrato aqui')).toBeInTheDocument();
         expect(screen.getByText('OFX ou CSV, até 5 MB')).toBeInTheDocument();
@@ -134,27 +135,16 @@ describe('Bancos', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('esconde as credenciais de quem não é o dono', async () => {
+    it('esconde a conexão de banco e a importação de quem só lê', async () => {
         server.use(
-            http.get('*/auth/me', () =>
-                HttpResponse.json({
-                    id: 'u1',
-                    companyId: 'c1',
-                    name: 'Pedro Membro',
-                    email: 'pedro@example.test',
-                    role: 'member',
-                    locale: 'pt-BR',
-                    preferredLocale: null,
-                    loginProvider: 'google',
-                    companyName: 'Casa'
-                })
-            ),
+            http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ role: 'viewer' }))),
             ...signedInHandlers()
         );
         renderRouterAt('/settings/banks');
 
-        expect(await screen.findByText('Só o dono da conta cadastra e troca as credenciais do Meu Pluggy.')).toBeInTheDocument();
-        expect(screen.queryByRole('region', { name: 'Suas credenciais' })).not.toBeInTheDocument();
+        expect(await screen.findByRole('region', { name: 'Bancos conectados' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Importar extrato' })).not.toBeInTheDocument();
     });
 });
 
