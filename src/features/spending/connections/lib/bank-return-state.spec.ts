@@ -144,6 +144,45 @@ describe('bank-return-state', () => {
         });
         expect(syncing.actions).toEqual(['onboarding']);
         expect(syncing.detail).toBe('bankReturn.syncingOnboardingDetail');
+        const syncFailed: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({
+                status: 'active',
+                syncing: false,
+                lastSuccessAt: null,
+                lastRun: {
+                    trigger: 'initial',
+                    status: 'failed',
+                    startedAt: '2026-10-01T12:00:00.000Z',
+                    finishedAt: '2026-10-01T12:01:00.000Z',
+                    inserted: 0,
+                    failureCode: 'provider_error'
+                }
+            }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(syncFailed.actions).toEqual(['sync', 'onboarding']);
+        expect(syncFailed.detail).toBe('bankReturn.syncFailedOnboardingDetail');
+        const revoked: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'revoked' }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(revoked.actions).toEqual(['onboarding']);
+        expect(revoked.detail).toBe('bankReturn.revokedOnboardingDetail');
+        const disabled: ReturnViewSpec = resolveReturnView({
+            connection: null,
+            error: new ApiError({ type: 'connections.provider_disabled', title: 'Disabled', status: 503, detail: '', requestId: null }),
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(disabled.actions).toEqual(['onboarding']);
+        expect(disabled.detail).toBe('bankReturn.providerDisabledOnboardingDetail');
         expect(
             resolveReturnView({
                 connection: connectionView({ status: 'awaiting_authorization' }),
