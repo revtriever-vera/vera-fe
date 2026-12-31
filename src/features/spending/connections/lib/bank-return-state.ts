@@ -130,11 +130,18 @@ function mapOnboardingActions(actions: readonly ReturnActionKind[]): readonly Re
     return mapped;
 }
 
+const ONBOARDING_DETAIL_OVERRIDES: Readonly<Partial<Record<SpendingConnectionsKey, SpendingConnectionsKey>>> = {
+    'bankReturn.syncingDetail': 'bankReturn.syncingOnboardingDetail',
+    'bankReturn.syncFailedDetail': 'bankReturn.syncFailedOnboardingDetail',
+    'bankReturn.revokedDetail': 'bankReturn.revokedOnboardingDetail',
+    'connect.providerDisabledDetail': 'bankReturn.providerDisabledOnboardingDetail'
+};
+
 export function applyReturnDestination(view: ReturnViewSpec, returnToOnboarding: boolean): ReturnViewSpec {
     if (!returnToOnboarding) {
         return view;
     }
-    const detail: SpendingConnectionsKey = view.detail === 'bankReturn.syncingDetail' ? 'bankReturn.syncingOnboardingDetail' : view.detail;
+    const detail: SpendingConnectionsKey = ONBOARDING_DETAIL_OVERRIDES[view.detail] ?? view.detail;
     return { ...view, detail, actions: mapOnboardingActions(view.actions) };
 }
 
