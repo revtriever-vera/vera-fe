@@ -1,6 +1,6 @@
-import { StrictMode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { StrictMode, type ReactElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { QueryClient, QueryClientProvider, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { createMemoryHistory, createRouter, RouterProvider, type AnyRouter } from '@tanstack/react-router';
@@ -8,6 +8,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { LocaleSync } from '@/app/providers/locale-sync';
 import { SessionProvider } from '@/app/providers/session-provider';
 import { ToastProvider } from '@/app/providers/toast-provider';
+import { spendingKeys } from '@/features/spending/api/spending-keys';
 import { markSyncRequested } from '@/features/spending/connections/lib/sync-polling';
 import type { ConnectionView } from '@/features/spending/types';
 import { routeTree } from '@/routeTree.gen';
@@ -725,6 +726,214 @@ describe('rota /bank-return', () => {
 
         expect(listCalls).toBeGreaterThan(0);
         expect(await screen.findByText(/Conta Nova/)).toBeInTheDocument();
+    }, 30_000);
+
+    it('conclusão no retorno invalida Gastos uma única vez e as consultas seguintes nenhuma', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const failedRun: ConnectionView = connectionView({
+            id: 'c-once',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            }
+        });
+        const ready: ConnectionView = connectionView({
+            id: 'c-once',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-12T10:05:00Z'
+        });
+        let current: ConnectionView = failedRun;
+        let listCalls: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: current })),
+            http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [current] });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=c-once', { signedIn: true });
+        await user.click(await screen.findByRole('button', { name: 'Sincronizar agora' }));
+        await advanceInSteps(3500);
+
+        const spy: MockInstance = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+        const txKey: string = JSON.stringify(spendingKeys.transactionLists());
+        const countTxInvalidations = (): number =>
+            spy.mock.calls.filter(
+                (c: unknown[]): boolean => JSON.stringify((c[0] as { queryKey?: unknown } | undefined)?.queryKey) === txKey
+            ).length;
+
+        current = ready;
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+        expect(countTxInvalidations()).toBe(1);
+
+        const callsAfterReady: number = listCalls;
+        await advanceInSteps(12_000);
+        const totalTxInvalidations: number = countTxInvalidations();
+        spy.mockRestore();
+
+        expect(listCalls).toBeGreaterThan(callsAfterReady);
+        expect(totalTxInvalidations).toBe(1);
+    }, 30_000);
+
+    it('busca lenta de Gastos (3,6 s) chega ao valor novo sem ser cancelada pelas consultas do retorno', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const failedRun: ConnectionView = connectionView({
+            id: 'c-slow-tx',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            }
+        });
+        const ready: ConnectionView = connectionView({
+            id: 'c-slow-tx',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-12T10:05:00Z'
+        });
+        let current: ConnectionView = failedRun;
+        let txVersion: number = 0;
+        server.use(
+            ...signedInHandlers(),
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: current })),
+            http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
+            http.get('*/spending/connections', () => HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [current] }))
+        );
+        function SlowSpendingObserver(): ReactElement {
+            const query: UseQueryResult<string> = useQuery({
+                queryKey: spendingKeys.transactionLists(),
+                queryFn: async ({ signal }): Promise<string> => {
+                    txVersion += 1;
+                    const label: string = txVersion === 1 ? 'gastos-antigos' : 'gastos-novos';
+                    if (txVersion > 1) {
+                        await new Promise<void>((resolve: () => void, reject: (reason?: unknown) => void): void => {
+                            const timer: ReturnType<typeof setTimeout> = setTimeout(resolve, 3600);
+                            signal.addEventListener('abort', (): void => {
+                                clearTimeout(timer);
+                                reject(new DOMException('aborted', 'AbortError'));
+                            });
+                        });
+                    }
+                    return label;
+                }
+            });
+            return <output data-testid="slow-spending">{query.data ?? ''}</output>;
+        }
+        const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+        registerRenderedClient(client);
+        const router: AnyRouter = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/bank-return?connection=c-slow-tx'] })
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <SessionProvider>
+                    <LocaleSync />
+                    <ToastProvider>
+                        <RouterProvider router={router} />
+                        <SlowSpendingObserver />
+                    </ToastProvider>
+                </SessionProvider>
+            </QueryClientProvider>
+        );
+
+        await screen.findByText('gastos-antigos');
+        await user.click(await screen.findByRole('button', { name: 'Sincronizar agora' }));
+        await advanceInSteps(3500);
+
+        current = ready;
+        await advanceInSteps(12_000);
+
+        expect(screen.getByTestId('slow-spending')).toHaveTextContent('gastos-novos');
+    }, 30_000);
+
+    it('503 automático depois do sucesso mantém a tela conectada e tenta de novo na próxima consulta', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const failedRun: ConnectionView = connectionView({
+            id: 'c-503-after-ok',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            }
+        });
+        const readyOld: ConnectionView = connectionView({
+            id: 'c-503-after-ok',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-12T10:05:00Z',
+            accounts: [{ accountId: 'a1', name: 'Conta Inicial', kind: 'checking', numberLast4: '1111' }]
+        });
+        const readyNew: ConnectionView = connectionView({
+            ...readyOld,
+            lastSuccessAt: '2026-04-12T10:06:00Z',
+            accounts: [{ accountId: 'a2', name: 'Conta Atualizada', kind: 'checking', numberLast4: '2222' }]
+        });
+        let step: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: failedRun })),
+            http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
+            http.get('*/spending/connections', () => {
+                step += 1;
+                if (step === 1) {
+                    return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [readyOld] });
+                }
+                if (step === 2) {
+                    return HttpResponse.json(problemBody('connections.provider_unavailable', 503), { status: 503 });
+                }
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [readyNew] });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=c-503-after-ok', { signedIn: true });
+        await user.click(await screen.findByRole('button', { name: 'Sincronizar agora' }));
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+        expect(screen.getByText(/Conta Inicial/)).toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(step).toBeGreaterThanOrEqual(2);
+        expect(screen.getByText('Itaú conectado')).toBeInTheDocument();
+        expect(screen.queryByText('Não foi possível confirmar a conexão agora')).not.toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText(/Conta Atualizada/)).toBeInTheDocument();
     }, 30_000);
 
     it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {
