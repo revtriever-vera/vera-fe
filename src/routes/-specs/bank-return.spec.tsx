@@ -936,6 +936,69 @@ describe('rota /bank-return', () => {
         expect(await screen.findByText(/Conta Atualizada/)).toBeInTheDocument();
     }, 30_000);
 
+    it('ao concluir 113 s após o pedido e receber 503 depois, encerra consultas no prazo do pedido mantendo conectado', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+        registerRenderedClient(client);
+        markSyncRequested(client, Date.now());
+        await advanceInSteps(110_000);
+
+        const syncingConn: ConnectionView = connectionView({
+            id: 'c-shorten',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: true,
+            lastSuccessAt: null,
+            accounts: []
+        });
+        const readyConn: ConnectionView = connectionView({
+            id: 'c-shorten',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: new Date().toISOString()
+        });
+        let listCalls: number = 0;
+        server.use(
+            ...signedInHandlers(),
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: syncingConn })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                if (listCalls === 1) {
+                    return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [readyConn] });
+                }
+                return HttpResponse.json(problemBody('connections.provider_unavailable', 503), { status: 503 });
+            })
+        );
+        const router: AnyRouter = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/bank-return?connection=c-shorten'] })
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <SessionProvider>
+                    <LocaleSync />
+                    <ToastProvider>
+                        <RouterProvider router={router} />
+                    </ToastProvider>
+                </SessionProvider>
+            </QueryClientProvider>
+        );
+
+        expect(await screen.findByText('Trazendo contas e gastos de Itaú')).toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+
+        await advanceInSteps(10_000);
+        const callsAtDeadline: number = listCalls;
+        expect(screen.getByText('Itaú conectado')).toBeInTheDocument();
+
+        await advanceInSteps(20_000);
+        expect(listCalls).toBe(callsAtDeadline);
+        expect(screen.getByText('Itaú conectado')).toBeInTheDocument();
+    }, 30_000);
+
     it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });

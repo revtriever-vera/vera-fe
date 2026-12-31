@@ -80,7 +80,7 @@ export function useDeadlinePoll(options: {
             const now: number = Date.now();
             windowRef.current = { scope, startedAt: now, deadline: deadline ?? now + POLL_WINDOW_MS };
         }
-        if (deadline !== undefined && deadline > windowRef.current.deadline) {
+        if (deadline !== undefined && deadline !== windowRef.current.deadline) {
             windowRef.current = { ...windowRef.current, deadline };
         }
         return startDeadlineTimer(windowRef.current, inFlight, onTickRef, (): void => {
