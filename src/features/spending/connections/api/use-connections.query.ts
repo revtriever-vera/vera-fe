@@ -15,36 +15,45 @@ export interface ConnectionsState {
 
 type ConnectionsQuery = Query<ConnectionsResponse, Error, ConnectionsResponse, ReturnType<typeof spendingKeys.connections>>;
 
-function initialSyncStart(queryClient: QueryClient): number | null {
-    const state: QueryState<ConnectionsResponse> | undefined = queryClient.getQueryState<ConnectionsResponse>(spendingKeys.connections());
-    if (!anySyncing(state?.data?.connections ?? [])) {
+function syncStartFrom(connections: readonly ConnectionView[], updatedAt: number): number | null {
+    if (!anySyncing(connections)) {
         return null;
     }
-    return state !== undefined && state.dataUpdatedAt > 0 ? state.dataUpdatedAt : Date.now();
+    return updatedAt > 0 ? updatedAt : Date.now();
 }
 
 function nextPollInterval(current: ConnectionsQuery, startedAtRef: RefObject<number | null>): number | false {
     const list: readonly ConnectionView[] = current.state.data?.connections ?? [];
-    if (!anySyncing(list)) {
+    const since: number | null = startedAtRef.current ?? syncStartFrom(list, current.state.dataUpdatedAt);
+    if (since === null || !anySyncing(list)) {
         return false;
     }
-    const since: number = startedAtRef.current ?? (current.state.dataUpdatedAt > 0 ? current.state.dataUpdatedAt : Date.now());
     startedAtRef.current = since;
     return shouldPoll(list, since, Date.now()) ? POLL_INTERVAL_MS : false;
 }
 
-export async function fetchConnectionsList(queryClient: QueryClient, signal?: AbortSignal): Promise<ConnectionsResponse> {
+export async function fetchConnectionsList(
+    queryClient: QueryClient,
+    signal?: AbortSignal,
+    onFresh?: (data: ConnectionsResponse) => void
+): Promise<ConnectionsResponse> {
     return runGuardedRequest(async (): Promise<ConnectionsResponse> => unwrap(await apiClient.GET('/spending/connections', { signal })), {
         signal,
         onFreshSuccess: (data: ConnectionsResponse): void => {
             queryClient.setQueryData(spendingKeys.connections(), data);
+            onFresh?.(data);
         }
     });
 }
 
 export function useConnections(): ConnectionsState {
     const queryClient: QueryClient = useQueryClient();
-    const [startedAt, setStartedAt] = useState<number | null>((): number | null => initialSyncStart(queryClient));
+    const [startedAt, setStartedAt] = useState<number | null>((): number | null => {
+        const state: QueryState<ConnectionsResponse> | undefined = queryClient.getQueryState<ConnectionsResponse>(
+            spendingKeys.connections()
+        );
+        return syncStartFrom(state?.data?.connections ?? [], state?.dataUpdatedAt ?? 0);
+    });
     const startedAtRef: RefObject<number | null> = useRef<number | null>(startedAt);
     const wasSyncing: RefObject<boolean> = useRef<boolean>(startedAt !== null);
     const updateStartedAt: (next: number | null) => void = useCallback((next: number | null): void => {
@@ -72,7 +81,7 @@ export function useConnections(): ConnectionsState {
         refetchInterval: (current: ConnectionsQuery): number | false => nextPollInterval(current, startedAtRef)
     });
     const connections: readonly ConnectionView[] = query.data?.connections ?? [];
-    const effectiveStart: number | null = startedAt ?? (anySyncing(connections) && query.dataUpdatedAt > 0 ? query.dataUpdatedAt : null);
+    const effectiveStart: number | null = startedAt ?? (query.dataUpdatedAt > 0 ? syncStartFrom(connections, query.dataUpdatedAt) : null);
     const stalled: boolean =
         anySyncing(connections) && effectiveStart !== null && !shouldPoll(connections, effectiveStart, query.dataUpdatedAt);
     return { query, stalled, restartPolling };

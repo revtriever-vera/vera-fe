@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/lib/api/api-error';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { invalidateConnections } from '../api/invalidate-connections';
+import { useMountedRef } from '../api/use-direct-request';
 import { useReauthorizeConnection, type ReauthorizeConnectionResult } from '../api/use-reauthorize-connection.mutation';
 import type { ConnectionAuthorizationResponse } from '../types';
 import { classifyConnectionPhase } from './bank-return-state';
@@ -72,17 +73,6 @@ function handleSuccess(response: ConnectionAuthorizationResponse, deps: Reauthor
     deps.onFinished?.();
 }
 
-function useMountedFlag(): RefObject<boolean> {
-    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
-    useEffect((): (() => void) => {
-        mountedRef.current = true;
-        return (): void => {
-            mountedRef.current = false;
-        };
-    }, []);
-    return mountedRef;
-}
-
 export function useReauthorizeFlow(callbacks: ReauthorizeFlowCallbacks): ReauthorizeFlow {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
@@ -90,7 +80,7 @@ export function useReauthorizeFlow(callbacks: ReauthorizeFlowCallbacks): Reautho
     const queryClient: QueryClient = useQueryClient();
     const request: ReauthorizeConnectionResult = useReauthorizeConnection();
     const pendingRef: RefObject<string | null> = useRef<string | null>(null);
-    const mountedRef: RefObject<boolean> = useMountedFlag();
+    const mountedRef: RefObject<boolean> = useMountedRef();
     const [pendingId, setPendingId] = useState<string | null>(null);
     const reauthorize = (connection: ConnectionView, options?: ReauthorizeCallOptions): void => {
         if (pendingRef.current !== null) {

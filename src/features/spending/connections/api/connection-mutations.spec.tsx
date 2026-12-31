@@ -15,7 +15,7 @@ import { server } from '../../../../../test/msw/server';
 import { createQueryWrapper, type QueryWrapper } from '../../../../../test/render';
 import { spendingKeys } from '../../api/spending-keys';
 import { invalidateConnections } from './invalidate-connections';
-import { useCheckConnection } from './use-check-connection.mutation';
+import { useConnectionChecker, type CheckOutcome } from './use-check-connection.mutation';
 import { fetchConnectionsList, useConnections } from './use-connections.query';
 import { useInstitutions } from './use-institutions.query';
 import { useReauthorizeConnection } from './use-reauthorize-connection.mutation';
@@ -86,7 +86,7 @@ describe('hooks de conexão bancária', () => {
         expect(invalidatedKeys(invalidate)).toEqual(expect.arrayContaining([spendingKeys.connections()]));
     });
 
-    it('useCheckConnection invalida gastos quando a conexão chega ativa e sem sincronizar', async () => {
+    it('useConnectionChecker invalida gastos quando a conexão chega ativa e sem sincronizar', async () => {
         server.use(
             http.post('*/spending/connections/:id/check', () =>
                 HttpResponse.json({ connection: connectionView({ status: 'active', syncing: false }) })
@@ -94,16 +94,11 @@ describe('hooks de conexão bancária', () => {
         );
         const { client, wrapper }: QueryWrapper = createQueryWrapper();
         const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
-        const { result } = renderHook(() => useCheckConnection(), { wrapper });
+        const { result } = renderHook(() => useConnectionChecker(), { wrapper });
 
-        act(() => {
-            result.current.mutate('conn-itau');
-        });
+        const outcome: CheckOutcome = await act(async (): Promise<CheckOutcome> => result.current.run('conn-itau'));
 
-        await waitFor(() => {
-            expect(result.current.isSuccess).toBe(true);
-        });
-
+        expect(outcome.skipped).toBe(false);
         expect(invalidatedKeys(invalidate)).toEqual(
             expect.arrayContaining([spendingKeys.connections(), spendingKeys.transactionLists(), spendingKeys.accounts()])
         );

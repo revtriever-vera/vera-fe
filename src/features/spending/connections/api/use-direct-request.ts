@@ -1,26 +1,37 @@
-import { useCallback, useState } from 'react';
-import { onlineManager } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { onlineManager, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { tokenStore } from '@/shared/lib/api/token-store';
+import { invalidateConnections } from './invalidate-connections';
 
-export interface DirectRequestResult<TData, TArg> {
+export function useMountedRef(): RefObject<boolean> {
+    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
+    useEffect((): (() => void) => {
+        mountedRef.current = true;
+        return (): void => {
+            mountedRef.current = false;
+        };
+    }, []);
+    return mountedRef;
+}
+
+interface RequestSnapshot<TData> {
     readonly isPending: boolean;
     readonly isSuccess: boolean;
     readonly isError: boolean;
     readonly data: TData | undefined;
     readonly error: Error | null;
+}
+
+export interface DirectRequestResult<TData, TArg> extends RequestSnapshot<TData> {
     readonly mutate: (arg: TArg) => void;
     readonly mutateAsync: (arg: TArg) => Promise<TData>;
     readonly reset: () => void;
 }
 
-type State<TData> = {
-    readonly status: 'idle' | 'pending' | 'success' | 'error';
-    readonly data: TData | undefined;
-    readonly error: Error | null;
-};
 type GuardOptions<TData> = { readonly signal?: AbortSignal; readonly onFreshSuccess?: (data: TData) => Promise<void> | void };
 
-const IDLE: State<never> = { status: 'idle', data: undefined, error: null };
+const IDLE: RequestSnapshot<never> = { isPending: false, isSuccess: false, isError: false, data: undefined, error: null };
+const PENDING: RequestSnapshot<never> = { isPending: true, isSuccess: false, isError: false, data: undefined, error: null };
 
 export async function runGuardedRequest<TData>(execute: () => Promise<TData>, options: GuardOptions<TData> = {}): Promise<TData> {
     if (!onlineManager.isOnline() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
@@ -44,43 +55,24 @@ export async function runGuardedRequest<TData>(execute: () => Promise<TData>, op
     }
 }
 
-function toResult<TData, TArg>(
-    state: State<TData>,
-    mutate: (arg: TArg) => void,
-    mutateAsync: (arg: TArg) => Promise<TData>,
-    reset: () => void
-): DirectRequestResult<TData, TArg> {
-    const { status, data, error } = state;
-    return {
-        isPending: status === 'pending',
-        isSuccess: status === 'success',
-        isError: status === 'error',
-        data,
-        error,
-        mutate,
-        mutateAsync,
-        reset
-    };
-}
-
 export function useDirectRequest<TData, TArg>(
     execute: (arg: TArg) => Promise<TData>,
     onFreshSuccess?: (data: TData) => Promise<void> | void
 ): DirectRequestResult<TData, TArg> {
-    const [state, setState] = useState<State<TData>>(IDLE);
+    const [state, setState] = useState<RequestSnapshot<TData>>(IDLE);
     const reset: () => void = useCallback((): void => {
         setState(IDLE);
     }, []);
     const mutateAsync: (arg: TArg) => Promise<TData> = useCallback(
         async (arg: TArg): Promise<TData> => {
-            setState({ status: 'pending', data: undefined, error: null });
+            setState(PENDING);
             try {
                 const data: TData = await runGuardedRequest((): Promise<TData> => execute(arg), { onFreshSuccess });
-                setState({ status: 'success', data, error: null });
+                setState({ isPending: false, isSuccess: true, isError: false, data, error: null });
                 return data;
             } catch (error: unknown) {
                 const failure: Error = error instanceof Error ? error : new Error('unknown');
-                setState({ status: 'error', data: undefined, error: failure });
+                setState({ isPending: false, isSuccess: false, isError: true, data: undefined, error: failure });
                 throw failure;
             }
         },
@@ -92,5 +84,13 @@ export function useDirectRequest<TData, TArg>(
         },
         [mutateAsync]
     );
-    return toResult(state, mutate, mutateAsync, reset);
+    return { ...state, mutate, mutateAsync, reset };
+}
+
+export function useConnectionsRequest<TData, TArg>(execute: (arg: TArg) => Promise<TData>): DirectRequestResult<TData, TArg> {
+    const queryClient: QueryClient = useQueryClient();
+    const onSuccess: () => void = useCallback((): void => {
+        void invalidateConnections(queryClient);
+    }, [queryClient]);
+    return useDirectRequest(execute, onSuccess);
 }

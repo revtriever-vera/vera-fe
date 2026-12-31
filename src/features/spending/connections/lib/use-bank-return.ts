@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { UseMutationResult } from '@tanstack/react-query';
-import { useTranslation, type UseTranslationResponse } from 'react-i18next';
-import { useToast, type ToastApi } from '@/app/providers/toast-provider';
-import type { ApiError } from '@/shared/lib/api/api-error';
-import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
-import { useSyncConnection } from '../api/use-sync-connection.mutation';
 import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
-import { useDeadlinePoll, type DeadlinePollState } from './use-authorization-tracker';
+import { useDeadlinePoll } from './use-authorization-tracker';
+import { useConnectionSync, type ConnectionSync } from './use-connection-sync';
 
 export interface BankReturnController {
     readonly connection: ConnectionView | null;
@@ -41,25 +36,6 @@ function resolveSyncedView(next: ConnectionView | null, ignoredRef: RefObject<st
     }
     ignoredRef.current = null;
     return next;
-}
-
-function useReturnSync(connectionId: string, onQueued: () => void): { readonly pending: boolean; readonly syncNow: () => void } {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
-    const toast: ToastApi = useToast();
-    const sync: UseMutationResult<{ queued: boolean }, ApiError, string> = useSyncConnection();
-    const syncNow: () => void = useCallback((): void => {
-        sync.mutate(connectionId, {
-            onSuccess: (): void => {
-                toast.show({ tone: 'positive', title: t('banks.toasts.syncQueued') });
-                onQueued();
-            },
-            onError: (error: Error): void => {
-                toast.show({ tone: 'critical', title: t('banks.toasts.syncFailed'), detail: spendingErrorMessage(ts, error, 'sync') });
-            }
-        });
-    }, [connectionId, onQueued, sync, t, ts, toast]);
-    return { pending: sync.isPending, syncNow };
 }
 
 function useReturnFetcher(
@@ -136,41 +112,43 @@ function useReturnActions(
             }
         });
     }, [fetchStatus, mode, resetErrorAndBump]);
-    const sync: { readonly pending: boolean; readonly syncNow: () => void } = useReturnSync(connectionId, onQueued);
-    return { manualChecking, syncPending: sync.pending, checkAgain, syncNow: sync.syncNow, applyConnection };
+    const sync: ConnectionSync = useConnectionSync(onQueued);
+    const syncNow: () => void = useCallback((): void => {
+        sync.syncOne(connectionId);
+    }, [connectionId, sync]);
+    return { manualChecking, syncPending: sync.onePending, checkAgain, syncNow, applyConnection };
 }
+
+type ReturnState = { readonly connection: ConnectionView | null; readonly error: Error | null; readonly attempt: number };
+const INITIAL_STATE: ReturnState = { connection: null, error: null, attempt: 0 };
 
 export function useBankReturn(connectionId: string): BankReturnController {
     const checker: ConnectionChecker = useConnectionChecker();
-    const [connection, setConnection] = useState<ConnectionView | null>(null);
-    const [error, setError] = useState<Error | null>(null);
-    const [attempt, setAttempt] = useState<number>(0);
+    const [state, setState] = useState<ReturnState>(INITIAL_STATE);
     const ignoredRef: RefObject<string | null> = useRef<string | null>(null);
     const latestRef: RefObject<ConnectionView | null> = useRef<ConnectionView | null>(null);
     const commit: (next: ConnectionView | null, bump?: boolean) => void = useCallback(
         (next: ConnectionView | null, bump: boolean = false): void => {
             latestRef.current = next;
-            setConnection(next);
-            setError(null);
-            if (bump) {
-                setAttempt((current: number): number => current + 1);
-            }
+            setState((prev: ReturnState): ReturnState => ({ connection: next, error: null, attempt: prev.attempt + (bump ? 1 : 0) }));
         },
         []
     );
+    const setError: (error: Error | null) => void = useCallback((error: Error | null): void => {
+        setState((prev: ReturnState): ReturnState => ({ ...prev, error }));
+    }, []);
     const resetErrorAndBump: () => void = useCallback((): void => {
-        setError(null);
-        setAttempt((current: number): number => current + 1);
+        setState((prev: ReturnState): ReturnState => ({ ...prev, error: null, attempt: prev.attempt + 1 }));
     }, []);
     const { initialChecking, fetchStatus } = useReturnFetcher(connectionId, checker, ignoredRef, commit, setError);
-    const phase: ConnectionPhase | null = connection === null ? null : classifyConnectionPhase(connection);
+    const phase: ConnectionPhase | null = state.connection === null ? null : classifyConnectionPhase(state.connection);
     const mode: 'check' | 'list' = phase === 'syncing' ? 'list' : 'check';
-    const poll: DeadlinePollState = useDeadlinePoll({
-        scope: `${connectionId}:${String(attempt)}`,
-        active: !initialChecking && error === null && (phase === 'awaiting' || phase === 'syncing'),
+    const timedOut: boolean = useDeadlinePoll({
+        scope: `${connectionId}:${String(state.attempt)}`,
+        active: !initialChecking && state.error === null && (phase === 'awaiting' || phase === 'syncing'),
         onTick: (): Promise<void> => fetchStatus(mode, 'auto')
     });
     const actions: Pick<BankReturnController, 'manualChecking' | 'syncPending' | 'checkAgain' | 'syncNow' | 'applyConnection'> =
         useReturnActions({ connectionId, checker, mode, fetchStatus, ignoredRef, latestRef, commit, resetErrorAndBump });
-    return { connection, error, initialChecking, timedOut: poll.timedOut, ...actions };
+    return { connection: state.connection, error: state.error, initialChecking, timedOut, ...actions };
 }

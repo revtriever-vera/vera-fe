@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
@@ -9,6 +9,7 @@ import { Field } from '@/shared/ui/field';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
+import { useMountedRef } from '../api/use-direct-request';
 import { useStartConnection, type StartConnectionResult } from '../api/use-start-connection.mutation';
 import { digitsOnly, formatCpf } from '../lib/cpf';
 import { navigateToExternalUrl, safeHttpsUrl } from '../lib/external-navigation';
@@ -99,17 +100,6 @@ function handleStartFailure(
         return;
     }
     deps.setSubmitError(error);
-}
-
-function useMountedRef(): RefObject<boolean> {
-    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
-    useEffect((): (() => void) => {
-        mountedRef.current = true;
-        return (): void => {
-            mountedRef.current = false;
-        };
-    }, []);
-    return mountedRef;
 }
 
 function useStartSubmit(

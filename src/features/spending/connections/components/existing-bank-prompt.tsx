@@ -4,6 +4,7 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import type { ConnectionView } from '../../types';
+import { useMountedRef } from '../api/use-direct-request';
 import type { ReauthorizeCallOptions } from '../lib/use-reauthorize-flow';
 import { CONNECTION_STATUS, type InstitutionView } from '../types';
 import { AuthorizationNotice } from './authorization-notice';
@@ -73,15 +74,11 @@ export function ExistingBankPrompt(props: ExistingBankPromptProps): ReactElement
     const { institution, existing, reauthorizing, reauthorizeDisabled, onReauthorize, onViewExisting, onConnectAnother, onClose } = props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement | null>(null);
-    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
+    const mountedRef: RefObject<boolean> = useMountedRef();
     const isAwaiting: boolean = existing.status === CONNECTION_STATUS.awaitingAuthorization;
 
-    useEffect((): (() => void) => {
-        mountedRef.current = true;
+    useEffect((): void => {
         headingRef.current?.focus();
-        return (): void => {
-            mountedRef.current = false;
-        };
     }, []);
 
     const handleReauthorize = (): void => {
