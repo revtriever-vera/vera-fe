@@ -4,7 +4,7 @@ import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
-import { classifyConnectionPhase } from './bank-return-state';
+import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
 import { POLL_INTERVAL_MS, POLL_WINDOW_MS } from './sync-polling';
 
 export interface AuthorizationTracker {
@@ -145,22 +145,10 @@ async function pollTrackedConnection(
 type TrackedEntry = { readonly id: string | null; readonly snapshot: ConnectionView | null; readonly attempt: number };
 
 const EMPTY_TRACKED: TrackedEntry = { id: null, snapshot: null, attempt: 0 };
+const BANNER_PHASES: ReadonlySet<ConnectionPhase> = new Set<ConnectionPhase>(['awaiting', 'syncing', 'sync_failed', 'ready']);
 
-function bumpAttemptEntry(current: TrackedEntry, id: string, fallback: ConnectionView | null): TrackedEntry {
-    if (current.id === id) {
-        return { ...current, attempt: current.attempt + 1 };
-    }
-    if (current.id === null && fallback !== null && fallback.id === id) {
-        return { id, snapshot: fallback, attempt: current.attempt + 1 };
-    }
-    return current;
-}
-
-function applySnapshotEntry(current: TrackedEntry, connection: ConnectionView, fallbackId: string | null): TrackedEntry {
-    if (current.id === connection.id || (current.id === null && fallbackId === connection.id)) {
-        return { id: connection.id, snapshot: connection, attempt: current.attempt };
-    }
-    return current;
+function hasBanner(connection: ConnectionView): boolean {
+    return BANNER_PHASES.has(classifyConnectionPhase(connection));
 }
 
 function resolveTracked(
@@ -171,13 +159,43 @@ function resolveTracked(
     if (entry.id === null) {
         return fallbackAwaiting;
     }
-    return connections.find((item: ConnectionView): boolean => item.id === entry.id) ?? entry.snapshot;
+    const current: ConnectionView | null = connections.find((item: ConnectionView): boolean => item.id === entry.id) ?? entry.snapshot;
+    if (fallbackAwaiting !== null && (current === null || !hasBanner(current))) {
+        return fallbackAwaiting;
+    }
+    return current;
+}
+
+function bumpAttemptEntry(
+    current: TrackedEntry,
+    id: string,
+    connections: readonly ConnectionView[],
+    fallbackAwaiting: ConnectionView | null
+): TrackedEntry {
+    const active: ConnectionView | null = resolveTracked(current, connections, fallbackAwaiting);
+    if (active?.id === id) {
+        return { id, snapshot: active, attempt: current.attempt + 1 };
+    }
+    return current;
+}
+
+function applySnapshotEntry(
+    current: TrackedEntry,
+    connection: ConnectionView,
+    connections: readonly ConnectionView[],
+    fallbackAwaiting: ConnectionView | null
+): TrackedEntry {
+    if (resolveTracked(current, connections, fallbackAwaiting)?.id === connection.id) {
+        return { id: connection.id, snapshot: connection, attempt: current.attempt };
+    }
+    return current;
 }
 
 function useTrackerCallbacks(
     setEntry: (updater: (current: TrackedEntry) => TrackedEntry) => void,
     checker: ConnectionChecker,
     onSyncStarted: (since?: number) => void,
+    connections: readonly ConnectionView[],
     fallbackAwaiting: ConnectionView | null
 ): {
     readonly bumpIfTracked: (id: string) => void;
@@ -185,18 +203,17 @@ function useTrackerCallbacks(
     readonly trackConnection: (connection: ConnectionView) => void;
     readonly dismissTracked: () => void;
 } {
-    const fallbackId: string | null = fallbackAwaiting?.id ?? null;
     const bumpIfTracked: (id: string) => void = useCallback(
         (id: string): void => {
-            setEntry((current: TrackedEntry): TrackedEntry => bumpAttemptEntry(current, id, fallbackAwaiting));
+            setEntry((current: TrackedEntry): TrackedEntry => bumpAttemptEntry(current, id, connections, fallbackAwaiting));
         },
-        [fallbackAwaiting, setEntry]
+        [connections, fallbackAwaiting, setEntry]
     );
     const setSnapshot: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
-            setEntry((current: TrackedEntry): TrackedEntry => applySnapshotEntry(current, connection, fallbackId));
+            setEntry((current: TrackedEntry): TrackedEntry => applySnapshotEntry(current, connection, connections, fallbackAwaiting));
         },
-        [fallbackId, setEntry]
+        [connections, fallbackAwaiting, setEntry]
     );
     const trackConnection: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
@@ -227,6 +244,7 @@ export function useAuthorizationTracker(
         setEntry,
         checker,
         onSyncStarted,
+        connections,
         fallbackAwaiting
     );
     const manual: ManualCheck = useManualCheck(checker, setSnapshot, onSyncStarted, bumpIfTracked);
