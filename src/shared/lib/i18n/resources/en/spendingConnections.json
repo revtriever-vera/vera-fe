@@ -7,6 +7,7 @@
   "banks": {
     "title": "Connected banks",
     "connect": "Connect bank",
+    "continue": "Continue",
     "empty": "No bank connected yet.",
     "emptyHint": "Connect your bank to bring in accounts, cards and spending automatically.",
     "emptyViewerHint": "Ask whoever edits the account to connect a bank.",

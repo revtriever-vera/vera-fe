@@ -4,7 +4,7 @@ import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
-import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
+import { classifyConnectionPhase } from './bank-return-state';
 import { POLL_INTERVAL_MS, POLL_WINDOW_MS } from './sync-polling';
 
 export interface AuthorizationTracker {
@@ -89,7 +89,12 @@ export function useDeadlinePoll(options: {
     return timeoutKey !== null && timedOutKey === timeoutKey;
 }
 
-function useManualCheck(checker: ConnectionChecker, onSyncStarted: (since?: number) => void, onAttempt: (id: string) => void): ManualCheck {
+function useManualCheck(
+    checker: ConnectionChecker,
+    onSnapshot: (connection: ConnectionView) => void,
+    onSyncStarted: (since?: number) => void,
+    onAttempt: (id: string) => void
+): ManualCheck {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
@@ -101,8 +106,11 @@ function useManualCheck(checker: ConnectionChecker, onSyncStarted: (since?: numb
             void checker
                 .run(id, { mode: 'check', trigger: 'manual' })
                 .then((outcome: CheckOutcome): void => {
-                    if (!outcome.skipped && outcome.connection !== null && classifyConnectionPhase(outcome.connection) === 'syncing') {
-                        onSyncStarted(Date.now());
+                    if (!outcome.skipped && outcome.connection !== null) {
+                        onSnapshot(outcome.connection);
+                        if (classifyConnectionPhase(outcome.connection) === 'syncing') {
+                            onSyncStarted(Date.now());
+                        }
                     }
                 })
                 .catch((error: unknown): void => {
@@ -113,7 +121,7 @@ function useManualCheck(checker: ConnectionChecker, onSyncStarted: (since?: numb
                     setCheckingId((current: string | null): string | null => (current === id ? null : current));
                 });
         },
-        [checker, onSyncStarted, onAttempt, t, ts, toast]
+        [checker, onSnapshot, onSyncStarted, onAttempt, t, ts, toast]
     );
     return { checkingId, checkNow };
 }
@@ -138,28 +146,58 @@ type TrackedEntry = { readonly id: string | null; readonly snapshot: ConnectionV
 
 const EMPTY_TRACKED: TrackedEntry = { id: null, snapshot: null, attempt: 0 };
 
-export function useAuthorizationTracker(
+function bumpAttemptEntry(current: TrackedEntry, id: string, fallback: ConnectionView | null): TrackedEntry {
+    if (current.id === id) {
+        return { ...current, attempt: current.attempt + 1 };
+    }
+    if (current.id === null && fallback !== null && fallback.id === id) {
+        return { id, snapshot: fallback, attempt: current.attempt + 1 };
+    }
+    return current;
+}
+
+function applySnapshotEntry(current: TrackedEntry, connection: ConnectionView, fallbackId: string | null): TrackedEntry {
+    if (current.id === connection.id || (current.id === null && fallbackId === connection.id)) {
+        return { id: connection.id, snapshot: connection, attempt: current.attempt };
+    }
+    return current;
+}
+
+function resolveTracked(
+    entry: TrackedEntry,
     connections: readonly ConnectionView[],
-    onSyncStarted: (since?: number) => void
-): AuthorizationTracker {
-    const checker: ConnectionChecker = useConnectionChecker();
-    const [entry, setEntry] = useState<TrackedEntry>(EMPTY_TRACKED);
-    const tracked: ConnectionView | null =
-        entry.id === null ? null : (connections.find((item: ConnectionView): boolean => item.id === entry.id) ?? entry.snapshot);
-    const phase: ConnectionPhase | null = tracked === null ? null : classifyConnectionPhase(tracked);
-    const bumpIfTracked: (id: string) => void = useCallback((id: string): void => {
-        setEntry((current: TrackedEntry): TrackedEntry => (current.id === id ? { ...current, attempt: current.attempt + 1 } : current));
-    }, []);
-    const manual: ManualCheck = useManualCheck(checker, onSyncStarted, bumpIfTracked);
-    const setSnapshot: (connection: ConnectionView) => void = useCallback((connection: ConnectionView): void => {
-        setEntry((current: TrackedEntry): TrackedEntry => ({ ...current, snapshot: connection }));
-    }, []);
-    const stalled: boolean = useDeadlinePoll({
-        scope: tracked === null ? null : `${tracked.id}:${String(entry.attempt)}`,
-        active: phase === 'awaiting',
-        onTick: (startedAt: number): Promise<void> =>
-            entry.id === null ? Promise.resolve() : pollTrackedConnection(entry.id, checker, setSnapshot, onSyncStarted, startedAt)
-    });
+    fallbackAwaiting: ConnectionView | null
+): ConnectionView | null {
+    if (entry.id === null) {
+        return fallbackAwaiting;
+    }
+    return connections.find((item: ConnectionView): boolean => item.id === entry.id) ?? entry.snapshot;
+}
+
+function useTrackerCallbacks(
+    setEntry: (updater: (current: TrackedEntry) => TrackedEntry) => void,
+    checker: ConnectionChecker,
+    onSyncStarted: (since?: number) => void,
+    fallbackAwaiting: ConnectionView | null
+): {
+    readonly bumpIfTracked: (id: string) => void;
+    readonly setSnapshot: (connection: ConnectionView) => void;
+    readonly trackConnection: (connection: ConnectionView) => void;
+    readonly dismissTracked: () => void;
+} {
+    const fallbackId: string | null = fallbackAwaiting?.id ?? null;
+    const bumpIfTracked: (id: string) => void = useCallback(
+        (id: string): void => {
+            setEntry((current: TrackedEntry): TrackedEntry => bumpAttemptEntry(current, id, fallbackAwaiting));
+        },
+        [fallbackAwaiting, setEntry]
+    );
+    const setSnapshot: (connection: ConnectionView) => void = useCallback(
+        (connection: ConnectionView): void => {
+            setEntry((current: TrackedEntry): TrackedEntry => applySnapshotEntry(current, connection, fallbackId));
+        },
+        [fallbackId, setEntry]
+    );
     const trackConnection: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
             setEntry((current: TrackedEntry): TrackedEntry => ({ id: connection.id, snapshot: connection, attempt: current.attempt + 1 }));
@@ -167,10 +205,36 @@ export function useAuthorizationTracker(
                 onSyncStarted(Date.now());
             }
         },
-        [onSyncStarted]
+        [onSyncStarted, setEntry]
     );
     const dismissTracked: () => void = useCallback((): void => {
-        setEntry(EMPTY_TRACKED);
-    }, []);
+        checker.cancel();
+        setEntry((): TrackedEntry => EMPTY_TRACKED);
+    }, [checker, setEntry]);
+    return { bumpIfTracked, setSnapshot, trackConnection, dismissTracked };
+}
+
+export function useAuthorizationTracker(
+    connections: readonly ConnectionView[],
+    onSyncStarted: (since?: number) => void,
+    fallbackAwaiting: ConnectionView | null = null
+): AuthorizationTracker {
+    const checker: ConnectionChecker = useConnectionChecker();
+    const [entry, setEntry] = useState<TrackedEntry>(EMPTY_TRACKED);
+    const tracked: ConnectionView | null = resolveTracked(entry, connections, fallbackAwaiting);
+    const trackedId: string | null = tracked?.id ?? null;
+    const { bumpIfTracked, setSnapshot, trackConnection, dismissTracked } = useTrackerCallbacks(
+        setEntry,
+        checker,
+        onSyncStarted,
+        fallbackAwaiting
+    );
+    const manual: ManualCheck = useManualCheck(checker, setSnapshot, onSyncStarted, bumpIfTracked);
+    const stalled: boolean = useDeadlinePoll({
+        scope: trackedId === null ? null : `${trackedId}:${String(entry.attempt)}`,
+        active: tracked !== null && classifyConnectionPhase(tracked) === 'awaiting',
+        onTick: (startedAt: number): Promise<void> =>
+            trackedId === null ? Promise.resolve() : pollTrackedConnection(trackedId, checker, setSnapshot, onSyncStarted, startedAt)
+    });
     return { tracked, stalled, checkingId: manual.checkingId, trackConnection, dismissTracked, checkNow: manual.checkNow };
 }

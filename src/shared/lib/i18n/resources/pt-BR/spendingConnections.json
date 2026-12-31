@@ -7,6 +7,7 @@
   "banks": {
     "title": "Bancos conectados",
     "connect": "Conectar banco",
+    "continue": "Continuar",
     "empty": "Nenhum banco conectado ainda.",
     "emptyHint": "Conecte seu banco para trazer contas, cartões e gastos sem digitar nada.",
     "emptyViewerHint": "Peça a quem edita a conta para conectar um banco.",
