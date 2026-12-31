@@ -37,16 +37,15 @@ export async function runGuardedRequest<TData>(execute: () => Promise<TData>, op
     if (!onlineManager.isOnline() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
         throw new TypeError('Failed to fetch');
     }
-    const startToken: string | null = tokenStore.get();
-    const session: { changed: boolean } = { changed: false };
+    const session: { ended: boolean } = { ended: false };
     const unsubscribe: () => void = tokenStore.subscribe((token: string | null): void => {
-        if (token === null || token !== startToken) {
-            session.changed = true;
+        if (token === null) {
+            session.ended = true;
         }
     });
     try {
         const data: TData = await execute();
-        if (options.signal?.aborted !== true && !session.changed && options.onFreshSuccess !== undefined) {
+        if (options.signal?.aborted !== true && !session.ended && options.onFreshSuccess !== undefined) {
             await options.onFreshSuccess(data);
         }
         return data;
