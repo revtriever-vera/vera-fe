@@ -37,41 +37,6 @@ export type ConnectionAuthorizationResponse = ApiPaths['/spending/connections'][
 
 export type ConnectionCheckResponse = ApiPaths['/spending/connections/{id}/check']['post']['responses'][200]['content']['application/json'];
 
-export interface SaveCredentialsBody {
-    readonly clientId: string;
-    readonly clientSecret: string;
-}
-
-export interface AddItemsBody {
-    readonly itemIds: readonly string[];
-}
-
-export type ItemOutcome = 'connected' | 'already_connected' | 'not_found' | 'limit_reached' | 'failed';
-
-export interface ItemResult {
-    readonly itemIdHint: string;
-    readonly outcome: ItemOutcome;
-    readonly connection: ConnectionView | null;
-}
-
-export interface AddItemsResponse {
-    readonly results: readonly ItemResult[];
-}
-
-export interface ConnectToken {
-    readonly accessToken: string;
-    readonly expiresAt: string;
-    readonly webhookEnabled: boolean;
-}
-
-export interface ConnectResultBody {
-    readonly itemIds: readonly string[];
-}
-
-export interface ConnectResult {
-    readonly results: readonly ItemResult[];
-}
-
 export interface RemoveOptions {
     readonly purgeTransactions: boolean;
 }
@@ -79,9 +44,3 @@ export interface RemoveOptions {
 export interface RemoveConnectionInput extends RemoveOptions {
     readonly id: string;
 }
-
-export const ITEM_ID_LIMIT: number = 10;
-
-export const TUTORIAL_STEP_COUNT: number = 6;
-
-export const TUTORIAL_TEXT_REVIEW_CARD: number = 14;

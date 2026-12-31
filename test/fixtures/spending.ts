@@ -9,7 +9,6 @@ import type {
     CategorySource,
     ConnectionView,
     ConnectionsResponse,
-    CredentialsView,
     CutSuggestion,
     CutsResponse,
     IconKey,
@@ -698,19 +697,8 @@ export function emptyCuts(month: string = CURRENT_MONTH, overrides: Partial<Cuts
     });
 }
 
-export function notConfiguredCredentials(): CredentialsView {
+export function notConfiguredCredentials(): ConnectionsResponse['credentials'] {
     return { configured: false, clientIdHint: null, status: null, lastVerifiedAt: null, updatedAt: null };
-}
-
-export function validCredentials(overrides: Partial<CredentialsView> = {}): CredentialsView {
-    return {
-        configured: true,
-        clientIdHint: '••••c0de',
-        status: 'valid',
-        lastVerifiedAt: CREATED_AT,
-        updatedAt: CREATED_AT,
-        ...overrides
-    };
 }
 
 export function connectionView(overrides: Partial<ConnectionView> = {}): ConnectionView {
@@ -733,7 +721,7 @@ export function connectionView(overrides: Partial<ConnectionView> = {}): Connect
 
 export function canonicalConnections(): ConnectionsResponse {
     return {
-        credentials: validCredentials(),
+        credentials: notConfiguredCredentials(),
         connections: [
             connectionView(),
             connectionView({

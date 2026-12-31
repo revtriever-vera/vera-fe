@@ -992,7 +992,7 @@ describe('rota /bank-return', () => {
         expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
 
         await advanceInSteps(30_000);
-        expect(getTimes.length).toBeGreaterThanOrEqual(1);
+        expect(getTimes.length).toBeGreaterThanOrEqual(2);
         expect(getTimes.every((t: number): boolean => t < requestedAt + 120_000)).toBe(true);
         expect(screen.getByText('Itaú conectado')).toBeInTheDocument();
     }, 30_000);
@@ -1225,5 +1225,67 @@ describe('rota /bank-return', () => {
             expect(router.state.location.pathname).toBe('/login');
         });
         expect(router.state.location.search).toEqual({ redirect: '/bank-return?connection=conn-42' });
+    });
+
+    it('com o primeiro uso ativo em bankConnect permanece em /bank-return e oferece Voltar à conversa', async () => {
+        server.use(
+            http.get('*/onboarding', () =>
+                HttpResponse.json({
+                    status: 'welcome',
+                    startedAt: null,
+                    steps: { assets: { doneAt: null, skippedAt: null }, banks: { doneAt: null, skippedAt: null } },
+                    completedAt: null,
+                    dismissedAt: null,
+                    sample: { active: false, available: false },
+                    script: { status: 'active', step: 'bankConnect', remainingSteps: 2, pending: [] }
+                })
+            ),
+            http.post('*/spending/connections/:id/check', () =>
+                HttpResponse.json({
+                    connection: connectionView({
+                        id: 'conn-onb',
+                        connectorName: 'Nubank',
+                        status: 'active',
+                        syncing: true,
+                        lastSuccessAt: null,
+                        accounts: []
+                    })
+                })
+            )
+        );
+
+        const router: AnyRouter = renderRouterAt('/bank-return?connection=conn-onb', { signedIn: true });
+
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(router.state.location.pathname).toBe('/bank-return');
+        expect(screen.getByRole('link', { name: 'Voltar à conversa' })).toHaveAttribute('href', '/onboarding');
+        expect(screen.queryByRole('link', { name: 'Ir para Bancos' })).not.toBeInTheDocument();
+    });
+
+    it('com status closed mas roteiro ativo em bankConnect ainda oferece Voltar à conversa', async () => {
+        server.use(
+            http.get('*/onboarding', () =>
+                HttpResponse.json({
+                    status: 'closed',
+                    startedAt: null,
+                    steps: { assets: { doneAt: '2026-10-01T12:00:00.000Z', skippedAt: null }, banks: { doneAt: null, skippedAt: null } },
+                    completedAt: '2026-10-01T12:00:00.000Z',
+                    dismissedAt: null,
+                    sample: { active: false, available: false },
+                    script: { status: 'active', step: 'bankConnect', remainingSteps: 2, pending: [] }
+                })
+            ),
+            http.post('*/spending/connections/:id/check', () =>
+                HttpResponse.json({
+                    connection: connectionView({ id: 'conn-onb-2', connectorName: 'Nubank', status: 'active' })
+                })
+            )
+        );
+
+        renderRouterAt('/bank-return?connection=conn-onb-2', { signedIn: true });
+
+        expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Voltar à conversa' })).toHaveAttribute('href', '/onboarding');
+        expect(screen.queryByRole('link', { name: 'Ir para Bancos' })).not.toBeInTheDocument();
     });
 });

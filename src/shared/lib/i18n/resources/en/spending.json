@@ -44,15 +44,15 @@
       "user": "you corrected",
       "rule": "by your rule",
       "dictionary": "by dictionary",
-      "provider": "from Pluggy",
+      "provider": "from the bank",
       "none": "uncategorized"
     },
     "tips": {
       "user": "You picked this category by hand. Vera no longer changes this category.",
       "rule": "This category came from a rule you created.",
       "dictionary": "This category came from the Vera merchant dictionary.",
-      "provider": "This category came from Pluggy itself, which reads the bank.",
-      "none": "No rule, dictionary entry or Pluggy category fit this transaction."
+      "provider": "This category came from the bank connection.",
+      "none": "No rule, dictionary entry or bank category fit this transaction."
     }
   },
   "accountKinds": {
@@ -60,13 +60,6 @@
     "savings": "Savings account",
     "credit_card": "Credit card",
     "other": "Other account"
-  },
-  "sources": {
-    "pluggy": "Automatic sync (Meu Pluggy)",
-    "file": "Bank file",
-    "ofx": "OFX statement",
-    "csv": "CSV statement",
-    "sample": "Sample data"
   },
   "picker": {
     "search": "Search category",
@@ -88,7 +81,7 @@
   },
   "emptyState": {
     "title": "No spending here yet",
-    "description": "Turn on automatic sync through Meu Pluggy or import a bank statement. From then on, spending arrives already categorized.",
+    "description": "Turn on automatic sync with your bank or import a statement. From then on, spending arrives already categorized.",
     "connect": "Turn on automatic sync",
     "import": "Import statement",
     "viewerDescription": "Ask whoever edits the account to turn on automatic sync or import a statement."
@@ -127,19 +120,14 @@
     "systemCategoryLocked": "That default category does not accept this change.",
     "connectionNotFound": "That connection no longer exists.",
     "creationInProgress": "A connection for that bank is already in progress.",
-    "credentialsMissing": "Register your Meu Pluggy credentials first.",
     "institutionNotFound": "That bank is not available to connect.",
     "institutionUnavailable": "That bank is unavailable right now. Try again later or import your statement.",
     "invalidCpf": "That CPF is not valid. Check the digits and try again.",
-    "invalidCredentials": "Pluggy did not accept these credentials. Check the Client ID and the Client Secret.",
-    "itemNotFound": "That Item ID was not found in your Meu Pluggy account.",
-    "itemNotFoundOnSync": "This connection lost its bank authorization. Authorize again to keep updating.",
+    "itemNotFound": "This connection lost its bank authorization. Authorize again to keep updating.",
     "providerUnavailable": "The bank connection service is unavailable right now. Try again in a moment.",
     "providerDisabled": "Automatic bank connections are not enabled on this installation. Import your statements from a file.",
     "syncInProgress": "An update is already running for that connection.",
     "syncUnavailable": "Could not request the update right now. Try again in a moment.",
-    "secretOpenFailed": "Could not read the stored credentials. Register them again.",
-    "secretSealerMismatch": "The stored credentials were created with another key. Register them again.",
     "tooManyAttempts": "Too many attempts in a row. Wait a moment and try again.",
     "currencyMismatch": "The file currency differs from the chosen account currency.",
     "fileTooLarge": "The file is over 5 MB.",

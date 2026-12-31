@@ -18,6 +18,7 @@ describe('conversationProgress', () => {
     });
 
     it('nos gastos, os investimentos ficam concluídos', () => {
+        expect(states({ step: 'bankConnect', modules: { portfolio: true, spending: true } })).toEqual(['done', 'done', 'current', 'ahead']);
         expect(states({ step: 'goal', modules: { portfolio: true, spending: true } })).toEqual(['done', 'done', 'current', 'ahead']);
     });
 

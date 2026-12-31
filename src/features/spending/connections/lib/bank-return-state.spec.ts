@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { connectionView } from '../../../../../test/fixtures/spending';
-import { classifyConnectionPhase, classifyReturnHint, resolveReturnView, resolveStaticReturnView } from './bank-return-state';
+import {
+    classifyConnectionPhase,
+    classifyReturnHint,
+    resolveReturnView,
+    resolveStaticReturnView,
+    type ReturnViewSpec
+} from './bank-return-state';
 
 describe('bank-return-state', () => {
     it('classifica dicas de cancelamento e erro da URL', () => {
@@ -117,5 +123,75 @@ describe('bank-return-state', () => {
         expect(resolveStaticReturnView('cancelled').title).toBe('bankReturn.cancelledTitle');
         expect(resolveStaticReturnView('error').title).toBe('bankReturn.errorTitle');
         expect(resolveStaticReturnView(null).title).toBe('bankReturn.missingTitle');
+    });
+
+    it('troca os destinos finais por Voltar à conversa quando o primeiro uso está em bankConnect', () => {
+        expect(
+            resolveReturnView({
+                connection: connectionView({ status: 'active' }),
+                error: null,
+                initialChecking: false,
+                timedOut: false,
+                returnToOnboarding: true
+            }).actions
+        ).toEqual(['onboarding']);
+        const syncing: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'active', syncing: true, lastSuccessAt: null }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(syncing.actions).toEqual(['onboarding']);
+        expect(syncing.detail).toBe('bankReturn.syncingOnboardingDetail');
+        const syncFailed: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({
+                status: 'active',
+                syncing: false,
+                lastSuccessAt: null,
+                lastRun: {
+                    trigger: 'initial',
+                    status: 'failed',
+                    startedAt: '2026-10-01T12:00:00.000Z',
+                    finishedAt: '2026-10-01T12:01:00.000Z',
+                    inserted: 0,
+                    failureCode: 'provider_error'
+                }
+            }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(syncFailed.actions).toEqual(['sync', 'onboarding']);
+        expect(syncFailed.detail).toBe('bankReturn.syncFailedOnboardingDetail');
+        const revoked: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'revoked' }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(revoked.actions).toEqual(['onboarding']);
+        expect(revoked.detail).toBe('bankReturn.revokedOnboardingDetail');
+        const disabled: ReturnViewSpec = resolveReturnView({
+            connection: null,
+            error: new ApiError({ type: 'connections.provider_disabled', title: 'Disabled', status: 503, detail: '', requestId: null }),
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(disabled.actions).toEqual(['onboarding']);
+        expect(disabled.detail).toBe('bankReturn.providerDisabledOnboardingDetail');
+        expect(
+            resolveReturnView({
+                connection: connectionView({ status: 'awaiting_authorization' }),
+                error: null,
+                initialChecking: false,
+                timedOut: false,
+                returnToOnboarding: true
+            }).actions
+        ).toEqual(['check', 'authorize', 'onboarding']);
+        expect(resolveStaticReturnView('cancelled', true).actions).toEqual(['onboarding']);
     });
 });

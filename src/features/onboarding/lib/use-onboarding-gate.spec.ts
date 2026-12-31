@@ -15,6 +15,7 @@ describe('decideGate', () => {
         expect(decideGate({ pathname: '/', canEdit: true, state, conversation: 'unknown' })).toEqual({ kind: 'open' });
         expect(decideGate({ pathname: '/', canEdit: true, state, conversation: 'loading' })).toEqual({ kind: 'loading' });
         expect(decideGate({ pathname: '/portfolio', canEdit: true, state, conversation: 'loading' })).toEqual({ kind: 'open' });
+        expect(decideGate({ pathname: '/bank-return', canEdit: true, state, conversation: 'active' })).toEqual({ kind: 'open' });
     });
 
     it('não manda para o chat depois de concluído', () => {

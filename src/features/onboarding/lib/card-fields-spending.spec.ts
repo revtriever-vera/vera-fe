@@ -1,16 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { card } from '../../../../test/fixtures/onboarding-portfolio';
-import { credentialsCard, statementReviewCard } from '../../../../test/fixtures/onboarding-spending';
-import { isStatementReview, readCredentialsCard, readStatementReview, type StatementReviewFields } from './card-fields';
+import { statementReviewCard } from '../../../../test/fixtures/onboarding-spending';
+import { isStatementReview, readStatementReview, type StatementReviewFields } from './card-fields';
 
 describe('card-fields de gastos', () => {
-    it('lê o guia do Meu Pluggy e o retry da credencial', () => {
-        expect(readCredentialsCard(credentialsCard()).guide?.steps).toHaveLength(4);
-        expect(readCredentialsCard(credentialsCard()).retry).toBe(false);
-        expect(readCredentialsCard(credentialsCard(true)).retry).toBe(true);
-        expect(readCredentialsCard(card('credentials')).guide).toBeNull();
-    });
-
     it('separa a conferência do extrato da conferência de investimentos', () => {
         expect(isStatementReview(statementReviewCard())).toBe(true);
         expect(isStatementReview(card('review', { positions: [] }))).toBe(false);

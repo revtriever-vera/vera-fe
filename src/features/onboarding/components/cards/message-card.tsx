@@ -1,12 +1,11 @@
 import type { ReactElement } from 'react';
 import type { ConversationCardType } from '../../types';
+import { BankConnectCard } from './bank-connect-card';
 import type { MessageCardProps } from './card-props';
 import { ComingSoonCard } from './coming-soon-card';
 import { ConsentCard } from './consent-card';
-import { CredentialsCard } from './credentials-card';
 import { EvolutionPreviewCard } from './evolution-preview-card';
 import { FixedIncomeCard } from './fixed-income-card';
-import { PluggyConnectCard } from './pluggy-connect-card';
 import { ReviewCard } from './review-card';
 import { SourcesCard } from './sources-card';
 import { SummaryCard } from './summary-card';
@@ -20,16 +19,15 @@ export const MESSAGE_CARDS: Readonly<Partial<Record<ConversationCardType, CardCo
     review: ReviewCard,
     consent: ConsentCard,
     fixedIncome: FixedIncomeCard,
-    credentials: CredentialsCard,
-    pluggyConnect: PluggyConnectCard,
+    bankConnect: BankConnectCard,
     summary: SummaryCard,
     evolutionPreview: EvolutionPreviewCard
 };
 
-export function MessageCard(props: MessageCardProps): ReactElement {
+export function MessageCard(props: MessageCardProps): ReactElement | null {
     const Card: CardComponent | undefined = MESSAGE_CARDS[props.card.type];
     if (Card === undefined) {
-        return <ComingSoonCard />;
+        return props.open ? <ComingSoonCard /> : null;
     }
     return <Card {...props} />;
 }
