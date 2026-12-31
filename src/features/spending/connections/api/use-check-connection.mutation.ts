@@ -42,12 +42,7 @@ async function fetchStatus(
         });
         return res.connection;
     }
-    const data: ConnectionsResponse = await fetchConnectionsList(queryClient, signal, (list: ConnectionsResponse): void => {
-        const ready: ConnectionView | undefined = list.connections.find((item: ConnectionView): boolean => item.id === id);
-        if (ready !== undefined && classifyConnectionPhase(ready) === 'ready') {
-            void invalidateSpending(queryClient);
-        }
-    });
+    const data: ConnectionsResponse = await fetchConnectionsList(queryClient, signal, id);
     return data.connections.find((item: ConnectionView): boolean => item.id === id) ?? null;
 }
 

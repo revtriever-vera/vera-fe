@@ -4,6 +4,7 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import { spendingKeys } from '../../api/spending-keys';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
+import { classifyConnectionPhase } from '../lib/bank-return-state';
 import { anySyncing, getSyncRequestedAt, isSyncWindowActive, POLL_INTERVAL_MS, shouldPoll, useSyncRequestedAt } from '../lib/sync-polling';
 import { runGuardedRequest } from './use-direct-request';
 
@@ -15,8 +16,18 @@ export interface ConnectionsState {
 
 type ConnectionsQuery = Query<ConnectionsResponse, Error, ConnectionsResponse, ReturnType<typeof spendingKeys.connections>>;
 
-function invalidateSpendingIfUpdated(queryClient: QueryClient, previous: ConnectionsResponse | undefined, next: ConnectionsResponse): void {
+function invalidateSpendingIfUpdated(
+    queryClient: QueryClient,
+    previous: ConnectionsResponse | undefined,
+    next: ConnectionsResponse,
+    trackedId?: string
+): void {
     if (previous === undefined) {
+        const ready: ConnectionView | undefined =
+            trackedId === undefined ? undefined : next.connections.find((item: ConnectionView): boolean => item.id === trackedId);
+        if (ready !== undefined && classifyConnectionPhase(ready) === 'ready') {
+            void invalidateSpending(queryClient);
+        }
         return;
     }
     const prevSuccess: Map<string, string | null> = new Map<string, string | null>(
@@ -47,15 +58,14 @@ function nextPollInterval(queryClient: QueryClient, current: ConnectionsQuery, s
 export async function fetchConnectionsList(
     queryClient: QueryClient,
     signal?: AbortSignal,
-    onFresh?: (data: ConnectionsResponse) => void
+    trackedId?: string
 ): Promise<ConnectionsResponse> {
     return runGuardedRequest(async (): Promise<ConnectionsResponse> => unwrap(await apiClient.GET('/spending/connections', { signal })), {
         signal,
         onFreshSuccess: (data: ConnectionsResponse): void => {
             const previous: ConnectionsResponse | undefined = queryClient.getQueryData<ConnectionsResponse>(spendingKeys.connections());
             queryClient.setQueryData(spendingKeys.connections(), data);
-            invalidateSpendingIfUpdated(queryClient, previous, data);
-            onFresh?.(data);
+            invalidateSpendingIfUpdated(queryClient, previous, data, trackedId);
         }
     });
 }

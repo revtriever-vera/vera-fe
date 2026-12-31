@@ -18,7 +18,7 @@ export interface BankReturnController {
     readonly applyConnection: (next: ConnectionView) => void;
 }
 
-type FetchFn = (mode: 'check' | 'list', trigger: 'auto' | 'manual') => Promise<void>;
+type FetchFn = (mode: 'check' | 'list', trigger: 'auto' | 'manual', suppressError?: boolean) => Promise<void>;
 
 function useReturnFetcher(
     connectionId: string,
@@ -28,14 +28,16 @@ function useReturnFetcher(
 ): { readonly initialChecking: boolean; readonly fetchStatus: FetchFn } {
     const [checkedId, setCheckedId] = useState<string | null>(null);
     const fetchStatus: FetchFn = useCallback(
-        async (mode: 'check' | 'list', trigger: 'auto' | 'manual'): Promise<void> => {
+        async (mode: 'check' | 'list', trigger: 'auto' | 'manual', suppressError: boolean = false): Promise<void> => {
             try {
                 const outcome: CheckOutcome = await checker.run(connectionId, { mode, trigger });
                 if (!outcome.skipped) {
                     commit(outcome.connection);
                 }
             } catch (error: unknown) {
-                setFetchError(error instanceof Error ? error : new Error('unknown'));
+                if (!suppressError) {
+                    setFetchError(error instanceof Error ? error : new Error('unknown'));
+                }
             }
         },
         [checker, commit, connectionId, setFetchError]
@@ -141,7 +143,7 @@ export function useBankReturn(connectionId: string): BankReturnController {
         scope: `${connectionId}:${String(state.attempt)}:${String(syncRequestedAt ?? 0)}`,
         active: !initialChecking && state.error === null && poll.active,
         deadline: poll.deadline,
-        onTick: (): Promise<void> => fetchStatus(poll.mode, 'auto')
+        onTick: (): Promise<void> => fetchStatus(poll.mode, 'auto', phase !== 'awaiting' && phase !== 'syncing')
     });
     const actions: ReturnActions = useReturnActions({ connectionId, checker, mode: poll.mode, fetchStatus, commit, resetErrorAndBump });
     return { connection: state.connection, error: state.error, initialChecking, timedOut, ...actions };
