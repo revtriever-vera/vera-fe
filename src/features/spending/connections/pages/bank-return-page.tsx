@@ -23,6 +23,7 @@ import {
 import { useBankReturn, type BankReturnController } from '../lib/use-bank-return';
 import { useReauthorizeFlow, type ReauthorizeFlow } from '../lib/use-reauthorize-flow';
 import type { BankReturnSearch } from '../schemas/bank-return-search.schema';
+import type { SpendingConnectionsKey } from '../types';
 
 export interface BankReturnPageProps {
     readonly search: BankReturnSearch;
@@ -46,9 +47,9 @@ function ReturnIcon({ kind }: { readonly kind: ReturnIconKind }): ReactElement |
     return <Icon className={cn('size-4 shrink-0', className)} aria-hidden="true" />;
 }
 
-function LinkedAccountsList({ connection }: { readonly connection: ConnectionView }): ReactElement | null {
+function LinkedAccountsList({ connection }: { readonly connection: ConnectionView | null }): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    if (connection.accounts.length === 0) {
+    if (connection === null || connection.accounts.length === 0) {
         return null;
     }
     return (
@@ -90,16 +91,22 @@ interface ActionHandlers {
     readonly onReauthorize: () => void;
 }
 
-function checkButtonLabel(
-    t: UseTranslationResponse<'spendingConnections', undefined>['t'],
-    kind: 'check' | 'retry',
-    checking: boolean
-): string {
-    if (kind === 'retry') {
-        return t('page.retry');
-    }
-    return checking ? t('banks.checkingStatus') : t('bankReturn.checkAgain');
+type ButtonActionKind = Exclude<ReturnActionKind, 'spending' | 'banks'>;
+
+interface ButtonActionSpec {
+    readonly label: SpendingConnectionsKey;
+    readonly busyLabel?: SpendingConnectionsKey;
+    readonly icon?: LucideIcon;
+    readonly busy: 'checking' | 'syncing' | 'reauthorizing';
+    readonly run: 'onCheckAgain' | 'onSyncNow' | 'onReauthorize';
 }
+
+const BUTTON_ACTIONS: Readonly<Record<ButtonActionKind, ButtonActionSpec>> = {
+    check: { label: 'bankReturn.checkAgain', busyLabel: 'banks.checkingStatus', busy: 'checking', run: 'onCheckAgain' },
+    retry: { label: 'page.retry', busy: 'checking', run: 'onCheckAgain' },
+    authorize: { label: 'bankReturn.authorizeAgain', busyLabel: 'banks.reauthorizing', busy: 'reauthorizing', run: 'onReauthorize' },
+    sync: { label: 'banks.syncOne', icon: RefreshCw, busy: 'syncing', run: 'onSyncNow' }
+};
 
 function ReturnLinkButton({
     kind,
@@ -109,15 +116,16 @@ function ReturnLinkButton({
     readonly variant: 'primary' | 'secondary';
 }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const className: string = buttonVariants({ variant });
     if (kind === 'spending') {
         return (
-            <Link to="/spending" className={buttonVariants({ variant })}>
+            <Link to="/spending" className={className}>
                 {t('bankReturn.goToSpending')}
             </Link>
         );
     }
     return (
-        <Link to="/settings/$tab" params={BANKS_TAB_PARAMS} className={buttonVariants({ variant })}>
+        <Link to="/settings/$tab" params={BANKS_TAB_PARAMS} className={className}>
             {t('bankReturn.goToBanks')}
         </Link>
     );
@@ -137,35 +145,23 @@ function ReturnActionButton({
     if (kind === 'spending' || kind === 'banks') {
         return <ReturnLinkButton kind={kind} variant={variant} />;
     }
-    if (kind === 'check' || kind === 'retry') {
-        const checking: boolean = handlers?.checking === true;
-        return (
-            <Button type="button" variant={variant} loading={checking} onClick={handlers?.onCheckAgain}>
-                {checkButtonLabel(t, kind, checking)}
-            </Button>
-        );
-    }
-    if (kind === 'authorize') {
-        const busy: boolean = handlers?.reauthorizing === true;
-        return (
-            <Button type="button" variant={variant} loading={busy} onClick={handlers?.onReauthorize}>
-                {busy ? t('banks.reauthorizing') : t('bankReturn.authorizeAgain')}
-            </Button>
-        );
-    }
+    const spec: ButtonActionSpec = BUTTON_ACTIONS[kind];
+    const busy: boolean = handlers?.[spec.busy] === true;
+    const Icon: LucideIcon | undefined = spec.icon;
+    const labelKey: SpendingConnectionsKey = busy ? (spec.busyLabel ?? spec.label) : spec.label;
     return (
-        <Button type="button" variant={variant} loading={handlers?.syncing === true} onClick={handlers?.onSyncNow}>
-            <RefreshCw className="size-3.5" aria-hidden="true" />
-            {t('banks.syncOne')}
+        <Button type="button" variant={variant} loading={busy} onClick={handlers?.[spec.run]}>
+            {Icon === undefined ? null : <Icon className="size-3.5" aria-hidden="true" />}
+            {t(labelKey)}
         </Button>
     );
 }
 
 interface ReturnCardProps {
     readonly view: ReturnViewSpec;
-    readonly connection?: ConnectionView | null;
-    readonly error?: Error | null;
-    readonly hint?: ReturnHint;
+    readonly connection: ConnectionView | null;
+    readonly error: Error | null;
+    readonly hint: ReturnHint;
     readonly handlers?: ActionHandlers;
 }
 
@@ -174,12 +170,7 @@ function ReturnStatusHeader({
     connection,
     title,
     detail
-}: {
-    readonly view: ReturnViewSpec;
-    readonly connection: ConnectionView | null;
-    readonly title: string;
-    readonly detail: string;
-}): ReactElement {
+}: Pick<ReturnCardProps, 'view' | 'connection'> & { readonly title: string; readonly detail: string }): ReactElement {
     if (view.alertTone !== undefined) {
         return <Alert tone={view.alertTone} title={title} detail={detail} />;
     }
@@ -197,7 +188,26 @@ function ReturnStatusHeader({
     );
 }
 
-function ReturnCard({ view, connection = null, error = null, hint = null, handlers }: ReturnCardProps): ReactElement {
+function ReturnActionsList({
+    actions,
+    handlers
+}: {
+    readonly actions: readonly ReturnActionKind[];
+    readonly handlers?: ActionHandlers;
+}): ReactElement | null {
+    if (actions.length === 0) {
+        return null;
+    }
+    return (
+        <div className="flex flex-wrap gap-2">
+            {actions.map((kind: ReturnActionKind, index: number): ReactElement => (
+                <ReturnActionButton key={kind} kind={kind} primary={index === 0} handlers={handlers} />
+            ))}
+        </div>
+    );
+}
+
+function ReturnCard({ view, connection, error, hint, handlers }: ReturnCardProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const bank: string = connection?.connectorName ?? t('banks.unknownBank');
@@ -208,23 +218,13 @@ function ReturnCard({ view, connection = null, error = null, hint = null, handle
         <Card className="flex flex-col gap-4">
             <ReturnStatusHeader view={view} connection={shownConnection} title={title} detail={detail} />
             {view.showHint === true ? <ReturnHintBanner hint={hint} /> : null}
-            {view.showAccounts === true && connection !== null ? <LinkedAccountsList connection={connection} /> : null}
-            {view.actions.length === 0 ? null : (
-                <div className="flex flex-wrap gap-2">
-                    {view.actions.map((kind: ReturnActionKind, index: number): ReactElement => (
-                        <ReturnActionButton key={kind} kind={kind} primary={index === 0} handlers={handlers} />
-                    ))}
-                </div>
-            )}
+            {view.showAccounts === true ? <LinkedAccountsList connection={connection} /> : null}
+            <ReturnActionsList actions={view.actions} handlers={handlers} />
         </Card>
     );
 }
 
-function buildHandlers(
-    ctrl: BankReturnController,
-    pendingId: string | null,
-    onRequestReauthorize: (connection: ConnectionView) => void
-): ActionHandlers {
+function buildHandlers(ctrl: BankReturnController, pendingId: string | null, onOpen: (c: ConnectionView) => void): ActionHandlers {
     return {
         checking: ctrl.manualChecking,
         syncing: ctrl.syncPending,
@@ -233,7 +233,7 @@ function buildHandlers(
         onSyncNow: ctrl.syncNow,
         onReauthorize: (): void => {
             if (ctrl.connection !== null) {
-                onRequestReauthorize(ctrl.connection);
+                onOpen(ctrl.connection);
             }
         }
     };
@@ -275,24 +275,24 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     );
 }
 
-function BankReturnBody({ search, canEdit }: { readonly search: BankReturnSearch; readonly canEdit: boolean }): ReactElement {
+function BankReturnContent({ search }: BankReturnPageProps): ReactElement {
+    const { canEdit } = useRole();
     const hint: ReturnHint = classifyReturnHint(search);
     if (!canEdit) {
-        return <ReturnCard view={resolveStaticReturnView('viewer')} />;
+        return <ReturnCard view={resolveStaticReturnView('viewer')} connection={null} error={null} hint={null} />;
     }
     if (search.connection === undefined) {
-        return <ReturnCard view={resolveStaticReturnView(hint)} />;
+        return <ReturnCard view={resolveStaticReturnView(hint)} connection={null} error={null} hint={null} />;
     }
     return <CheckedBankReturn connectionId={search.connection} hint={hint} />;
 }
 
 export function BankReturnPage({ search }: BankReturnPageProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const { canEdit } = useRole();
     return (
         <section className="mx-auto flex w-full max-w-xl flex-col gap-4 px-page-x py-6">
             <h1 className="text-xl font-semibold tracking-tight text-content">{t('bankReturn.title')}</h1>
-            <BankReturnBody search={search} canEdit={canEdit} />
+            <BankReturnContent search={search} />
         </section>
     );
 }
