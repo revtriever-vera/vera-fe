@@ -5,12 +5,12 @@ import { ApiError } from '@/shared/lib/api/api-error';
 import { track } from '@/shared/lib/analytics';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import { useSyncAll } from '../api/use-sync-all.mutation';
-import { useSyncConnection } from '../api/use-sync-connection.mutation';
+import { useSyncConnection, type SyncConnectionTarget } from '../api/use-sync-connection.mutation';
 
 export interface ConnectionSync {
     readonly onePending: boolean;
     readonly allPending: boolean;
-    readonly syncOne: (id: string) => void;
+    readonly syncOne: (target: SyncConnectionTarget) => void;
     readonly syncAll: () => void;
 }
 
@@ -18,7 +18,7 @@ export function useConnectionSync(onRequested: () => void): ConnectionSync {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
-    const one: UseMutationResult<{ queued: boolean }, ApiError, string> = useSyncConnection();
+    const one: UseMutationResult<{ queued: boolean }, ApiError, SyncConnectionTarget> = useSyncConnection();
     const all: UseMutationResult<{ queued: number }, ApiError, void> = useSyncAll();
     const failure = (error: Error): void => {
         const inProgress: boolean = error instanceof ApiError && error.problem.type === 'connections.sync_in_progress';
@@ -28,8 +28,8 @@ export function useConnectionSync(onRequested: () => void): ConnectionSync {
             detail: inProgress ? undefined : spendingErrorMessage(ts, error, 'sync')
         });
     };
-    const syncOne = (id: string): void => {
-        one.mutate(id, {
+    const syncOne = (target: SyncConnectionTarget): void => {
+        one.mutate(target, {
             onSuccess: (): void => {
                 track('spending_sync_requested', { scope: 'one' });
                 toast.show({ tone: 'positive', title: t('banks.toasts.syncQueued') });

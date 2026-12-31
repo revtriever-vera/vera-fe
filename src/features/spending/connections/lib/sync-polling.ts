@@ -18,36 +18,33 @@ tokenStore.subscribe((token: string | null): void => {
     }
 });
 
-function runSig(run: ConnectionView['lastRun']): string {
-    return run === null ? '' : `${run.startedAt}:${run.finishedAt ?? ''}:${run.status}`;
-}
+const runSig = (run: ConnectionView['lastRun']): string => (run === null ? '' : `${run.startedAt}:${run.finishedAt ?? ''}:${run.status}`);
+const asSyncing = (conn: ConnectionView): ConnectionView => ({ ...conn, syncing: true, lastRun: null });
+const isMatchingRetry = (conn: ConnectionView, pending: PendingRetry, now: number): boolean =>
+    pending.epoch === epoch &&
+    now < pending.deadline &&
+    !conn.syncing &&
+    conn.lastRun?.status === 'failed' &&
+    runSig(conn.lastRun) === pending.sig;
 
-function isMatchingRetry(conn: ConnectionView, pending: PendingRetry, now: number): boolean {
-    return (
-        pending.epoch === epoch &&
-        now < pending.deadline &&
-        !conn.syncing &&
-        conn.lastRun?.status === 'failed' &&
-        runSig(conn.lastRun) === pending.sig
-    );
-}
-
-export function rememberSyncRetry(queryClient: QueryClient, connection: ConnectionView | null, now: number = Date.now()): void {
-    if (connection === null || connection.syncing || connection.lastRun?.status !== 'failed') {
+export function rememberSyncRetries(queryClient: QueryClient, items: readonly ConnectionView[], now: number = Date.now()): void {
+    const ids: Set<string> = new Set<string>();
+    const map: Map<string, PendingRetry> = retries.get(queryClient) ?? new Map<string, PendingRetry>();
+    for (const item of items) {
+        if (!item.syncing && item.lastRun?.status === 'failed') {
+            map.set(item.id, { sig: runSig(item.lastRun), deadline: now + POLL_WINDOW_MS, epoch });
+            ids.add(item.id);
+        }
+    }
+    if (ids.size === 0) {
         return;
     }
-    const map: Map<string, PendingRetry> = retries.get(queryClient) ?? new Map<string, PendingRetry>();
     retries.set(queryClient, map);
-    map.set(connection.id, { sig: runSig(connection.lastRun), deadline: now + POLL_WINDOW_MS, epoch });
-    queryClient.setQueryData<ConnectionsResponse>(
-        spendingKeys.connections(),
-        (old: ConnectionsResponse | undefined): ConnectionsResponse | undefined =>
-            old === undefined ? old : applySyncRetries(queryClient, old, now)
+    queryClient.setQueryData<ConnectionsResponse>(spendingKeys.connections(), (old: ConnectionsResponse | undefined) =>
+        old === undefined
+            ? old
+            : { ...old, connections: old.connections.map((c: ConnectionView): ConnectionView => (ids.has(c.id) ? asSyncing(c) : c)) }
     );
-}
-
-export function clearSyncRetry(queryClient: QueryClient, connectionId: string): void {
-    retries.get(queryClient)?.delete(connectionId);
 }
 
 export function applySyncRetry(queryClient: QueryClient, conn: ConnectionView, now: number = Date.now()): ConnectionView {
@@ -57,7 +54,7 @@ export function applySyncRetry(queryClient: QueryClient, conn: ConnectionView, n
         return conn;
     }
     if (isMatchingRetry(conn, pending, now)) {
-        return { ...conn, syncing: true, lastRun: null };
+        return asSyncing(conn);
     }
     map.delete(conn.id);
     return conn;
@@ -70,14 +67,8 @@ export function applySyncRetries(queryClient: QueryClient, data: ConnectionsResp
     return { ...data, connections: data.connections.map((item: ConnectionView): ConnectionView => applySyncRetry(queryClient, item, now)) };
 }
 
-export function isConnectionSyncing(connection: ConnectionView): boolean {
-    return connection.syncing || classifyConnectionPhase(connection) === 'syncing';
-}
-
-export function anySyncing(connections: readonly ConnectionView[]): boolean {
-    return connections.some(isConnectionSyncing);
-}
-
-export function shouldPoll(connections: readonly ConnectionView[], startedAt: number, now: number): boolean {
-    return anySyncing(connections) && now - startedAt < POLL_WINDOW_MS;
-}
+export const isConnectionSyncing = (connection: ConnectionView): boolean =>
+    connection.syncing || classifyConnectionPhase(connection) === 'syncing';
+export const anySyncing = (connections: readonly ConnectionView[]): boolean => connections.some(isConnectionSyncing);
+export const shouldPoll = (connections: readonly ConnectionView[], startedAt: number, now: number): boolean =>
+    anySyncing(connections) && now - startedAt < POLL_WINDOW_MS;

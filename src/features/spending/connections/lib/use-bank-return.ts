@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
 import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
-import { clearSyncRetry, rememberSyncRetry } from './sync-polling';
 import { useDeadlinePoll } from './use-authorization-tracker';
 import { useConnectionSync, type ConnectionSync } from './use-connection-sync';
 
@@ -70,21 +68,18 @@ type ReturnActionDeps = {
 
 function useReturnActions(deps: ReturnActionDeps): ReturnActions {
     const { connectionId, checker, mode, fetchStatus, latestRef, commit, resetErrorAndBump } = deps;
-    const queryClient: QueryClient = useQueryClient();
     const [manualChecking, setManualChecking] = useState<boolean>(false);
     const seqRef: RefObject<number> = useRef<number>(0);
     const onQueued: () => void = useCallback((): void => {
         checker.cancel(connectionId);
-        rememberSyncRetry(queryClient, latestRef.current);
         commit(latestRef.current === null ? null : { ...latestRef.current, syncing: true, lastRun: null }, true);
-    }, [checker, commit, connectionId, latestRef, queryClient]);
+    }, [checker, commit, connectionId, latestRef]);
     const applyConnection: (next: ConnectionView) => void = useCallback(
         (next: ConnectionView): void => {
             checker.cancel(connectionId);
-            clearSyncRetry(queryClient, connectionId);
             commit(next, true);
         },
-        [checker, commit, connectionId, queryClient]
+        [checker, commit, connectionId]
     );
     const checkAgain: () => void = useCallback((): void => {
         const seq: number = seqRef.current + 1;
@@ -99,8 +94,8 @@ function useReturnActions(deps: ReturnActionDeps): ReturnActions {
     }, [fetchStatus, mode, resetErrorAndBump]);
     const sync: ConnectionSync = useConnectionSync(onQueued);
     const syncNow: () => void = useCallback((): void => {
-        sync.syncOne(connectionId);
-    }, [connectionId, sync]);
+        sync.syncOne(latestRef.current ?? connectionId);
+    }, [connectionId, latestRef, sync]);
     return { manualChecking, syncPending: sync.onePending, checkAgain, syncNow, applyConnection };
 }
 
