@@ -1519,7 +1519,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `BANK_CONNECTED` is sent after a bank connection is authorized through POST /spending/connections and POST /spending/connections/:id/check; it carries no field and the server checks authorized connections itself. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -15734,6 +15734,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -15775,7 +15778,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -15783,10 +15786,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -15800,7 +15809,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -15833,10 +15842,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -15909,7 +15939,7 @@ export interface operations {
                      * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
                      * @enum {string}
                      */
-                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "BANK_CONNECTED" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
                     /** @description CHOOSE_MODULES only: turn the investments module on */
                     portfolio?: boolean;
                     /** @description CHOOSE_MODULES only: turn the spending module on */
@@ -15947,10 +15977,10 @@ export interface operations {
                      */
                     choice?: "now" | "later";
                     /**
-                     * @description SPEND_PATH only: `pluggy` (Sincronização automática), `statement` (Mandar o extrato) or `later`
+                     * @description SPEND_PATH only: `bank` (Sincronização automática), `statement` (Mandar o extrato) or `later`
                      * @enum {string}
                      */
-                    path?: "pluggy" | "statement" | "later";
+                    path?: "bank" | "statement" | "later" | "pluggy";
                     /**
                      * @description PICK_BANK only: the bank of the statement, or `otherbank`
                      * @enum {string}
@@ -16043,6 +16073,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -16084,7 +16117,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -16092,10 +16125,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -16109,7 +16148,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -16142,10 +16181,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -16386,6 +16446,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -16427,7 +16490,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -16435,10 +16498,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -16452,7 +16521,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -16485,10 +16554,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
