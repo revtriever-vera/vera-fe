@@ -189,10 +189,8 @@ function useConnectionAdvance(
     const cardId: string = useId();
     const sentEntries: readonly SentEntry[] = useSentEntries();
     const sentIds: Set<string> = new Set<string>(sentEntries.map((item: SentEntry): string => item.connectionId));
-    const hasAuthorized: boolean =
-        connections.some(isAuthorizedConnection) || (tracked !== null && isAuthorizedConnection(tracked));
-    const sentOnThisCard: boolean =
-        hasAuthorized && sentEntries.some((item: SentEntry): boolean => item.cardId === cardId);
+    const hasAuthorized: boolean = connections.some(isAuthorizedConnection) || (tracked !== null && isAuthorizedConnection(tracked));
+    const sentOnThisCard: boolean = hasAuthorized && sentEntries.some((item: SentEntry): boolean => item.cardId === cardId);
     const targetToSend: ConnectionView | null = findAuthorizedToSend(connections, tracked, sentIds);
     useAutoAdvance(queryClient, cardId, targetToSend?.id ?? null, sentOnThisCard, disabled, onConnected);
     return { hasAuthorized, showContinue: sentOnThisCard };
@@ -238,11 +236,7 @@ export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankC
     return (
         <div className="flex flex-col items-start gap-2.5">
             {ctrl.tracker.tracked === null ? null : (
-                <ConnectionProgressBanner
-                    connection={ctrl.tracker.tracked}
-                    stalled={ctrl.tracker.stalled}
-                    onDismiss={ctrl.dismissBanner}
-                />
+                <ConnectionProgressBanner connection={ctrl.tracker.tracked} stalled={ctrl.tracker.stalled} onDismiss={ctrl.dismissBanner} />
             )}
             <ActionsBar
                 disabled={disabled}

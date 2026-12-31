@@ -295,9 +295,7 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
         });
         mockSpendingScript(bankConnectConversation(), { connections: [older], authorizationUrl: null });
         server.use(
-            http.get('*/spending/connections', () =>
-                HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [older] })
-            )
+            http.get('*/spending/connections', () => HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [older] }))
         );
         const user: UserEvent = userEvent.setup();
         await openChat();
@@ -335,7 +333,10 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
             http.post('*/onboarding/conversation/actions', () => {
                 attempts += 1;
                 if (attempts === 1) {
-                    return HttpResponse.json({ type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null }, { status: 500 });
+                    return HttpResponse.json(
+                        { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                        { status: 500 }
+                    );
                 }
                 return undefined;
             })
