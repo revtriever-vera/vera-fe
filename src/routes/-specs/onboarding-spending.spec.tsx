@@ -686,7 +686,7 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
                 return HttpResponse.json({ connection: next });
             }),
             http.post('*/onboarding/conversation/actions', async ({ request }) => {
-                const action: { type: string } = (await request.json()) as { type: string };
+                const action: { type: string } = (await request.clone().json()) as { type: string };
                 if (action.type === 'TEXT') {
                     current = {
                         ...current,
