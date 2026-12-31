@@ -10,7 +10,7 @@ export function useRemoveCredentials(): UseMutationResult<void, ApiError, Remove
     return useMutation({
         mutationFn: async ({ purgeTransactions }: RemoveOptions): Promise<void> => {
             const purge: string = purgeTransactions ? 'true' : 'false';
-            await legacyPluggyRequest<void>(`/spending/connections/credentials?purgeTransactions=${purge}`, { method: 'DELETE' });
+            await legacyPluggyRequest<undefined>(`/spending/connections/credentials?purgeTransactions=${purge}`, { method: 'DELETE' });
         },
         onSuccess: async (): Promise<void> => {
             await Promise.all([invalidateConnections(queryClient), invalidateSpending(queryClient)]);

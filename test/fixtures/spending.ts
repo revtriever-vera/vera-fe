@@ -174,7 +174,7 @@ export function canonicalAccounts(): AccountsResponse {
                 institutionName: seed.institution,
                 institutionLogoUrl: seed.institution === 'Nubank' ? NUBANK_LOGO_URL : null,
                 numberLast4: seed.last4,
-                source: 'pluggy',
+                source: 'bank_connection',
                 transactionCount: counts[accountId(seed.key)] ?? 0,
                 lastTransactionDate: '2026-10-01'
             })
@@ -339,7 +339,7 @@ function seedToTransaction(seed: TransactionSeed, index: number): TransactionVie
         counterpartyName: seed.counterparty ?? null,
         categoryId: seed.category === null ? null : categoryId(seed.category),
         categorySource: seed.source,
-        source: 'pluggy'
+        source: 'bank_connection'
     });
 }
 
@@ -364,7 +364,7 @@ export function transactionView(overrides: Partial<TransactionView> = {}): Trans
         categoryId: null,
         categorySource: 'none',
         ruleId: null,
-        source: 'pluggy',
+        source: 'bank_connection',
         installment: null,
         isSample: false,
         isRecurring: false,

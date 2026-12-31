@@ -246,7 +246,7 @@
       "awaitingTitle": "An authorization for {{bank}} is already in progress",
       "awaitingDetail": "Follow or finish that connection in the banks list before starting another one.",
       "viewExisting": "View ongoing connection",
-      "activeWarning": "{{bank}} is already connected. Continue only if you want to link another account from this bank — connecting the same account again duplicates the period."
+      "activeWarning": "{{bank}} is already connected. Continue only if you want to link another account from this bank, since connecting the same account again duplicates the period."
     },
     "errors": {
       "cpfRequired": "Enter your CPF.",

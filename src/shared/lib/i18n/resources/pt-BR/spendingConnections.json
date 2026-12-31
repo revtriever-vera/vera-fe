@@ -246,7 +246,7 @@
       "awaitingTitle": "Já existe uma autorização em andamento para {{bank}}",
       "awaitingDetail": "Acompanhe ou conclua essa conexão na lista de bancos antes de criar outra.",
       "viewExisting": "Ver conexão em andamento",
-      "activeWarning": "{{bank}} já está conectado. Continue só se quiser ligar outra conta desse banco — conectar a mesma conta de novo duplica o período."
+      "activeWarning": "{{bank}} já está conectado. Continue só se quiser ligar outra conta desse banco, pois conectar a mesma conta de novo duplica o período."
     },
     "errors": {
       "cpfRequired": "Informe seu CPF.",
