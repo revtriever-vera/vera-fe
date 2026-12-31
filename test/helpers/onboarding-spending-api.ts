@@ -1,37 +1,42 @@
 import { http, HttpResponse, type RequestHandler } from 'msw';
 import type { ConversationAction, ConversationMessage, ConversationPayload, OnboardingConversation } from '@/features/onboarding/types';
+import type { StartConnectionBody } from '@/features/spending/connections/types';
+import type { ConnectionView } from '@/features/spending/types';
 import { chip, closedState, conversation, message, onboardingState } from '../fixtures/onboarding';
 import { card, CONSENT_CHIPS, NO_FILE_CHIP } from '../fixtures/onboarding-portfolio';
 import {
     BANK_CHIPS,
-    credentialsCard,
+    bankConnectCard,
     GOAL_CHIPS,
-    pluggyConnectCard,
     PREFER_STATEMENT_CHIP,
     SPEND_PATH_CHIPS,
     STATEMENT_REVIEW_CHIPS,
     statementReviewCard,
     statementUploadCard,
-    uncategorizedChips,
-    WIDGET_STATEMENT_CHIP
+    uncategorizedChips
 } from '../fixtures/onboarding-spending';
-import { connectionView, validCredentials } from '../fixtures/spending';
+import { canonicalInstitutions, connectionView, notConfiguredCredentials } from '../fixtures/spending';
 import { server } from '../msw/server';
 import type { SentFile } from './onboarding-portfolio-api';
+
+export interface SpendingScriptOptions {
+    readonly authorizationUrl?: string | null;
+    readonly connections?: ConnectionView[];
+    readonly checkStatus?: ConnectionView['status'];
+}
 
 export interface SpendingApi {
     readonly actions: ConversationAction[];
     readonly files: SentFile[];
-    readonly credentials: unknown[];
-    readonly connectResults: unknown[];
-    readonly tokens: { count: number };
+    readonly started: StartConnectionBody[];
+    connections: ConnectionView[];
 }
 
 interface Script {
     conversation: OnboardingConversation;
     api: SpendingApi;
-    credentialSaved: boolean;
-    connections: number;
+    authorizationUrl: string | null;
+    checkStatus: ConnectionView['status'];
 }
 
 type Payload = Omit<ConversationPayload, 'open'>;
@@ -53,14 +58,11 @@ function say(script: Script, added: readonly ConversationMessage[], patch: Parti
 const ENTRIES: Readonly<Record<string, () => ConversationMessage>> = {
     spendPath: () =>
         vera('Agora os gastos. Você pode ligar a sincronização automática ou mandar o extrato.', { chips: [...SPEND_PATH_CHIPS] }),
-    pluggySecret: () =>
-        vera('A sincronização automática funciona pelo Meu Pluggy, com a sua própria conta.', {
-            card: credentialsCard(),
+    bankConnect: () =>
+        vera('Escolha seu banco abaixo para trazer os gastos automaticamente pelo Open Finance. É só leitura: nada sai da sua conta.', {
+            card: bankConnectCard(),
             chips: [PREFER_STATEMENT_CHIP]
         }),
-    pluggyWidget: () =>
-        vera('Guardei a chave cifrada e testei: está funcionando.', { card: pluggyConnectCard(), chips: [WIDGET_STATEMENT_CHIP] }),
-    pluggyRange: () => vera('Recebi 1 conexão do Meu Pluggy.', { chips: [chip('pluggyRange.ok', 'Combinado', { type: 'PLUGGY_RANGE' })] }),
     statementBank: () => vera('De qual banco é o extrato?', { chips: [...BANK_CHIPS] }),
     statement: () => vera('Manda o extrato.', { card: statementUploadCard(), chips: [NO_FILE_CHIP] }),
     goal: () => vera('Última coisa dos gastos: quer uma meta de economia por mês?', { chips: [...GOAL_CHIPS] }),
@@ -83,30 +85,35 @@ function person(text: string): ConversationMessage {
     return message('person', text);
 }
 
-function credentialsSaved(script: Script): void {
-    if (!script.credentialSaved) {
-        say(script, [vera('Ainda não encontrei uma credencial que o Meu Pluggy aceite.', { card: credentialsCard(true) })]);
-        return;
-    }
-    enter(script, 'pluggyWidget', [person('Credencial do Meu Pluggy salva')]);
+function hasAuthorized(connections: readonly ConnectionView[]): boolean {
+    return connections.some((item: ConnectionView): boolean => item.status === 'active');
 }
 
-function pluggyConnected(script: Script): void {
-    if (script.connections === 0) {
-        say(script, [vera('Ainda não recebi nenhum banco do Meu Pluggy.', { card: pluggyConnectCard(), chips: [WIDGET_STATEMENT_CHIP] })]);
+function bankConnected(script: Script): void {
+    if (!hasAuthorized(script.api.connections)) {
+        say(
+            script,
+            [
+                vera('Ainda não recebi a autorização do banco. Conclua no app do banco e volte aqui; se preferir, dá para mandar o extrato.', {
+                    card: bankConnectCard(),
+                    chips: [PREFER_STATEMENT_CHIP]
+                })
+            ],
+            { step: 'bankConnect' }
+        );
         return;
     }
-    enter(script, 'pluggyRange');
+    enter(script, 'goal', [vera('Banco conectado. Os gastos aparecem aqui assim que chegarem.')]);
 }
 
 type Reply = (script: Script, action: ConversationAction) => void;
 
 const SPEND_PATH_LABELS: Readonly<Record<string, string>> = {
-    pluggy: 'Sincronização automática',
+    bank: 'Sincronização automática',
     statement: 'Mandar o extrato',
     later: 'Depois'
 };
-const SPEND_PATH_STEPS: Readonly<Record<string, string>> = { pluggy: 'pluggySecret', statement: 'statementBank', later: 'goal' };
+const SPEND_PATH_STEPS: Readonly<Record<string, string>> = { bank: 'bankConnect', statement: 'statementBank', later: 'goal' };
 
 const REPLIES: Readonly<Partial<Record<ConversationAction['type'], Reply>>> = {
     CHOOSE_MODULES: (script: Script) => {
@@ -114,13 +121,13 @@ const REPLIES: Readonly<Partial<Record<ConversationAction['type'], Reply>>> = {
         enter(script, 'spendPath', [person('Meus gastos')]);
     },
     SPEND_PATH: (script: Script, action: ConversationAction) => {
-        enter(script, SPEND_PATH_STEPS[action.path ?? 'later'] ?? 'goal', [person(SPEND_PATH_LABELS[action.path ?? 'later'] ?? '')]);
+        const label: string =
+            action.path === 'statement' && script.conversation.step === 'bankConnect'
+                ? PREFER_STATEMENT_CHIP.label
+                : (SPEND_PATH_LABELS[action.path ?? 'later'] ?? '');
+        enter(script, SPEND_PATH_STEPS[action.path ?? 'later'] ?? 'goal', [person(label)]);
     },
-    CREDENTIALS_SAVED: credentialsSaved,
-    PLUGGY_CONNECTED: pluggyConnected,
-    PLUGGY_RANGE: (script: Script) => {
-        enter(script, 'goal', [person('Combinado')]);
-    },
+    BANK_CONNECTED: bankConnected,
     PICK_BANK: (script: Script) => {
         enter(script, 'statement', [person('Nubank')]);
     },
@@ -204,29 +211,68 @@ async function readFile(request: Request): Promise<SentFile> {
 
 function connectionHandlers(script: Script): RequestHandler[] {
     return [
-        http.put('*/spending/connections/credentials', async ({ request }) => {
-            script.api.credentials.push(await request.json());
-            script.credentialSaved = true;
-            return HttpResponse.json(validCredentials());
+        http.get('*/spending/connections/institutions', () => HttpResponse.json(canonicalInstitutions())),
+        http.get('*/spending/connections', () =>
+            HttpResponse.json({ credentials: notConfiguredCredentials(), connections: script.api.connections })
+        ),
+        http.post('*/spending/connections', async ({ request }) => {
+            const body: StartConnectionBody = (await request.json()) as StartConnectionBody;
+            script.api.started.push(body);
+            const created: ConnectionView = connectionView({
+                id: `conn-${String(body.connectorId)}`,
+                connectorName: body.connectorId === 612 ? 'Nubank' : 'Itaú',
+                status: 'awaiting_authorization',
+                lastSuccessAt: null,
+                accounts: [],
+                lastRun: null
+            });
+            script.api.connections = [created, ...script.api.connections];
+            return HttpResponse.json({ connection: created, authorizationUrl: script.authorizationUrl }, { status: 201 });
         }),
-        http.post('*/spending/connections/connect-token', () => {
-            script.api.tokens.count += 1;
-            return HttpResponse.json({ accessToken: 'connect-token-1', expiresAt: '2026-11-28T12:30:00.000Z', webhookEnabled: true });
-        }),
-        http.post('*/spending/connections/connect-result', async ({ request }) => {
-            script.api.connectResults.push(await request.json());
-            script.connections += 1;
-            const connection: ReturnType<typeof connectionView> = connectionView();
-            return HttpResponse.json({ results: [{ itemIdHint: connection.itemIdHint, outcome: 'connected', connection }] });
+        http.post('*/spending/connections/:id/check', ({ params }) => {
+            const id: string = String(params['id']);
+            const existing: ConnectionView | undefined = script.api.connections.find((item: ConnectionView): boolean => item.id === id);
+            const updated: ConnectionView = connectionView({
+                ...(existing ?? { id, connectorName: 'Nubank' }),
+                status: script.checkStatus,
+                lastSuccessAt: script.checkStatus === 'active' ? '2026-10-01T12:00:00.000Z' : null,
+                accounts:
+                    script.checkStatus === 'active'
+                        ? [{ accountId: 'acc-nubank', name: 'Nubank Conta', kind: 'checking', numberLast4: '8765' }]
+                        : []
+            });
+            script.api.connections = [updated, ...script.api.connections.filter((item: ConnectionView): boolean => item.id !== id)];
+            return HttpResponse.json({ connection: updated });
         })
     ];
 }
 
-export function mockSpendingScript(initial: OnboardingConversation = conversation()): SpendingApi {
-    const api: SpendingApi = { actions: [], files: [], credentials: [], connectResults: [], tokens: { count: 0 } };
-    const script: Script = { conversation: initial, api, credentialSaved: false, connections: 0 };
+export function mockSpendingScript(
+    initial: OnboardingConversation = conversation(),
+    options: SpendingScriptOptions = {}
+): SpendingApi {
+    const api: SpendingApi = { actions: [], files: [], started: [], connections: [...(options.connections ?? [])] };
+    const script: Script = {
+        conversation: initial,
+        api,
+        authorizationUrl: options.authorizationUrl ?? null,
+        checkStatus: options.checkStatus ?? 'active'
+    };
     server.use(
-        http.get('*/onboarding', () => HttpResponse.json(script.conversation.status === 'done' ? closedState() : onboardingState())),
+        http.get('*/onboarding', () =>
+            HttpResponse.json(
+                script.conversation.status === 'done'
+                    ? closedState()
+                    : onboardingState({
+                          script: {
+                              status: script.conversation.status,
+                              step: script.conversation.step,
+                              remainingSteps: script.conversation.remainingSteps,
+                              pending: [...script.conversation.pending]
+                          }
+                      })
+            )
+        ),
         http.get('*/onboarding/conversation', () => HttpResponse.json(script.conversation)),
         http.post('*/onboarding/conversation/actions', async ({ request }) => {
             const action: ConversationAction = (await request.json()) as ConversationAction;

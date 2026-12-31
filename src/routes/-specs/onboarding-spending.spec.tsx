@@ -3,24 +3,33 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
-import { http, HttpResponse } from 'msw';
+import type { ConversationCard } from '@/features/onboarding/types';
 import { track } from '@/shared/lib/analytics';
-import type { PluggyConnectOptions } from '@/shared/lib/pluggy-connect';
-import { conversation } from '../../../test/fixtures/onboarding';
+import { conversation, message } from '../../../test/fixtures/onboarding';
+import { bankConnectCard, PREFER_STATEMENT_CHIP } from '../../../test/fixtures/onboarding-spending';
+import { connectionView } from '../../../test/fixtures/spending';
+import { VALID_CPF_DIGITS } from '../../../test/helpers/connections-api';
 import { statementFile, stubNodeMultipart } from '../../../test/helpers/node-multipart';
 import { mockSpendingScript, type SpendingApi } from '../../../test/helpers/onboarding-spending-api';
-import { server } from '../../../test/msw/server';
 import { lastRenderedClient } from '../../../test/rendered-clients';
 import { renderRouterAt } from '../../../test/router';
 
-const widget: { readonly opened: PluggyConnectOptions[] } = vi.hoisted(() => ({ opened: [] as PluggyConnectOptions[] }));
+const navigated: { readonly urls: string[] } = vi.hoisted(() => ({ urls: [] as string[] }));
 
-vi.mock('@/shared/lib/pluggy-connect', () => ({
-    openPluggyConnect: vi.fn((options: PluggyConnectOptions) => {
-        widget.opened.push(options);
-        return Promise.resolve({ close: (): Promise<void> => Promise.resolve() });
-    })
-}));
+vi.mock(
+    '@/features/spending/connections/lib/external-navigation',
+    async (): Promise<typeof import('@/features/spending/connections/lib/external-navigation')> => {
+        const actual: typeof import('@/features/spending/connections/lib/external-navigation') = await vi.importActual(
+            '@/features/spending/connections/lib/external-navigation'
+        );
+        return {
+            ...actual,
+            navigateToExternalUrl: (url: string): void => {
+                navigated.urls.push(url);
+            }
+        };
+    }
+);
 
 vi.mock('@/shared/lib/analytics', async (importOriginal: () => Promise<Record<string, unknown>>) => ({
     ...(await importOriginal()),
@@ -28,15 +37,12 @@ vi.mock('@/shared/lib/analytics', async (importOriginal: () => Promise<Record<st
 }));
 
 const NARROW_WIDTH: number = 390;
-const CLIENT_ID: string = '3f9a1c2e-1b2c-4d5e-8f90-123456789abc';
-const CLIENT_SECRET: string = 'segredo-de-teste-7c1d9e';
-const ITEM_ID: string = '8b2c1d3e-0000-4000-8000-000000000001';
 let originalWidth: number = 0;
 let consoleSpies: MockInstance[] = [];
 
 beforeEach(async () => {
     await stubNodeMultipart();
-    widget.opened.length = 0;
+    navigated.urls.length = 0;
     originalWidth = window.innerWidth;
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: NARROW_WIDTH });
     window.dispatchEvent(new Event('resize'));
@@ -44,6 +50,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     consoleSpies.forEach((spy: MockInstance) => {
         spy.mockRestore();
@@ -66,20 +73,6 @@ async function lastEnabled(name: string): Promise<HTMLElement> {
     return found as HTMLElement;
 }
 
-async function saveCredentials(user: UserEvent): Promise<void> {
-    await user.type(await screen.findByLabelText('Client ID'), CLIENT_ID);
-    await user.type(screen.getByLabelText('Client Secret'), CLIENT_SECRET);
-    await user.click(screen.getByRole('button', { name: 'Salvar com segurança' }));
-}
-
-async function openWidget(user: UserEvent): Promise<PluggyConnectOptions> {
-    await user.click(await lastEnabled('Abrir o Meu Pluggy'));
-    await waitFor(() => {
-        expect(widget.opened).toHaveLength(1);
-    });
-    return widget.opened[0] as PluggyConnectOptions;
-}
-
 function cacheText(client: QueryClient | undefined): string {
     const queries: unknown[] =
         client
@@ -94,102 +87,176 @@ function cacheText(client: QueryClient | undefined): string {
     return JSON.stringify([queries, mutations]);
 }
 
-function expectSecretNowhere(api: SpendingApi): void {
-    expect(document.body.innerHTML).not.toContain(CLIENT_SECRET);
-    expect(Array.from(document.querySelectorAll('input'), (input: HTMLInputElement) => input.value)).not.toContain(CLIENT_SECRET);
-    expect(JSON.stringify(api.actions)).not.toContain(CLIENT_SECRET);
-    expect(cacheText(lastRenderedClient())).not.toContain(CLIENT_SECRET);
-    expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain(CLIENT_SECRET);
+function expectCpfNowhere(api: SpendingApi): void {
+    expect(document.body.innerHTML).not.toContain(VALID_CPF_DIGITS);
+    expect(JSON.stringify(api.actions)).not.toContain(VALID_CPF_DIGITS);
+    expect(cacheText(lastRenderedClient())).not.toContain(VALID_CPF_DIGITS);
+    expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain(VALID_CPF_DIGITS);
     consoleSpies.forEach((spy: MockInstance) => {
-        expect(JSON.stringify(spy.mock.calls)).not.toContain(CLIENT_SECRET);
+        expect(JSON.stringify(spy.mock.calls)).not.toContain(VALID_CPF_DIGITS);
     });
 }
 
-describe('/onboarding: roteiro "Só gastos" pela sincronização automática', () => {
-    it('salva a credencial, abre o Meu Pluggy, registra o banco e grava a meta', async () => {
-        const api: SpendingApi = mockSpendingScript();
+function bankConnectConversation(): ReturnType<typeof conversation> {
+    return conversation({
+        step: 'bankConnect',
+        modules: { portfolio: false, spending: true },
+        messages: [
+            message('vera', 'Escolha seu banco abaixo para trazer os gastos automaticamente pelo Open Finance.', {
+                card: bankConnectCard(),
+                chips: [PREFER_STATEMENT_CHIP],
+                open: true
+            })
+        ]
+    });
+}
+
+describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
+    it('abre o modal existente de conectar banco, redireciona e mantém o CPF fora da conversa', async () => {
+        const api: SpendingApi = mockSpendingScript(conversation(), {
+            authorizationUrl: 'https://bank.example/oauth/onboarding'
+        });
         const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
+        await user.click(await lastEnabled('Sincronização automática'));
+        await user.click(await lastEnabled('Conectar banco'));
+
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/onboarding']);
+        });
+        expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
+        expect(api.actions).toEqual([
+            { type: 'CHOOSE_MODULES', portfolio: false, spending: true },
+            { type: 'SPEND_PATH', path: 'bank' }
+        ]);
+        expectCpfNowhere(api);
+    });
+
+    it('banco simulado sem redirecionamento acompanha a autorização e avança sozinho uma vez só', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const api: SpendingApi = mockSpendingScript(conversation(), { authorizationUrl: null, checkStatus: 'active' });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
         const router: AnyRouter = await openChat();
 
         await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
         await user.click(await lastEnabled('Sincronização automática'));
-        expect(await screen.findByText('Ligar a sincronização automática (Meu Pluggy)')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Painel da Pluggy/ })).toHaveAttribute('href', 'https://dashboard.pluggy.ai');
-        await saveCredentials(user);
+        await user.click(await lastEnabled('Conectar banco'));
 
-        await screen.findByText('Credencial do Meu Pluggy salva');
-        expect(api.credentials).toEqual([{ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }]);
-        expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
-        expectSecretNowhere(api);
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 
-        const options: PluggyConnectOptions = await openWidget(user);
-        expect(options.connectToken).toBe('connect-token-1');
-        act(() => {
-            options.onSuccess(ITEM_ID);
-            options.onClose();
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(3500);
         });
-        await user.click(await lastEnabled('Combinado'));
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
         await user.click(await lastEnabled('20% da renda'));
         await user.click(await screen.findByRole('button', { name: 'Ir para o painel' }));
 
         await waitFor(() => {
             expect(router.state.location.pathname).toBe('/spending');
         });
-        expect(api.connectResults).toEqual([{ itemIds: [ITEM_ID] }]);
         expect(api.actions).toEqual([
             { type: 'CHOOSE_MODULES', portfolio: false, spending: true },
-            { type: 'SPEND_PATH', path: 'pluggy' },
-            { type: 'CREDENTIALS_SAVED' },
-            { type: 'PLUGGY_CONNECTED' },
-            { type: 'PLUGGY_RANGE' },
+            { type: 'SPEND_PATH', path: 'bank' },
+            { type: 'BANK_CONNECTED' },
             { type: 'GOAL', goalBps: 2000 },
             { type: 'GO_DASHBOARD' }
         ]);
-        expectSecretNowhere(api);
     });
 
-    it('credencial recusada pela Pluggy fica no campo e não avança a conversa', async () => {
-        const api: SpendingApi = mockSpendingScript();
-        server.use(
-            http.put('*/spending/connections/credentials', () =>
-                HttpResponse.json(
-                    { type: 'connections.invalid_credentials', title: 'x', status: 422, detail: 'x', requestId: null },
-                    { status: 422 }
-                )
-            )
+    it('volta de /bank-return à conversa, avança uma vez só com BANK_CONNECTED e recarregar não repete', async () => {
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation(), {
+            connections: [connectionView({ id: 'conn-1', connectorName: 'Nubank', status: 'awaiting_authorization', accounts: [] })],
+            checkStatus: 'active'
+        });
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = renderRouterAt('/bank-return?connection=conn-1', { signedIn: true });
+
+        expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
+        const backLink: HTMLElement = screen.getByRole('link', { name: 'Voltar à conversa' });
+        expect(backLink).toHaveAttribute('href', '/onboarding');
+        expect(screen.queryByRole('link', { name: 'Ir para Bancos' })).not.toBeInTheDocument();
+
+        await user.click(backLink);
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/onboarding');
+        });
+        expect(await screen.findByText('Última coisa dos gastos: quer uma meta de economia por mês?')).toBeInTheDocument();
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
+
+        renderRouterAt('/onboarding', { signedIn: true });
+        expect((await screen.findAllByText('Última coisa dos gastos: quer uma meta de economia por mês?')).length).toBeGreaterThan(0);
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
+    });
+
+    it('cancelar a conexão mantém o cartão e permite cair no extrato', async () => {
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation());
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        await user.click(await lastEnabled('Conectar banco'));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        expect(api.actions).toEqual([]);
+        expect(await lastEnabled('Conectar banco')).toBeInTheDocument();
+
+        await user.click(await lastEnabled('Prefiro mandar o extrato'));
+        expect(await screen.findByText('De qual banco é o extrato?')).toBeInTheDocument();
+        expect(api.actions).toEqual([{ type: 'SPEND_PATH', path: 'statement' }]);
+    });
+
+    it('conversa salva no passo antigo com cartão legado no histórico não mostra Em breve aqui e usa bankConnect', async () => {
+        const legacyCard: ConversationCard = { type: 'credentials' } as unknown as ConversationCard;
+        const legacyConnect: ConversationCard = { type: 'legacyConnect' } as unknown as ConversationCard;
+        const api: SpendingApi = mockSpendingScript(
+            conversation({
+                step: 'bankConnect',
+                modules: { portfolio: false, spending: true },
+                messages: [
+                    message('vera', 'Etapa anterior de conexão bancária.', { card: legacyCard, open: false }),
+                    message('vera', 'Segunda etapa anterior no histórico.', { card: legacyConnect, open: false }),
+                    message('vera', 'Escolha seu banco abaixo para trazer os gastos automaticamente pelo Open Finance.', {
+                        card: bankConnectCard(),
+                        chips: [PREFER_STATEMENT_CHIP],
+                        open: true
+                    })
+                ]
+            }),
+            { authorizationUrl: 'https://bank.example/oauth/resumed' }
         );
         const user: UserEvent = userEvent.setup();
         await openChat();
 
-        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
-        await user.click(await lastEnabled('Sincronização automática'));
-        await saveCredentials(user);
+        expect(screen.getByText('Etapa anterior de conexão bancária.')).toBeInTheDocument();
+        expect(screen.queryByText('Em breve aqui')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Client ID')).not.toBeInTheDocument();
 
-        expect(await screen.findByText(/A Pluggy recusou essas credenciais/)).toBeInTheDocument();
-        expect(screen.getByLabelText('Client Secret')).toHaveValue('');
-        expect(api.actions.map((action) => action.type)).toEqual(['CHOOSE_MODULES', 'SPEND_PATH']);
-        expectSecretNowhere(api);
-    });
+        await user.click(await lastEnabled('Conectar banco'));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 
-    it('fechar o widget sem entrar oferece abrir de novo ou mandar o extrato', async () => {
-        const api: SpendingApi = mockSpendingScript();
-        const user: UserEvent = userEvent.setup();
-        await openChat();
-
-        await user.click(screen.getByRole('button', { name: 'Meus gastos' }));
-        await user.click(await lastEnabled('Sincronização automática'));
-        await saveCredentials(user);
-        const options: PluggyConnectOptions = await openWidget(user);
-        act(() => {
-            options.onClose();
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/resumed']);
         });
-
-        expect(await screen.findByText('A janela fechou antes de você entrar')).toBeInTheDocument();
-        expect(await lastEnabled('Abrir de novo')).toBeInTheDocument();
-        await user.click(await lastEnabled('Mandar o extrato'));
-        await screen.findByText('De qual banco é o extrato?');
-        expect(api.connectResults).toEqual([]);
-        expect(api.actions.at(-1)).toEqual({ type: 'SPEND_PATH', path: 'statement' });
+        expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
     });
 });
 

@@ -10,25 +10,39 @@ describe('CategorySourceBadge', () => {
         ['user', 'você corrigiu'],
         ['rule', 'por sua regra'],
         ['dictionary', 'por dicionário'],
-        ['provider', 'pela Pluggy']
+        ['provider', 'pelo banco']
     ])('mostra o texto curto de %s', (source: CategorySource, text: string) => {
         render(<CategorySourceBadge source={source} />);
 
         expect(screen.getByRole('button', { name: text })).toBeInTheDocument();
     });
 
-    it('explica a origem da Pluggy nos dois idiomas', async () => {
+    it('explica a origem do banco nos dois idiomas', async () => {
         const user: UserEvent = userEvent.setup();
         await i18n.changeLanguage('en');
         render(<CategorySourceBadge source="provider" />);
 
         await user.tab();
 
-        expect(screen.getByRole('button', { name: 'from Pluggy' })).toBeInTheDocument();
-        expect((await screen.findAllByRole('tooltip'))[0]).toHaveTextContent(
-            'This category came from Pluggy itself, which reads the bank.'
-        );
+        expect(screen.getByRole('button', { name: 'from the bank' })).toBeInTheDocument();
+        expect((await screen.findAllByRole('tooltip'))[0]).toHaveTextContent('This category came from the bank connection.');
         await i18n.changeLanguage('pt-BR');
+    });
+
+    it('mapeia a origem legada pluggy e bank_connection para conexão bancária nos dois idiomas', () => {
+        const ptSpending: (key: string) => string = i18n.getFixedT('pt-BR', 'spending');
+        const enSpending: (key: string) => string = i18n.getFixedT('en', 'spending');
+        const ptAdmin: (key: string) => string = i18n.getFixedT('pt-BR', 'admin');
+        const enAdmin: (key: string) => string = i18n.getFixedT('en', 'admin');
+
+        expect(ptSpending('sources.pluggy')).toBe('Conexão bancária');
+        expect(ptSpending('sources.bank_connection')).toBe('Conexão bancária');
+        expect(enSpending('sources.pluggy')).toBe('Bank connection');
+        expect(enSpending('sources.bank_connection')).toBe('Bank connection');
+        expect(ptAdmin('valueLabels.pluggy')).toBe('Banco conectado');
+        expect(ptAdmin('valueLabels.bank_connection')).toBe('Banco conectado');
+        expect(enAdmin('valueLabels.pluggy')).toBe('Connected bank');
+        expect(enAdmin('valueLabels.bank_connection')).toBe('Connected bank');
     });
 
     it('não mostra nada quando não há categoria', () => {

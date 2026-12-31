@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { connectionView } from '../../../../../test/fixtures/spending';
-import { classifyConnectionPhase, classifyReturnHint, resolveReturnView, resolveStaticReturnView } from './bank-return-state';
+import {
+    classifyConnectionPhase,
+    classifyReturnHint,
+    resolveReturnView,
+    resolveStaticReturnView,
+    type ReturnViewSpec
+} from './bank-return-state';
 
 describe('bank-return-state', () => {
     it('classifica dicas de cancelamento e erro da URL', () => {
@@ -117,5 +123,36 @@ describe('bank-return-state', () => {
         expect(resolveStaticReturnView('cancelled').title).toBe('bankReturn.cancelledTitle');
         expect(resolveStaticReturnView('error').title).toBe('bankReturn.errorTitle');
         expect(resolveStaticReturnView(null).title).toBe('bankReturn.missingTitle');
+    });
+
+    it('troca os destinos finais por Voltar à conversa quando o primeiro uso está em bankConnect', () => {
+        expect(
+            resolveReturnView({
+                connection: connectionView({ status: 'active' }),
+                error: null,
+                initialChecking: false,
+                timedOut: false,
+                returnToOnboarding: true
+            }).actions
+        ).toEqual(['onboarding']);
+        const syncing: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'active', syncing: true, lastSuccessAt: null }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(syncing.actions).toEqual(['onboarding']);
+        expect(syncing.detail).toBe('bankReturn.syncingOnboardingDetail');
+        expect(
+            resolveReturnView({
+                connection: connectionView({ status: 'awaiting_authorization' }),
+                error: null,
+                initialChecking: false,
+                timedOut: false,
+                returnToOnboarding: true
+            }).actions
+        ).toEqual(['check', 'authorize', 'onboarding']);
+        expect(resolveStaticReturnView('cancelled', true).actions).toEqual(['onboarding']);
     });
 });

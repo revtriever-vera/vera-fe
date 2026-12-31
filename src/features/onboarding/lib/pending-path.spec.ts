@@ -9,16 +9,15 @@ describe('pendingPathOf', () => {
         ['setup.bankFixed', '/portfolio/assets'],
         ['setup.cryptoPrint', '/portfolio/assets'],
         ['setup.target', '/portfolio/targets'],
-        ['setup.spendPath', '/spending/connections'],
-        ['setup.statement', '/spending/connections'],
-        ['setup.pluggySecret', '/spending/connections'],
-        ['setup.pluggyWidget', '/spending/connections'],
-        ['setup.statementBank', '/spending/connections'],
-        ['spending.transactions', '/spending/connections'],
-        ['spending.statement', '/spending/connections'],
-        ['spending.statementFormat', '/spending/connections'],
+        ['setup.spendPath', '/settings/banks'],
+        ['setup.bankConnect', '/settings/banks'],
+        ['setup.statement', '/settings/banks'],
+        ['setup.statementBank', '/settings/banks'],
+        ['spending.transactions', '/settings/banks'],
+        ['spending.statement', '/settings/banks'],
+        ['spending.statementFormat', '/settings/banks'],
         ['spending.uncategorized', '/spending/transactions'],
-        ['spending.somethingNew', '/spending/connections'],
+        ['spending.somethingNew', '/settings/banks'],
         ['setup.goal', '/spending/cuts'],
         ['setup.unknownStep', '/settings/modules'],
         ['portfolio.target', '/portfolio/targets'],
@@ -44,6 +43,7 @@ describe('pendingLinkOf', () => {
     });
 
     it('as outras pendências levam só ao caminho', () => {
-        expect(pendingLinkOf('spending.statement')).toEqual({ to: '/spending/connections' });
+        expect(pendingLinkOf('setup.bankConnect')).toEqual({ to: '/settings/banks' });
+        expect(pendingLinkOf('spending.statement')).toEqual({ to: '/settings/banks' });
     });
 });

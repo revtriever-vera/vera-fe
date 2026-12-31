@@ -134,6 +134,29 @@ describe('o copiloto depois do onboarding', () => {
         expect(within(panel).getByText('Pronto, sua conta está montada. Aqui está o que ficou:')).toBeInTheDocument();
     });
 
+    it('cartões antigos no histórico do roteiro no copiloto não desenham nada nem Em breve aqui', async () => {
+        const legacyHistory: readonly MessageView[] = [
+            assistantMessage({
+                id: 'legacy-1',
+                text: 'Etapa anterior de conexão.',
+                payload: { card: { type: 'credentials' }, open: false }
+            }),
+            assistantMessage({
+                id: 'legacy-2',
+                text: 'Escolha seu banco abaixo.',
+                payload: { card: { type: 'bankConnect' }, open: false }
+            })
+        ];
+        serve(doneState(PENDING), [conversationWith(legacyHistory)]);
+        const { panel } = await openPanel();
+
+        const log: HTMLElement = await within(panel).findByRole('log', { name: 'Conversa' });
+        expect(within(log).getByText('Etapa anterior de conexão.')).toBeInTheDocument();
+        expect(within(log).getByText('Escolha seu banco abaixo.')).toBeInTheDocument();
+        expect(within(log).queryByText('Em breve aqui')).not.toBeInTheDocument();
+        expect(within(log).queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+    });
+
     it('numa conversa sem roteiro, apagar também avisa que a configuração da conta não é apagada', async () => {
         serve(doneState(PENDING), [conversationWith([FREE_QUESTION, FREE_ANSWER])]);
         const { user, panel } = await openPanel();
