@@ -150,7 +150,7 @@ describe('hooks de conexão bancária', () => {
         act(() => {
             onlineManager.setOnline(true);
         });
-        await new Promise((resolve: (value: void) => void): void => {
+        await new Promise<void>((resolve: () => void): void => {
             setTimeout(resolve, 20);
         });
         expect(requests).toBe(0);
