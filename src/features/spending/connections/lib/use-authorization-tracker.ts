@@ -16,18 +16,19 @@ export interface AuthorizationTracker {
     readonly checkNow: (connectionId: string) => void;
 }
 
-type PollWindow = { readonly scope: string; readonly startedAt: number; readonly deadline: number };
+type PollWindow = { readonly scope: string; readonly startedAt: number };
 type ManualCheck = { readonly checkingId: string | null; readonly checkNow: (connectionId: string) => void };
 type PollTick = (startedAt: number) => Promise<void> | void;
 
 function startDeadlineTimer(
-    pollWindow: PollWindow,
+    startedAt: number,
+    deadline: number,
     inFlight: RefObject<boolean>,
     onTickRef: RefObject<PollTick>,
     onTimeout: () => void
 ): () => void {
     const tick = async (): Promise<void> => {
-        if (Date.now() >= pollWindow.deadline) {
+        if (Date.now() >= deadline) {
             clearInterval(timer);
             onTimeout();
             return;
@@ -37,14 +38,14 @@ function startDeadlineTimer(
         }
         inFlight.current = true;
         try {
-            await onTickRef.current(pollWindow.startedAt);
+            await onTickRef.current(startedAt);
         } catch {
             return;
         } finally {
             inFlight.current = false;
         }
     };
-    if (Date.now() >= pollWindow.deadline) {
+    if (Date.now() >= deadline) {
         const immediate: ReturnType<typeof setTimeout> = setTimeout(onTimeout, 0);
         return (): void => {
             clearTimeout(immediate);
@@ -77,13 +78,10 @@ export function useDeadlinePoll(options: {
             return undefined;
         }
         if (windowRef.current?.scope !== scope) {
-            const now: number = Date.now();
-            windowRef.current = { scope, startedAt: now, deadline: deadline ?? now + POLL_WINDOW_MS };
+            windowRef.current = { scope, startedAt: Date.now() };
         }
-        if (deadline !== undefined && deadline !== windowRef.current.deadline) {
-            windowRef.current = { ...windowRef.current, deadline };
-        }
-        return startDeadlineTimer(windowRef.current, inFlight, onTickRef, (): void => {
+        const { startedAt } = windowRef.current;
+        return startDeadlineTimer(startedAt, deadline ?? startedAt + POLL_WINDOW_MS, inFlight, onTickRef, (): void => {
             setTimedOutScope(scope);
         });
     }, [active, deadline, scope]);
