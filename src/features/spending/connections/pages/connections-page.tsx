@@ -146,8 +146,18 @@ function ConnectionsGrid({ data, state, highlightedId, reauth, tracker, onConnec
     );
 }
 
-function ConnectionsContent({ data, state }: ContentProps): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+interface PageControllers {
+    readonly connectOpen: boolean;
+    readonly highlightedId: string | null;
+    readonly tracker: AuthorizationTracker;
+    readonly reauth: ReauthorizeFlow;
+    readonly openConnect: () => void;
+    readonly closeConnect: () => void;
+    readonly highlight: (id: string) => void;
+    readonly handleStartConflict: (bankName: string) => void;
+}
+
+function useConnectionsControllers(data: ConnectionsResponse, state: ConnectionsState): PageControllers {
     const [connectOpen, setConnectOpen] = useState<boolean>(false);
     const [highlightedId, setHighlightedId] = useState<string | null>(null);
     const tracker: AuthorizationTracker = useAuthorizationTracker(data.connections, state.restartPolling);
@@ -164,26 +174,34 @@ function ConnectionsContent({ data, state }: ContentProps): ReactElement {
     const closeConnect = (): void => {
         setConnectOpen(false);
     };
+    return { connectOpen, highlightedId, tracker, reauth, openConnect, closeConnect, highlight: setHighlightedId, handleStartConflict };
+}
+
+function ConnectionsContent({ data, state }: ContentProps): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const ctrl: PageControllers = useConnectionsControllers(data, state);
     return (
         <div className="flex flex-col gap-section">
             <p className="text-sm text-content-muted">{t('page.intro')}</p>
-            {tracker.tracked === null ? null : <ConnectionProgressBanner connection={tracker.tracked} onDismiss={tracker.dismissTracked} />}
+            {ctrl.tracker.tracked === null ? null : (
+                <ConnectionProgressBanner connection={ctrl.tracker.tracked} onDismiss={ctrl.tracker.dismissTracked} />
+            )}
             <ConnectionsGrid
                 data={data}
                 state={state}
-                highlightedId={highlightedId}
-                reauth={reauth}
-                tracker={tracker}
-                onConnect={openConnect}
+                highlightedId={ctrl.highlightedId}
+                reauth={ctrl.reauth}
+                tracker={ctrl.tracker}
+                onConnect={ctrl.openConnect}
             />
             <ConnectModalSlot
-                open={connectOpen}
+                open={ctrl.connectOpen}
                 connections={data.connections}
-                reauth={reauth}
-                tracker={tracker}
-                onClose={closeConnect}
-                onFocusConnection={setHighlightedId}
-                onStartConflict={handleStartConflict}
+                reauth={ctrl.reauth}
+                tracker={ctrl.tracker}
+                onClose={ctrl.closeConnect}
+                onFocusConnection={ctrl.highlight}
+                onStartConflict={ctrl.handleStartConflict}
             />
         </div>
     );

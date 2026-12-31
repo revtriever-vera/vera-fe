@@ -157,29 +157,26 @@ function ModalBodySwitch(props: ModalBodySwitchProps): ReactElement {
     );
 }
 
+function nextStepFor(connections: readonly ConnectionView[], institution: InstitutionView): Step {
+    const existing: ConnectionView | null = findExistingConnectionForBank(connections, institution.name);
+    if (shouldPromptExisting(existing)) {
+        return { kind: 'existing', institution, existing };
+    }
+    return { kind: 'cpf', institution, hasActiveConnection: existing?.status === CONNECTION_STATUS.active };
+}
+
 export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const formId: string = useId();
     const institutions: UseQueryResult<InstitutionsResponse> = useInstitutions(true);
     const [step, setStep] = useState<Step>({ kind: 'bank' });
     const [cpfBusy, setCpfBusy] = useState<boolean>(false);
-
-    const handleSelectBank = (institution: InstitutionView): void => {
-        const existing: ConnectionView | null = findExistingConnectionForBank(props.connections, institution.name);
-        if (shouldPromptExisting(existing)) {
-            setStep({ kind: 'existing', institution, existing });
-            return;
-        }
-        setStep({ kind: 'cpf', institution, hasActiveConnection: existing?.status === CONNECTION_STATUS.active });
-    };
-
     const reauthorizing: boolean = step.kind === 'existing' && props.reauthorizingId === step.existing.id;
     const busy: boolean = cpfBusy || reauthorizing;
     const goToBanks = (): void => {
         setCpfBusy(false);
         setStep({ kind: 'bank' });
     };
-
     return (
         <Modal
             title={t('connect.title')}
@@ -194,7 +191,9 @@ export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
                 institutions={institutions}
                 reauthorizing={reauthorizing}
                 callbacks={props}
-                onSelectBank={handleSelectBank}
+                onSelectBank={(institution: InstitutionView): void => {
+                    setStep(nextStepFor(props.connections, institution));
+                }}
                 onBack={goToBanks}
                 onConnectAnother={(institution: InstitutionView): void => {
                     setStep({ kind: 'cpf', institution, hasActiveConnection: false });

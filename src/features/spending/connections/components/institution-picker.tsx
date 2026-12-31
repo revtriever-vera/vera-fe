@@ -89,7 +89,7 @@ function InstitutionRow({
             >
                 <span className="flex min-w-0 items-center gap-3">
                     <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
-                    <span className="truncate text-sm font-medium text-content">{institution.name}</span>
+                    <span className="break-words text-sm font-medium text-content">{institution.name}</span>
                 </span>
                 <AvailabilityBadge availability={institution.availability} />
             </button>
@@ -131,18 +131,40 @@ function FilteredList({
     );
 }
 
-export function InstitutionPicker({ query, onSelect }: InstitutionPickerProps): ReactElement {
+function PickerSearch({
+    institutions,
+    onSelect
+}: {
+    readonly institutions: readonly InstitutionView[];
+    readonly onSelect: (institution: InstitutionView) => void;
+}): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const [search, setSearch] = useState<string>('');
-    const institutions: readonly InstitutionView[] = useMemo(
-        (): readonly InstitutionView[] => query.data?.institutions ?? [],
-        [query.data]
-    );
     const filtered: readonly InstitutionView[] = useMemo(
         (): readonly InstitutionView[] => filterInstitutions(institutions, search),
         [institutions, search]
     );
+    const clearSearch = (): void => {
+        setSearch('');
+    };
+    return (
+        <div className="flex flex-col gap-3">
+            <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder={t('connect.searchPlaceholder')}
+                label={t('connect.searchLabel')}
+                clear={{ label: t('connect.clearSearch'), onClear: clearSearch }}
+            />
+            <div role="status" aria-live="polite" className="sr-only">
+                {search.trim() === '' ? '' : t('connect.resultsCount', { count: filtered.length })}
+            </div>
+            <FilteredList institutions={filtered} search={search} onClearSearch={clearSearch} onSelect={onSelect} />
+        </div>
+    );
+}
 
+export function InstitutionPicker({ query, onSelect }: InstitutionPickerProps): ReactElement {
     if (query.isPending) {
         return <PickerLoading />;
     }
@@ -156,32 +178,5 @@ export function InstitutionPicker({ query, onSelect }: InstitutionPickerProps): 
             />
         );
     }
-
-    return (
-        <div className="flex flex-col gap-3">
-            <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder={t('connect.searchPlaceholder')}
-                label={t('connect.searchLabel')}
-                clear={{
-                    label: t('connect.clearSearch'),
-                    onClear: (): void => {
-                        setSearch('');
-                    }
-                }}
-            />
-            <div role="status" aria-live="polite" className="sr-only">
-                {search.trim() === '' ? '' : t('connect.resultsCount', { count: filtered.length })}
-            </div>
-            <FilteredList
-                institutions={filtered}
-                search={search}
-                onClearSearch={(): void => {
-                    setSearch('');
-                }}
-                onSelect={onSelect}
-            />
-        </div>
-    );
+    return <PickerSearch institutions={query.data.institutions} onSelect={onSelect} />;
 }

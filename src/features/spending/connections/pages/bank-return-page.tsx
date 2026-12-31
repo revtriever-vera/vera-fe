@@ -59,7 +59,7 @@ function PageFrame({ children }: { readonly children: ReactElement }): ReactElem
     return (
         <section className="mx-auto flex w-full max-w-xl flex-col gap-4 px-page-x py-6">
             <h1 className="text-xl font-semibold tracking-tight text-content">{t('bankReturn.title')}</h1>
-            {children}
+            <div aria-live="polite">{children}</div>
         </section>
     );
 }
@@ -95,7 +95,7 @@ function SimpleReturnCard({
 function CheckingCard(): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     return (
-        <Card className="flex items-start gap-3" role="status" aria-live="polite">
+        <Card className="flex items-start gap-3">
             <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />
             <div className="flex flex-col gap-1">
                 <h2 className="text-base font-semibold text-content">{t('bankReturn.checkingTitle')}</h2>
@@ -169,6 +169,32 @@ function canOfferReauthorize(outcome: BankReturnOutcome, connection: ConnectionV
     return outcome === 'attention' && canReauthorizeStatus(connection.status, connection.statusReason);
 }
 
+function ReauthorizeOutcomeActions({
+    connection,
+    reauthorizing,
+    onReauthorize
+}: {
+    readonly connection: ConnectionView;
+    readonly reauthorizing: boolean;
+    readonly onReauthorize: (connection: ConnectionView) => void;
+}): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    return (
+        <div className="flex flex-wrap gap-2">
+            <Button
+                type="button"
+                loading={reauthorizing}
+                onClick={(): void => {
+                    onReauthorize(connection);
+                }}
+            >
+                {reauthorizing ? t('banks.reauthorizing') : t('bankReturn.authorizeAgain')}
+            </Button>
+            <BanksLinkButton primary={false} />
+        </div>
+    );
+}
+
 function OutcomeActions({ outcome, connection, checking, reauthorizing, onCheckAgain, onReauthorize }: OutcomeActionsProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     if (outcome === 'success') {
@@ -192,20 +218,7 @@ function OutcomeActions({ outcome, connection, checking, reauthorizing, onCheckA
         );
     }
     if (canOfferReauthorize(outcome, connection)) {
-        return (
-            <div className="flex flex-wrap gap-2">
-                <Button
-                    type="button"
-                    loading={reauthorizing}
-                    onClick={(): void => {
-                        onReauthorize(connection);
-                    }}
-                >
-                    {reauthorizing ? t('banks.reauthorizing') : t('bankReturn.authorizeAgain')}
-                </Button>
-                <BanksLinkButton primary={false} />
-            </div>
-        );
+        return <ReauthorizeOutcomeActions connection={connection} reauthorizing={reauthorizing} onReauthorize={onReauthorize} />;
     }
     return <BanksLinkButton primary />;
 }
@@ -271,46 +284,41 @@ function useAwaitingRecheck(connectionId: string, active: boolean, checkNow: () 
     }, [connectionId, active, checkNow]);
 }
 
-function OutcomeCard({
-    connection,
-    outcome,
-    checking,
-    reauthorizing,
-    onCheckAgain,
-    onReauthorize
-}: {
+interface OutcomeCardProps {
     readonly connection: ConnectionView;
     readonly outcome: BankReturnOutcome;
     readonly checking: boolean;
     readonly reauthorizing: boolean;
     readonly onCheckAgain: () => void;
     readonly onReauthorize: (connection: ConnectionView) => void;
-}): ReactElement {
+}
+
+function OutcomeCard(props: OutcomeCardProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const copy: OutcomeCopy = OUTCOME_COPY[outcome];
+    const copy: OutcomeCopy = OUTCOME_COPY[props.outcome];
     const Icon: LucideIcon = copy.icon;
-    const bank: string = connection.connectorName ?? t('banks.unknownBank');
+    const bank: string = props.connection.connectorName ?? t('banks.unknownBank');
     return (
-        <Card className="flex flex-col gap-4" role="status" aria-live="polite">
+        <Card className="flex flex-col gap-4">
             <div className="flex items-start gap-3">
-                <InstitutionAvatar name={connection.connectorName} logoUrl={connection.institutionLogoUrl} />
+                <InstitutionAvatar name={props.connection.connectorName} logoUrl={props.connection.institutionLogoUrl} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <Icon className={cn('size-4 shrink-0', copy.iconClass, copy.spin && 'animate-spin')} aria-hidden="true" />
                         <h2 className="text-base font-semibold text-content">{t(copy.title, { bank })}</h2>
-                        <ConnectionStatusChip status={connection.status} />
+                        <ConnectionStatusChip status={props.connection.status} />
                     </div>
                     <p className="m-0 text-sm text-content-muted">{t(copy.detail, { bank })}</p>
                 </div>
             </div>
-            <LinkedAccountsList connection={connection} />
+            <LinkedAccountsList connection={props.connection} />
             <OutcomeActions
-                outcome={outcome}
-                connection={connection}
-                checking={checking}
-                reauthorizing={reauthorizing}
-                onCheckAgain={onCheckAgain}
-                onReauthorize={onReauthorize}
+                outcome={props.outcome}
+                connection={props.connection}
+                checking={props.checking}
+                reauthorizing={props.reauthorizing}
+                onCheckAgain={props.onCheckAgain}
+                onReauthorize={props.onReauthorize}
             />
         </Card>
     );

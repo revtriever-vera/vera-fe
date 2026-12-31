@@ -52,7 +52,7 @@ function SelectedBankBar({
         <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
             <span className="flex min-w-0 items-center gap-3">
                 <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
-                <span className="truncate text-sm font-semibold text-content">{institution.name}</span>
+                <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
             </span>
             <Button type="button" variant="ghost" size="sm" onClick={onChangeBank} disabled={disabled}>
                 {t('connect.changeBank')}
@@ -174,49 +174,56 @@ function useStartSubmit(
     return { pending: start.isPending, error: submitError, submit };
 }
 
-export function ConnectCpfStep({
-    formId,
+function BankWarnings({
     institution,
-    hasActiveConnection,
-    onChangeBank,
-    onBusyChange,
-    onStartedWithoutRedirect,
-    onConflict
-}: ConnectCpfStepProps): ReactElement {
+    hasActiveConnection
+}: {
+    readonly institution: InstitutionView;
+    readonly hasActiveConnection: boolean;
+}): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const unstable: boolean = institution.availability === INSTITUTION_AVAILABILITY.unstable;
+    if (!unstable && !hasActiveConnection) {
+        return null;
+    }
+    return (
+        <>
+            {unstable ? <Alert tone="caution" title={t('connect.unstableNotice', { bank: institution.name })} /> : null}
+            {hasActiveConnection ? <Alert tone="caution" title={t('connect.existing.activeWarning', { bank: institution.name })} /> : null}
+        </>
+    );
+}
+
+export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const { onBusyChange } = props;
     const schema: z.ZodType<StartConnectionInput> = useMemo((): z.ZodType<StartConnectionInput> => createStartConnectionSchema(t), [t]);
     const form: UseFormReturn<StartConnectionInput> = useForm<StartConnectionInput>({
         resolver: zodResolver(schema),
         mode: 'onTouched',
         defaultValues: { cpf: '' }
     });
-    const flow: StartSubmitState = useStartSubmit(form, institution, onStartedWithoutRedirect, onConflict);
+    const flow: StartSubmitState = useStartSubmit(form, props.institution, props.onStartedWithoutRedirect, props.onConflict);
     const busy: boolean = flow.pending || form.formState.isSubmitting;
-
     useEffect((): void => {
         onBusyChange(busy);
     }, [busy, onBusyChange]);
-
     useEffect(
         (): (() => void) => (): void => {
             form.reset({ cpf: '' });
         },
         [form]
     );
-
     return (
         <form
-            id={formId}
+            id={props.formId}
             noValidate
             autoComplete="off"
             className="flex flex-col gap-4"
             onSubmit={(event): void => void form.handleSubmit(flow.submit)(event)}
         >
-            <SelectedBankBar institution={institution} disabled={busy} onChangeBank={onChangeBank} />
-            {institution.availability === INSTITUTION_AVAILABILITY.unstable ? (
-                <Alert tone="caution" title={t('connect.unstableNotice', { bank: institution.name })} />
-            ) : null}
-            {hasActiveConnection ? <Alert tone="caution" title={t('connect.existing.activeWarning', { bank: institution.name })} /> : null}
+            <SelectedBankBar institution={props.institution} disabled={busy} onChangeBank={props.onChangeBank} />
+            <BankWarnings institution={props.institution} hasActiveConnection={props.hasActiveConnection} />
             <CpfInput form={form} disabled={busy} />
             <AuthorizationNotice />
             {flow.error === null ? null : <SubmitErrorAlert error={flow.error} />}

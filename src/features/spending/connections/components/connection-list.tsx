@@ -72,24 +72,28 @@ interface ListBodyProps {
     readonly onRemove: (connection: ConnectionView) => void;
 }
 
-function ListBody({ list, sync, onRemove }: ListBodyProps): ReactElement {
+function EmptyConnections({ onConnect }: { readonly onConnect: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { canEdit } = useRole();
+    return (
+        <EmptyState
+            title={t('banks.empty')}
+            description={canEdit ? t('banks.emptyHint') : t('banks.emptyViewerHint')}
+            action={
+                canEdit ? (
+                    <Button onClick={onConnect}>
+                        <Landmark className="size-4" aria-hidden="true" />
+                        {t('banks.connect')}
+                    </Button>
+                ) : undefined
+            }
+        />
+    );
+}
+
+function ListBody({ list, sync, onRemove }: ListBodyProps): ReactElement {
     if (list.connections.length === 0) {
-        return (
-            <EmptyState
-                title={t('banks.empty')}
-                description={canEdit ? t('banks.emptyHint') : t('banks.emptyViewerHint')}
-                action={
-                    canEdit ? (
-                        <Button onClick={list.onConnect}>
-                            <Landmark className="size-4" aria-hidden="true" />
-                            {t('banks.connect')}
-                        </Button>
-                    ) : undefined
-                }
-            />
-        );
+        return <EmptyConnections onConnect={list.onConnect} />;
     }
     return (
         <ul className="flex flex-col gap-3">

@@ -30,7 +30,7 @@ function PromptHeader({
         <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
             <span className="flex min-w-0 items-center gap-3">
                 <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
-                <span className="truncate text-sm font-semibold text-content">{institution.name}</span>
+                <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
             </span>
             <Button type="button" variant="ghost" size="sm" onClick={onChangeBank} disabled={disabled}>
                 {t('connect.changeBank')}
