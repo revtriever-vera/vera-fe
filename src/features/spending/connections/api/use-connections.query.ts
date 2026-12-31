@@ -4,7 +4,7 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import { spendingKeys } from '../../api/spending-keys';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
-import { anySyncing, POLL_INTERVAL_MS, shouldPoll } from '../lib/sync-polling';
+import { anySyncing, applySyncRetries, POLL_INTERVAL_MS, POLL_WINDOW_MS, shouldPoll } from '../lib/sync-polling';
 import { runGuardedRequest } from './use-direct-request';
 
 export interface ConnectionsState {
@@ -15,11 +15,11 @@ export interface ConnectionsState {
 
 type ConnectionsQuery = Query<ConnectionsResponse, Error, ConnectionsResponse, ReturnType<typeof spendingKeys.connections>>;
 
-function syncStartFrom(connections: readonly ConnectionView[], updatedAt: number): number | null {
+function syncStartFrom(connections: readonly ConnectionView[], updatedAt: number, now: number = Date.now()): number | null {
     if (!anySyncing(connections)) {
         return null;
     }
-    return updatedAt > 0 ? updatedAt : Date.now();
+    return updatedAt > 0 && now - updatedAt < POLL_WINDOW_MS ? updatedAt : now;
 }
 
 function nextPollInterval(current: ConnectionsQuery, startedAtRef: RefObject<number | null>): number | false {
@@ -37,23 +37,25 @@ export async function fetchConnectionsList(
     signal?: AbortSignal,
     onFresh?: (data: ConnectionsResponse) => void
 ): Promise<ConnectionsResponse> {
-    return runGuardedRequest(async (): Promise<ConnectionsResponse> => unwrap(await apiClient.GET('/spending/connections', { signal })), {
-        signal,
-        onFreshSuccess: (data: ConnectionsResponse): void => {
-            queryClient.setQueryData(spendingKeys.connections(), data);
-            onFresh?.(data);
+    return runGuardedRequest(
+        async (): Promise<ConnectionsResponse> =>
+            applySyncRetries(queryClient, unwrap(await apiClient.GET('/spending/connections', { signal }))),
+        {
+            signal,
+            onFreshSuccess: (data: ConnectionsResponse): void => {
+                queryClient.setQueryData(spendingKeys.connections(), data);
+                onFresh?.(data);
+            }
         }
-    });
+    );
 }
 
 export function useConnections(): ConnectionsState {
     const queryClient: QueryClient = useQueryClient();
-    const [startedAt, setStartedAt] = useState<number | null>((): number | null => {
-        const state: QueryState<ConnectionsResponse> | undefined = queryClient.getQueryState<ConnectionsResponse>(
-            spendingKeys.connections()
-        );
-        return syncStartFrom(state?.data?.connections ?? [], state?.dataUpdatedAt ?? 0);
-    });
+    const cached: QueryState<ConnectionsResponse> | undefined = queryClient.getQueryState<ConnectionsResponse>(spendingKeys.connections());
+    const [startedAt, setStartedAt] = useState<number | null>((): number | null =>
+        syncStartFrom(cached?.data?.connections ?? [], cached?.dataUpdatedAt ?? 0)
+    );
     const startedAtRef: RefObject<number | null> = useRef<number | null>(startedAt);
     const wasSyncing: RefObject<boolean> = useRef<boolean>(startedAt !== null);
     const updateStartedAt: (next: number | null) => void = useCallback((next: number | null): void => {
@@ -69,7 +71,8 @@ export function useConnections(): ConnectionsState {
     const query: UseQueryResult<ConnectionsResponse> = useQuery({
         queryKey: spendingKeys.connections(),
         queryFn: async ({ signal }): Promise<ConnectionsResponse> => {
-            const data: ConnectionsResponse = unwrap(await apiClient.GET('/spending/connections', { signal }));
+            const raw: ConnectionsResponse = unwrap(await apiClient.GET('/spending/connections', { signal }));
+            const data: ConnectionsResponse = applySyncRetries(queryClient, raw);
             const syncing: boolean = anySyncing(data.connections);
             if (wasSyncing.current && !syncing) {
                 void invalidateSpending(queryClient);

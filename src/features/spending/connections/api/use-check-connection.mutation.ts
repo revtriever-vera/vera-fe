@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
 import { classifyConnectionPhase } from '../lib/bank-return-state';
+import { applySyncRetry } from '../lib/sync-polling';
 import type { ConnectionCheckResponse } from '../types';
 import { invalidateConnections } from './invalidate-connections';
 import { fetchConnectionsList } from './use-connections.query';
@@ -40,7 +41,7 @@ async function fetchStatus(
             signal,
             onFreshSuccess: (result: ConnectionCheckResponse): Promise<void> => invalidateAfterCheck(queryClient, result.connection)
         });
-        return res.connection;
+        return applySyncRetry(queryClient, res.connection);
     }
     const data: ConnectionsResponse = await fetchConnectionsList(queryClient, signal, (list: ConnectionsResponse): void => {
         const ready: ConnectionView | undefined = list.connections.find((item: ConnectionView): boolean => item.id === id);
@@ -129,5 +130,5 @@ export function useConnectionChecker(): ConnectionChecker {
     const cancel: ConnectionChecker['cancel'] = useCallback((id?: string): void => {
         abortEntries(activeRef.current, id);
     }, []);
-    return { run, cancel };
+    return useMemo((): ConnectionChecker => ({ run, cancel }), [cancel, run]);
 }
