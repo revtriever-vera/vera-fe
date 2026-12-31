@@ -39,6 +39,31 @@ const ICON_CONFIG: Readonly<Record<Exclude<ReturnIconKind, 'none'>, { readonly i
     error: { icon: CircleX, className: 'text-critical' }
 };
 
+interface ActionHandlers {
+    readonly checking: boolean;
+    readonly syncing: boolean;
+    readonly reauthorizing: boolean;
+    readonly onCheckAgain: () => void;
+    readonly onSyncNow: () => void;
+    readonly onReauthorize: () => void;
+}
+
+type ButtonActionKind = Exclude<ReturnActionKind, 'spending' | 'banks'>;
+type ButtonActionSpec = {
+    readonly label: SpendingConnectionsKey;
+    readonly busyLabel?: SpendingConnectionsKey;
+    readonly icon?: LucideIcon;
+    readonly busy: 'checking' | 'syncing' | 'reauthorizing';
+    readonly run: 'onCheckAgain' | 'onSyncNow' | 'onReauthorize';
+};
+
+const BUTTON_ACTIONS: Readonly<Record<ButtonActionKind, ButtonActionSpec>> = {
+    check: { label: 'bankReturn.checkAgain', busyLabel: 'banks.checkingStatus', busy: 'checking', run: 'onCheckAgain' },
+    retry: { label: 'page.retry', busy: 'checking', run: 'onCheckAgain' },
+    authorize: { label: 'bankReturn.authorizeAgain', busyLabel: 'banks.reauthorizing', busy: 'reauthorizing', run: 'onReauthorize' },
+    sync: { label: 'banks.syncOne', icon: RefreshCw, busy: 'syncing', run: 'onSyncNow' }
+};
+
 function ReturnIcon({ kind }: { readonly kind: ReturnIconKind }): ReactElement | null {
     if (kind === 'none') {
         return null;
@@ -73,61 +98,13 @@ function ReturnHintBanner({ hint }: { readonly hint: ReturnHint }): ReactElement
     if (hint === null) {
         return null;
     }
+    const cancelled: boolean = hint === 'cancelled';
     return (
         <Alert
-            tone={hint === 'cancelled' ? 'caution' : 'critical'}
-            title={t(hint === 'cancelled' ? 'bankReturn.cancelledTitle' : 'bankReturn.errorTitle')}
-            detail={t(hint === 'cancelled' ? 'bankReturn.cancelledDetail' : 'bankReturn.errorDetail')}
+            tone={cancelled ? 'caution' : 'critical'}
+            title={t(cancelled ? 'bankReturn.cancelledTitle' : 'bankReturn.errorTitle')}
+            detail={t(cancelled ? 'bankReturn.cancelledDetail' : 'bankReturn.errorDetail')}
         />
-    );
-}
-
-interface ActionHandlers {
-    readonly checking: boolean;
-    readonly syncing: boolean;
-    readonly reauthorizing: boolean;
-    readonly onCheckAgain: () => void;
-    readonly onSyncNow: () => void;
-    readonly onReauthorize: () => void;
-}
-
-type ButtonActionKind = Exclude<ReturnActionKind, 'spending' | 'banks'>;
-
-interface ButtonActionSpec {
-    readonly label: SpendingConnectionsKey;
-    readonly busyLabel?: SpendingConnectionsKey;
-    readonly icon?: LucideIcon;
-    readonly busy: 'checking' | 'syncing' | 'reauthorizing';
-    readonly run: 'onCheckAgain' | 'onSyncNow' | 'onReauthorize';
-}
-
-const BUTTON_ACTIONS: Readonly<Record<ButtonActionKind, ButtonActionSpec>> = {
-    check: { label: 'bankReturn.checkAgain', busyLabel: 'banks.checkingStatus', busy: 'checking', run: 'onCheckAgain' },
-    retry: { label: 'page.retry', busy: 'checking', run: 'onCheckAgain' },
-    authorize: { label: 'bankReturn.authorizeAgain', busyLabel: 'banks.reauthorizing', busy: 'reauthorizing', run: 'onReauthorize' },
-    sync: { label: 'banks.syncOne', icon: RefreshCw, busy: 'syncing', run: 'onSyncNow' }
-};
-
-function ReturnLinkButton({
-    kind,
-    variant
-}: {
-    readonly kind: 'spending' | 'banks';
-    readonly variant: 'primary' | 'secondary';
-}): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const className: string = buttonVariants({ variant });
-    if (kind === 'spending') {
-        return (
-            <Link to="/spending" className={className}>
-                {t('bankReturn.goToSpending')}
-            </Link>
-        );
-    }
-    return (
-        <Link to="/settings/$tab" params={BANKS_TAB_PARAMS} className={className}>
-            {t('bankReturn.goToBanks')}
-        </Link>
     );
 }
 
@@ -142,17 +119,27 @@ function ReturnActionButton({
 }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const variant: 'primary' | 'secondary' = primary ? 'primary' : 'secondary';
-    if (kind === 'spending' || kind === 'banks') {
-        return <ReturnLinkButton kind={kind} variant={variant} />;
+    if (kind === 'spending') {
+        return (
+            <Link to="/spending" className={buttonVariants({ variant })}>
+                {t('bankReturn.goToSpending')}
+            </Link>
+        );
+    }
+    if (kind === 'banks') {
+        return (
+            <Link to="/settings/$tab" params={BANKS_TAB_PARAMS} className={buttonVariants({ variant })}>
+                {t('bankReturn.goToBanks')}
+            </Link>
+        );
     }
     const spec: ButtonActionSpec = BUTTON_ACTIONS[kind];
     const busy: boolean = handlers?.[spec.busy] === true;
     const Icon: LucideIcon | undefined = spec.icon;
-    const labelKey: SpendingConnectionsKey = busy ? (spec.busyLabel ?? spec.label) : spec.label;
     return (
         <Button type="button" variant={variant} loading={busy} onClick={handlers?.[spec.run]}>
             {Icon === undefined ? null : <Icon className="size-3.5" aria-hidden="true" />}
-            {t(labelKey)}
+            {t(busy ? (spec.busyLabel ?? spec.label) : spec.label)}
         </Button>
     );
 }
@@ -243,17 +230,19 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     const ctrl: BankReturnController = useBankReturn(connectionId);
     const [hintDismissed, setHintDismissed] = useState<boolean>(false);
     const [reauthorizeTarget, setReauthorizeTarget] = useState<ConnectionView | null>(null);
+    const onAccepted = (next: ConnectionView): void => {
+        setHintDismissed(true);
+        ctrl.applyConnection(next);
+    };
     const reauth: ReauthorizeFlow = useReauthorizeFlow({
-        onStartedWithoutRedirect: (next: ConnectionView): void => {
+        onStartedWithoutRedirect: onAccepted,
+        onAlreadyValid: onAccepted,
+        onConflict: (): void => {
             setHintDismissed(true);
-            ctrl.applyConnection(next);
-        },
-        onConflict: ctrl.checkAgain
+            ctrl.checkAgain();
+        }
     });
     const handlers: ActionHandlers = buildHandlers(ctrl, reauth.pendingId, setReauthorizeTarget);
-    const closeModal = (): void => {
-        setReauthorizeTarget(null);
-    };
     return (
         <>
             <ReturnCard
@@ -268,7 +257,9 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
                     connection={reauthorizeTarget}
                     pending={reauth.pendingId === reauthorizeTarget.id}
                     onConfirm={reauth.reauthorize}
-                    onClose={closeModal}
+                    onClose={(): void => {
+                        setReauthorizeTarget(null);
+                    }}
                 />
             )}
         </>

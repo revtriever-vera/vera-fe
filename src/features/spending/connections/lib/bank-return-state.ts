@@ -5,11 +5,8 @@ import { CONNECTION_STATUS, type SpendingConnectionsKey } from '../types';
 import { canReauthorizeStatus } from './connection-help';
 
 export type ReturnHint = 'cancelled' | 'error' | null;
-
 export type ConnectionPhase = 'ready' | 'syncing' | 'sync_failed' | 'awaiting' | 'expired' | 'attention' | 'revoked';
-
 export type ReturnIconKind = 'check' | 'spin' | 'clock' | 'alert' | 'error' | 'none';
-
 export type ReturnActionKind = 'spending' | 'check' | 'authorize' | 'sync' | 'retry' | 'banks';
 
 export interface ReturnViewSpec {
@@ -25,20 +22,18 @@ export interface ReturnViewSpec {
 
 const CANCEL_VALUES: ReadonlySet<string> = new Set<string>(['cancelled', 'canceled', 'user_cancelled', 'user_canceled', 'access_denied']);
 const MISSING_CODES: ReadonlySet<string> = new Set<string>(['connections.connection_not_found', 'validation_failed']);
-const PROVIDER_DISABLED: string = 'connections.provider_disabled';
-
 const MISSING_VIEW: ReturnViewSpec = {
     icon: 'none',
     title: 'bankReturn.missingTitle',
     detail: 'bankReturn.missingDetail',
     actions: ['banks']
 };
+const CHECKING_VIEW: ReturnViewSpec = { icon: 'spin', title: 'bankReturn.checkingTitle', detail: 'bankReturn.checkingDetail', actions: [] };
 
-const CHECKING_VIEW: ReturnViewSpec = {
-    icon: 'spin',
-    title: 'bankReturn.checkingTitle',
-    detail: 'bankReturn.checkingDetail',
-    actions: []
+const STATIC_VIEWS: Readonly<Record<'viewer' | 'cancelled' | 'error', ReturnViewSpec>> = {
+    viewer: { icon: 'none', title: 'bankReturn.viewerTitle', detail: 'bankReturn.viewerDetail', actions: ['banks'] },
+    cancelled: { icon: 'none', title: 'bankReturn.cancelledTitle', detail: 'bankReturn.cancelledDetail', actions: ['banks'] },
+    error: { icon: 'none', title: 'bankReturn.errorTitle', detail: 'bankReturn.errorDetail', actions: ['banks'] }
 };
 
 const PHASE_VIEWS: Readonly<Record<ConnectionPhase, ReturnViewSpec>> = {
@@ -72,10 +67,7 @@ export function classifyReturnHint(search: BankReturnSearch): ReturnHint {
     if (CANCEL_VALUES.has(status) || CANCEL_VALUES.has(error)) {
         return 'cancelled';
     }
-    if (error !== '' || status === 'error' || status === 'failed') {
-        return 'error';
-    }
-    return null;
+    return error !== '' || status === 'error' || status === 'failed' ? 'error' : null;
 }
 
 function classifyActivePhase(connection: ConnectionView): ConnectionPhase {
@@ -85,10 +77,7 @@ function classifyActivePhase(connection: ConnectionView): ConnectionPhase {
     if (connection.lastSuccessAt !== null) {
         return 'ready';
     }
-    if (connection.lastRun?.status === 'failed') {
-        return 'sync_failed';
-    }
-    return 'syncing';
+    return connection.lastRun?.status === 'failed' ? 'sync_failed' : 'syncing';
 }
 
 export function classifyConnectionPhase(connection: ConnectionView): ConnectionPhase {
@@ -101,10 +90,7 @@ export function classifyConnectionPhase(connection: ConnectionView): ConnectionP
     if (connection.status === CONNECTION_STATUS.expired) {
         return 'expired';
     }
-    if (connection.status === CONNECTION_STATUS.revoked) {
-        return 'revoked';
-    }
-    return 'attention';
+    return connection.status === CONNECTION_STATUS.revoked ? 'revoked' : 'attention';
 }
 
 function resolveErrorView(error: Error): ReturnViewSpec {
@@ -112,7 +98,7 @@ function resolveErrorView(error: Error): ReturnViewSpec {
     if (code !== null && MISSING_CODES.has(code)) {
         return MISSING_VIEW;
     }
-    if (code === PROVIDER_DISABLED) {
+    if (code === 'connections.provider_disabled') {
         return {
             icon: 'none',
             alertTone: 'caution',
@@ -132,34 +118,10 @@ function resolveErrorView(error: Error): ReturnViewSpec {
 }
 
 export function resolveStaticReturnView(kind: 'viewer' | ReturnHint): ReturnViewSpec {
-    if (kind === 'viewer') {
-        return { icon: 'none', title: 'bankReturn.viewerTitle', detail: 'bankReturn.viewerDetail', actions: ['banks'] };
-    }
-    if (kind === 'cancelled') {
-        return { icon: 'none', title: 'bankReturn.cancelledTitle', detail: 'bankReturn.cancelledDetail', actions: ['banks'] };
-    }
-    if (kind === 'error') {
-        return { icon: 'none', title: 'bankReturn.errorTitle', detail: 'bankReturn.errorDetail', actions: ['banks'] };
-    }
-    return MISSING_VIEW;
+    return kind === null ? MISSING_VIEW : STATIC_VIEWS[kind];
 }
 
-export function resolveReturnView(params: {
-    readonly connection: ConnectionView | null;
-    readonly error: Error | null;
-    readonly initialChecking: boolean;
-    readonly timedOut: boolean;
-}): ReturnViewSpec {
-    const { connection, error, initialChecking, timedOut } = params;
-    if (initialChecking) {
-        return CHECKING_VIEW;
-    }
-    if (error !== null) {
-        return resolveErrorView(error);
-    }
-    if (connection === null) {
-        return MISSING_VIEW;
-    }
+function resolvePhaseView(connection: ConnectionView, timedOut: boolean): ReturnViewSpec {
     const phase: ConnectionPhase = classifyConnectionPhase(connection);
     const base: ReturnViewSpec = PHASE_VIEWS[phase];
     if (phase === 'awaiting' && timedOut) {
@@ -172,4 +134,21 @@ export function resolveReturnView(params: {
         return { ...base, actions: ['authorize', 'banks'] };
     }
     return base;
+}
+
+export function resolveReturnView(params: {
+    readonly connection: ConnectionView | null;
+    readonly error: Error | null;
+    readonly initialChecking: boolean;
+    readonly manualChecking?: boolean;
+    readonly timedOut: boolean;
+}): ReturnViewSpec {
+    const { connection, error, initialChecking, manualChecking = false, timedOut } = params;
+    if (initialChecking || (manualChecking && connection === null)) {
+        return CHECKING_VIEW;
+    }
+    if (error !== null) {
+        return resolveErrorView(error);
+    }
+    return connection === null ? MISSING_VIEW : resolvePhaseView(connection, timedOut);
 }

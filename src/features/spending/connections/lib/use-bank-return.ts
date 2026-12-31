@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import type { ApiError } from '@/shared/lib/api/api-error';
-import { invalidateSpending } from '../../api/invalidate-spending';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
-import type { ConnectionsResponse, ConnectionView } from '../../types';
-import { useCheckConnection } from '../api/use-check-connection.mutation';
-import { fetchConnectionsList } from '../api/use-connections.query';
+import type { ConnectionView } from '../../types';
+import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
 import { useSyncConnection } from '../api/use-sync-connection.mutation';
-import type { ConnectionCheckResponse } from '../types';
 import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
 import { useDeadlinePoll, type DeadlinePollState } from './use-authorization-tracker';
 
@@ -25,31 +22,25 @@ export interface BankReturnController {
     readonly applyConnection: (next: ConnectionView) => void;
 }
 
-interface ReturnLoader {
-    readonly connection: ConnectionView | null;
-    readonly error: Error | null;
-    readonly initialChecking: boolean;
-    readonly runFetch: (mode: 'check' | 'list') => Promise<void>;
-    readonly updateConnection: (updater: ConnectionView | null | ((current: ConnectionView | null) => ConnectionView | null)) => void;
-    readonly clearError: () => void;
+type FetchFn = (mode: 'check' | 'list', trigger: 'auto' | 'manual') => Promise<void>;
+
+function runSignature(run: ConnectionView['lastRun']): string | null {
+    return run === null ? null : `${run.startedAt}:${run.finishedAt ?? ''}:${run.status}`;
 }
 
-async function fetchReturnConnection(
-    connectionId: string,
-    mode: 'check' | 'list',
-    mutateCheck: (id: string) => Promise<ConnectionCheckResponse>,
-    queryClient: QueryClient
-): Promise<ConnectionView | null> {
-    if (mode === 'check') {
-        const response: ConnectionCheckResponse = await mutateCheck(connectionId);
-        return response.connection;
+function resolveSyncedView(next: ConnectionView | null, ignoredRef: RefObject<string | null>): ConnectionView | null {
+    const stale: boolean =
+        next !== null &&
+        ignoredRef.current !== null &&
+        !next.syncing &&
+        next.lastSuccessAt === null &&
+        next.lastRun?.status === 'failed' &&
+        runSignature(next.lastRun) === ignoredRef.current;
+    if (stale && next !== null) {
+        return { ...next, syncing: true, lastRun: null };
     }
-    const data: ConnectionsResponse = await fetchConnectionsList(queryClient);
-    const found: ConnectionView | null = data.connections.find((item: ConnectionView): boolean => item.id === connectionId) ?? null;
-    if (found !== null && classifyConnectionPhase(found) === 'ready') {
-        void invalidateSpending(queryClient);
-    }
-    return found;
+    ignoredRef.current = null;
+    return next;
 }
 
 function useReturnSync(connectionId: string, onQueued: () => void): { readonly pending: boolean; readonly syncNow: () => void } {
@@ -71,100 +62,115 @@ function useReturnSync(connectionId: string, onQueued: () => void): { readonly p
     return { pending: sync.isPending, syncNow };
 }
 
-function useReturnLoader(connectionId: string): ReturnLoader {
-    const queryClient: QueryClient = useQueryClient();
-    const check: UseMutationResult<ConnectionCheckResponse, ApiError, string> = useCheckConnection();
-    const [connection, setConnection] = useState<ConnectionView | null>(null);
-    const [fetchError, setFetchError] = useState<Error | null>(null);
+function useReturnFetcher(
+    connectionId: string,
+    checker: ConnectionChecker,
+    ignoredRef: RefObject<string | null>,
+    commit: (next: ConnectionView | null) => void,
+    setFetchError: (error: Error | null) => void
+): { readonly initialChecking: boolean; readonly fetchStatus: FetchFn } {
     const [initialChecking, setInitialChecking] = useState<boolean>(true);
-    const initializedFor: RefObject<string | null> = useRef<string | null>(null);
-    const mutateCheck: (id: string) => Promise<ConnectionCheckResponse> = check.mutateAsync;
-
-    const runFetch: (mode: 'check' | 'list') => Promise<void> = useCallback(
-        async (mode: 'check' | 'list'): Promise<void> => {
+    const initializedForRef: RefObject<string | null> = useRef<string | null>(null);
+    const fetchStatus: FetchFn = useCallback(
+        async (mode: 'check' | 'list', trigger: 'auto' | 'manual'): Promise<void> => {
             try {
-                const next: ConnectionView | null = await fetchReturnConnection(connectionId, mode, mutateCheck, queryClient);
-                setConnection(next);
-                setFetchError(null);
+                const outcome: CheckOutcome = await checker.run(connectionId, { mode, trigger });
+                if (!outcome.skipped) {
+                    commit(resolveSyncedView(outcome.connection, ignoredRef));
+                }
             } catch (error: unknown) {
                 setFetchError(error instanceof Error ? error : new Error('unknown'));
             }
         },
-        [connectionId, mutateCheck, queryClient]
+        [checker, commit, connectionId, ignoredRef, setFetchError]
     );
-
     useEffect((): void => {
-        if (initializedFor.current !== connectionId) {
-            initializedFor.current = connectionId;
-            void runFetch('check').finally((): void => {
+        if (initializedForRef.current !== connectionId) {
+            initializedForRef.current = connectionId;
+            void fetchStatus('check', 'manual').finally((): void => {
                 setInitialChecking(false);
             });
         }
-    }, [connectionId, runFetch]);
-
-    const clearError: () => void = useCallback((): void => {
-        setFetchError(null);
-    }, []);
-    return { connection, error: fetchError, initialChecking, runFetch, updateConnection: setConnection, clearError };
+    }, [connectionId, fetchStatus]);
+    return { initialChecking, fetchStatus };
 }
 
-function useReturnActions(params: {
+interface ReturnActionDeps {
     readonly connectionId: string;
+    readonly checker: ConnectionChecker;
     readonly mode: 'check' | 'list';
-    readonly loader: ReturnLoader;
-    readonly bump: () => void;
-}): Pick<BankReturnController, 'manualChecking' | 'syncPending' | 'checkAgain' | 'syncNow' | 'applyConnection'> {
-    const { connectionId, mode, loader, bump } = params;
-    const { runFetch, updateConnection, clearError } = loader;
+    readonly fetchStatus: FetchFn;
+    readonly ignoredRef: RefObject<string | null>;
+    readonly latestRef: RefObject<ConnectionView | null>;
+    readonly commit: (next: ConnectionView | null, bump?: boolean) => void;
+    readonly resetErrorAndBump: () => void;
+}
+
+function useReturnActions(
+    deps: ReturnActionDeps
+): Pick<BankReturnController, 'manualChecking' | 'syncPending' | 'checkAgain' | 'syncNow' | 'applyConnection'> {
+    const { connectionId, checker, mode, fetchStatus, ignoredRef, latestRef, commit, resetErrorAndBump } = deps;
     const [manualChecking, setManualChecking] = useState<boolean>(false);
-    const checkAgain: () => void = useCallback((): void => {
-        setManualChecking(true);
-        clearError();
-        bump();
-        void runFetch(mode).finally((): void => {
-            setManualChecking(false);
-        });
-    }, [bump, clearError, mode, runFetch]);
+    const seqRef: RefObject<number> = useRef<number>(0);
     const onQueued: () => void = useCallback((): void => {
-        updateConnection((current: ConnectionView | null): ConnectionView | null =>
-            current === null ? null : { ...current, syncing: true, lastRun: null }
-        );
-        clearError();
-        bump();
-    }, [bump, clearError, updateConnection]);
-    const sync: { readonly pending: boolean; readonly syncNow: () => void } = useReturnSync(connectionId, onQueued);
+        checker.cancel(connectionId);
+        ignoredRef.current = runSignature(latestRef.current?.lastRun ?? null);
+        commit(latestRef.current === null ? null : { ...latestRef.current, syncing: true, lastRun: null }, true);
+    }, [checker, commit, connectionId, ignoredRef, latestRef]);
     const applyConnection: (next: ConnectionView) => void = useCallback(
         (next: ConnectionView): void => {
-            updateConnection(next);
-            clearError();
-            bump();
+            checker.cancel(connectionId);
+            ignoredRef.current = null;
+            commit(next, true);
         },
-        [bump, clearError, updateConnection]
+        [checker, commit, connectionId, ignoredRef]
     );
+    const checkAgain: () => void = useCallback((): void => {
+        const seq: number = seqRef.current + 1;
+        seqRef.current = seq;
+        setManualChecking(true);
+        resetErrorAndBump();
+        void fetchStatus(mode, 'manual').finally((): void => {
+            if (seqRef.current === seq) {
+                setManualChecking(false);
+            }
+        });
+    }, [fetchStatus, mode, resetErrorAndBump]);
+    const sync: { readonly pending: boolean; readonly syncNow: () => void } = useReturnSync(connectionId, onQueued);
     return { manualChecking, syncPending: sync.pending, checkAgain, syncNow: sync.syncNow, applyConnection };
 }
 
 export function useBankReturn(connectionId: string): BankReturnController {
-    const loader: ReturnLoader = useReturnLoader(connectionId);
+    const checker: ConnectionChecker = useConnectionChecker();
+    const [connection, setConnection] = useState<ConnectionView | null>(null);
+    const [error, setError] = useState<Error | null>(null);
     const [attempt, setAttempt] = useState<number>(0);
-    const bump: () => void = useCallback((): void => {
+    const ignoredRef: RefObject<string | null> = useRef<string | null>(null);
+    const latestRef: RefObject<ConnectionView | null> = useRef<ConnectionView | null>(null);
+    const commit: (next: ConnectionView | null, bump?: boolean) => void = useCallback(
+        (next: ConnectionView | null, bump: boolean = false): void => {
+            latestRef.current = next;
+            setConnection(next);
+            setError(null);
+            if (bump) {
+                setAttempt((current: number): number => current + 1);
+            }
+        },
+        []
+    );
+    const resetErrorAndBump: () => void = useCallback((): void => {
+        setError(null);
         setAttempt((current: number): number => current + 1);
     }, []);
-    const phase: ConnectionPhase | null = loader.connection === null ? null : classifyConnectionPhase(loader.connection);
+    const { initialChecking, fetchStatus } = useReturnFetcher(connectionId, checker, ignoredRef, commit, setError);
+    const phase: ConnectionPhase | null = connection === null ? null : classifyConnectionPhase(connection);
     const mode: 'check' | 'list' = phase === 'syncing' ? 'list' : 'check';
-    const pollActive: boolean = !loader.initialChecking && loader.error === null && (phase === 'awaiting' || phase === 'syncing');
     const poll: DeadlinePollState = useDeadlinePoll({
         scope: `${connectionId}:${String(attempt)}`,
-        active: pollActive,
-        onTick: (): Promise<void> => loader.runFetch(mode)
+        active: !initialChecking && error === null && (phase === 'awaiting' || phase === 'syncing'),
+        onTick: (): Promise<void> => fetchStatus(mode, 'auto')
     });
     const actions: Pick<BankReturnController, 'manualChecking' | 'syncPending' | 'checkAgain' | 'syncNow' | 'applyConnection'> =
-        useReturnActions({ connectionId, mode, loader, bump });
-    return {
-        connection: loader.connection,
-        error: loader.error,
-        initialChecking: loader.initialChecking,
-        timedOut: poll.timedOut,
-        ...actions
-    };
+        useReturnActions({ connectionId, checker, mode, fetchStatus, ignoredRef, latestRef, commit, resetErrorAndBump });
+    return { connection, error, initialChecking, timedOut: poll.timedOut, ...actions };
 }

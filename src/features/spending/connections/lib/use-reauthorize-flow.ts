@@ -1,13 +1,14 @@
-import { useRef, useState, type RefObject } from 'react';
-import { useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { invalidateConnections } from '../api/invalidate-connections';
-import { useReauthorizeConnection } from '../api/use-reauthorize-connection.mutation';
-import { CONNECTION_STATUS, type ConnectionAuthorizationResponse } from '../types';
+import { useReauthorizeConnection, type ReauthorizeConnectionResult } from '../api/use-reauthorize-connection.mutation';
+import type { ConnectionAuthorizationResponse } from '../types';
+import { classifyConnectionPhase } from './bank-return-state';
 import { navigateToExternalUrl, safeHttpsUrl } from './external-navigation';
 
 export interface ReauthorizeCallOptions {
@@ -17,6 +18,7 @@ export interface ReauthorizeCallOptions {
 
 export interface ReauthorizeFlowCallbacks {
     readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
+    readonly onAlreadyValid?: (connection: ConnectionView) => void;
     readonly onConflict: (connection: ConnectionView) => void;
 }
 
@@ -25,105 +27,97 @@ export interface ReauthorizeFlow {
     readonly reauthorize: (connection: ConnectionView, options?: ReauthorizeCallOptions) => void;
 }
 
-const CREATION_IN_PROGRESS: string = 'connections.creation_in_progress';
-const ITEM_NOT_FOUND: string = 'connections.item_not_found';
-
-function isAlreadyValid(response: ConnectionAuthorizationResponse): boolean {
-    return response.connection.status === CONNECTION_STATUS.active && !response.connection.syncing;
+interface ReauthorizeDeps {
+    readonly t: UseTranslationResponse<'spendingConnections', undefined>['t'];
+    readonly ts: UseTranslationResponse<'spending', undefined>['t'];
+    readonly toast: ToastApi;
+    readonly queryClient: QueryClient;
+    readonly callbacks: ReauthorizeFlowCallbacks;
+    readonly onFinished?: () => void;
 }
 
-function handleReauthorizeError(
-    error: Error,
-    connection: ConnectionView,
-    deps: {
-        readonly t: UseTranslationResponse<'spendingConnections', undefined>['t'];
-        readonly ts: UseTranslationResponse<'spending', undefined>['t'];
-        readonly toast: ToastApi;
-        readonly queryClient: QueryClient;
-        readonly onConflict: (connection: ConnectionView) => void;
-        readonly onFinished?: () => void;
-    }
-): void {
+function handleError(error: Error, connection: ConnectionView, deps: ReauthorizeDeps): void {
     const code: string | null = error instanceof ApiError ? error.problem.type : null;
-    if (code === CREATION_IN_PROGRESS) {
+    if (code === 'connections.creation_in_progress') {
         void invalidateConnections(deps.queryClient);
         const bank: string = connection.connectorName ?? deps.t('banks.unknownBank');
         deps.toast.show({ tone: 'neutral', title: deps.t('banks.toasts.inProgressRedirect', { bank }) });
-        deps.onConflict(connection);
+        deps.callbacks.onConflict(connection);
         deps.onFinished?.();
         return;
     }
-    if (code === ITEM_NOT_FOUND) {
+    if (code === 'connections.item_not_found') {
         void invalidateConnections(deps.queryClient);
         deps.toast.show({ tone: 'caution', title: deps.t('banks.toasts.itemGone') });
         deps.onFinished?.();
         return;
     }
-    deps.toast.show({
-        tone: 'critical',
-        title: deps.t('banks.toasts.reauthorizeFailed'),
-        detail: spendingErrorMessage(deps.ts, error)
-    });
+    deps.toast.show({ tone: 'critical', title: deps.t('banks.toasts.reauthorizeFailed'), detail: spendingErrorMessage(deps.ts, error) });
 }
 
-function handleReauthorizeSuccess(
-    response: ConnectionAuthorizationResponse,
-    deps: {
-        readonly t: UseTranslationResponse<'spendingConnections', undefined>['t'];
-        readonly toast: ToastApi;
-        readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
-        readonly onFinished?: () => void;
-    }
-): void {
+function handleSuccess(response: ConnectionAuthorizationResponse, deps: ReauthorizeDeps): void {
     const safeUrl: string | null = safeHttpsUrl(response.authorizationUrl);
     if (safeUrl !== null) {
         navigateToExternalUrl(safeUrl);
         return;
     }
-    if (isAlreadyValid(response)) {
+    if (classifyConnectionPhase(response.connection) === 'ready') {
         deps.toast.show({ tone: 'positive', title: deps.t('banks.toasts.alreadyValid') });
+        deps.callbacks.onAlreadyValid?.(response.connection);
         deps.onFinished?.();
         return;
     }
     deps.toast.show({ tone: 'positive', title: deps.t('banks.toasts.reauthorizeStarted') });
-    deps.onStartedWithoutRedirect(response.connection);
+    deps.callbacks.onStartedWithoutRedirect(response.connection);
     deps.onFinished?.();
 }
 
-export function useReauthorizeFlow({ onStartedWithoutRedirect, onConflict }: ReauthorizeFlowCallbacks): ReauthorizeFlow {
+function useMountedFlag(): RefObject<boolean> {
+    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
+    useEffect((): (() => void) => {
+        mountedRef.current = true;
+        return (): void => {
+            mountedRef.current = false;
+        };
+    }, []);
+    return mountedRef;
+}
+
+export function useReauthorizeFlow(callbacks: ReauthorizeFlowCallbacks): ReauthorizeFlow {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
     const queryClient: QueryClient = useQueryClient();
-    const mutation: UseMutationResult<ConnectionAuthorizationResponse, ApiError, string> = useReauthorizeConnection();
+    const request: ReauthorizeConnectionResult = useReauthorizeConnection();
     const pendingRef: RefObject<string | null> = useRef<string | null>(null);
+    const mountedRef: RefObject<boolean> = useMountedFlag();
     const [pendingId, setPendingId] = useState<string | null>(null);
-
     const reauthorize = (connection: ConnectionView, options?: ReauthorizeCallOptions): void => {
         if (pendingRef.current !== null) {
             return;
         }
         pendingRef.current = connection.id;
         setPendingId(connection.id);
-        mutation.mutate(connection.id, {
-            onSuccess: (response: ConnectionAuthorizationResponse): void => {
-                if (options?.isDiscarded?.() === true) {
-                    return;
+        const deps: ReauthorizeDeps = { t, ts, toast, queryClient, callbacks, onFinished: options?.onFinished };
+        const active = (): boolean => mountedRef.current && options?.isDiscarded?.() !== true;
+        void request
+            .mutateAsync(connection.id)
+            .then((res: ConnectionAuthorizationResponse): void => {
+                if (active()) {
+                    handleSuccess(res, deps);
                 }
-                handleReauthorizeSuccess(response, { t, toast, onStartedWithoutRedirect, onFinished: options?.onFinished });
-            },
-            onError: (error: Error): void => {
-                if (options?.isDiscarded?.() === true) {
-                    return;
+            })
+            .catch((error: unknown): void => {
+                if (active()) {
+                    handleError(error instanceof Error ? error : new Error('unknown'), connection, deps);
                 }
-                handleReauthorizeError(error, connection, { t, ts, toast, queryClient, onConflict, onFinished: options?.onFinished });
-            },
-            onSettled: (): void => {
+            })
+            .finally((): void => {
                 pendingRef.current = null;
-                setPendingId(null);
-            }
-        });
+                if (mountedRef.current) {
+                    setPendingId(null);
+                }
+            });
     };
-
     return { pendingId, reauthorize };
 }
