@@ -21,6 +21,7 @@ import { classifyConnectionPhase, classifyReturnHint, type ConnectionPhase, type
 import { canReauthorizeStatus } from '../lib/connection-help';
 import { useDeadlinePoll, type DeadlinePollState } from '../lib/use-authorization-tracker';
 import { useReauthorizeFlow, type ReauthorizeFlow } from '../lib/use-reauthorize-flow';
+import { ReauthorizeModal } from '../components/reauthorize-modal';
 import type { BankReturnSearch } from '../schemas/bank-return-search.schema';
 import type { ConnectionCheckResponse, SpendingConnectionsKey } from '../types';
 
@@ -572,11 +573,13 @@ function announcementFor(t: UseTranslationResponse<'spendingConnections', undefi
 function ReturnResultView({
     ctrl,
     hint,
-    reauth
+    reauthorizingId,
+    onRequestReauthorize
 }: {
     readonly ctrl: ReturnController;
     readonly hint: ReturnHint;
-    readonly reauth: ReauthorizeFlow;
+    readonly reauthorizingId: string | null;
+    readonly onRequestReauthorize: (connection: ConnectionView) => void;
 }): ReactElement {
     if (ctrl.initialChecking) {
         return <CheckingCard />;
@@ -595,10 +598,10 @@ function ReturnResultView({
             hint={hint}
             checking={ctrl.manualChecking}
             syncing={ctrl.syncPending}
-            reauthorizing={reauth.pendingId === ctrl.connection.id}
+            reauthorizing={reauthorizingId === ctrl.connection.id}
             onCheckAgain={ctrl.checkAgain}
             onSyncNow={ctrl.syncNow}
-            onReauthorize={reauth.reauthorize}
+            onReauthorize={onRequestReauthorize}
         />
     );
 }
@@ -607,6 +610,7 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const ctrl: ReturnController = useBankReturnController(connectionId);
     const [hintDismissed, setHintDismissed] = useState<boolean>(false);
+    const [reauthorizeTarget, setReauthorizeTarget] = useState<ConnectionView | null>(null);
     const reauth: ReauthorizeFlow = useReauthorizeFlow({
         onStartedWithoutRedirect: (next: ConnectionView): void => {
             setHintDismissed(true);
@@ -617,7 +621,24 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     const activeHint: ReturnHint = hintDismissed ? null : hint;
     return (
         <PageFrame announcement={announcementFor(t, ctrl)}>
-            <ReturnResultView ctrl={ctrl} hint={activeHint} reauth={reauth} />
+            <>
+                <ReturnResultView
+                    ctrl={ctrl}
+                    hint={activeHint}
+                    reauthorizingId={reauth.pendingId}
+                    onRequestReauthorize={setReauthorizeTarget}
+                />
+                {reauthorizeTarget === null ? null : (
+                    <ReauthorizeModal
+                        connection={reauthorizeTarget}
+                        pending={reauth.pendingId === reauthorizeTarget.id}
+                        onConfirm={reauth.reauthorize}
+                        onClose={(): void => {
+                            setReauthorizeTarget(null);
+                        }}
+                    />
+                )}
+            </>
         </PageFrame>
     );
 }

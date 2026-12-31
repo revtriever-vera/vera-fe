@@ -14,8 +14,10 @@ import { useConnections, type ConnectionsState } from '../api/use-connections.qu
 import { ConnectBankModal } from '../components/connect-bank-modal';
 import { ConnectionList } from '../components/connection-list';
 import { ConnectionProgressBanner } from '../components/connection-progress-banner';
+import { ReauthorizeModal } from '../components/reauthorize-modal';
 import { findExistingConnectionForBank } from '../lib/institution-match';
 import { useAuthorizationTracker, type AuthorizationTracker } from '../lib/use-authorization-tracker';
+import { useConnectionSync, type ConnectionSync } from '../lib/use-connection-sync';
 import { useReauthorizeFlow, type ReauthorizeFlow } from '../lib/use-reauthorize-flow';
 
 function ConnectionsLoading(): ReactElement {
@@ -122,9 +124,18 @@ interface ConnectionsGridProps {
     readonly reauth: ReauthorizeFlow;
     readonly tracker: AuthorizationTracker;
     readonly onConnect: () => void;
+    readonly onRequestReauthorize: (connection: ConnectionView) => void;
 }
 
-function ConnectionsGrid({ data, state, highlightedId, reauth, tracker, onConnect }: ConnectionsGridProps): ReactElement {
+function ConnectionsGrid({
+    data,
+    state,
+    highlightedId,
+    reauth,
+    tracker,
+    onConnect,
+    onRequestReauthorize
+}: ConnectionsGridProps): ReactElement {
     return (
         <div className="grid items-start gap-section lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="min-w-0">
@@ -137,7 +148,7 @@ function ConnectionsGrid({ data, state, highlightedId, reauth, tracker, onConnec
                     checkingId={tracker.checkingId}
                     onSyncRequested={state.restartPolling}
                     onConnect={onConnect}
-                    onReauthorize={reauth.reauthorize}
+                    onReauthorize={onRequestReauthorize}
                     onCheck={tracker.checkNow}
                 />
             </div>
@@ -148,19 +159,25 @@ function ConnectionsGrid({ data, state, highlightedId, reauth, tracker, onConnec
 
 interface PageControllers {
     readonly connectOpen: boolean;
+    readonly reauthorizeTarget: ConnectionView | null;
     readonly highlightedId: string | null;
     readonly tracker: AuthorizationTracker;
     readonly reauth: ReauthorizeFlow;
+    readonly bannerSync: ConnectionSync;
     readonly openConnect: () => void;
     readonly closeConnect: () => void;
+    readonly openReauthorize: (connection: ConnectionView) => void;
+    readonly closeReauthorize: () => void;
     readonly highlight: (id: string) => void;
     readonly handleStartConflict: (bankName: string) => void;
 }
 
 function useConnectionsControllers(data: ConnectionsResponse, state: ConnectionsState): PageControllers {
     const [connectOpen, setConnectOpen] = useState<boolean>(false);
+    const [reauthorizeTarget, setReauthorizeTarget] = useState<ConnectionView | null>(null);
     const [highlightedId, setHighlightedId] = useState<string | null>(null);
     const tracker: AuthorizationTracker = useAuthorizationTracker(data.connections, state.restartPolling);
+    const bannerSync: ConnectionSync = useConnectionSync(state.restartPolling);
     const reauth: ReauthorizeFlow = useReauthorizeFlow({
         onStartedWithoutRedirect: tracker.trackConnection,
         onConflict: (connection: ConnectionView): void => {
@@ -174,7 +191,23 @@ function useConnectionsControllers(data: ConnectionsResponse, state: Connections
     const closeConnect = (): void => {
         setConnectOpen(false);
     };
-    return { connectOpen, highlightedId, tracker, reauth, openConnect, closeConnect, highlight: setHighlightedId, handleStartConflict };
+    const closeReauthorize = (): void => {
+        setReauthorizeTarget(null);
+    };
+    return {
+        connectOpen,
+        reauthorizeTarget,
+        highlightedId,
+        tracker,
+        reauth,
+        bannerSync,
+        openConnect,
+        closeConnect,
+        openReauthorize: setReauthorizeTarget,
+        closeReauthorize,
+        highlight: setHighlightedId,
+        handleStartConflict
+    };
 }
 
 function ConnectionsContent({ data, state }: ContentProps): ReactElement {
@@ -182,7 +215,13 @@ function ConnectionsContent({ data, state }: ContentProps): ReactElement {
     return (
         <div className="flex flex-col gap-section">
             {ctrl.tracker.tracked === null ? null : (
-                <ConnectionProgressBanner connection={ctrl.tracker.tracked} onDismiss={ctrl.tracker.dismissTracked} />
+                <ConnectionProgressBanner
+                    connection={ctrl.tracker.tracked}
+                    stalled={ctrl.tracker.stalled || state.stalled}
+                    syncPending={ctrl.bannerSync.onePending}
+                    onSync={ctrl.bannerSync.syncOne}
+                    onDismiss={ctrl.tracker.dismissTracked}
+                />
             )}
             <ConnectionsGrid
                 data={data}
@@ -191,6 +230,7 @@ function ConnectionsContent({ data, state }: ContentProps): ReactElement {
                 reauth={ctrl.reauth}
                 tracker={ctrl.tracker}
                 onConnect={ctrl.openConnect}
+                onRequestReauthorize={ctrl.openReauthorize}
             />
             <ConnectModalSlot
                 open={ctrl.connectOpen}
@@ -201,6 +241,14 @@ function ConnectionsContent({ data, state }: ContentProps): ReactElement {
                 onFocusConnection={ctrl.highlight}
                 onStartConflict={ctrl.handleStartConflict}
             />
+            {ctrl.reauthorizeTarget === null ? null : (
+                <ReauthorizeModal
+                    connection={ctrl.reauthorizeTarget}
+                    pending={ctrl.reauth.pendingId === ctrl.reauthorizeTarget.id}
+                    onConfirm={ctrl.reauth.reauthorize}
+                    onClose={ctrl.closeReauthorize}
+                />
+            )}
         </div>
     );
 }

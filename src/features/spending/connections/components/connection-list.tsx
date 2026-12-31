@@ -96,7 +96,7 @@ interface RowsViewProps {
     readonly highlightedId: string | null;
     readonly reauthorizingId: string | null;
     readonly checkingId: string | null;
-    readonly baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'checking'>;
+    readonly baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'reauthorizeDisabled' | 'checking'>;
 }
 
 function RowsView({ connections, now, highlightedId, reauthorizingId, checkingId, baseActions }: RowsViewProps): ReactElement {
@@ -110,6 +110,7 @@ function RowsView({ connections, now, highlightedId, reauthorizingId, checkingId
                 const actions: ConnectionRowActions = {
                     ...baseActions,
                     reauthorizing: reauthorizingId === connection.id,
+                    reauthorizeDisabled: reauthorizingId !== null,
                     checking: checkingId === connection.id
                 };
                 return (
@@ -160,7 +161,7 @@ export function ConnectionList(props: ConnectionListProps): ReactElement {
     const sync: ConnectionSync = useConnectionSync(onSyncRequested);
     const [removing, setRemoving] = useState<ConnectionView | null>(null);
     const { canSyncAll, allSyncing } = syncSummary(connections);
-    const baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'checking'> = {
+    const baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'reauthorizeDisabled' | 'checking'> = {
         syncPending: sync.onePending,
         onSync: sync.syncOne,
         onRemove: setRemoving,

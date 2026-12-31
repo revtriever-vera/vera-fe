@@ -16,6 +16,7 @@ import { ConnectionStatusChip } from './connection-status-chip';
 export interface ConnectionRowActions {
     readonly syncPending: boolean;
     readonly reauthorizing: boolean;
+    readonly reauthorizeDisabled: boolean;
     readonly checking: boolean;
     readonly onSync: (id: string) => void;
     readonly onRemove: (connection: ConnectionView) => void;
@@ -124,7 +125,13 @@ function ReauthorizeButton({
         actions.onReauthorize(connection);
     };
     return (
-        <Button variant="secondary" size="sm" loading={actions.reauthorizing} onClick={handleClick}>
+        <Button
+            variant="secondary"
+            size="sm"
+            loading={actions.reauthorizing}
+            disabled={actions.reauthorizeDisabled && !actions.reauthorizing}
+            onClick={handleClick}
+        >
             {actions.reauthorizing ? t('banks.reauthorizing') : t('banks.reauthorize')} <span className="sr-only">{bankLabel}</span>
         </Button>
     );
@@ -145,9 +152,12 @@ function StatusActionButton({ connection, bankLabel, expiringSoon, actions }: St
             actions.onCheck(connection.id);
         };
         return (
-            <Button variant="secondary" size="sm" loading={actions.checking} onClick={handleCheck}>
-                {actions.checking ? t('banks.checkingStatus') : t('banks.checkStatus')} <span className="sr-only">{bankLabel}</span>
-            </Button>
+            <>
+                <Button variant="secondary" size="sm" loading={actions.checking} onClick={handleCheck}>
+                    {actions.checking ? t('banks.checkingStatus') : t('banks.checkStatus')} <span className="sr-only">{bankLabel}</span>
+                </Button>
+                <ReauthorizeButton connection={connection} bankLabel={bankLabel} actions={actions} />
+            </>
         );
     }
     if (action?.kind === 'connect') {

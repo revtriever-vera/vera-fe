@@ -7,6 +7,7 @@ import type { ConnectionView } from '../../types';
 import { useInstitutions } from '../api/use-institutions.query';
 import { canReauthorizeStatus } from '../lib/connection-help';
 import { findExistingConnectionForBank } from '../lib/institution-match';
+import type { ReauthorizeCallOptions } from '../lib/use-reauthorize-flow';
 import { CONNECTION_STATUS, type InstitutionView, type InstitutionsResponse } from '../types';
 import { ConnectCpfStep } from './connect-cpf-step';
 import { ExistingBankPrompt } from './existing-bank-prompt';
@@ -16,7 +17,7 @@ export interface ConnectBankModalProps {
     readonly connections: readonly ConnectionView[];
     readonly reauthorizingId: string | null;
     readonly onClose: () => void;
-    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onReauthorize: (connection: ConnectionView, options?: ReauthorizeCallOptions) => void;
     readonly onFocusConnection: (connectionId: string) => void;
     readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
     readonly onStartConflict: (bankName: string) => void;
@@ -92,10 +93,11 @@ interface StepActions {
     readonly onSelectBank: (institution: InstitutionView) => void;
     readonly onConnectAnother: (institution: InstitutionView) => void;
     readonly onBusyChange: (busy: boolean) => void;
-    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onReauthorize: (connection: ConnectionView, options: ReauthorizeCallOptions) => void;
     readonly onViewExisting: (connection: ConnectionView) => void;
     readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
     readonly onConflict: (bankName: string) => void;
+    readonly onClose: () => void;
 }
 
 interface StepContentProps {
@@ -103,10 +105,11 @@ interface StepContentProps {
     readonly formId: string;
     readonly institutions: UseQueryResult<InstitutionsResponse>;
     readonly reauthorizing: boolean;
+    readonly reauthorizeDisabled: boolean;
     readonly actions: StepActions;
 }
 
-function StepContent({ step, formId, institutions, reauthorizing, actions }: StepContentProps): ReactElement {
+function StepContent({ step, formId, institutions, reauthorizing, reauthorizeDisabled, actions }: StepContentProps): ReactElement {
     if (step.kind === 'bank') {
         return <InstitutionPicker query={institutions} onSelect={actions.onSelectBank} />;
     }
@@ -119,9 +122,11 @@ function StepContent({ step, formId, institutions, reauthorizing, actions }: Ste
                 institution={step.institution}
                 existing={step.existing}
                 reauthorizing={reauthorizing}
+                reauthorizeDisabled={reauthorizeDisabled}
                 onReauthorize={actions.onReauthorize}
                 onViewExisting={actions.onViewExisting}
                 onConnectAnother={connectAnother}
+                onClose={actions.onClose}
             />
         );
     }
@@ -142,7 +147,7 @@ function buildStepActions(params: {
     readonly setStep: (next: Step) => void;
     readonly setCpfBusy: (busy: boolean) => void;
     readonly onClose: () => void;
-    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onReauthorize: (connection: ConnectionView, options?: ReauthorizeCallOptions) => void;
     readonly onFocusConnection: (connectionId: string) => void;
     readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
     readonly onStartConflict: (bankName: string) => void;
@@ -155,10 +160,7 @@ function buildStepActions(params: {
             params.setStep({ kind: 'cpf', institution, hasActiveConnection: false });
         },
         onBusyChange: params.setCpfBusy,
-        onReauthorize: (connection: ConnectionView): void => {
-            params.onReauthorize(connection);
-            params.onClose();
-        },
+        onReauthorize: params.onReauthorize,
         onViewExisting: (connection: ConnectionView): void => {
             params.onClose();
             params.onFocusConnection(connection.id);
@@ -170,7 +172,8 @@ function buildStepActions(params: {
         onConflict: (bankName: string): void => {
             params.onClose();
             params.onStartConflict(bankName);
-        }
+        },
+        onClose: params.onClose
     };
 }
 
@@ -205,7 +208,14 @@ export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
             onClose={onClose}
             footer={<ModalFooter step={step} formId={formId} busy={busy} onBack={goToBanks} onClose={onClose} />}
         >
-            <StepContent step={step} formId={formId} institutions={institutions} reauthorizing={reauthorizing} actions={actions} />
+            <StepContent
+                step={step}
+                formId={formId}
+                institutions={institutions}
+                reauthorizing={reauthorizing}
+                reauthorizeDisabled={reauthorizingId !== null}
+                actions={actions}
+            />
         </Modal>
     );
 }

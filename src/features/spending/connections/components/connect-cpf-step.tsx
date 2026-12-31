@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { z } from 'zod';
 import { ApiError } from '@/shared/lib/api/api-error';
@@ -15,6 +14,7 @@ import { digitsOnly, formatCpf } from '../lib/cpf';
 import { navigateToExternalUrl, safeHttpsUrl } from '../lib/external-navigation';
 import { createStartConnectionSchema, type StartConnectionInput } from '../schemas/start-connection.schema';
 import { INSTITUTION_AVAILABILITY, type ConnectionAuthorizationResponse, type InstitutionView } from '../types';
+import { AuthorizationNotice } from './authorization-notice';
 
 export interface ConnectCpfStepProps {
     readonly formId: string;
@@ -40,23 +40,6 @@ function SelectedBankBar({ institution }: { readonly institution: InstitutionVie
         <div className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
             <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
             <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
-        </div>
-    );
-}
-
-function AuthorizationNotice(): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    return (
-        <div className="flex flex-col gap-2 rounded-card border border-border bg-surface-muted p-3 text-sm text-content">
-            <div className="flex items-center gap-2 font-medium text-content">
-                <ShieldCheck className="size-4 shrink-0 text-accent-strong" aria-hidden="true" />
-                <span>{t('connect.noticeTitle')}</span>
-            </div>
-            <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-xs leading-relaxed text-content-muted">
-                <li>{t('connect.noticeReadOnly')}</li>
-                <li>{t('connect.noticeCelcoin')}</li>
-                <li>{t('connect.noticeSameTab')}</li>
-            </ul>
         </div>
     );
 }
@@ -127,6 +110,14 @@ function useStartSubmit(
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const start: StartConnectionResult = useStartConnection();
     const [submitError, setSubmitError] = useState<Error | null>(null);
+    const mountedRef: RefObject<boolean> = useRef<boolean>(true);
+
+    useEffect((): (() => void) => {
+        mountedRef.current = true;
+        return (): void => {
+            mountedRef.current = false;
+        };
+    }, []);
 
     const submit = async (input: StartConnectionInput): Promise<void> => {
         setSubmitError(null);
@@ -135,6 +126,9 @@ function useStartSubmit(
                 connectorId: institution.id,
                 cpf: digitsOnly(input.cpf)
             });
+            if (!mountedRef.current) {
+                return;
+            }
             form.reset({ cpf: '' });
             start.reset();
             const safeUrl: string | null = safeHttpsUrl(response.authorizationUrl);
@@ -144,6 +138,9 @@ function useStartSubmit(
             }
             onStartedWithoutRedirect(response.connection);
         } catch (error: unknown) {
+            if (!mountedRef.current) {
+                return;
+            }
             start.reset();
             handleStartFailure(error, institution.name, { form, ts, onConflict, setSubmitError });
         }
@@ -183,6 +180,9 @@ export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
     });
     const flow: StartSubmitState = useStartSubmit(form, institution, onStartedWithoutRedirect, onConflict);
     const busy: boolean = flow.pending || form.formState.isSubmitting;
+    useEffect((): void => {
+        form.setFocus('cpf');
+    }, [form]);
     useEffect((): void => {
         onBusyChange(busy);
     }, [busy, onBusyChange]);
