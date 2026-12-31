@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
 import type { ConnectionView } from '@/features/spending/types';
+import type { InstitutionView } from '../types';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
-import { NUBANK_LOGO_URL, connectionView } from '../../../../../test/fixtures/spending';
+import { NUBANK_LOGO_URL, connectionView, institutionView } from '../../../../../test/fixtures/spending';
 import { VALID_CPF_DIGITS, installConnectionsApi, type ConnectionsApiOptions } from '../../../../../test/helpers/connections-api';
 import { openConnectionsPage } from '../../../../../test/helpers/open-connections';
 import { problemBody } from '../../../../../test/helpers/rules-api';
@@ -30,11 +31,20 @@ function withConnections(...connections: ConnectionView[]): ConnectionsApiOption
     return { connections };
 }
 
+async function advanceInSteps(ms: number): Promise<void> {
+    for (let remaining: number = ms; remaining > 0; remaining -= 1000) {
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(Math.min(1000, remaining));
+        });
+    }
+}
+
 beforeEach((): void => {
     navigated.urls.length = 0;
 });
 
 afterEach((): void => {
+    vi.useRealTimers();
     window.localStorage.clear();
     void i18n.changeLanguage('pt-BR');
 });
@@ -92,7 +102,7 @@ describe('ConnectionsPage: bancos conectados', () => {
 });
 
 describe('ConnectionsPage: renovação e novos estados', () => {
-    it('conexão vencida oferece Autorizar de novo e redireciona quando a API devolve URL', async () => {
+    it('conexão vencida passa antes pelo aviso da Celcoin sem pedir CPF e redireciona ao confirmar', async () => {
         const { user, api } = await openConnectionsPage({
             connections: [
                 connectionView({ id: 'conn-exp', connectorName: 'Itaú', status: 'expired', statusReason: 'authorization_expired' })
@@ -102,6 +112,14 @@ describe('ConnectionsPage: renovação e novos estados', () => {
 
         expect(await screen.findByText('autorização vencida')).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: /Autorizar de novo Itaú/ }));
+
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        expect(within(dialog).getByText('Antes de ir ao banco')).toBeInTheDocument();
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        expect(within(dialog).queryByLabelText('CPF')).not.toBeInTheDocument();
+        expect(api.reauthorized).toEqual([]);
+
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 
         await waitFor(() => {
             expect(navigated.urls).toEqual(['https://bank.example/oauth/reauthorize?id=1']);
@@ -117,12 +135,14 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         });
 
         await user.click(await screen.findByRole('button', { name: /Autorizar de novo Itaú/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 
         expect(await screen.findByText('Esta conexão já está ativa e válida.')).toBeInTheDocument();
         expect(navigated.urls).toEqual([]);
     });
 
-    it('escolher banco já conectado e vencido oferece Autorizar de novo primeiro, volta à lista e permite outra conta', async () => {
+    it('escolher banco já conectado e vencido mostra o aviso da Celcoin sem CPF, volta à lista e permite outra conta', async () => {
         const { user, api } = await openConnectionsPage({
             connections: [connectionView({ id: 'conn-nubank-exp', connectorName: 'Nubank', status: 'expired' })],
             authorizationUrl: 'https://bank.example/oauth/new-account'
@@ -134,15 +154,15 @@ describe('ConnectionsPage: renovação e novos estados', () => {
 
         expect(within(dialog).getByText('Renove a conexão com Nubank')).toBeInTheDocument();
         expect(within(dialog).getByText('Autorizar de novo mantém suas contas e não duplica gastos.')).toBeInTheDocument();
-        expect(within(dialog).queryByRole('button', { name: 'Trocar banco' })).not.toBeInTheDocument();
-        expect(within(dialog).queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
+        expect(within(dialog).getByText('Antes de ir ao banco')).toBeInTheDocument();
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        expect(within(dialog).queryByLabelText('CPF')).not.toBeInTheDocument();
         expect(within(dialog).getByRole('button', { name: 'Autorizar de novo' })).toBeInTheDocument();
 
         await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
         await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
 
         await user.click(within(dialog).getByRole('button', { name: 'Conectar outra conta de Nubank' }));
-        expect(within(dialog).queryByRole('button', { name: 'Trocar banco' })).not.toBeInTheDocument();
         await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
         await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
 
@@ -152,18 +172,121 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
     });
 
-    it('conexão aguardando autorização oferece Verificar agora', async () => {
-        const { user, api } = await openConnectionsPage(
-            withConnections(connectionView({ id: 'conn-wait', connectorName: 'Nubank', status: 'awaiting_authorization' }))
-        );
+    it('prioriza vencida e ativa sobre revogada ou needs_attention sem Item do mesmo banco', async () => {
+        const itau: InstitutionView = institutionView({ id: 341, name: 'Itaú' });
+        const nubank: InstitutionView = institutionView({ id: 612, name: 'Nubank' });
+        const { user } = await openConnectionsPage({
+            institutions: [itau, nubank],
+            connections: [
+                connectionView({ id: 'old-revoked', connectorName: 'Itaú', status: 'revoked', statusReason: 'item_not_found' }),
+                connectionView({ id: 'exp-itau', connectorName: 'Itaú', status: 'expired' }),
+                connectionView({ id: 'no-item', connectorName: 'Nubank', status: 'needs_attention', statusReason: 'item_not_found' }),
+                connectionView({ id: 'act-nubank', connectorName: 'Nubank', status: 'active' })
+            ]
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: /Itaú/ }));
+        expect(within(dialog).getByText('Renove a conexão com Itaú')).toBeInTheDocument();
+
+        await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        expect(within(dialog).getByText(/Nubank já está conectado/)).toBeInTheDocument();
+    });
+
+    it('conexão aguardando autorização oferece Verificar agora e Autorizar de novo com aviso', async () => {
+        const { user, api } = await openConnectionsPage({
+            connections: [connectionView({ id: 'conn-wait', connectorName: 'Nubank', status: 'awaiting_authorization' })],
+            checkStatusOnPoll: 'awaiting_authorization',
+            reauthorizeUrl: 'https://bank.example/oauth/retry-awaiting'
+        });
 
         expect(await screen.findByText('aguardando autorização')).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: /Verificar agora Nubank/ }));
-
         await waitFor(() => {
             expect(api.checked).toEqual(['conn-wait']);
         });
+
+        await user.click(screen.getByRole('button', { name: /Autorizar de novo Nubank/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Nubank de novo' });
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/retry-awaiting']);
+        });
+        expect(api.reauthorized).toEqual(['conn-wait']);
     });
+
+    it('desabilita as outras renovações enquanto uma renovação está em andamento', async () => {
+        const deferred: { resolve: (() => void) | null } = { resolve: null };
+        const { user } = await openConnectionsPage({
+            connections: [
+                connectionView({ id: 'conn-itau-exp', connectorName: 'Itaú', status: 'expired' }),
+                connectionView({ id: 'conn-nubank-exp', connectorName: 'Nubank', status: 'expired' })
+            ]
+        });
+        server.use(
+            http.post('*/spending/connections/:id/reauthorize', async ({ params }) => {
+                await new Promise<void>((resolve: () => void): void => {
+                    deferred.resolve = resolve;
+                });
+                return HttpResponse.json({
+                    connection: connectionView({ id: String(params['id']), status: 'awaiting_authorization', accounts: [] }),
+                    authorizationUrl: 'https://bank.example/oauth/slow'
+                });
+            })
+        );
+
+        await user.click(await screen.findByRole('button', { name: /Autorizar de novo Itaú/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+        await user.keyboard('{Escape}');
+
+        expect(screen.getByRole('button', { name: /Autorizar de novo Nubank/ })).toBeDisabled();
+
+        act(() => {
+            deferred.resolve?.();
+        });
+        await waitFor(() => {
+            expect(screen.getByRole('button', { name: /Autorizar de novo Nubank/ })).toBeEnabled();
+        });
+        expect(navigated.urls).toEqual([]);
+    });
+
+    it('acompanhamento em Bancos para de consultar depois da janela de 2 minutos', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const checks: number[] = [];
+        const { user } = await openConnectionsPage(
+            {
+                connections: [connectionView({ id: 'c1', status: 'expired', connectorName: 'Itaú' })],
+                checkStatusOnPoll: 'awaiting_authorization'
+            },
+            true
+        );
+        server.use(
+            http.post('*/spending/connections/:id/check', async () => {
+                checks.push(Date.now());
+                await delay(700);
+                return HttpResponse.json({
+                    connection: connectionView({ id: 'c1', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                });
+            })
+        );
+
+        await user.click(await screen.findByRole('button', { name: /Autorizar de novo Itaú/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+        await screen.findByText('Aguardando autorização de Itaú');
+
+        await advanceInSteps(125_000);
+        const atTwoMinutes: number = checks.length;
+        await advanceInSteps(120_000);
+
+        expect(atTwoMinutes).toBeGreaterThan(0);
+        expect(checks.length - atTwoMinutes).toBeLessThanOrEqual(1);
+    }, 30_000);
 
     it('conexão revogada oferece Conectar de novo e abre o fluxo de conexão', async () => {
         const { user } = await openConnectionsPage(withConnections(connectionView({ status: 'revoked' })));

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
@@ -31,6 +32,7 @@ beforeEach((): void => {
 
 afterEach((): void => {
     vi.useRealTimers();
+    onlineManager.setOnline(true);
     void i18n.changeLanguage('pt-BR');
     window.localStorage.clear();
     window.sessionStorage.clear();
@@ -106,6 +108,105 @@ describe('ConnectionsPage: conectar banco', () => {
         expect(screen.getByText('Nubank conectado')).toBeInTheDocument();
     });
 
+    it('não anuncia pronto no banner quando a conexão ativa ainda não concluiu a primeira importação e trata falha', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const { user, api } = await openConnectionsPage({ authorizationUrl: null }, true);
+        server.use(
+            http.post('*/spending/connections/:id/check', ({ params }) => {
+                const next: ConnectionView = connectionView({
+                    id: String(params['id']),
+                    connectorName: 'Nubank',
+                    status: 'active',
+                    syncing: false,
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                });
+                api.connections = [next];
+                return HttpResponse.json({ connection: next });
+            })
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await screen.findByText('Aguardando autorização de Nubank');
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(3500);
+        });
+
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(screen.queryByText('Nubank conectado')).not.toBeInTheDocument();
+
+        api.connections = [
+            connectionView({
+                id: 'conn-612',
+                connectorName: 'Nubank',
+                status: 'active',
+                syncing: false,
+                lastSuccessAt: null,
+                accounts: [],
+                lastRun: {
+                    trigger: 'initial',
+                    status: 'failed',
+                    startedAt: '2026-10-01T12:00:00.000Z',
+                    finishedAt: '2026-10-01T12:01:00.000Z',
+                    inserted: 0,
+                    failureCode: 'provider_error'
+                }
+            })
+        ];
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(3500);
+        });
+
+        expect(await screen.findByText('Não foi possível trazer os gastos de Nubank')).toBeInTheDocument();
+        expect(screen.queryByText('Nubank conectado')).not.toBeInTheDocument();
+    });
+
+    it('fechar o modal durante o envio descarta o redirecionamento mas mostra a conexão criada na lista', async () => {
+        const deferred: { resolve: (() => void) | null } = { resolve: null };
+        const { user, api } = await openConnectionsPage();
+        server.use(
+            http.post('*/spending/connections', async () => {
+                const created: ConnectionView = connectionView({
+                    id: 'conn-612',
+                    connectorName: 'Nubank',
+                    status: 'awaiting_authorization',
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                });
+                await new Promise<void>((resolve: () => void): void => {
+                    deferred.resolve = resolve;
+                });
+                api.connections = [created];
+                return HttpResponse.json({ connection: created, authorizationUrl: 'https://bank.example/oauth/late' }, { status: 201 });
+            })
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+
+        act(() => {
+            deferred.resolve?.();
+        });
+
+        expect(await screen.findByText('Nubank', { selector: 'b' })).toBeInTheDocument();
+        expect(navigated.urls).toEqual([]);
+    });
+
     it('não grava CPF na URL, no storage, em analytics nem no DOM ao sair', async () => {
         const { user, dialog } = await openConnectModal();
 
@@ -125,10 +226,34 @@ describe('ConnectionsPage: conectar banco', () => {
         expect(document.body.innerHTML).not.toContain(VALID_CPF);
     });
 
-    it('ao abrir o modal põe o foco na busca com fonte de 16 px no celular e lista expansível com rolagem interna', async () => {
-        const { dialog } = await openConnectModal();
-        const search: HTMLElement = await within(dialog).findByRole('searchbox', { name: 'Buscar banco pelo nome' });
+    it('sem rede falha na hora com mensagem e não reenvia o CPF quando volta a ficar online', async () => {
+        const { user, api, dialog } = await openConnectModal();
 
+        await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        onlineManager.setOnline(false);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+        expect(api.started).toEqual([]);
+
+        act(() => {
+            onlineManager.setOnline(true);
+        });
+        await new Promise((resolve: (value: void) => void): void => {
+            setTimeout(resolve, 20);
+        });
+        expect(api.started).toEqual([]);
+    });
+
+    it('move o foco para a busca, o CPF e o título ao trocar de passo no modal', async () => {
+        const { user } = await openConnectionsPage({
+            connections: [connectionView({ id: 'conn-itau-exp', connectorName: 'Itaú', status: 'expired' })]
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        const search: HTMLElement = await within(dialog).findByRole('searchbox', { name: 'Buscar banco pelo nome' });
         await waitFor(() => {
             expect(search).toHaveFocus();
         });
@@ -137,6 +262,17 @@ describe('ConnectionsPage: conectar banco', () => {
         const list: HTMLElement = within(dialog).getByRole('list', { name: 'Bancos disponíveis' });
         expect(list).toHaveClass('flex-1', 'min-h-0', 'overflow-y-auto', 'overscroll-contain');
         expect(list).not.toHaveClass('max-h-72');
+
+        await user.click(within(dialog).getByRole('button', { name: /Itaú/ }));
+        await waitFor(() => {
+            expect(within(dialog).getByRole('heading', { level: 3, name: 'Itaú' })).toHaveFocus();
+        });
+
+        await user.click(within(dialog).getByRole('button', { name: 'Voltar' }));
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        await waitFor(() => {
+            expect(within(dialog).getByLabelText('CPF')).toHaveFocus();
+        });
     });
 
     it('permite limpar busca sem resultados e navegar por teclado', async () => {

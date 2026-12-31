@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import type { ConnectionView } from '@/features/spending/types';
 import { sessionIdentity } from '../../../test/fixtures/auth';
-import { connectionView } from '../../../test/fixtures/spending';
+import { connectionView, notConfiguredCredentials } from '../../../test/fixtures/spending';
 import { problemBody } from '../../../test/helpers/rules-api';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
@@ -27,6 +27,14 @@ vi.mock(
         };
     }
 );
+
+async function advanceInSteps(ms: number): Promise<void> {
+    for (let remaining: number = ms; remaining > 0; remaining -= 500) {
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(Math.min(500, remaining));
+        });
+    }
+}
 
 beforeEach((): void => {
     navigated.urls.length = 0;
@@ -63,17 +71,20 @@ describe('rota /bank-return', () => {
         expect(starts).toEqual([]);
     });
 
-    it('mostra cancelamento quando a autorização ainda está pendente e permite autorizar de novo', async () => {
-        const user: UserEvent = userEvent.setup();
+    it('trata cancelled como aviso sem interromper o acompanhamento e descarta o aviso após renovação aceita', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
         const reauthCalls: string[] = [];
+        let activeNow: boolean = false;
         server.use(
             http.post('*/spending/connections/:id/check', () =>
                 HttpResponse.json({
                     connection: connectionView({
                         id: 'conn-cancel',
                         connectorName: 'Nubank',
-                        status: 'awaiting_authorization',
-                        accounts: []
+                        status: activeNow ? 'active' : 'awaiting_authorization',
+                        lastSuccessAt: activeNow ? '2026-10-01T12:00:00.000Z' : null,
+                        accounts: activeNow ? [{ accountId: 'acc-1', name: 'Nubank Conta', kind: 'checking', numberLast4: '8765' }] : []
                     })
                 })
             ),
@@ -84,26 +95,38 @@ describe('rota /bank-return', () => {
                         id: 'conn-cancel',
                         connectorName: 'Nubank',
                         status: 'awaiting_authorization',
+                        lastSuccessAt: null,
                         accounts: []
                     }),
-                    authorizationUrl: 'https://bank.example/oauth/retry'
+                    authorizationUrl: null
                 });
             })
         );
 
         renderRouterAt('/bank-return?connection=conn-cancel&cancelled=true', { signedIn: true });
 
-        expect(await screen.findByText('Autorização cancelada')).toBeInTheDocument();
-        expect(reauthCalls).toEqual([]);
+        expect(await screen.findByText('Aguardando confirmação de Nubank')).toBeInTheDocument();
+        expect(screen.getByText('Autorização cancelada')).toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: 'Autorizar de novo' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Nubank de novo' });
+        expect(within(dialog).getByText('Antes de ir ao banco')).toBeInTheDocument();
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        expect(within(dialog).queryByLabelText('CPF')).not.toBeInTheDocument();
+        expect(reauthCalls).toEqual([]);
+
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
         await waitFor(() => {
-            expect(navigated.urls).toEqual(['https://bank.example/oauth/retry']);
+            expect(reauthCalls).toEqual(['conn-cancel']);
         });
-        expect(reauthCalls).toEqual(['conn-cancel']);
+        expect(screen.queryByText('Autorização cancelada')).not.toBeInTheDocument();
+
+        activeNow = true;
+        await advanceInSteps(4000);
+        expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
     });
 
-    it('mostra erro do banco quando a autorização ainda está pendente com parâmetro error', async () => {
+    it('mostra aviso de erro do banco quando a autorização ainda está pendente com parâmetro error', async () => {
         server.use(
             http.post('*/spending/connections/:id/check', () =>
                 HttpResponse.json({
@@ -114,7 +137,189 @@ describe('rota /bank-return', () => {
 
         renderRouterAt('/bank-return?connection=conn-err&error=bank_failed', { signedIn: true });
 
-        expect(await screen.findByText('Não foi possível concluir no banco')).toBeInTheDocument();
+        expect(await screen.findByText('Aguardando confirmação de Itaú')).toBeInTheDocument();
+        expect(screen.getByText('Não foi possível concluir no banco')).toBeInTheDocument();
+    });
+
+    it('em awaiting_authorization sem parâmetro oferece Verificar de novo e Autorizar de novo com aviso', async () => {
+        const user: UserEvent = userEvent.setup();
+        const reauthCalls: string[] = [];
+        server.use(
+            http.post('*/spending/connections/:id/check', () =>
+                HttpResponse.json({
+                    connection: connectionView({ id: 'conn-wait', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                })
+            ),
+            http.post('*/spending/connections/:id/reauthorize', ({ params }) => {
+                reauthCalls.push(String(params['id']));
+                return HttpResponse.json({
+                    connection: connectionView({ id: 'conn-wait', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] }),
+                    authorizationUrl: 'https://bank.example/oauth/retry'
+                });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=conn-wait', { signedIn: true });
+
+        expect(await screen.findByRole('button', { name: 'Verificar de novo' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Autorizar de novo' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        expect(within(dialog).getByText(/Celcoin/)).toBeInTheDocument();
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/retry']);
+        });
+        expect(reauthCalls).toEqual(['conn-wait']);
+    });
+
+    it('para de consultar após 2 minutos com atraso, mantém foco em Verificar de novo e não repete aria-live', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const checks: number[] = [];
+        server.use(
+            http.post('*/spending/connections/:id/check', async () => {
+                checks.push(Date.now());
+                await delay(700);
+                return HttpResponse.json({
+                    connection: connectionView({ id: 'c1', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=c1', { signedIn: true });
+        await advanceInSteps(2000);
+        const checkButton: HTMLElement = await screen.findByRole('button', { name: 'Verificar de novo' });
+        const liveRegion: HTMLElement = screen.getByRole('status');
+        const initialAnnouncement: string | null = liveRegion.textContent;
+
+        checkButton.focus();
+        expect(checkButton).toHaveFocus();
+        await advanceInSteps(9000);
+        expect(checkButton).toHaveFocus();
+        expect(checkButton).toBeEnabled();
+        expect(liveRegion.textContent).toBe(initialAnnouncement);
+
+        await advanceInSteps(115_000);
+        const atTwoMinutes: number = checks.length;
+        await advanceInSteps(120_000);
+
+        expect(atTwoMinutes).toBeGreaterThan(2);
+        expect(checks.length - atTwoMinutes).toBeLessThanOrEqual(1);
+    }, 30_000);
+
+    it('não anuncia pronto com conexão ativa antes da primeira importação e trata falha da primeira importação', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const syncs: string[] = [];
+        let listCalls: number = 0;
+        const pendingInitial: ConnectionView = connectionView({
+            id: 'conn-init',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        const failedInitial: ConnectionView = {
+            ...pendingInitial,
+            lastRun: {
+                trigger: 'initial',
+                status: 'failed',
+                startedAt: '2026-10-01T12:00:00.000Z',
+                finishedAt: '2026-10-01T12:01:00.000Z',
+                inserted: 0,
+                failureCode: 'provider_error'
+            }
+        };
+        server.use(
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: pendingInitial })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                return HttpResponse.json({
+                    credentials: notConfiguredCredentials(),
+                    connections: [listCalls === 1 ? failedInitial : connectionView({ id: 'conn-init', connectorName: 'Nubank' })]
+                });
+            }),
+            http.post('*/spending/connections/:id/sync', ({ params }) => {
+                syncs.push(String(params['id']));
+                return HttpResponse.json({ queued: true }, { status: 202 });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=conn-init', { signedIn: true });
+
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(screen.queryByText('Nubank conectado')).not.toBeInTheDocument();
+        expect(screen.queryByText('Contas trazidas')).not.toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Não foi possível trazer os gastos de Nubank')).toBeInTheDocument();
+        expect(screen.queryByText('Nubank conectado')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
+        await waitFor(() => {
+            expect(syncs).toEqual(['conn-init']);
+        });
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
+        expect(screen.getByText('Contas trazidas')).toBeInTheDocument();
+    });
+
+    it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        let calls: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => {
+                calls += 1;
+                return calls === 1
+                    ? HttpResponse.json({
+                          connection: connectionView({ id: 'c1', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                      })
+                    : HttpResponse.json(problemBody('connections.provider_unavailable', 503), { status: 503 });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=c1', { signedIn: true });
+
+        await user.click(await screen.findByRole('button', { name: 'Verificar de novo' }));
+        expect(await screen.findByText('Não foi possível confirmar a conexão agora')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ir para Bancos' })).toBeInTheDocument();
+
+        const afterError: number = calls;
+        await advanceInSteps(10_000);
+        expect(calls).toBe(afterError);
+    });
+
+    it('mostra erro 404 depois que a conexão já está na tela, oferece Ir para Bancos e para consultas', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        let calls: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => {
+                calls += 1;
+                return calls === 1
+                    ? HttpResponse.json({
+                          connection: connectionView({ id: 'c1', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                      })
+                    : HttpResponse.json(problemBody('connections.connection_not_found', 404), { status: 404 });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=c1', { signedIn: true });
+        await screen.findByText('Aguardando confirmação de Itaú');
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Não encontramos essa conexão')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ir para Bancos' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
+
+        const afterError: number = calls;
+        await advanceInSteps(10_000);
+        expect(calls).toBe(afterError);
     });
 
     it('mostra autorização vencida sem chip repetido e sem contas trazidas e oferece Autorizar de novo', async () => {
@@ -164,26 +369,31 @@ describe('rota /bank-return', () => {
     });
 
     it('mostra sincronização em andamento e atualiza quando conclui', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
         const syncing: ConnectionView = connectionView({
             id: 'conn-sync',
             connectorName: 'Nubank',
             status: 'active',
             syncing: true,
+            lastSuccessAt: null,
             accounts: []
+        });
+        const ready: ConnectionView = connectionView({
+            id: 'conn-sync',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false
         });
         server.use(
             http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: syncing })),
-            http.get('*/spending/connections', () =>
-                HttpResponse.json({
-                    credentials: { configured: false, clientIdHint: null, status: null, lastVerifiedAt: null, updatedAt: null },
-                    connections: [syncing]
-                })
-            )
+            http.get('*/spending/connections', () => HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [ready] }))
         );
 
         renderRouterAt('/bank-return?connection=conn-sync', { signedIn: true });
 
-        expect(await screen.findByText('Autorização confirmada em Nubank')).toBeInTheDocument();
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
     });
 
     it('não chama check para usuário somente leitura', async () => {
