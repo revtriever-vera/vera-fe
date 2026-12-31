@@ -27,14 +27,19 @@ type Step =
     | { readonly kind: 'existing'; readonly institution: InstitutionView; readonly existing: ConnectionView }
     | { readonly kind: 'cpf'; readonly institution: InstitutionView; readonly hasActiveConnection: boolean };
 
-function shouldPromptExisting(existing: ConnectionView | null): existing is ConnectionView {
-    if (existing === null) {
-        return false;
-    }
+function shouldPromptExisting(existing: ConnectionView): boolean {
     if (existing.status === CONNECTION_STATUS.awaitingAuthorization) {
         return true;
     }
     return canReauthorizeStatus(existing.status, existing.statusReason);
+}
+
+function nextStepFor(connections: readonly ConnectionView[], institution: InstitutionView): Step {
+    const existing: ConnectionView | null = findExistingConnectionForBank(connections, institution.name);
+    if (existing !== null && shouldPromptExisting(existing)) {
+        return { kind: 'existing', institution, existing };
+    }
+    return { kind: 'cpf', institution, hasActiveConnection: existing?.status === CONNECTION_STATUS.active };
 }
 
 function modalDescription(t: UseTranslationResponse<'spendingConnections', undefined>['t'], step: Step): string {
@@ -76,130 +81,140 @@ function ModalFooter({ step, formId, busy, onBack, onClose }: ModalFooterProps):
     );
 }
 
-interface ModalBodySwitchProps {
-    readonly step: Step;
-    readonly formId: string;
-    readonly institutions: UseQueryResult<InstitutionsResponse>;
-    readonly reauthorizing: boolean;
-    readonly callbacks: ConnectBankModalProps;
+interface StepActions {
     readonly onSelectBank: (institution: InstitutionView) => void;
     readonly onBack: () => void;
     readonly onConnectAnother: (institution: InstitutionView) => void;
     readonly onBusyChange: (busy: boolean) => void;
+    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onViewExisting: (connection: ConnectionView) => void;
+    readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
+    readonly onConflict: (bankName: string) => void;
 }
 
-function ExistingStepBody({
+function StepContent({
     step,
+    formId,
+    institutions,
     reauthorizing,
-    callbacks,
-    onConnectAnother,
-    onBack
+    actions
 }: {
-    readonly step: Extract<Step, { kind: 'existing' }>;
+    readonly step: Step;
+    readonly formId: string;
+    readonly institutions: UseQueryResult<InstitutionsResponse>;
     readonly reauthorizing: boolean;
-    readonly callbacks: ConnectBankModalProps;
-    readonly onConnectAnother: (institution: InstitutionView) => void;
-    readonly onBack: () => void;
+    readonly actions: StepActions;
 }): ReactElement {
-    return (
-        <ExistingBankPrompt
-            institution={step.institution}
-            existing={step.existing}
-            reauthorizing={reauthorizing}
-            onReauthorize={(connection: ConnectionView): void => {
-                callbacks.onReauthorize(connection);
-                callbacks.onClose();
-            }}
-            onViewExisting={(connection: ConnectionView): void => {
-                callbacks.onClose();
-                callbacks.onFocusConnection(connection.id);
-            }}
-            onConnectAnother={(): void => {
-                onConnectAnother(step.institution);
-            }}
-            onChangeBank={onBack}
-        />
-    );
-}
-
-function ModalBodySwitch(props: ModalBodySwitchProps): ReactElement {
-    const { step, callbacks } = props;
     if (step.kind === 'bank') {
-        return <InstitutionPicker query={props.institutions} onSelect={props.onSelectBank} />;
+        return <InstitutionPicker query={institutions} onSelect={actions.onSelectBank} />;
     }
     if (step.kind === 'existing') {
         return (
-            <ExistingStepBody
-                step={step}
-                reauthorizing={props.reauthorizing}
-                callbacks={callbacks}
-                onConnectAnother={props.onConnectAnother}
-                onBack={props.onBack}
+            <ExistingBankPrompt
+                institution={step.institution}
+                existing={step.existing}
+                reauthorizing={reauthorizing}
+                onReauthorize={actions.onReauthorize}
+                onViewExisting={actions.onViewExisting}
+                onConnectAnother={(): void => {
+                    actions.onConnectAnother(step.institution);
+                }}
+                onChangeBank={actions.onBack}
             />
         );
     }
     return (
         <ConnectCpfStep
-            formId={props.formId}
+            formId={formId}
             institution={step.institution}
             hasActiveConnection={step.hasActiveConnection}
-            onChangeBank={props.onBack}
-            onBusyChange={props.onBusyChange}
-            onStartedWithoutRedirect={(connection: ConnectionView): void => {
-                callbacks.onClose();
-                callbacks.onStartedWithoutRedirect(connection);
-            }}
-            onConflict={(bankName: string): void => {
-                callbacks.onClose();
-                callbacks.onStartConflict(bankName);
-            }}
+            onChangeBank={actions.onBack}
+            onBusyChange={actions.onBusyChange}
+            onStartedWithoutRedirect={actions.onStartedWithoutRedirect}
+            onConflict={actions.onConflict}
         />
     );
 }
 
-function nextStepFor(connections: readonly ConnectionView[], institution: InstitutionView): Step {
-    const existing: ConnectionView | null = findExistingConnectionForBank(connections, institution.name);
-    if (shouldPromptExisting(existing)) {
-        return { kind: 'existing', institution, existing };
-    }
-    return { kind: 'cpf', institution, hasActiveConnection: existing?.status === CONNECTION_STATUS.active };
+function buildStepActions(params: {
+    readonly connections: readonly ConnectionView[];
+    readonly setStep: (next: Step) => void;
+    readonly setCpfBusy: (busy: boolean) => void;
+    readonly goToBanks: () => void;
+    readonly onClose: () => void;
+    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onFocusConnection: (connectionId: string) => void;
+    readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
+    readonly onStartConflict: (bankName: string) => void;
+}): StepActions {
+    return {
+        onSelectBank: (institution: InstitutionView): void => {
+            params.setStep(nextStepFor(params.connections, institution));
+        },
+        onBack: params.goToBanks,
+        onConnectAnother: (institution: InstitutionView): void => {
+            params.setStep({ kind: 'cpf', institution, hasActiveConnection: false });
+        },
+        onBusyChange: params.setCpfBusy,
+        onReauthorize: (connection: ConnectionView): void => {
+            params.onReauthorize(connection);
+            params.onClose();
+        },
+        onViewExisting: (connection: ConnectionView): void => {
+            params.onClose();
+            params.onFocusConnection(connection.id);
+        },
+        onStartedWithoutRedirect: (connection: ConnectionView): void => {
+            params.onClose();
+            params.onStartedWithoutRedirect(connection);
+        },
+        onConflict: (bankName: string): void => {
+            params.onClose();
+            params.onStartConflict(bankName);
+        }
+    };
 }
 
-export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
+export function ConnectBankModal({
+    connections,
+    reauthorizingId,
+    onClose,
+    onReauthorize,
+    onFocusConnection,
+    onStartedWithoutRedirect,
+    onStartConflict
+}: ConnectBankModalProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const formId: string = useId();
     const institutions: UseQueryResult<InstitutionsResponse> = useInstitutions(true);
     const [step, setStep] = useState<Step>({ kind: 'bank' });
     const [cpfBusy, setCpfBusy] = useState<boolean>(false);
-    const reauthorizing: boolean = step.kind === 'existing' && props.reauthorizingId === step.existing.id;
+    const reauthorizing: boolean = step.kind === 'existing' && reauthorizingId === step.existing.id;
     const busy: boolean = cpfBusy || reauthorizing;
     const goToBanks = (): void => {
         setCpfBusy(false);
         setStep({ kind: 'bank' });
     };
+    const actions: StepActions = buildStepActions({
+        connections,
+        setStep,
+        setCpfBusy,
+        goToBanks,
+        onClose,
+        onReauthorize,
+        onFocusConnection,
+        onStartedWithoutRedirect,
+        onStartConflict
+    });
     return (
         <Modal
             title={t('connect.title')}
             description={modalDescription(t, step)}
             fullOnMobile
-            onClose={props.onClose}
-            footer={<ModalFooter step={step} formId={formId} busy={busy} onBack={goToBanks} onClose={props.onClose} />}
+            onClose={onClose}
+            footer={<ModalFooter step={step} formId={formId} busy={busy} onBack={goToBanks} onClose={onClose} />}
         >
-            <ModalBodySwitch
-                step={step}
-                formId={formId}
-                institutions={institutions}
-                reauthorizing={reauthorizing}
-                callbacks={props}
-                onSelectBank={(institution: InstitutionView): void => {
-                    setStep(nextStepFor(props.connections, institution));
-                }}
-                onBack={goToBanks}
-                onConnectAnother={(institution: InstitutionView): void => {
-                    setStep({ kind: 'cpf', institution, hasActiveConnection: false });
-                }}
-                onBusyChange={setCpfBusy}
-            />
+            <StepContent step={step} formId={formId} institutions={institutions} reauthorizing={reauthorizing} actions={actions} />
         </Modal>
     );
 }

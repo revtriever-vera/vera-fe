@@ -17,41 +17,21 @@ export interface AuthorizationTracker {
     readonly checkNow: (connectionId: string) => void;
 }
 
-function resolveTracked(
-    connections: readonly ConnectionView[],
-    trackedId: string | null,
-    snapshot: ConnectionView | null
-): ConnectionView | null {
-    if (trackedId === null) {
-        return null;
-    }
-    return connections.find((item: ConnectionView): boolean => item.id === trackedId) ?? snapshot;
-}
-
-function useAwaitingPoll(
-    tracked: ConnectionView | null,
-    startedAt: number | null,
-    checkMutate: (id: string) => Promise<ConnectionCheckResponse>,
-    onSynced: () => void
-): void {
+export function useAwaitingCheckPoll(active: boolean, onTick: () => Promise<void> | void): void {
     const inFlight: RefObject<boolean> = useRef<boolean>(false);
-    const trackedId: string | null = tracked?.id ?? null;
-    const isAwaiting: boolean = tracked?.status === CONNECTION_STATUS.awaitingAuthorization;
 
     useEffect((): (() => void) | undefined => {
-        if (trackedId === null || !isAwaiting || startedAt === null) {
+        if (!active) {
             return undefined;
         }
+        const startedAt: number = Date.now();
         const tick = async (): Promise<void> => {
             if (inFlight.current || Date.now() - startedAt >= POLL_WINDOW_MS) {
                 return;
             }
             inFlight.current = true;
             try {
-                const result: ConnectionCheckResponse = await checkMutate(trackedId);
-                if (result.connection.syncing) {
-                    onSynced();
-                }
+                await onTick();
             } catch {
                 return;
             } finally {
@@ -64,7 +44,18 @@ function useAwaitingPoll(
         return (): void => {
             clearInterval(timer);
         };
-    }, [trackedId, isAwaiting, startedAt, checkMutate, onSynced]);
+    }, [active, onTick]);
+}
+
+function resolveTracked(
+    connections: readonly ConnectionView[],
+    trackedId: string | null,
+    snapshot: ConnectionView | null
+): ConnectionView | null {
+    if (trackedId === null) {
+        return null;
+    }
+    return connections.find((item: ConnectionView): boolean => item.id === trackedId) ?? snapshot;
 }
 
 function useManualCheck(
@@ -76,7 +67,7 @@ function useManualCheck(
     const toast: ToastApi = useToast();
     const [checkingId, setCheckingId] = useState<string | null>(null);
 
-    const checkNow = useCallback(
+    const checkNow: (connectionId: string) => void = useCallback(
         (connectionId: string): void => {
             setCheckingId(connectionId);
             check.mutate(connectionId, {
@@ -107,29 +98,39 @@ export function useAuthorizationTracker(connections: readonly ConnectionView[], 
     const check: UseMutationResult<ConnectionCheckResponse, ApiError, string> = useCheckConnection();
     const [trackedId, setTrackedId] = useState<string | null>(null);
     const [snapshot, setSnapshot] = useState<ConnectionView | null>(null);
-    const [startedAt, setStartedAt] = useState<number | null>(null);
     const tracked: ConnectionView | null = resolveTracked(connections, trackedId, snapshot);
     const manual: { readonly checkingId: string | null; readonly checkNow: (connectionId: string) => void } = useManualCheck(
         check,
         onSyncStarted
     );
+    const pollId: string | null = tracked?.id ?? null;
+    const isAwaiting: boolean = pollId !== null && tracked?.status === CONNECTION_STATUS.awaitingAuthorization;
+    const mutateAsync: (id: string) => Promise<ConnectionCheckResponse> = check.mutateAsync;
 
-    useAwaitingPoll(tracked, startedAt, check.mutateAsync, onSyncStarted);
+    const pollTick: () => Promise<void> = useCallback(async (): Promise<void> => {
+        if (pollId === null) {
+            return;
+        }
+        const result: ConnectionCheckResponse = await mutateAsync(pollId);
+        if (result.connection.syncing) {
+            onSyncStarted();
+        }
+    }, [pollId, mutateAsync, onSyncStarted]);
 
-    const trackConnection = useCallback(
+    useAwaitingCheckPoll(isAwaiting, pollTick);
+
+    const trackConnection: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
             setTrackedId(connection.id);
             setSnapshot(connection);
-            setStartedAt(Date.now());
             onSyncStarted();
         },
         [onSyncStarted]
     );
 
-    const dismissTracked = useCallback((): void => {
+    const dismissTracked: () => void = useCallback((): void => {
         setTrackedId(null);
         setSnapshot(null);
-        setStartedAt(null);
     }, []);
 
     return { tracked, checkingId: manual.checkingId, trackConnection, dismissTracked, checkNow: manual.checkNow };

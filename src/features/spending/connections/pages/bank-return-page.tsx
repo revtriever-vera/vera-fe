@@ -17,7 +17,7 @@ import { useConnections, type ConnectionsState } from '../api/use-connections.qu
 import { ConnectionStatusChip } from '../components/connection-status-chip';
 import { classifyReturnHint, classifyReturnOutcome, type BankReturnOutcome, type ReturnHint } from '../lib/bank-return-state';
 import { canReauthorizeStatus } from '../lib/connection-help';
-import { POLL_INTERVAL_MS, POLL_WINDOW_MS } from '../lib/sync-polling';
+import { useAwaitingCheckPoll } from '../lib/use-authorization-tracker';
 import { useReauthorizeFlow, type ReauthorizeFlow } from '../lib/use-reauthorize-flow';
 import type { BankReturnSearch } from '../schemas/bank-return-search.schema';
 import type { ConnectionCheckResponse, SpendingConnectionsKey } from '../types';
@@ -28,6 +28,7 @@ export interface BankReturnPageProps {
 
 const MISSING_CODES: ReadonlySet<string> = new Set<string>(['connections.connection_not_found', 'validation_failed']);
 const PROVIDER_DISABLED: string = 'connections.provider_disabled';
+const BANKS_TAB_PARAMS: { readonly tab: 'banks' } = { tab: 'banks' };
 
 interface OutcomeCopy {
     readonly icon: LucideIcon;
@@ -67,7 +68,7 @@ function PageFrame({ children }: { readonly children: ReactElement }): ReactElem
 function BanksLinkButton({ primary }: { readonly primary: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     return (
-        <Link to="/settings/$tab" params={{ tab: 'banks' }} className={buttonVariants({ variant: primary ? 'primary' : 'secondary' })}>
+        <Link to="/settings/$tab" params={BANKS_TAB_PARAMS} className={buttonVariants({ variant: primary ? 'primary' : 'secondary' })}>
             {t('bankReturn.goToBanks')}
         </Link>
     );
@@ -234,19 +235,19 @@ interface CheckedReturnState {
 function useInitialCheck(connectionId: string): CheckedReturnState {
     const check: UseMutationResult<ConnectionCheckResponse, ApiError, string> = useCheckConnection();
     const [checked, setChecked] = useState<ConnectionView | null>(null);
-    const [error, setError] = useState<Error | null>(null);
+    const [checkError, setCheckError] = useState<Error | null>(null);
     const [checking, setChecking] = useState<boolean>(true);
     const initializedFor: RefObject<string | null> = useRef<string | null>(null);
     const mutateAsync: (id: string) => Promise<ConnectionCheckResponse> = check.mutateAsync;
 
-    const runCheck = useCallback(async (): Promise<void> => {
+    const runCheck: () => Promise<void> = useCallback(async (): Promise<void> => {
         setChecking(true);
-        setError(null);
+        setCheckError(null);
         try {
             const response: ConnectionCheckResponse = await mutateAsync(connectionId);
             setChecked(response.connection);
-        } catch (caught: unknown) {
-            setError(caught instanceof Error ? caught : new Error('unknown'));
+        } catch (error: unknown) {
+            setCheckError(error instanceof Error ? error : new Error('unknown'));
         } finally {
             setChecking(false);
         }
@@ -259,29 +260,11 @@ function useInitialCheck(connectionId: string): CheckedReturnState {
         }
     }, [connectionId, runCheck]);
 
-    const checkNow = useCallback((): void => {
+    const checkNow: () => void = useCallback((): void => {
         void runCheck();
     }, [runCheck]);
 
-    return { connection: checked, error, checking, checkNow, applyConnection: setChecked };
-}
-
-function useAwaitingRecheck(connectionId: string, active: boolean, checkNow: () => void): void {
-    const startedAt: RefObject<number> = useRef<number>(Date.now());
-    useEffect((): (() => void) | undefined => {
-        if (!active) {
-            return undefined;
-        }
-        startedAt.current = Date.now();
-        const timer: ReturnType<typeof setInterval> = setInterval((): void => {
-            if (Date.now() - startedAt.current < POLL_WINDOW_MS) {
-                checkNow();
-            }
-        }, POLL_INTERVAL_MS);
-        return (): void => {
-            clearInterval(timer);
-        };
-    }, [connectionId, active, checkNow]);
+    return { connection: checked, error: checkError, checking, checkNow, applyConnection: setChecked };
 }
 
 interface OutcomeCardProps {
@@ -293,56 +276,59 @@ interface OutcomeCardProps {
     readonly onReauthorize: (connection: ConnectionView) => void;
 }
 
-function OutcomeCard(props: OutcomeCardProps): ReactElement {
+function OutcomeCard({ connection, outcome, checking, reauthorizing, onCheckAgain, onReauthorize }: OutcomeCardProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const copy: OutcomeCopy = OUTCOME_COPY[props.outcome];
+    const copy: OutcomeCopy = OUTCOME_COPY[outcome];
     const Icon: LucideIcon = copy.icon;
-    const bank: string = props.connection.connectorName ?? t('banks.unknownBank');
+    const bank: string = connection.connectorName ?? t('banks.unknownBank');
     return (
         <Card className="flex flex-col gap-4">
             <div className="flex items-start gap-3">
-                <InstitutionAvatar name={props.connection.connectorName} logoUrl={props.connection.institutionLogoUrl} />
+                <InstitutionAvatar name={connection.connectorName} logoUrl={connection.institutionLogoUrl} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <Icon className={cn('size-4 shrink-0', copy.iconClass, copy.spin && 'animate-spin')} aria-hidden="true" />
                         <h2 className="text-base font-semibold text-content">{t(copy.title, { bank })}</h2>
-                        <ConnectionStatusChip status={props.connection.status} />
+                        <ConnectionStatusChip status={connection.status} />
                     </div>
                     <p className="m-0 text-sm text-content-muted">{t(copy.detail, { bank })}</p>
                 </div>
             </div>
-            <LinkedAccountsList connection={props.connection} />
+            <LinkedAccountsList connection={connection} />
             <OutcomeActions
-                outcome={props.outcome}
-                connection={props.connection}
-                checking={props.checking}
-                reauthorizing={props.reauthorizing}
-                onCheckAgain={props.onCheckAgain}
-                onReauthorize={props.onReauthorize}
+                outcome={outcome}
+                connection={connection}
+                checking={checking}
+                reauthorizing={reauthorizing}
+                onCheckAgain={onCheckAgain}
+                onReauthorize={onReauthorize}
             />
         </Card>
     );
 }
 
-function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: string; readonly hint: ReturnHint }): ReactElement {
-    const state: CheckedReturnState = useInitialCheck(connectionId);
-    const listState: ConnectionsState = useConnections();
-    const live: ConnectionView | undefined = listState.query.data?.connections.find(
-        (item: ConnectionView): boolean => item.id === connectionId
-    );
-    const current: ConnectionView | null =
-        state.connection !== null && state.connection.syncing && live !== undefined ? live : state.connection;
-    const outcome: BankReturnOutcome | null = current === null ? null : classifyReturnOutcome(current, hint);
-    const reauth: ReauthorizeFlow = useReauthorizeFlow({
-        onStartedWithoutRedirect: (next: ConnectionView): void => {
-            state.applyConnection(next);
-            listState.restartPolling();
-        },
-        onConflict: state.checkNow
-    });
+function currentConnectionOf(
+    checked: ConnectionView | null,
+    connections: readonly ConnectionView[] | undefined,
+    connectionId: string
+): ConnectionView | null {
+    if (checked === null || !checked.syncing) {
+        return checked;
+    }
+    return connections?.find((item: ConnectionView): boolean => item.id === connectionId) ?? checked;
+}
 
-    useAwaitingRecheck(connectionId, outcome === 'awaiting' && !state.checking, state.checkNow);
-
+function ReturnResultView({
+    current,
+    outcome,
+    state,
+    reauth
+}: {
+    readonly current: ConnectionView | null;
+    readonly outcome: BankReturnOutcome | null;
+    readonly state: CheckedReturnState;
+    readonly reauth: ReauthorizeFlow;
+}): ReactElement {
     if (current === null && state.checking) {
         return <CheckingCard />;
     }
@@ -362,6 +348,24 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
             onReauthorize={reauth.reauthorize}
         />
     );
+}
+
+function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: string; readonly hint: ReturnHint }): ReactElement {
+    const state: CheckedReturnState = useInitialCheck(connectionId);
+    const listState: ConnectionsState = useConnections();
+    const current: ConnectionView | null = currentConnectionOf(state.connection, listState.query.data?.connections, connectionId);
+    const outcome: BankReturnOutcome | null = current === null ? null : classifyReturnOutcome(current, hint);
+    const reauth: ReauthorizeFlow = useReauthorizeFlow({
+        onStartedWithoutRedirect: (next: ConnectionView): void => {
+            state.applyConnection(next);
+            listState.restartPolling();
+        },
+        onConflict: state.checkNow
+    });
+
+    useAwaitingCheckPoll(outcome === 'awaiting' && !state.checking, state.checkNow);
+
+    return <ReturnResultView current={current} outcome={outcome} state={state} reauth={reauth} />;
 }
 
 function NoConnectionReturn({ hint }: { readonly hint: ReturnHint }): ReactElement {

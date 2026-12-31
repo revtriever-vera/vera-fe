@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
-import { useForm, type UseFormRegisterReturn, type UseFormReturn } from 'react-hook-form';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ShieldCheck } from 'lucide-react';
 import type { UseMutationResult } from '@tanstack/react-query';
@@ -89,10 +89,8 @@ function SubmitErrorAlert({ error }: { readonly error: Error }): ReactElement {
 
 function CpfInput({ form, disabled }: { readonly form: UseFormReturn<StartConnectionInput>; readonly disabled: boolean }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const registration: UseFormRegisterReturn<'cpf'> = form.register('cpf');
-    const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const maskInput = (event: ChangeEvent<HTMLInputElement>): void => {
         event.target.value = formatCpf(event.target.value);
-        void registration.onChange(event);
     };
     return (
         <Field
@@ -107,10 +105,7 @@ function CpfInput({ form, disabled }: { readonly form: UseFormReturn<StartConnec
             hint={t('connect.cpfHint')}
             className="text-base tabular-nums sm:text-sm"
             error={form.formState.errors.cpf?.message}
-            name={registration.name}
-            ref={registration.ref}
-            onBlur={registration.onBlur}
-            onChange={handleChange}
+            {...form.register('cpf', { onChange: maskInput })}
         />
     );
 }
@@ -165,9 +160,9 @@ function useStartSubmit(
                 return;
             }
             onStartedWithoutRedirect(response.connection);
-        } catch (caught: unknown) {
+        } catch (error: unknown) {
             start.reset();
-            handleStartFailure(caught, institution.name, { form, ts, onConflict, setSubmitError });
+            handleStartFailure(error, institution.name, { form, ts, onConflict, setSubmitError });
         }
     };
 
@@ -194,16 +189,23 @@ function BankWarnings({
     );
 }
 
-export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
+export function ConnectCpfStep({
+    formId,
+    institution,
+    hasActiveConnection,
+    onChangeBank,
+    onBusyChange,
+    onStartedWithoutRedirect,
+    onConflict
+}: ConnectCpfStepProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const { onBusyChange } = props;
     const schema: z.ZodType<StartConnectionInput> = useMemo((): z.ZodType<StartConnectionInput> => createStartConnectionSchema(t), [t]);
     const form: UseFormReturn<StartConnectionInput> = useForm<StartConnectionInput>({
         resolver: zodResolver(schema),
         mode: 'onTouched',
         defaultValues: { cpf: '' }
     });
-    const flow: StartSubmitState = useStartSubmit(form, props.institution, props.onStartedWithoutRedirect, props.onConflict);
+    const flow: StartSubmitState = useStartSubmit(form, institution, onStartedWithoutRedirect, onConflict);
     const busy: boolean = flow.pending || form.formState.isSubmitting;
     useEffect((): void => {
         onBusyChange(busy);
@@ -216,14 +218,14 @@ export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
     );
     return (
         <form
-            id={props.formId}
+            id={formId}
             noValidate
             autoComplete="off"
             className="flex flex-col gap-4"
             onSubmit={(event): void => void form.handleSubmit(flow.submit)(event)}
         >
-            <SelectedBankBar institution={props.institution} disabled={busy} onChangeBank={props.onChangeBank} />
-            <BankWarnings institution={props.institution} hasActiveConnection={props.hasActiveConnection} />
+            <SelectedBankBar institution={institution} disabled={busy} onChangeBank={onChangeBank} />
+            <BankWarnings institution={institution} hasActiveConnection={hasActiveConnection} />
             <CpfInput form={form} disabled={busy} />
             <AuthorizationNotice />
             {flow.error === null ? null : <SubmitErrorAlert error={flow.error} />}
