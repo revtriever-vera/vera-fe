@@ -10,6 +10,7 @@ describe('spendingKeys', () => {
         expect(spendingKeys.uncategorizedGroups('2026-09')).toEqual(['spending', 'uncategorized-groups', '2026-09']);
         expect(spendingKeys.settings()).toEqual(['spending', 'settings']);
         expect(spendingKeys.connections()).toEqual(['spending', 'connections']);
+        expect(spendingKeys.institutions()).toEqual(['spending', 'connections', 'institutions']);
         expect(spendingKeys.credentials()).toEqual(['spending', 'credentials']);
     });
 

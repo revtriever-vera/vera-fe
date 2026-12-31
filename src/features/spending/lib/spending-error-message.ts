@@ -14,7 +14,11 @@ export type SpendingErrorKey =
     | 'errors.ruleNotFound'
     | 'errors.systemCategoryLocked'
     | 'errors.connectionNotFound'
+    | 'errors.creationInProgress'
     | 'errors.credentialsMissing'
+    | 'errors.institutionNotFound'
+    | 'errors.institutionUnavailable'
+    | 'errors.invalidCpf'
     | 'errors.invalidCredentials'
     | 'errors.itemNotFound'
     | 'errors.itemNotFoundOnSync'
@@ -53,7 +57,11 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'categories.rule_not_found': 'errors.ruleNotFound',
     'categories.system_category_locked': 'errors.systemCategoryLocked',
     'connections.connection_not_found': 'errors.connectionNotFound',
+    'connections.creation_in_progress': 'errors.creationInProgress',
     'connections.credentials_missing': 'errors.credentialsMissing',
+    'connections.institution_not_found': 'errors.institutionNotFound',
+    'connections.institution_unavailable': 'errors.institutionUnavailable',
+    'connections.invalid_cpf': 'errors.invalidCpf',
     'connections.invalid_credentials': 'errors.invalidCredentials',
     'connections.item_not_found': 'errors.itemNotFound',
     'connections.provider_unavailable': 'errors.providerUnavailable',
