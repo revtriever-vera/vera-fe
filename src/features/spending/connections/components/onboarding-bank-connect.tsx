@@ -20,15 +20,14 @@ export interface OnboardingBankConnectProps {
     readonly onConnected: () => void;
 }
 
-type PendingChoice = { readonly kind: 'dismissed' } | { readonly kind: 'selected'; readonly id: string } | null;
-
 interface OnboardingBankState {
     readonly sentIds: readonly string[];
-    readonly choice: PendingChoice;
+    readonly selectedId: string | null;
+    readonly dismissedIds: readonly string[];
 }
 
 const ONBOARDING_BANK_KEY: readonly ['spending', 'onboarding-bank-state'] = ['spending', 'onboarding-bank-state'] as const;
-const EMPTY_BANK_STATE: OnboardingBankState = { sentIds: [], choice: null };
+const EMPTY_BANK_STATE: OnboardingBankState = { sentIds: [], selectedId: null, dismissedIds: [] };
 
 function isAuthorizedConnection(connection: ConnectionView): boolean {
     if (connection.status !== CONNECTION_STATUS.active) {
@@ -37,25 +36,28 @@ function isAuthorizedConnection(connection: ConnectionView): boolean {
     return connection.consentExpiresAt === null || Date.parse(connection.consentExpiresAt) > Date.now();
 }
 
-function latestAwaiting(connections: readonly ConnectionView[]): ConnectionView | null {
+function latestAwaiting(connections: readonly ConnectionView[], dismissedIds: readonly string[]): ConnectionView | null {
+    const dismissed: ReadonlySet<string> = new Set<string>(dismissedIds);
     for (let index: number = connections.length - 1; index >= 0; index -= 1) {
         const candidate: ConnectionView | undefined = connections[index];
-        if (candidate !== undefined && classifyConnectionPhase(candidate) === 'awaiting') {
+        if (candidate !== undefined && !dismissed.has(candidate.id) && classifyConnectionPhase(candidate) === 'awaiting') {
             return candidate;
         }
     }
     return null;
 }
 
-function resolveFallbackAwaiting(connections: readonly ConnectionView[], choice: PendingChoice): ConnectionView | null {
-    if (connections.some(isAuthorizedConnection) || choice?.kind === 'dismissed') {
+function resolveFallbackAwaiting(connections: readonly ConnectionView[], state: OnboardingBankState): ConnectionView | null {
+    if (connections.some(isAuthorizedConnection)) {
         return null;
     }
-    if (choice?.kind === 'selected') {
-        const picked: ConnectionView | undefined = connections.find((item: ConnectionView): boolean => item.id === choice.id);
-        return picked !== undefined && classifyConnectionPhase(picked) === 'awaiting' ? picked : null;
+    if (state.selectedId !== null) {
+        const picked: ConnectionView | undefined = connections.find((item: ConnectionView): boolean => item.id === state.selectedId);
+        if (picked !== undefined && classifyConnectionPhase(picked) === 'awaiting') {
+            return picked;
+        }
     }
-    return latestAwaiting(connections);
+    return latestAwaiting(connections, state.dismissedIds);
 }
 
 function readBankState(queryClient: QueryClient): OnboardingBankState {
@@ -65,6 +67,22 @@ function readBankState(queryClient: QueryClient): OnboardingBankState {
 function writeBankState(queryClient: QueryClient, update: (current: OnboardingBankState) => OnboardingBankState): void {
     queryClient.setQueryDefaults(ONBOARDING_BANK_KEY, { gcTime: Infinity });
     queryClient.setQueryData<OnboardingBankState>(ONBOARDING_BANK_KEY, update(readBankState(queryClient)));
+}
+
+function selectPending(current: OnboardingBankState, id: string): OnboardingBankState {
+    return {
+        ...current,
+        selectedId: id,
+        dismissedIds: current.dismissedIds.filter((item: string): boolean => item !== id)
+    };
+}
+
+function dismissPending(current: OnboardingBankState, id: string): OnboardingBankState {
+    return {
+        ...current,
+        selectedId: current.selectedId === id ? null : current.selectedId,
+        dismissedIds: current.dismissedIds.includes(id) ? current.dismissedIds : [...current.dismissedIds, id]
+    };
 }
 
 function useOnboardingBankState(): OnboardingBankState {
@@ -197,21 +215,21 @@ function useOnboardingConnectController(
 ): OnboardingConnectController {
     const queryClient: QueryClient = useQueryClient();
     const bankState: OnboardingBankState = useOnboardingBankState();
-    const fallbackAwaiting: ConnectionView | null = resolveFallbackAwaiting(connections, bankState.choice);
+    const fallbackAwaiting: ConnectionView | null = resolveFallbackAwaiting(connections, bankState);
     const tracker: AuthorizationTracker = useAuthorizationTracker(connections, state.restartPolling, fallbackAwaiting);
     const showContinue: boolean = useConnectionAdvance(queryClient, bankState.sentIds, connections, tracker.tracked, disabled, onConnected);
     const trackFresh: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
-            writeBankState(queryClient, (current: OnboardingBankState): OnboardingBankState => ({
-                ...current,
-                choice: { kind: 'selected', id: connection.id }
-            }));
+            writeBankState(queryClient, (current: OnboardingBankState): OnboardingBankState => selectPending(current, connection.id));
             tracker.trackConnection(connection);
         },
         [queryClient, tracker]
     );
     const dismissBanner: () => void = useCallback((): void => {
-        writeBankState(queryClient, (current: OnboardingBankState): OnboardingBankState => ({ ...current, choice: { kind: 'dismissed' } }));
+        const id: string | null = tracker.tracked?.id ?? null;
+        if (id !== null) {
+            writeBankState(queryClient, (current: OnboardingBankState): OnboardingBankState => dismissPending(current, id));
+        }
         tracker.dismissTracked();
     }, [queryClient, tracker]);
     const reauth: ReauthorizeFlow = useReauthorizeFlow({

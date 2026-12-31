@@ -274,6 +274,10 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
 
         await user.click(screen.getByRole('button', { name: 'Fechar aviso' }));
         expect(screen.queryByText('Aguardando autorização de Nubank')).not.toBeInTheDocument();
+        expect(await screen.findByText('Aguardando autorização de Itaú')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+        expect(screen.queryByText('Aguardando autorização de Itaú')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Verificar agora' })).not.toBeInTheDocument();
 
         const client: QueryClient | undefined = lastRenderedClient();
@@ -831,6 +835,205 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
         expect(await screen.findByText('Sim, é só leitura.')).toBeInTheDocument();
         expect(screen.getByText('Aguardando autorização de Itaú')).toBeInTheDocument();
         expect(screen.queryByText('Aguardando autorização de Nubank')).not.toBeInTheDocument();
+    });
+
+    it('com duas pendentes, quando a escolhida vence e há pergunta solta, a outra aparece com Verificar agora', async () => {
+        const older: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-old',
+            connectorName: 'Itaú',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        const newer: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-new',
+            connectorName: 'Nubank',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        let current: OnboardingConversation = bankConnectConversation();
+        const api: SpendingApi = mockSpendingScript(current, { connections: [older, newer] });
+        server.use(
+            http.post('*/onboarding/conversation/actions', async ({ request }) => {
+                const action: { type: string } = (await request.clone().json()) as { type: string };
+                if (action.type === 'TEXT') {
+                    current = {
+                        ...current,
+                        messages: [
+                            ...current.messages.map((item: ConversationMessage): ConversationMessage =>
+                                item.payload === undefined ? item : { ...item, payload: { ...item.payload, open: false } }
+                            ),
+                            message('person', 'É seguro?'),
+                            message('vera', 'Sim, é só leitura.', {
+                                card: bankConnectCard(),
+                                chips: [PREFER_STATEMENT_CHIP],
+                                open: true
+                            })
+                        ]
+                    };
+                    return HttpResponse.json(current);
+                }
+                return undefined;
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Itaú/ }));
+        await user.click(await within(dialog).findByRole('button', { name: 'Ver conexão em andamento' }));
+        expect(await screen.findByText('Aguardando autorização de Itaú')).toBeInTheDocument();
+
+        api.connections = [{ ...older, status: 'expired' }, newer];
+        const client: QueryClient | undefined = lastRenderedClient();
+        await act(async (): Promise<void> => {
+            await client?.invalidateQueries({ queryKey: ['spending', 'connections'] });
+        });
+
+        await user.type(screen.getByRole('textbox', { name: 'Mensagem para a Vera' }), 'É seguro?{Enter}');
+
+        expect(await screen.findByText('Sim, é só leitura.')).toBeInTheDocument();
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verificar agora' })).toBeInTheDocument();
+    });
+
+    it('dispensar uma pendência e iniciar outra mostra a nova conexão e mantém após pergunta solta', async () => {
+        const older: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-old',
+            connectorName: 'Itaú',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        let current: OnboardingConversation = bankConnectConversation();
+        mockSpendingScript(current, { connections: [older], authorizationUrl: 'https://bank.example/oauth/onboarding' });
+        server.use(
+            http.post('*/onboarding/conversation/actions', async ({ request }) => {
+                const action: { type: string } = (await request.clone().json()) as { type: string };
+                if (action.type === 'TEXT') {
+                    current = {
+                        ...current,
+                        messages: [
+                            ...current.messages.map((item: ConversationMessage): ConversationMessage =>
+                                item.payload === undefined ? item : { ...item, payload: { ...item.payload, open: false } }
+                            ),
+                            message('person', 'É seguro?'),
+                            message('vera', 'Sim, é só leitura.', {
+                                card: bankConnectCard(),
+                                chips: [PREFER_STATEMENT_CHIP],
+                                open: true
+                            })
+                        ]
+                    };
+                    return HttpResponse.json(current);
+                }
+                return undefined;
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(await screen.findByText('Aguardando autorização de Itaú')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+        expect(screen.queryByText('Aguardando autorização de Itaú')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/onboarding']);
+        });
+        await user.keyboard('{Escape}');
+
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verificar agora' })).toBeInTheDocument();
+
+        await user.type(screen.getByRole('textbox', { name: 'Mensagem para a Vera' }), 'É seguro?{Enter}');
+        expect(await screen.findByText('Sim, é só leitura.')).toBeInTheDocument();
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verificar agora' })).toBeInTheDocument();
+    });
+
+    it('escolher de novo uma conexão dispensada remove a dispensa dela', async () => {
+        const older: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-old',
+            connectorName: 'Itaú',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        const newer: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-new',
+            connectorName: 'Nubank',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        let current: OnboardingConversation = bankConnectConversation();
+        const api: SpendingApi = mockSpendingScript(current, { connections: [older, newer] });
+        server.use(
+            http.post('*/onboarding/conversation/actions', async ({ request }) => {
+                const action: { type: string } = (await request.clone().json()) as { type: string };
+                if (action.type === 'TEXT') {
+                    current = {
+                        ...current,
+                        messages: [
+                            ...current.messages.map((item: ConversationMessage): ConversationMessage =>
+                                item.payload === undefined ? item : { ...item, payload: { ...item.payload, open: false } }
+                            ),
+                            message('person', 'É seguro?'),
+                            message('vera', 'Sim, é só leitura.', {
+                                card: bankConnectCard(),
+                                chips: [PREFER_STATEMENT_CHIP],
+                                open: true
+                            })
+                        ]
+                    };
+                    return HttpResponse.json(current);
+                }
+                return undefined;
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Fechar aviso' }));
+        expect(await screen.findByText('Aguardando autorização de Itaú')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        let dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+        await user.click(await within(dialog).findByRole('button', { name: 'Ver conexão em andamento' }));
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        dialog = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Itaú/ }));
+        await user.click(await within(dialog).findByRole('button', { name: 'Ver conexão em andamento' }));
+        expect(await screen.findByText('Aguardando autorização de Itaú')).toBeInTheDocument();
+
+        api.connections = [{ ...older, status: 'expired' }, newer];
+        const client: QueryClient | undefined = lastRenderedClient();
+        await act(async (): Promise<void> => {
+            await client?.invalidateQueries({ queryKey: ['spending', 'connections'] });
+        });
+
+        await user.type(screen.getByRole('textbox', { name: 'Mensagem para a Vera' }), 'É seguro?{Enter}');
+        expect(await screen.findByText('Sim, é só leitura.')).toBeInTheDocument();
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verificar agora' })).toBeInTheDocument();
     });
 
     it('cancelar a conexão mantém o cartão e permite cair no extrato', async () => {
