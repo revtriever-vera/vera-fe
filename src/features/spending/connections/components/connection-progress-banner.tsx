@@ -1,49 +1,91 @@
 import type { ReactElement } from 'react';
-import { CircleCheck, Loader2, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, Clock, Loader2, RefreshCw, X } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { Button } from '@/shared/ui/button';
 import type { ConnectionView } from '../../types';
-import { CONNECTION_STATUS } from '../types';
+import { classifyConnectionPhase, type ConnectionPhase } from '../lib/bank-return-state';
 
 export interface ConnectionProgressBannerProps {
     readonly connection: ConnectionView;
+    readonly stalled?: boolean;
+    readonly syncPending?: boolean;
+    readonly onSync?: (id: string) => void;
     readonly onDismiss: () => void;
 }
+
+type BannerIconKind = 'loading' | 'ready' | 'stalled' | 'failed';
 
 interface BannerCopy {
     readonly title: string;
     readonly detail: string;
-    readonly loading: boolean;
+    readonly icon: BannerIconKind;
+    readonly canSync: boolean;
 }
 
-function bannerCopyOf(t: UseTranslationResponse<'spendingConnections', undefined>['t'], connection: ConnectionView): BannerCopy | null {
+function bannerCopyOf(
+    t: UseTranslationResponse<'spendingConnections', undefined>['t'],
+    connection: ConnectionView,
+    stalled: boolean
+): BannerCopy | null {
     const bank: string = connection.connectorName ?? t('banks.unknownBank');
-    if (connection.status === CONNECTION_STATUS.awaitingAuthorization) {
+    const phase: ConnectionPhase = classifyConnectionPhase(connection);
+    if (phase === 'awaiting') {
         return {
             title: t('banks.progress.awaitingTitle', { bank }),
-            detail: t('banks.progress.awaitingDetail'),
-            loading: true
+            detail: t(stalled ? 'banks.progress.awaitingStalledDetail' : 'banks.progress.awaitingDetail'),
+            icon: stalled ? 'stalled' : 'loading',
+            canSync: false
         };
     }
-    if (connection.status === CONNECTION_STATUS.active && connection.syncing) {
+    if (phase === 'syncing') {
         return {
             title: t('banks.progress.syncingTitle', { bank }),
-            detail: t('banks.progress.syncingDetail'),
-            loading: true
+            detail: t(stalled ? 'banks.stalled' : 'banks.progress.syncingDetail'),
+            icon: stalled ? 'stalled' : 'loading',
+            canSync: false
         };
     }
-    if (connection.status === CONNECTION_STATUS.active) {
+    if (phase === 'sync_failed') {
+        return {
+            title: t('bankReturn.syncFailedTitle', { bank }),
+            detail: t('banks.progress.syncFailedDetail'),
+            icon: 'failed',
+            canSync: true
+        };
+    }
+    if (phase === 'ready') {
         return {
             title: t('banks.progress.readyTitle', { bank }),
             detail: t('banks.progress.readyDetail'),
-            loading: false
+            icon: 'ready',
+            canSync: false
         };
     }
     return null;
 }
 
-export function ConnectionProgressBanner({ connection, onDismiss }: ConnectionProgressBannerProps): ReactElement | null {
+function BannerIcon({ kind }: { readonly kind: BannerIconKind }): ReactElement {
+    if (kind === 'loading') {
+        return <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />;
+    }
+    if (kind === 'ready') {
+        return <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />;
+    }
+    if (kind === 'failed') {
+        return <CircleAlert className="mt-0.5 size-4 shrink-0 text-caution" aria-hidden="true" />;
+    }
+    return <Clock className="mt-0.5 size-4 shrink-0 text-accent-strong" aria-hidden="true" />;
+}
+
+export function ConnectionProgressBanner({
+    connection,
+    stalled = false,
+    syncPending = false,
+    onSync,
+    onDismiss
+}: ConnectionProgressBannerProps): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const copy: BannerCopy | null = bannerCopyOf(t, connection);
+    const copy: BannerCopy | null = bannerCopyOf(t, connection, stalled);
     if (copy === null) {
         return null;
     }
@@ -54,14 +96,24 @@ export function ConnectionProgressBanner({ connection, onDismiss }: ConnectionPr
             className="flex items-start justify-between gap-3 rounded-card border border-accent/30 bg-accent/10 p-3 text-sm text-content"
         >
             <div className="flex items-start gap-2.5">
-                {copy.loading ? (
-                    <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />
-                ) : (
-                    <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
-                )}
-                <div className="flex flex-col gap-0.5">
+                <BannerIcon kind={copy.icon} />
+                <div className="flex flex-col items-start gap-1">
                     <span className="font-medium text-content">{copy.title}</span>
                     <span className="text-content-muted">{copy.detail}</span>
+                    {copy.canSync && onSync !== undefined ? (
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            loading={syncPending}
+                            onClick={(): void => {
+                                onSync(connection.id);
+                            }}
+                        >
+                            <RefreshCw className="size-3.5" aria-hidden="true" />
+                            {t('banks.syncOne')}
+                        </Button>
+                    ) : null}
                 </div>
             </div>
             <button

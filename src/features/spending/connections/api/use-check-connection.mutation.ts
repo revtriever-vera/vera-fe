@@ -2,7 +2,8 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 import type { ApiError } from '@/shared/lib/api/api-error';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
-import { CONNECTION_STATUS, type ConnectionCheckResponse } from '../types';
+import { classifyConnectionPhase } from '../lib/bank-return-state';
+import type { ConnectionCheckResponse } from '../types';
 import { invalidateConnections } from './invalidate-connections';
 
 export function useCheckConnection(): UseMutationResult<ConnectionCheckResponse, ApiError, string> {
@@ -12,7 +13,7 @@ export function useCheckConnection(): UseMutationResult<ConnectionCheckResponse,
             unwrap(await apiClient.POST('/spending/connections/{id}/check', { params: { path: { id } } })),
         onSuccess: async (result: ConnectionCheckResponse): Promise<void> => {
             await invalidateConnections(queryClient);
-            if (result.connection.status === CONNECTION_STATUS.active && !result.connection.syncing) {
+            if (classifyConnectionPhase(result.connection) === 'ready') {
                 await invalidateSpending(queryClient);
             }
         }

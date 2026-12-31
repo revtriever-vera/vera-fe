@@ -71,6 +71,10 @@
     "addSubmit": "Connect banks",
     "cancel": "Cancel",
     "fillExample": "Fill in an example",
+    "reauthorize": {
+      "title": "Authorize {{bank}} again",
+      "description": "Check the details before going to the bank."
+    },
     "errors": {
       "clientIdInvalid": "The Client ID is a code like 3f9a1c2e-…",
       "clientSecretRequired": "Enter the Client Secret.",
@@ -170,8 +174,10 @@
     "progress": {
       "awaitingTitle": "Waiting for {{bank}} authorization",
       "awaitingDetail": "Checking progress with the bank. This usually takes a few moments.",
+      "awaitingStalledDetail": "The bank has not confirmed yet. Check again in a moment or authorize again.",
       "syncingTitle": "Fetching accounts and spending from {{bank}}",
       "syncingDetail": "Your accounts, cards and spending will appear in the list once the first update finishes.",
+      "syncFailedDetail": "Authorization succeeded, but the first update failed.",
       "readyTitle": "{{bank}} connected",
       "readyDetail": "Your accounts and spending are now available in Vera.",
       "dismiss": "Dismiss notice"
@@ -243,6 +249,10 @@
       "viewExisting": "View ongoing connection",
       "activeWarning": "{{bank}} is already connected. Continue only if you want to link another account from this bank, since connecting the same account again duplicates the period."
     },
+    "reauthorize": {
+      "title": "Authorize {{bank}} again",
+      "description": "Check the details before going to the bank."
+    },
     "errors": {
       "cpfRequired": "Enter your CPF.",
       "cpfInvalid": "That CPF is not valid. Check the 11 digits."
@@ -258,8 +268,10 @@
     "missingDetail": "Check your connected banks or start the connection again.",
     "successTitle": "{{bank}} connected",
     "successDetail": "Your accounts and spending are now available in Vera.",
-    "syncingTitle": "Authorization confirmed for {{bank}}",
-    "syncingDetail": "Fetching your accounts, cards and spending. You can wait here or go back to Banks.",
+    "syncingTitle": "Fetching accounts and spending from {{bank}}",
+    "syncingDetail": "Authorization confirmed. You can wait here or go back to Banks.",
+    "syncFailedTitle": "Could not fetch spending from {{bank}}",
+    "syncFailedDetail": "Authorization succeeded, but the first update failed. Try syncing now or check in Banks.",
     "awaitingTitle": "Waiting for confirmation from {{bank}}",
     "awaitingDetail": "The bank has not confirmed the authorization yet. Wait a moment or check again.",
     "cancelledTitle": "Authorization canceled",

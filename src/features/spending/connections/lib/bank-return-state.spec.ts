@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ConnectionView } from '../../types';
 import { connectionView } from '../../../../../test/fixtures/spending';
-import { classifyReturnHint, classifyReturnOutcome } from './bank-return-state';
+import { classifyConnectionPhase, classifyReturnHint } from './bank-return-state';
 
 describe('bank-return-state', () => {
     it('classifica dicas de cancelamento e erro da URL', () => {
@@ -14,19 +13,40 @@ describe('bank-return-state', () => {
         expect(classifyReturnHint({ status: 'inventado' })).toBeNull();
     });
 
-    it('prioriza sempre o estado real da API sobre os parâmetros da URL', () => {
-        expect(classifyReturnOutcome(connectionView({ status: 'active', syncing: false }), 'error')).toBe('success');
-        expect(classifyReturnOutcome(connectionView({ status: 'active', syncing: true }), 'cancelled')).toBe('syncing');
-        expect(classifyReturnOutcome(connectionView({ status: 'expired' }), null)).toBe('expired');
-        expect(classifyReturnOutcome(connectionView({ status: 'revoked' }), null)).toBe('revoked');
-        expect(classifyReturnOutcome(connectionView({ status: 'needs_attention' }), null)).toBe('attention');
+    it('só classifica como pronta após a primeira importação concluída', () => {
+        expect(
+            classifyConnectionPhase(connectionView({ status: 'active', syncing: false, lastSuccessAt: '2026-10-01T12:00:00.000Z' }))
+        ).toBe('ready');
+        expect(classifyConnectionPhase(connectionView({ status: 'active', syncing: true, lastSuccessAt: null, lastRun: null }))).toBe(
+            'syncing'
+        );
+        expect(classifyConnectionPhase(connectionView({ status: 'active', syncing: false, lastSuccessAt: null, lastRun: null }))).toBe(
+            'syncing'
+        );
+        expect(
+            classifyConnectionPhase(
+                connectionView({
+                    status: 'active',
+                    syncing: false,
+                    lastSuccessAt: null,
+                    lastRun: {
+                        trigger: 'initial',
+                        status: 'failed',
+                        startedAt: '2026-10-01T12:00:00.000Z',
+                        finishedAt: '2026-10-01T12:01:00.000Z',
+                        inserted: 0,
+                        failureCode: 'provider_error'
+                    }
+                })
+            )
+        ).toBe('sync_failed');
     });
 
-    it('usa o sinal de cancelamento ou erro só quando a conexão ainda aguarda autorização', () => {
-        const awaiting: ConnectionView = connectionView({ status: 'awaiting_authorization' });
-
-        expect(classifyReturnOutcome(awaiting, 'cancelled')).toBe('cancelled');
-        expect(classifyReturnOutcome(awaiting, 'error')).toBe('error');
-        expect(classifyReturnOutcome(awaiting, null)).toBe('awaiting');
+    it('classifica os demais estados apenas pela resposta da API', () => {
+        expect(classifyConnectionPhase(connectionView({ status: 'awaiting_authorization' }))).toBe('awaiting');
+        expect(classifyConnectionPhase(connectionView({ status: 'expired' }))).toBe('expired');
+        expect(classifyConnectionPhase(connectionView({ status: 'revoked' }))).toBe('revoked');
+        expect(classifyConnectionPhase(connectionView({ status: 'needs_attention' }))).toBe('attention');
+        expect(classifyConnectionPhase(connectionView({ status: 'paused' }))).toBe('attention');
     });
 });
