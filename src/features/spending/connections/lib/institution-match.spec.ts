@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ConnectionView } from '../../types';
 import type { InstitutionView } from '../types';
 import { connectionView, institutionView } from '../../../../../test/fixtures/spending';
-import { filterInstitutions, findExistingConnectionForBank, needsRenewalPrompt, normalizeBankName } from './institution-match';
+import { filterInstitutions, findExistingConnectionForBank, normalizeBankName } from './institution-match';
 
 describe('institution-match', () => {
     it('normaliza acentos e caixa', () => {
@@ -20,21 +20,38 @@ describe('institution-match', () => {
         expect(filterInstitutions(list, '  ')).toHaveLength(3);
     });
 
-    it('prioriza conexão vencida ou com atenção ao procurar conexão do mesmo banco', () => {
+    it('prioriza renovável, depois aguardando, depois ativa e por último revogada ou sem Item', () => {
+        const revoked: ConnectionView = connectionView({ id: 'c-revoked', connectorName: 'Itaú', status: 'revoked' });
+        const noItem: ConnectionView = connectionView({
+            id: 'c-no-item',
+            connectorName: 'Itaú',
+            status: 'needs_attention',
+            statusReason: 'item_not_found'
+        });
+        const ownerMismatch: ConnectionView = connectionView({
+            id: 'c-mismatch',
+            connectorName: 'Itaú',
+            status: 'needs_attention',
+            statusReason: 'item_owner_mismatch'
+        });
         const active: ConnectionView = connectionView({ id: 'c-active', connectorName: 'Itaú', status: 'active' });
+        const awaiting: ConnectionView = connectionView({ id: 'c-awaiting', connectorName: 'Itaú', status: 'awaiting_authorization' });
         const expired: ConnectionView = connectionView({ id: 'c-expired', connectorName: 'Itaú', status: 'expired' });
-        const awaiting: ConnectionView = connectionView({ id: 'c-awaiting', connectorName: 'Nubank', status: 'awaiting_authorization' });
+        const attention: ConnectionView = connectionView({
+            id: 'c-attention',
+            connectorName: 'Itaú',
+            status: 'needs_attention',
+            statusReason: 'login_error'
+        });
 
-        expect(findExistingConnectionForBank([active, expired], 'Itau')?.id).toBe('c-expired');
-        expect(findExistingConnectionForBank([active, awaiting], 'Nubank')?.id).toBe('c-awaiting');
-        expect(findExistingConnectionForBank([active], 'Itaú')?.id).toBe('c-active');
+        expect(findExistingConnectionForBank([revoked, expired], 'Itau')?.id).toBe('c-expired');
+        expect(findExistingConnectionForBank([revoked, active], 'Itaú')?.id).toBe('c-active');
+        expect(findExistingConnectionForBank([noItem, active], 'Itaú')?.id).toBe('c-active');
+        expect(findExistingConnectionForBank([ownerMismatch, awaiting], 'Itaú')?.id).toBe('c-awaiting');
+        expect(findExistingConnectionForBank([active, awaiting], 'Itaú')?.id).toBe('c-awaiting');
+        expect(findExistingConnectionForBank([awaiting, attention], 'Itaú')?.id).toBe('c-attention');
+        expect(findExistingConnectionForBank([revoked], 'Itaú')?.id).toBe('c-revoked');
+        expect(findExistingConnectionForBank([noItem], 'Itaú')?.id).toBe('c-no-item');
         expect(findExistingConnectionForBank([active], 'Bradesco')).toBeNull();
-    });
-
-    it('identifica conexões que oferecem autorizar de novo', () => {
-        expect(needsRenewalPrompt(connectionView({ status: 'expired' }))).toBe(true);
-        expect(needsRenewalPrompt(connectionView({ status: 'needs_attention' }))).toBe(true);
-        expect(needsRenewalPrompt(connectionView({ status: 'active' }))).toBe(false);
-        expect(needsRenewalPrompt(connectionView({ status: 'revoked' }))).toBe(false);
     });
 });

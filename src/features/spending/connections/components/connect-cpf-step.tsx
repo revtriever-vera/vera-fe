@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ChangeEvent, type ReactElement } fro
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ShieldCheck } from 'lucide-react';
-import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { z } from 'zod';
 import { ApiError } from '@/shared/lib/api/api-error';
@@ -11,11 +10,11 @@ import { Field } from '@/shared/ui/field';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
-import { useStartConnection } from '../api/use-start-connection.mutation';
+import { useStartConnection, type StartConnectionResult } from '../api/use-start-connection.mutation';
 import { digitsOnly, formatCpf } from '../lib/cpf';
 import { navigateToExternalUrl, safeHttpsUrl } from '../lib/external-navigation';
 import { createStartConnectionSchema, type StartConnectionInput } from '../schemas/start-connection.schema';
-import { INSTITUTION_AVAILABILITY, type ConnectionAuthorizationResponse, type InstitutionView, type StartConnectionBody } from '../types';
+import { INSTITUTION_AVAILABILITY, type ConnectionAuthorizationResponse, type InstitutionView } from '../types';
 
 export interface ConnectCpfStepProps {
     readonly formId: string;
@@ -126,7 +125,7 @@ function useStartSubmit(
     onConflict: (bankName: string) => void
 ): StartSubmitState {
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
-    const start: UseMutationResult<ConnectionAuthorizationResponse, ApiError, StartConnectionBody> = useStartConnection();
+    const start: StartConnectionResult = useStartConnection();
     const [submitError, setSubmitError] = useState<Error | null>(null);
 
     const submit = async (input: StartConnectionInput): Promise<void> => {
