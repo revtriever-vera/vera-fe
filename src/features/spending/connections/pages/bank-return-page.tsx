@@ -14,7 +14,6 @@ import { spendingErrorMessage } from '../../lib/spending-error-message';
 import type { ConnectionView } from '../../types';
 import { useCheckConnection } from '../api/use-check-connection.mutation';
 import { useConnections, type ConnectionsState } from '../api/use-connections.query';
-import { ConnectionStatusChip } from '../components/connection-status-chip';
 import { classifyReturnHint, classifyReturnOutcome, type BankReturnOutcome, type ReturnHint } from '../lib/bank-return-state';
 import { canReauthorizeStatus } from '../lib/connection-help';
 import { useAwaitingCheckPoll } from '../lib/use-authorization-tracker';
@@ -289,12 +288,11 @@ function OutcomeCard({ connection, outcome, checking, reauthorizing, onCheckAgai
                     <div className="flex flex-wrap items-center gap-2">
                         <Icon className={cn('size-4 shrink-0', copy.iconClass, copy.spin && 'animate-spin')} aria-hidden="true" />
                         <h2 className="text-base font-semibold text-content">{t(copy.title, { bank })}</h2>
-                        <ConnectionStatusChip status={connection.status} />
                     </div>
                     <p className="m-0 text-sm text-content-muted">{t(copy.detail, { bank })}</p>
                 </div>
             </div>
-            <LinkedAccountsList connection={connection} />
+            {outcome === 'success' ? <LinkedAccountsList connection={connection} /> : null}
             <OutcomeActions
                 outcome={outcome}
                 connection={connection}
@@ -312,7 +310,7 @@ function currentConnectionOf(
     connections: readonly ConnectionView[] | undefined,
     connectionId: string
 ): ConnectionView | null {
-    if (checked === null || !checked.syncing) {
+    if (!checked?.syncing) {
         return checked;
     }
     return connections?.find((item: ConnectionView): boolean => item.id === connectionId) ?? checked;

@@ -54,6 +54,8 @@ describe('rota /bank-return', () => {
         renderRouterAt('/bank-return?connection=conn-1&status=failed&inventado=1', { signedIn: true });
 
         expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
+        expect(screen.queryByText('ativo')).not.toBeInTheDocument();
+        expect(screen.getByText('Contas trazidas')).toBeInTheDocument();
         expect(screen.getByText('Itaú Conta •••• 1098')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Ver gastos' })).toHaveAttribute('href', '/spending');
         expect(screen.getByRole('link', { name: 'Ir para Bancos' })).toHaveAttribute('href', '/settings/banks');
@@ -115,11 +117,11 @@ describe('rota /bank-return', () => {
         expect(await screen.findByText('Não foi possível concluir no banco')).toBeInTheDocument();
     });
 
-    it('mostra autorização vencida e oferece Autorizar de novo', async () => {
+    it('mostra autorização vencida sem chip repetido e sem contas trazidas e oferece Autorizar de novo', async () => {
         server.use(
             http.post('*/spending/connections/:id/check', () =>
                 HttpResponse.json({
-                    connection: connectionView({ id: 'conn-exp', connectorName: 'Itaú', status: 'expired', accounts: [] })
+                    connection: connectionView({ id: 'conn-exp', connectorName: 'Itaú', status: 'expired' })
                 })
             )
         );
@@ -127,6 +129,8 @@ describe('rota /bank-return', () => {
         renderRouterAt('/bank-return?connection=conn-exp', { signedIn: true });
 
         expect(await screen.findByText('A autorização venceu')).toBeInTheDocument();
+        expect(screen.queryByText('autorização vencida')).not.toBeInTheDocument();
+        expect(screen.queryByText('Contas trazidas')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Autorizar de novo' })).toBeInTheDocument();
     });
 
