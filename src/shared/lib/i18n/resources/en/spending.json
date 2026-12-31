@@ -44,15 +44,15 @@
       "user": "you corrected",
       "rule": "by your rule",
       "dictionary": "by dictionary",
-      "provider": "from Pluggy",
+      "provider": "from the bank",
       "none": "uncategorized"
     },
     "tips": {
       "user": "You picked this category by hand. Vera no longer changes this category.",
       "rule": "This category came from a rule you created.",
       "dictionary": "This category came from the Vera merchant dictionary.",
-      "provider": "This category came from Pluggy itself, which reads the bank.",
-      "none": "No rule, dictionary entry or Pluggy category fit this transaction."
+      "provider": "This category came from the bank connection.",
+      "none": "No rule, dictionary entry or bank category fit this transaction."
     }
   },
   "accountKinds": {
@@ -62,7 +62,8 @@
     "other": "Other account"
   },
   "sources": {
-    "pluggy": "Automatic sync (Meu Pluggy)",
+    "bank_connection": "Bank connection",
+    "pluggy": "Bank connection",
     "file": "Bank file",
     "ofx": "OFX statement",
     "csv": "CSV statement",
@@ -88,7 +89,7 @@
   },
   "emptyState": {
     "title": "No spending here yet",
-    "description": "Turn on automatic sync through Meu Pluggy or import a bank statement. From then on, spending arrives already categorized.",
+    "description": "Turn on automatic sync with your bank or import a statement. From then on, spending arrives already categorized.",
     "connect": "Turn on automatic sync",
     "import": "Import statement",
     "viewerDescription": "Ask whoever edits the account to turn on automatic sync or import a statement."

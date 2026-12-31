@@ -165,7 +165,7 @@ export function AccountTarget(props: AccountTargetProps): ReactElement {
             ) : (
                 <NewAccountFields form={form} />
             )}
-            <p className="text-2xs text-content-subtle">{t('target.pluggyHint')}</p>
+            <p className="text-2xs text-content-subtle">{t('target.connectionHint')}</p>
         </form>
     );
 }
