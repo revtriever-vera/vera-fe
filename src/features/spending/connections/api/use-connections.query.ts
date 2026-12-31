@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
-import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type Query, type QueryClient, type QueryState, type UseQueryResult } from '@tanstack/react-query';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import { spendingKeys } from '../../api/spending-keys';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
 import { anySyncing, POLL_INTERVAL_MS, shouldPoll } from '../lib/sync-polling';
+import { runGuardedRequest } from './use-direct-request';
 
 export interface ConnectionsState {
     readonly query: UseQueryResult<ConnectionsResponse>;
@@ -14,17 +15,38 @@ export interface ConnectionsState {
 
 type ConnectionsQuery = Query<ConnectionsResponse, Error, ConnectionsResponse, ReturnType<typeof spendingKeys.connections>>;
 
-export async function fetchConnectionsList(queryClient: QueryClient): Promise<ConnectionsResponse> {
-    const data: ConnectionsResponse = unwrap(await apiClient.GET('/spending/connections'));
-    queryClient.setQueryData(spendingKeys.connections(), data);
-    return data;
+function initialSyncStart(queryClient: QueryClient): number | null {
+    const state: QueryState<ConnectionsResponse> | undefined = queryClient.getQueryState<ConnectionsResponse>(spendingKeys.connections());
+    if (!anySyncing(state?.data?.connections ?? [])) {
+        return null;
+    }
+    return state !== undefined && state.dataUpdatedAt > 0 ? state.dataUpdatedAt : Date.now();
+}
+
+function nextPollInterval(current: ConnectionsQuery, startedAtRef: RefObject<number | null>): number | false {
+    const list: readonly ConnectionView[] = current.state.data?.connections ?? [];
+    if (!anySyncing(list)) {
+        return false;
+    }
+    const since: number = startedAtRef.current ?? (current.state.dataUpdatedAt > 0 ? current.state.dataUpdatedAt : Date.now());
+    startedAtRef.current = since;
+    return shouldPoll(list, since, Date.now()) ? POLL_INTERVAL_MS : false;
+}
+
+export async function fetchConnectionsList(queryClient: QueryClient, signal?: AbortSignal): Promise<ConnectionsResponse> {
+    return runGuardedRequest(async (): Promise<ConnectionsResponse> => unwrap(await apiClient.GET('/spending/connections', { signal })), {
+        signal,
+        onFreshSuccess: (data: ConnectionsResponse): void => {
+            queryClient.setQueryData(spendingKeys.connections(), data);
+        }
+    });
 }
 
 export function useConnections(): ConnectionsState {
     const queryClient: QueryClient = useQueryClient();
-    const startedAtRef: RefObject<number | null> = useRef<number | null>(null);
-    const [startedAt, setStartedAt] = useState<number | null>(null);
-    const wasSyncing: RefObject<boolean> = useRef<boolean>(false);
+    const [startedAt, setStartedAt] = useState<number | null>((): number | null => initialSyncStart(queryClient));
+    const startedAtRef: RefObject<number | null> = useRef<number | null>(startedAt);
+    const wasSyncing: RefObject<boolean> = useRef<boolean>(startedAt !== null);
     const updateStartedAt: (next: number | null) => void = useCallback((next: number | null): void => {
         startedAtRef.current = next;
         setStartedAt(next);
@@ -47,13 +69,11 @@ export function useConnections(): ConnectionsState {
             updateStartedAt(syncing ? (startedAtRef.current ?? Date.now()) : null);
             return data;
         },
-        refetchInterval: (current: ConnectionsQuery): number | false => {
-            const list: readonly ConnectionView[] = current.state.data?.connections ?? [];
-            const since: number | null = startedAtRef.current;
-            return since !== null && shouldPoll(list, since, Date.now()) ? POLL_INTERVAL_MS : false;
-        }
+        refetchInterval: (current: ConnectionsQuery): number | false => nextPollInterval(current, startedAtRef)
     });
     const connections: readonly ConnectionView[] = query.data?.connections ?? [];
-    const stalled: boolean = anySyncing(connections) && startedAt !== null && !shouldPoll(connections, startedAt, query.dataUpdatedAt);
+    const effectiveStart: number | null = startedAt ?? (anySyncing(connections) && query.dataUpdatedAt > 0 ? query.dataUpdatedAt : null);
+    const stalled: boolean =
+        anySyncing(connections) && effectiveStart !== null && !shouldPoll(connections, effectiveStart, query.dataUpdatedAt);
     return { query, stalled, restartPolling };
 }

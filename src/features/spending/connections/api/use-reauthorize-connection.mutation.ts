@@ -1,16 +1,20 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
-import type { ApiError } from '@/shared/lib/api/api-error';
+import { useCallback } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiClient, unwrap } from '@/shared/lib/api/client';
 import type { ConnectionAuthorizationResponse } from '../types';
 import { invalidateConnections } from './invalidate-connections';
+import { useDirectRequest, type DirectRequestResult } from './use-direct-request';
 
-export function useReauthorizeConnection(): UseMutationResult<ConnectionAuthorizationResponse, ApiError, string> {
+export type ReauthorizeConnectionResult = DirectRequestResult<ConnectionAuthorizationResponse, string>;
+
+async function postReauthorizeConnection(id: string): Promise<ConnectionAuthorizationResponse> {
+    return unwrap(await apiClient.POST('/spending/connections/{id}/reauthorize', { params: { path: { id } } }));
+}
+
+export function useReauthorizeConnection(): ReauthorizeConnectionResult {
     const queryClient: QueryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async (id: string): Promise<ConnectionAuthorizationResponse> =>
-            unwrap(await apiClient.POST('/spending/connections/{id}/reauthorize', { params: { path: { id } } })),
-        onSuccess: async (): Promise<void> => {
-            await invalidateConnections(queryClient);
-        }
-    });
+    const onSuccess: () => void = useCallback((): void => {
+        void invalidateConnections(queryClient);
+    }, [queryClient]);
+    return useDirectRequest(postReauthorizeConnection, onSuccess);
 }

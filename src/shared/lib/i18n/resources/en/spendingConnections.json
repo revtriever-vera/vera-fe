@@ -71,10 +71,6 @@
     "addSubmit": "Connect banks",
     "cancel": "Cancel",
     "fillExample": "Fill in an example",
-    "reauthorize": {
-      "title": "Authorize {{bank}} again",
-      "description": "Check the details before going to the bank."
-    },
     "errors": {
       "clientIdInvalid": "The Client ID is a code like 3f9a1c2e-…",
       "clientSecretRequired": "Enter the Client Secret.",
