@@ -17,18 +17,14 @@ const EPIC_CODES: readonly string[] = [
     'categories.system_category_locked',
     'connections.connection_not_found',
     'connections.creation_in_progress',
-    'connections.credentials_missing',
     'connections.institution_not_found',
     'connections.institution_unavailable',
     'connections.invalid_cpf',
-    'connections.invalid_credentials',
     'connections.item_not_found',
     'connections.provider_unavailable',
     'connections.provider_disabled',
     'connections.sync_in_progress',
     'connections.sync_unavailable',
-    'core.secret_open_failed',
-    'core.secret_sealer_mismatch',
     'core.too_many_attempts',
     'imports.currency_mismatch',
     'imports.file_too_large',
@@ -70,20 +66,10 @@ describe('spendingErrorMessage', () => {
         expect(spendingErrorMessage(en, problem('categories.rule_conflict'))).toBe('A rule just like this one already exists.');
     });
 
-    it('item não encontrado orienta a reautorizar ao sincronizar e fala do Item ID ao conectar', () => {
+    it('item não encontrado orienta a autorizar de novo nos dois idiomas', () => {
         const error: ApiError = problem('connections.item_not_found');
-        expect(spendingErrorMessage(ptBR, error)).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
-        expect(spendingErrorMessage(ptBR, error, 'connect')).toBe('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.');
-        expect(spendingErrorMessage(ptBR, error, 'sync')).toContain('Autorize de novo');
-        expect(spendingErrorMessage(en, error)).toBe('That Item ID was not found in your Meu Pluggy account.');
-        expect(spendingErrorMessage(en, error, 'sync')).toContain('Authorize again');
-    });
-
-    it('no contexto de sincronização, outros códigos seguem a mesma mensagem', () => {
-        expect(spendingErrorMessage(ptBR, problem('connections.sync_unavailable'), 'sync')).toBe(
-            spendingErrorMessage(ptBR, problem('connections.sync_unavailable'))
-        );
-        expect(spendingErrorMessage(ptBR, null, 'sync')).toBe(ptBR('errors.generic'));
+        expect(spendingErrorMessage(ptBR, error)).toContain('Autorize de novo');
+        expect(spendingErrorMessage(en, error)).toContain('Authorize again');
     });
 
     it('cai no genérico com código desconhecido', () => {

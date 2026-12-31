@@ -11,7 +11,6 @@ describe('spendingKeys', () => {
         expect(spendingKeys.settings()).toEqual(['spending', 'settings']);
         expect(spendingKeys.connections()).toEqual(['spending', 'connections']);
         expect(spendingKeys.institutions()).toEqual(['spending', 'institutions']);
-        expect(spendingKeys.credentials()).toEqual(['spending', 'credentials']);
     });
 
     it('os filtros, o mês, a meta e a página entram na chave', () => {

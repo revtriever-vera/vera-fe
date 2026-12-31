@@ -57,7 +57,6 @@ export type CutsStatus = CutsResponse['status'];
 
 export type ConnectionsResponse = Json<ApiPaths['/spending/connections']['get']>;
 export type ConnectionView = ConnectionsResponse['connections'][number];
-export type CredentialsView = ConnectionsResponse['credentials'];
 
 export type ImportsResponse = Json<ApiPaths['/spending/imports']['get']>;
 export type ImportView = ImportsResponse['data'][number];
