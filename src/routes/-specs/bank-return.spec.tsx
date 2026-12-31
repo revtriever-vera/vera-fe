@@ -992,7 +992,7 @@ describe('rota /bank-return', () => {
         expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
 
         await advanceInSteps(30_000);
-        expect(getTimes.length).toBeGreaterThanOrEqual(1);
+        expect(getTimes.length).toBeGreaterThanOrEqual(2);
         expect(getTimes.every((t: number): boolean => t < requestedAt + 120_000)).toBe(true);
         expect(screen.getByText('Itaú conectado')).toBeInTheDocument();
     }, 30_000);

@@ -69,12 +69,13 @@ export function useDeadlinePoll(options: {
     const windowRef: RefObject<PollWindow | null> = useRef<PollWindow | null>(null);
     const onTickRef: RefObject<PollTick> = useRef<PollTick>(onTick);
     const inFlight: RefObject<boolean> = useRef<boolean>(false);
-    const [timedOutScope, setTimedOutScope] = useState<string | null>(null);
+    const [timedOutKey, setTimedOutKey] = useState<string | null>(null);
+    const timeoutKey: string | null = scope === null ? null : `${scope}:${String(deadline ?? 'own')}`;
     useEffect((): void => {
         onTickRef.current = onTick;
     }, [onTick]);
     useEffect((): (() => void) | undefined => {
-        if (!active || scope === null) {
+        if (!active || scope === null || timeoutKey === null) {
             return undefined;
         }
         if (windowRef.current?.scope !== scope) {
@@ -82,10 +83,10 @@ export function useDeadlinePoll(options: {
         }
         const { startedAt } = windowRef.current;
         return startDeadlineTimer(startedAt, deadline ?? startedAt + POLL_WINDOW_MS, inFlight, onTickRef, (): void => {
-            setTimedOutScope(scope);
+            setTimedOutKey(timeoutKey);
         });
-    }, [active, deadline, scope]);
-    return scope !== null && timedOutScope === scope;
+    }, [active, deadline, scope, timeoutKey]);
+    return timeoutKey !== null && timedOutKey === timeoutKey;
 }
 
 function useManualCheck(checker: ConnectionChecker, onSyncStarted: (since?: number) => void, onAttempt: (id: string) => void): ManualCheck {
