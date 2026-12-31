@@ -1,11 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { onlineManager } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import type { AnyRouter } from '@tanstack/react-router';
 import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
+import { spendingKeys } from '@/features/spending/api/spending-keys';
 import type { ConnectionView } from '@/features/spending/types';
 import type { InstitutionView } from '../types';
 import { sessionIdentity } from '../../../../../test/fixtures/auth';
@@ -776,5 +777,49 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
 
         await advanceInSteps(15_000);
         expect(api.gets).toBe(getsAtEnd);
+    }, 30_000);
+
+    it('importação que conclui entre duas consultas sem passar por syncing invalida Gastos, mas primeira carga não', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const itauFailed: ConnectionView = connectionView({
+            id: 'c-fast-finish',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const spy: MockInstance = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+        const { user, api } = await openConnectionsPage(withConnections(itauFailed), true);
+
+        const initialInvalidated: string[] = spy.mock.calls.map((c: unknown[]): string =>
+            JSON.stringify((c[0] as { queryKey?: unknown } | undefined)?.queryKey)
+        );
+        expect(initialInvalidated).not.toContain(JSON.stringify(spendingKeys.transactionLists()));
+
+        await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
+        await advanceInSteps(1000);
+        const beforeFinish: number = spy.mock.calls.length;
+
+        api.connections = [{ ...itauFailed, lastRun: null, lastSuccessAt: new Date().toISOString() }];
+        await advanceInSteps(4000);
+
+        const afterKeys: string[] = spy.mock.calls
+            .slice(beforeFinish)
+            .map((c: unknown[]): string => JSON.stringify((c[0] as { queryKey?: unknown } | undefined)?.queryKey));
+        spy.mockRestore();
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+        expect(afterKeys).toContain(JSON.stringify(spendingKeys.transactionLists()));
+        expect(afterKeys).toContain(JSON.stringify(spendingKeys.accounts()));
     }, 30_000);
 });

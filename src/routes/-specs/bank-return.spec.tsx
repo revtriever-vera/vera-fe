@@ -8,6 +8,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { LocaleSync } from '@/app/providers/locale-sync';
 import { SessionProvider } from '@/app/providers/session-provider';
 import { ToastProvider } from '@/app/providers/toast-provider';
+import { markSyncRequested } from '@/features/spending/connections/lib/sync-polling';
 import type { ConnectionView } from '@/features/spending/types';
 import { routeTree } from '@/routeTree.gen';
 import { sessionIdentity } from '../../../test/fixtures/auth';
@@ -605,6 +606,125 @@ describe('rota /bank-return', () => {
 
         await advanceInSteps(15_000);
         expect(listCalls).toBe(callsAtWindowEnd);
+    }, 30_000);
+
+    it('reage à abertura atrasada da janela de sincronização sem nova renderização manual', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: ConnectionView = connectionView({
+            id: 'c-reactive',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            },
+            accounts: []
+        });
+        const ready: ConnectionView = connectionView({ id: 'c-reactive', connectorName: 'Itaú', status: 'active', syncing: false });
+        let listCalls: number = 0;
+        server.use(
+            ...signedInHandlers(),
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: failedRun })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [ready] });
+            })
+        );
+        const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+        registerRenderedClient(client);
+        const router: AnyRouter = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/bank-return?connection=c-reactive'] })
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <SessionProvider>
+                    <LocaleSync />
+                    <ToastProvider>
+                        <RouterProvider router={router} />
+                    </ToastProvider>
+                </SessionProvider>
+            </QueryClientProvider>
+        );
+
+        await screen.findByText('Não foi possível trazer os gastos de Itaú');
+        await advanceInSteps(4000);
+        expect(listCalls).toBe(0);
+
+        act(() => {
+            markSyncRequested(client);
+        });
+        await advanceInSteps(4000);
+
+        expect(listCalls).toBeGreaterThan(0);
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+    }, 30_000);
+
+    it('consulta dentro da janela mesmo quando a conexão já tem sucesso anterior e última execução com falha', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const readyWithFailedRun: ConnectionView = connectionView({
+            id: 'c-ready-fail',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-10T10:00:00Z',
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            },
+            accounts: [{ accountId: 'acc-old', name: 'Conta Antiga', kind: 'checking', numberLast4: '1111' }]
+        });
+        const refreshed: ConnectionView = connectionView({
+            id: 'c-ready-fail',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-12T10:05:00Z',
+            lastRun: null,
+            accounts: [{ accountId: 'acc-new', name: 'Conta Nova', kind: 'checking', numberLast4: '2222' }]
+        });
+        let listCalls: number = 0;
+        server.use(
+            ...signedInHandlers(),
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: readyWithFailedRun })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [refreshed] });
+            })
+        );
+        const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+        registerRenderedClient(client);
+        markSyncRequested(client);
+        const router: AnyRouter = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/bank-return?connection=c-ready-fail'] })
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <SessionProvider>
+                    <LocaleSync />
+                    <ToastProvider>
+                        <RouterProvider router={router} />
+                    </ToastProvider>
+                </SessionProvider>
+            </QueryClientProvider>
+        );
+
+        expect(await screen.findByText(/Conta Antiga/)).toBeInTheDocument();
+        await advanceInSteps(4000);
+
+        expect(listCalls).toBeGreaterThan(0);
+        expect(await screen.findByText(/Conta Nova/)).toBeInTheDocument();
     }, 30_000);
 
     it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {

@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import type { ConnectionView } from '../../types';
 import { connectionView } from '../../../../../test/fixtures/spending';
 import { anySyncing, getSyncRequestedAt, isSyncWindowActive, markSyncRequested, POLL_WINDOW_MS, shouldPoll } from './sync-polling';
+
+afterEach((): void => {
+    vi.useRealTimers();
+});
 
 const SYNCING: ConnectionView[] = [connectionView({ syncing: true })];
 const PENDING_INITIAL: ConnectionView[] = [connectionView({ status: 'active', syncing: false, lastSuccessAt: null, lastRun: null })];
@@ -61,6 +65,23 @@ describe('syncRequestedAt', () => {
         expect(getSyncRequestedAt(client)).toBe(5000);
         expect(isSyncWindowActive(getSyncRequestedAt(client), 5000 + POLL_WINDOW_MS - 1)).toBe(true);
         expect(isSyncWindowActive(getSyncRequestedAt(client), 5000 + POLL_WINDOW_MS)).toBe(false);
+
+        client.removeQueries();
+        expect(getSyncRequestedAt(client)).toBeNull();
+    });
+
+    it('não é coletado pelo TanStack Query após 5 minutos sem observadores e continua limpando na saída', () => {
+        vi.useFakeTimers();
+        const client: QueryClient = new QueryClient();
+        const start: number = Date.now();
+        markSyncRequested(client, start);
+
+        vi.advanceTimersByTime(4 * 60_000);
+        const refreshed: number = Date.now();
+        markSyncRequested(client, refreshed);
+
+        vi.advanceTimersByTime(2 * 60_000);
+        expect(getSyncRequestedAt(client)).toBe(refreshed);
 
         client.removeQueries();
         expect(getSyncRequestedAt(client)).toBeNull();

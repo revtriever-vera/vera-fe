@@ -15,11 +15,14 @@ import { server } from '../../../../../test/msw/server';
 import { createQueryWrapper, type QueryWrapper } from '../../../../../test/render';
 import { spendingKeys } from '../../api/spending-keys';
 import { invalidateConnections } from './invalidate-connections';
+import { getSyncRequestedAt } from '../lib/sync-polling';
 import { useConnectionChecker, type CheckOutcome } from './use-check-connection.mutation';
 import { fetchConnectionsList, useConnections } from './use-connections.query';
 import { useInstitutions } from './use-institutions.query';
 import { useReauthorizeConnection } from './use-reauthorize-connection.mutation';
 import { useStartConnection } from './use-start-connection.mutation';
+import { useSyncAll } from './use-sync-all.mutation';
+import { useSyncConnection } from './use-sync-connection.mutation';
 
 afterEach((): void => {
     vi.useRealTimers();
@@ -298,5 +301,59 @@ describe('hooks de conexão bancária', () => {
             expect(gets).toBeGreaterThan(0);
         });
         expect(result.current.query.data?.connections[0]?.syncing).toBe(false);
+    });
+
+    it('troca de conta no meio de sincronizar não abre janela na sessão nova, mas renovação 401 continua marcando', async () => {
+        const deferredOne: { resolve: (() => void) | null } = { resolve: null };
+        const deferredAll: { resolve: (() => void) | null } = { resolve: null };
+        let refreshAttempt: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/sync', async ({ params }) => {
+                if (params['id'] === 'conn-switch') {
+                    await new Promise<void>((resolve: () => void): void => {
+                        deferredOne.resolve = resolve;
+                    });
+                    return HttpResponse.json({ queued: true });
+                }
+                refreshAttempt += 1;
+                if (refreshAttempt === 1) {
+                    return HttpResponse.json({ type: 'unauthorized', status: 401 }, { status: 401 });
+                }
+                return HttpResponse.json({ queued: true });
+            }),
+            http.post('*/spending/connections/sync', async () => {
+                await new Promise<void>((resolve: () => void): void => {
+                    deferredAll.resolve = resolve;
+                });
+                return HttpResponse.json({ queued: 2 });
+            }),
+            http.post('*/auth/refresh', () => HttpResponse.json({ accessToken: 'token-renovado' }))
+        );
+        tokenStore.set('token-conta-a');
+        const { client, wrapper }: QueryWrapper = createQueryWrapper();
+        const { result: one } = renderHook(() => useSyncConnection(), { wrapper });
+        const { result: all } = renderHook(() => useSyncAll(), { wrapper });
+
+        const p1: Promise<{ queued: boolean }> = one.current.mutateAsync('conn-switch');
+        const p2: Promise<{ queued: number }> = all.current.mutateAsync(undefined);
+        await waitFor(() => {
+            expect(deferredOne.resolve).not.toBeNull();
+            expect(deferredAll.resolve).not.toBeNull();
+        });
+
+        tokenStore.set(null);
+        client.removeQueries();
+        tokenStore.set('token-conta-b');
+
+        deferredOne.resolve?.();
+        deferredAll.resolve?.();
+        await Promise.all([p1, p2]);
+        expect(getSyncRequestedAt(client)).toBeNull();
+
+        await act(async (): Promise<void> => {
+            await one.current.mutateAsync('conn-refresh');
+        });
+        expect(refreshAttempt).toBe(2);
+        expect(getSyncRequestedAt(client)).not.toBeNull();
     });
 });
