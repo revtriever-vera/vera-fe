@@ -58,8 +58,13 @@ function startDeadlineTimer(
     };
 }
 
-export function useDeadlinePoll(options: { readonly scope: string | null; readonly active: boolean; readonly onTick: PollTick }): boolean {
-    const { scope, active, onTick } = options;
+export function useDeadlinePoll(options: {
+    readonly scope: string | null;
+    readonly active: boolean;
+    readonly deadline?: number;
+    readonly onTick: PollTick;
+}): boolean {
+    const { scope, active, deadline, onTick } = options;
     const windowRef: RefObject<PollWindow | null> = useRef<PollWindow | null>(null);
     const onTickRef: RefObject<PollTick> = useRef<PollTick>(onTick);
     const inFlight: RefObject<boolean> = useRef<boolean>(false);
@@ -73,12 +78,15 @@ export function useDeadlinePoll(options: { readonly scope: string | null; readon
         }
         if (windowRef.current?.scope !== scope) {
             const now: number = Date.now();
-            windowRef.current = { scope, startedAt: now, deadline: now + POLL_WINDOW_MS };
+            windowRef.current = { scope, startedAt: now, deadline: deadline ?? now + POLL_WINDOW_MS };
+        }
+        if (deadline !== undefined && deadline > windowRef.current.deadline) {
+            windowRef.current = { ...windowRef.current, deadline };
         }
         return startDeadlineTimer(windowRef.current, inFlight, onTickRef, (): void => {
             setTimedOutScope(scope);
         });
-    }, [active, scope]);
+    }, [active, deadline, scope]);
     return scope !== null && timedOutScope === scope;
 }
 

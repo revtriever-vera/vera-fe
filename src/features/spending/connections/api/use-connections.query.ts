@@ -4,7 +4,7 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import { spendingKeys } from '../../api/spending-keys';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
-import { anySyncing, applySyncRetries, POLL_INTERVAL_MS, shouldPoll } from '../lib/sync-polling';
+import { anySyncing, getSyncRequestedAt, isSyncWindowActive, POLL_INTERVAL_MS, shouldPoll } from '../lib/sync-polling';
 import { runGuardedRequest } from './use-direct-request';
 
 export interface ConnectionsState {
@@ -15,14 +15,17 @@ export interface ConnectionsState {
 
 type ConnectionsQuery = Query<ConnectionsResponse, Error, ConnectionsResponse, ReturnType<typeof spendingKeys.connections>>;
 
-function nextPollInterval(current: ConnectionsQuery, startedAtRef: RefObject<number | null>): number | false {
+function nextPollInterval(queryClient: QueryClient, current: ConnectionsQuery, startedAtRef: RefObject<number | null>): number | false {
+    const now: number = Date.now();
     const list: readonly ConnectionView[] = current.state.data?.connections ?? [];
-    if (!anySyncing(list)) {
-        return false;
+    if (anySyncing(list)) {
+        const since: number = startedAtRef.current ?? now;
+        startedAtRef.current = since;
+        if (shouldPoll(list, since, now)) {
+            return POLL_INTERVAL_MS;
+        }
     }
-    const since: number = startedAtRef.current ?? Date.now();
-    startedAtRef.current = since;
-    return shouldPoll(list, since, Date.now()) ? POLL_INTERVAL_MS : false;
+    return isSyncWindowActive(getSyncRequestedAt(queryClient), now) ? POLL_INTERVAL_MS : false;
 }
 
 export async function fetchConnectionsList(
@@ -30,17 +33,13 @@ export async function fetchConnectionsList(
     signal?: AbortSignal,
     onFresh?: (data: ConnectionsResponse) => void
 ): Promise<ConnectionsResponse> {
-    return runGuardedRequest(
-        async (): Promise<ConnectionsResponse> =>
-            applySyncRetries(queryClient, unwrap(await apiClient.GET('/spending/connections', { signal }))),
-        {
-            signal,
-            onFreshSuccess: (data: ConnectionsResponse): void => {
-                queryClient.setQueryData(spendingKeys.connections(), data);
-                onFresh?.(data);
-            }
+    return runGuardedRequest(async (): Promise<ConnectionsResponse> => unwrap(await apiClient.GET('/spending/connections', { signal })), {
+        signal,
+        onFreshSuccess: (data: ConnectionsResponse): void => {
+            queryClient.setQueryData(spendingKeys.connections(), data);
+            onFresh?.(data);
         }
-    );
+    });
 }
 
 export function useConnections(): ConnectionsState {
@@ -57,15 +56,14 @@ export function useConnections(): ConnectionsState {
     }, []);
     const restartPolling: (since?: number) => void = useCallback(
         (since?: number): void => {
-            updateStartedAt(since ?? Date.now());
+            updateStartedAt(Math.max(startedAtRef.current ?? 0, since ?? Date.now()));
         },
         [updateStartedAt]
     );
     const query: UseQueryResult<ConnectionsResponse> = useQuery({
         queryKey: spendingKeys.connections(),
         queryFn: async ({ signal }): Promise<ConnectionsResponse> => {
-            const raw: ConnectionsResponse = unwrap(await apiClient.GET('/spending/connections', { signal }));
-            const data: ConnectionsResponse = applySyncRetries(queryClient, raw);
+            const data: ConnectionsResponse = unwrap(await apiClient.GET('/spending/connections', { signal }));
             const syncing: boolean = anySyncing(data.connections);
             if (wasSyncing.current && !syncing) {
                 void invalidateSpending(queryClient);
@@ -74,9 +72,13 @@ export function useConnections(): ConnectionsState {
             updateStartedAt(syncing ? (startedAtRef.current ?? Date.now()) : null);
             return data;
         },
-        refetchInterval: (current: ConnectionsQuery): number | false => nextPollInterval(current, startedAtRef)
+        refetchInterval: (current: ConnectionsQuery): number | false => nextPollInterval(queryClient, current, startedAtRef)
     });
     const connections: readonly ConnectionView[] = query.data?.connections ?? [];
-    const stalled: boolean = anySyncing(connections) && startedAt !== null && !shouldPoll(connections, startedAt, query.dataUpdatedAt);
+    const stalled: boolean =
+        anySyncing(connections) &&
+        startedAt !== null &&
+        !shouldPoll(connections, startedAt, query.dataUpdatedAt) &&
+        !isSyncWindowActive(getSyncRequestedAt(queryClient), query.dataUpdatedAt);
     return { query, stalled, restartPolling };
 }

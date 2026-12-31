@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
 import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
+import { getSyncRequestedAt, isSyncWindowActive, POLL_WINDOW_MS } from './sync-polling';
 import { useDeadlinePoll } from './use-authorization-tracker';
 import { useConnectionSync, type ConnectionSync } from './use-connection-sync';
 
@@ -61,19 +63,18 @@ type ReturnActionDeps = {
     readonly checker: ConnectionChecker;
     readonly mode: 'check' | 'list';
     readonly fetchStatus: FetchFn;
-    readonly latestRef: RefObject<ConnectionView | null>;
     readonly commit: (next: ConnectionView | null, bump?: boolean) => void;
     readonly resetErrorAndBump: () => void;
 };
 
 function useReturnActions(deps: ReturnActionDeps): ReturnActions {
-    const { connectionId, checker, mode, fetchStatus, latestRef, commit, resetErrorAndBump } = deps;
+    const { connectionId, checker, mode, fetchStatus, commit, resetErrorAndBump } = deps;
     const [manualChecking, setManualChecking] = useState<boolean>(false);
     const seqRef: RefObject<number> = useRef<number>(0);
     const onQueued: () => void = useCallback((): void => {
         checker.cancel(connectionId);
-        commit(latestRef.current === null ? null : { ...latestRef.current, syncing: true, lastRun: null }, true);
-    }, [checker, commit, connectionId, latestRef]);
+        resetErrorAndBump();
+    }, [checker, connectionId, resetErrorAndBump]);
     const applyConnection: (next: ConnectionView) => void = useCallback(
         (next: ConnectionView): void => {
             checker.cancel(connectionId);
@@ -94,21 +95,32 @@ function useReturnActions(deps: ReturnActionDeps): ReturnActions {
     }, [fetchStatus, mode, resetErrorAndBump]);
     const sync: ConnectionSync = useConnectionSync(onQueued);
     const syncNow: () => void = useCallback((): void => {
-        sync.syncOne(latestRef.current ?? connectionId);
-    }, [connectionId, latestRef, sync]);
+        sync.syncOne(connectionId);
+    }, [connectionId, sync]);
     return { manualChecking, syncPending: sync.onePending, checkAgain, syncNow, applyConnection };
 }
 
 type ReturnState = { readonly connection: ConnectionView | null; readonly error: Error | null; readonly attempt: number };
 const INITIAL_STATE: ReturnState = { connection: null, error: null, attempt: 0 };
 
+function resolvePollPlan(
+    phase: ConnectionPhase | null,
+    syncRequestedAt: number | null
+): { readonly mode: 'check' | 'list'; readonly active: boolean; readonly deadline?: number } {
+    const retryWindow: boolean = phase === 'sync_failed' && isSyncWindowActive(syncRequestedAt);
+    return {
+        mode: phase === 'syncing' || retryWindow ? 'list' : 'check',
+        active: phase === 'awaiting' || phase === 'syncing' || retryWindow,
+        deadline: retryWindow && syncRequestedAt !== null ? syncRequestedAt + POLL_WINDOW_MS : undefined
+    };
+}
+
 export function useBankReturn(connectionId: string): BankReturnController {
+    const queryClient: QueryClient = useQueryClient();
     const checker: ConnectionChecker = useConnectionChecker();
     const [state, setState] = useState<ReturnState>(INITIAL_STATE);
-    const latestRef: RefObject<ConnectionView | null> = useRef<ConnectionView | null>(null);
     const commit: (next: ConnectionView | null, bump?: boolean) => void = useCallback(
         (next: ConnectionView | null, bump: boolean = false): void => {
-            latestRef.current = next;
             setState((prev: ReturnState): ReturnState => ({ connection: next, error: null, attempt: prev.attempt + (bump ? 1 : 0) }));
         },
         []
@@ -121,20 +133,16 @@ export function useBankReturn(connectionId: string): BankReturnController {
     }, []);
     const { initialChecking, fetchStatus } = useReturnFetcher(connectionId, checker, commit, setError);
     const phase: ConnectionPhase | null = state.connection === null ? null : classifyConnectionPhase(state.connection);
-    const mode: 'check' | 'list' = phase === 'syncing' ? 'list' : 'check';
+    const poll: { readonly mode: 'check' | 'list'; readonly active: boolean; readonly deadline?: number } = resolvePollPlan(
+        phase,
+        getSyncRequestedAt(queryClient)
+    );
     const timedOut: boolean = useDeadlinePoll({
         scope: `${connectionId}:${String(state.attempt)}`,
-        active: !initialChecking && state.error === null && (phase === 'awaiting' || phase === 'syncing'),
-        onTick: (): Promise<void> => fetchStatus(mode, 'auto')
+        active: !initialChecking && state.error === null && poll.active,
+        deadline: poll.deadline,
+        onTick: (): Promise<void> => fetchStatus(poll.mode, 'auto')
     });
-    const actions: ReturnActions = useReturnActions({
-        connectionId,
-        checker,
-        mode,
-        fetchStatus,
-        latestRef,
-        commit,
-        resetErrorAndBump
-    });
+    const actions: ReturnActions = useReturnActions({ connectionId, checker, mode: poll.mode, fetchStatus, commit, resetErrorAndBump });
     return { connection: state.connection, error: state.error, initialChecking, timedOut, ...actions };
 }

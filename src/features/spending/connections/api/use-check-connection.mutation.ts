@@ -4,7 +4,6 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { invalidateSpending } from '../../api/invalidate-spending';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
 import { classifyConnectionPhase } from '../lib/bank-return-state';
-import { applySyncRetry } from '../lib/sync-polling';
 import type { ConnectionCheckResponse } from '../types';
 import { invalidateConnections } from './invalidate-connections';
 import { fetchConnectionsList } from './use-connections.query';
@@ -41,7 +40,7 @@ async function fetchStatus(
             signal,
             onFreshSuccess: (result: ConnectionCheckResponse): Promise<void> => invalidateAfterCheck(queryClient, result.connection)
         });
-        return applySyncRetry(queryClient, res.connection);
+        return res.connection;
     }
     const data: ConnectionsResponse = await fetchConnectionsList(queryClient, signal, (list: ConnectionsResponse): void => {
         const ready: ConnectionView | undefined = list.connections.find((item: ConnectionView): boolean => item.id === id);
