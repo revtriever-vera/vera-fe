@@ -26,7 +26,14 @@ export interface SummaryConsentProps {
 
 const SOURCE: ConsentSource = 'summary_card';
 
-function useAllow(consent: ConsentState): { readonly allow: () => Promise<void>; readonly pending: boolean } {
+export interface AllowRowProps {
+    readonly consent: ConsentState;
+    readonly label?: string;
+    readonly grantedTitle?: string;
+    readonly onGranted?: () => void;
+}
+
+function useAllow({ consent, grantedTitle, onGranted }: AllowRowProps): { readonly allow: () => Promise<void>; readonly pending: boolean } {
     const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
     const toast: ToastApi = useToast();
     const grant: UseMutationResult<ConsentState, ApiError, GrantConsentInput> = useGrantConsent();
@@ -34,7 +41,8 @@ function useAllow(consent: ConsentState): { readonly allow: () => Promise<void>;
         try {
             await grant.mutateAsync({ noticeVersion: consent.noticeVersion, source: SOURCE });
             track('summary_consent_granted', { source: SOURCE });
-            toast.show({ tone: 'positive', title: t('consent.granted') });
+            toast.show({ tone: 'positive', title: grantedTitle ?? t('consent.granted') });
+            onGranted?.();
         } catch (error) {
             toast.show({
                 tone: 'critical',
@@ -45,9 +53,9 @@ function useAllow(consent: ConsentState): { readonly allow: () => Promise<void>;
     return { allow, pending: grant.isPending };
 }
 
-export function AllowRow({ consent, label }: { readonly consent: ConsentState; readonly label?: string }): ReactElement {
+export function AllowRow({ consent, label, grantedTitle, onGranted }: AllowRowProps): ReactElement {
     const { t }: UseTranslationResponse<'summaries', undefined> = useTranslation('summaries');
-    const { allow, pending } = useAllow(consent);
+    const { allow, pending } = useAllow({ consent, grantedTitle, onGranted });
     if (!consent.canChange) {
         return <p className="m-0 text-sm text-content-muted">{t('consent.askEditor')}</p>;
     }

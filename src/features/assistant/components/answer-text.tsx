@@ -1,31 +1,51 @@
-import { Link } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
-import { splitAnswer, splitParagraphs, type AnswerPart } from '../lib/answer-parts';
+import { splitBlocks, type AnswerBlock } from '../lib/answer-blocks';
+import { AnswerInline } from './answer-inline';
+import { AnswerTable } from './answer-table';
 
-function Part({ part }: { readonly part: AnswerPart }): ReactElement {
-    if (part.kind === 'bold') {
-        return <strong className="font-semibold">{part.text}</strong>;
+function ListItems({ items }: { readonly items: readonly string[] }): ReactElement {
+    return (
+        <>
+            {items.map((item: string, index: number): ReactElement => (
+                <li key={`${String(index)}-${item}`} className="ps-1">
+                    <AnswerInline text={item} />
+                </li>
+            ))}
+        </>
+    );
+}
+
+function Block({ block }: { readonly block: AnswerBlock }): ReactElement {
+    if (block.kind === 'table') {
+        return <AnswerTable header={block.header} rows={block.rows} />;
     }
-    if (part.kind === 'link') {
+    if (block.kind === 'list' && block.ordered) {
         return (
-            <Link to={part.href} className="inline-block font-medium text-accent-strong underline underline-offset-2">
-                {part.text}
-            </Link>
+            <ol start={block.start} className="m-0 flex list-decimal flex-col gap-1 ps-5 marker:text-content-muted">
+                <ListItems items={block.items} />
+            </ol>
         );
     }
-    return <>{part.text}</>;
+    if (block.kind === 'list') {
+        return (
+            <ul className="m-0 flex list-disc flex-col gap-1 ps-5 marker:text-content-muted">
+                <ListItems items={block.items} />
+            </ul>
+        );
+    }
+    return (
+        <p className="m-0 whitespace-pre-line">
+            <AnswerInline text={block.text} />
+        </p>
+    );
 }
 
 export function AnswerText({ text }: { readonly text: string }): ReactElement {
     return (
-        <>
-            {splitParagraphs(text).map((paragraph: string): ReactElement => (
-                <p key={paragraph} className="m-0 whitespace-pre-line">
-                    {splitAnswer(paragraph).map((part: AnswerPart): ReactElement => (
-                        <Part key={part.offset} part={part} />
-                    ))}
-                </p>
+        <div className="@container flex min-w-0 flex-col gap-2">
+            {splitBlocks(text).map((block: AnswerBlock): ReactElement => (
+                <Block key={block.key} block={block} />
             ))}
-        </>
+        </div>
     );
 }

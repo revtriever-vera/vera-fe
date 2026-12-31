@@ -136,7 +136,7 @@ describe('conversa existente', () => {
     });
 
     it('mostra Consultando... enquanto o turno roda', async () => {
-        serveConversation(conversationWith([assistantMessage({ id: 'v1', status: 'pending', text: '' })]));
+        serveConversation(conversationWith([assistantMessage({ id: 'v1', status: 'pending', text: '', toolsUsed: [] })]));
         await openPanel();
         expect(await screen.findByText('Consultando...')).toBeInTheDocument();
     });

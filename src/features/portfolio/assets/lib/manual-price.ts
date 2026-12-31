@@ -15,11 +15,17 @@ const USD_CHOICES: readonly ManualPriceCurrency[] = ['USD', 'BRL'];
 const BRL_CHOICES: readonly ManualPriceCurrency[] = ['BRL'];
 
 export function canEnterPrice(holding: HoldingView): boolean {
-    return holding.kind === 'position' && holding.assetId !== null && holding.market !== null && PRICED_MARKETS.has(holding.market);
+    return (
+        !holding.declared &&
+        holding.kind === 'position' &&
+        holding.assetId !== null &&
+        holding.market !== null &&
+        PRICED_MARKETS.has(holding.market)
+    );
 }
 
 export function isManualPrice(holding: HoldingView): boolean {
-    return holding.valueSource === MANUAL_SOURCE && !holding.missingQuote;
+    return !holding.declared && holding.valueSource === MANUAL_SOURCE && !holding.missingQuote;
 }
 
 export function priceAction(holding: HoldingView): PriceAction | null {
@@ -44,7 +50,7 @@ export function manualTotalMinor(holdings: readonly HoldingView[]): number {
 }
 
 export function hasManualPrice(holding: HoldingView, prices: ReadonlySet<string>): boolean {
-    return isManualPrice(holding) || (holding.assetId !== null && prices.has(holding.assetId));
+    return !holding.declared && (isManualPrice(holding) || (holding.assetId !== null && prices.has(holding.assetId)));
 }
 
 export function manualPriceIndex(prices: readonly ManualPriceView[]): ReadonlyMap<string, ManualPriceView> {

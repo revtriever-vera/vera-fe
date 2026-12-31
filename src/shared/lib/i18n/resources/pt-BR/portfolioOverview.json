@@ -10,7 +10,8 @@
     "action": "Aportar",
     "onTarget": "A carteira está na meta.",
     "noTargets": "Defina quanto você quer em cada classe para ver a distância até a meta.",
-    "targets": "Ajustar metas"
+    "targets": "Ajustar metas",
+    "suggested": "Meta sugerida (moderada), preenchida no começo: ainda não é a sua. Defina a meta para comparar a carteira com o que você quer."
   },
   "tooltip": {
     "actual": "Atual: {{share}} · {{value}}",
@@ -47,7 +48,9 @@
   },
   "block": {
     "title": "Sua carteira × meta",
+    "titleSuggested": "Sua carteira × meta sugerida",
     "info": "Compara a fatia de cada classe na carteira hoje com a meta que você definiu e destaca a que mais se afastou. Aportar registra o próximo aporte, começando pela classe mais longe da meta; Ajustar metas muda as metas.",
+    "infoSuggested": "Compara a fatia de cada classe na carteira hoje com uma meta sugerida, de perfil moderado, que a Vera preencheu no começo. Definir a meta da carteira abre o editor: ajuste as fatias ou salve como estão.",
     "sources": "De onde vêm os dados:",
     "barsLabel": "Classes da carteira: atual e meta",
     "totals": "Total investido: {{total}}. Exposição ao dólar: {{exposure}}.",

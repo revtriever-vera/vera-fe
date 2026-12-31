@@ -7,6 +7,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import { useHoldings } from '../../api/use-holdings.query';
 import { useOverview } from '../../api/use-overview.query';
+import { usePortfolioSettings } from '../../api/use-portfolio-settings.query';
 import {
     CoinGeckoAttribution,
     COINGECKO_SOURCE,
@@ -38,7 +39,7 @@ function useTotals(overview: Overview): readonly string[] {
     return manual > 0 ? [totals, ta('manualPrice.includes', { amount: money(manual) })] : [totals];
 }
 
-function useBlockInfo(overview: Overview, holder: HolderParam): { readonly info: string; readonly coingecko: boolean } {
+function useBlockInfo(overview: Overview, holder: HolderParam, suggested: boolean): { readonly info: string; readonly coingecko: boolean } {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const { t: tp }: UseTranslationResponse<'portfolio', undefined> = useTranslation('portfolio');
     const totals: readonly string[] = useTotals(overview);
@@ -46,15 +47,18 @@ function useBlockInfo(overview: Overview, holder: HolderParam): { readonly info:
     const sources: ReadonlySet<string> = valuedSources(holdings);
     const keys: readonly SourceKey[] = [...quoteLineKeys(sources), ...FIXED_SOURCE_KEYS];
     const lines: readonly string[] = keys.map((key: SourceKey): string => tp(key));
-    return { info: [...totals, t('block.info'), t('block.sources'), ...lines].join(' '), coingecko: sources.has(COINGECKO_SOURCE) };
+    const about: string = suggested ? t('block.infoSuggested') : t('block.info');
+    return { info: [...totals, about, t('block.sources'), ...lines].join(' '), coingecko: sources.has(COINGECKO_SOURCE) };
 }
 
 function BlockContent({ overview, holder }: { readonly overview: Overview; readonly holder: HolderParam }): ReactElement {
-    const { info, coingecko } = useBlockInfo(overview, holder);
+    const suggested: boolean = usePortfolioSettings().data?.targetsDefined !== true;
+    const { info, coingecko } = useBlockInfo(overview, holder, suggested);
     return (
         <PortfolioTargetCard
             overview={overview}
             info={info}
+            suggested={suggested}
             footer={coingecko ? <CoinGeckoAttribution className="self-start text-xs" /> : null}
         />
     );

@@ -21,7 +21,7 @@ export function RemoveHoldingDialog({ holding, onClose }: RemoveHoldingDialogPro
     const remove: UseMutationResult<void, ApiError, DeleteHoldingInput> = useDeleteHolding();
     const confirm = (): void => {
         remove.mutate(
-            { kind: holding.kind, id: holding.id },
+            { kind: holding.declared ? 'position' : holding.kind, id: holding.id },
             {
                 onSuccess: (): void => {
                     track('portfolio_asset_removed');

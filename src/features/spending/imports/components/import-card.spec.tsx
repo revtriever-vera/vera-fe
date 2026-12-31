@@ -61,7 +61,7 @@ describe('ImportCard', () => {
         await user.click(await screen.findByRole('button', { name: 'Desfazer a importação de vera-qa-nubank-cartao.ofx' }));
         const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Desfazer esta importação?' });
         expect(dialog).toHaveTextContent(
-            'As 4 transações que vieram deste arquivo saem da Vera. Transações que também vieram pelo Meu Pluggy continuam.'
+            'As 4 transações que vieram só deste arquivo saem da Vera. As transações sincronizadas continuam.'
         );
         await user.click(within(dialog).getByRole('button', { name: 'Desfazer importação' }));
 

@@ -14,11 +14,12 @@ import { useTestCredentials } from '../api/use-test-credentials.mutation';
 import { verifiedStamp } from '../lib/format-sync-time';
 import type { SpendingConnectionsKey } from '../types';
 
-export type ConfiguredAction = 'rotate' | 'items' | 'remove';
+export type ConfiguredAction = 'rotate' | 'connect' | 'remove';
 
 export interface ConfiguredCredentialsProps {
     readonly credentials: CredentialsView;
     readonly disabled: boolean;
+    readonly showAdd: boolean;
     readonly onAction: (action: ConfiguredAction) => void;
 }
 
@@ -80,11 +81,11 @@ function CredentialSummary({ credentials }: { readonly credentials: CredentialsV
 
 const ACTIONS: readonly { readonly action: ConfiguredAction; readonly key: SpendingConnectionsKey }[] = [
     { action: 'rotate', key: 'credentials.configured.rotate' },
-    { action: 'items', key: 'credentials.configured.addBanks' },
+    { action: 'connect', key: 'credentials.configured.addBanks' },
     { action: 'remove', key: 'credentials.configured.remove' }
 ];
 
-export function ConfiguredCredentials({ credentials, disabled, onAction }: ConfiguredCredentialsProps): ReactElement {
+export function ConfiguredCredentials({ credentials, disabled, showAdd, onAction }: ConfiguredCredentialsProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { retest, pending } = useRetest();
     return (
@@ -94,7 +95,7 @@ export function ConfiguredCredentials({ credentials, disabled, onAction }: Confi
                 <Button variant="secondary" size="sm" loading={pending} disabled={disabled} onClick={retest}>
                     {pending ? t('credentials.configured.testingAgain') : t('credentials.configured.testAgain')}
                 </Button>
-                {ACTIONS.map(({ action, key }): ReactElement => (
+                {ACTIONS.filter(({ action }) => showAdd || action !== 'connect').map(({ action, key }): ReactElement => (
                     <Button
                         key={action}
                         variant={action === 'remove' ? 'ghost' : 'secondary'}

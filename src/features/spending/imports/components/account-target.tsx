@@ -19,6 +19,7 @@ import {
     type TargetMode
 } from '../schemas/account-target.schema';
 import { LabeledSelect } from './labeled-select';
+import { accountInstitutionName } from '../../lib/institution-name';
 
 export interface AccountTargetProps {
     readonly formId: string;
@@ -51,7 +52,7 @@ function ExistingAccountField({ form, accounts, suggestion }: ExistingProps): Re
         value: account.id,
         label: account.name,
         warning: null,
-        icon: <InstitutionAvatar name={account.institutionName ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />
+        icon: <InstitutionAvatar name={accountInstitutionName(account) ?? account.name} logoUrl={account.institutionLogoUrl} size="sm" />
     }));
     return (
         <Controller

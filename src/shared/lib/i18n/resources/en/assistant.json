@@ -16,11 +16,20 @@
   },
   "copilot": {
     "title": "Copilot",
+    "expenseExample": "I spent R$ 32 on lunch",
+    "expenseHint": "Open the example in Copilot and edit it before sending.",
     "greeting": "Hi, how can I help?",
     "hint": "Ask about your spending, your portfolio or how to use Vera. Pick a starter or write your own.",
     "newConversation": "New conversation",
     "unavailableTitle": "The copilot is turned off",
     "unavailableBody": "It comes back as soon as it is turned on again. Meanwhile, the rest of Vera keeps working."
+  },
+  "setupHistory": {
+    "show": "See the setup history",
+    "hide": "Hide the setup history"
+  },
+  "followUps": {
+    "title": "You can also ask"
   },
   "composer": {
     "label": "Your question",
@@ -39,10 +48,23 @@
     "warning": "{{percent}}% of the {{month}} quota used"
   },
   "message": {
+    "jumpToEnd": "Go to the end",
     "log": "Conversation",
     "person": "You",
     "vera": "Vera",
     "pending": "Looking into it...",
+    "writing": "Vera is writing",
+    "activity": {
+      "help": "Searching the app help...",
+      "screens": "Finding the right screen...",
+      "study": "Looking for study material...",
+      "spending": "Checking your spending...",
+      "portfolio": "Checking your portfolio...",
+      "netWorth": "Checking your net worth...",
+      "goals": "Checking your goals...",
+      "market": "Checking market data...",
+      "proposal": "Preparing the confirmation..."
+    },
     "failed": "I couldn't answer right now.",
     "retry": "Try again",
     "unhelpful": "Didn't help",
@@ -62,7 +84,12 @@
     "seeGoals": "See goals",
     "seeTransactions": "See transactions",
     "seeAssets": "See assets",
-    "importExpired": "The review expired. Drop the file again to import it."
+    "importExpired": "The review expired. Drop the file again to import it.",
+    "undo": "Undo",
+    "undone": "Undone",
+    "expenseDetails": "{{amount}} on {{date}}",
+    "expenseIntro": "Check the expense details.",
+    "undoFailed": "Could not undo right now. Try again or delete the expense in Transactions."
   },
   "delete": {
     "title": "Delete the conversation?",

@@ -23,7 +23,7 @@ function installBackend(finalTurn: TurnView): Backend {
             backend.bodies.push(await request.json());
             view = conversationWith([
                 assistantMessage({ id: 'p1', role: 'person', text: 'Como funciona Onde aportar?' }),
-                assistantMessage({ id: 't1', status: 'pending', text: '' })
+                assistantMessage({ id: 't1', status: 'pending', text: '', toolsUsed: [] })
             ]);
             return HttpResponse.json({ turnId: 't1', conversationId: 'conversation-1' }, { status: 202 });
         }),

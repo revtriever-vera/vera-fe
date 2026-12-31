@@ -437,5 +437,6 @@
     },
     "removeTitle": "Delete the price of {{symbol}}?",
     "removeDescription": "The position goes back to no quote and leaves the total."
-  }
+  },
+  "declaredBalance": "Fixed balance. Remove it before adding the investment with full details."
 }

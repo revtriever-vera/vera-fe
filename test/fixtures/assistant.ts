@@ -47,7 +47,8 @@ export function actionSummary(overrides: Partial<ActionSummary> = {}): ActionSum
         tool: 'goal_create',
         summary: 'Criar o objetivo viagem: R$ 12.000 até dezembro de 2027.',
         status: 'open',
-        expiresAt: '2026-11-25T12:30:00.000Z',
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+        expense: null,
         resultText: null,
         reference: null,
         ...overrides

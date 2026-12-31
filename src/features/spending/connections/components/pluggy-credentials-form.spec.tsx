@@ -27,7 +27,7 @@ describe('PluggyCredentialsForm', () => {
         session.role = 'editor';
         renderWithProviders(<PluggyCredentialsForm disabled={false} onSaved={vi.fn()} />);
 
-        expect(screen.getByText('Só o dono da conta cadastra e troca as credenciais do Meu Pluggy.')).toBeInTheDocument();
+        expect(screen.getByText('Só o dono da conta cadastra e troca as credenciais da sincronização automática.')).toBeInTheDocument();
         expect(screen.queryByLabelText('Client Secret')).not.toBeInTheDocument();
         session.role = 'owner';
     });
@@ -57,9 +57,9 @@ describe('PluggyCredentialsForm', () => {
         const user: UserEvent = userEvent.setup();
         renderWithProviders(<PluggyCredentialsForm disabled={false} onSaved={onSaved} />);
 
-        await fill(user, CLIENT_ID, 'segredo');
+        await fill(user, CLIENT_ID, 'mock-secret-1x2345');
 
-        expect(await screen.findByText('A Pluggy não respondeu agora')).toBeInTheDocument();
+        expect(await screen.findByText('O serviço de sincronização não respondeu')).toBeInTheDocument();
         expect(screen.getByLabelText('Client Secret')).toHaveValue('');
         expect(onSaved).not.toHaveBeenCalled();
     });
@@ -73,7 +73,7 @@ describe('PluggyCredentialsForm', () => {
         const user: UserEvent = userEvent.setup();
         renderWithProviders(<PluggyCredentialsForm disabled={false} onSaved={vi.fn()} />);
 
-        await fill(user, CLIENT_ID, 'segredo');
+        await fill(user, CLIENT_ID, 'mock-secret-1x2345');
 
         expect(await screen.findByRole('alert')).toBeInTheDocument();
     });

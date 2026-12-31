@@ -62,7 +62,7 @@
     "namePlaceholder": "E.g. Nubank Card",
     "kindLabel": "Account type",
     "institutionLabel": "Institution (optional)",
-    "pluggyHint": "Importing into the account that already comes through Meu Pluggy does not duplicate: Vera ignores what already exists.",
+    "pluggyHint": "If you import a statement for a connected account, Vera skips transactions it has already synced.",
     "errors": {
       "accountRequired": "Choose the destination account",
       "nameRequired": "Give the account a name",
@@ -118,7 +118,7 @@
     "duplicates_zero": "No repeated transactions",
     "duplicates_one": "{{count}} was already in Vera and was ignored",
     "duplicates_other": "{{count}} were already in Vera and were ignored",
-    "duplicatesWhy": "Same file imported before or transactions already brought by Meu Pluggy.",
+    "duplicatesWhy": "You already imported this file or Vera already synced these transactions.",
     "rejected_zero": "No rejected lines",
     "rejected_one": "{{count}} rejected line",
     "rejected_other": "{{count}} rejected lines"
@@ -146,9 +146,9 @@
     "button": "Undo",
     "buttonFor": "Undo the import of {{file}}",
     "title": "Undo this import?",
-    "description_zero": "No transaction came only from this file. Transactions that also came through Meu Pluggy stay.",
-    "description_one": "The transaction that came from this file leaves Vera. Transactions that also came through Meu Pluggy stay.",
-    "description_other": "The {{count}} transactions that came from this file leave Vera. Transactions that also came through Meu Pluggy stay.",
+    "description_zero": "No transactions came only from this file. Synced transactions stay in Vera.",
+    "description_one": "Vera removes the transaction that came only from this file. Synced transactions stay in Vera.",
+    "description_other": "Vera removes the {{count}} transactions that came only from this file. Synced transactions stay in Vera.",
     "confirm": "Undo import"
   },
   "toasts": {

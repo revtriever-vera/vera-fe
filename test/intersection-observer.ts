@@ -47,10 +47,11 @@ export function observedElements(): readonly Element[] {
     return records.flatMap((record: ObserverRecord): Element[] => [...record.targets]);
 }
 
-export function triggerIntersection(target: Element, isIntersecting: boolean): void {
+export function triggerIntersection(target: Element, intersects: boolean | ((observer: IntersectionObserver) => boolean)): void {
     records
         .filter((record: ObserverRecord): boolean => record.targets.has(target))
         .forEach((record: ObserverRecord): void => {
+            const isIntersecting: boolean = typeof intersects === 'boolean' ? intersects : intersects(record.instance);
             const entry: IntersectionObserverEntry = { target, isIntersecting } as IntersectionObserverEntry;
             record.callback([entry], record.instance);
         });

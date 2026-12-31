@@ -25,6 +25,11 @@ describe('conversationProgress', () => {
         expect(states({ step: 'other', modules: { portfolio: true, spending: true } })).toEqual(['done', 'ahead', 'ahead', 'ahead']);
     });
 
+    it('no passo das perguntas com IA, os módulos ficam prontos e o fim está em andamento', () => {
+        expect(states({ step: 'aiConsent', modules: { portfolio: true, spending: false } })).toEqual(['done', 'done', 'off', 'current']);
+        expect(states({ step: 'aiConsent', modules: { portfolio: true, spending: true } })).toEqual(['done', 'done', 'done', 'current']);
+    });
+
     it('concluída, marca tudo o que estava ligado como pronto', () => {
         expect(states({ status: 'done', step: 'done', modules: { portfolio: false, spending: true } })).toEqual([
             'done',

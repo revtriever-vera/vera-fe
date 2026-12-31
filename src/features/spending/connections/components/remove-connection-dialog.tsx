@@ -8,6 +8,7 @@ import type { ConnectionView } from '../../types';
 import type { RemoveConnectionInput } from '../types';
 import { useRemoveConnection } from '../api/use-remove-connection.mutation';
 import { RemoveDialog } from './remove-dialog';
+import { bankLabel } from '../lib/bank-label';
 
 export interface RemoveConnectionDialogProps {
     readonly connection: ConnectionView;
@@ -19,7 +20,7 @@ export function RemoveConnectionDialog({ connection, onClose }: RemoveConnection
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
     const remove: UseMutationResult<void, ApiError, RemoveConnectionInput> = useRemoveConnection();
-    const bank: string = connection.connectorName ?? t('banks.unknownBank');
+    const bank: string = bankLabel(connection.connectorName, t);
     const confirm = (purgeTransactions: boolean): void => {
         remove.mutate(
             { id: connection.id, purgeTransactions },

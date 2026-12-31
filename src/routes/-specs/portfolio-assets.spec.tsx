@@ -24,6 +24,36 @@ afterEach(async () => {
     await i18n.changeLanguage('pt-BR');
 });
 
+it('remove saldo declarado de renda fixa como posição e não oferece editar o título', async () => {
+    const user: UserEvent = userEvent.setup();
+    const api: HoldingsApi = mockHoldingsApi({
+        holdings: {
+            ...emptyHoldings(),
+            data: [
+                holding({
+                    id: 'balance',
+                    symbol: 'CDB',
+                    declared: true,
+                    kind: 'fixed_income',
+                    valueSource: 'manual',
+                    quantity: null,
+                    unitPrice: null,
+                    assetId: null
+                })
+            ]
+        }
+    });
+    renderRouterAt(PATH, { signedIn: true });
+    await screen.findByText(/Saldo fixo/);
+    expect(screen.queryByRole('button', { name: 'Editar CDB' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Classe de CDB' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Remover CDB' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover' }));
+    await waitFor(() => {
+        expect(api.deleted).toEqual(['position/balance']);
+    });
+});
+
 describe('/portfolio/assets: lista', () => {
     it('mostra as 19 linhas, fontes traduzidas e o chip de título', async () => {
         mockHoldingsApi();

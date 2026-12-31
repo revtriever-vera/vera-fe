@@ -9,6 +9,13 @@ import { FileTooLargeError } from './file-too-large-error';
 import { isAlreadyClosed, onboardingErrorMessage } from './onboarding-error-message';
 
 const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status: number }>> = {
+    'ai.repeated_request': { key: 'errorTooManyAttempts', status: 429 },
+    'positions.limit_reached': { key: 'positionLimit', status: 422 },
+    'model.unreadable': { key: 'positionUnreadable', status: 422 },
+    'file.unreadable': { key: 'positionUnreadable', status: 422 },
+    'file.too_many_pages': { key: 'positionUnreadable', status: 422 },
+    'format.too_many_rows': { key: 'positionUnreadable', status: 422 },
+    'ai.unsupported_content': { key: 'positionUnreadable', status: 422 },
     'onboarding.already_closed': { key: 'errorAlreadyClosed', status: 409 },
     'onboarding.action_out_of_step': { key: 'errorOutOfStep', status: 409 },
     'onboarding.sample_unavailable': { key: 'errorSampleUnavailable', status: 409 },
@@ -23,6 +30,11 @@ const CODES: Readonly<Record<string, { key: keyof typeof ptBROnboarding; status:
     'usage.cap_reached': { key: 'errorAiCapReached', status: 402 }
 };
 
+it('indica a linha da posição rejeitada pela API', () => {
+    const t: TFunction<'onboarding'> = i18n.getFixedT('pt-BR', 'onboarding');
+    const error: ApiError = new ApiError({ ...problem('import.unresolved_position', 422), meta: { index: 1 } });
+    expect(onboardingErrorMessage(t, error)).toBe(t('positionRejected', { row: 2 }));
+});
 describe('onboardingErrorMessage', () => {
     it.each(Object.entries(CODES))('traduz %s nos dois idiomas', (code: string, { key, status }): void => {
         const error: ApiError = new ApiError(problem(code, status));

@@ -20,7 +20,3 @@ export function seriesValueText(series: RecurringSeriesView, locale: SupportedLo
 export function seriesDayText(series: RecurringSeriesView, t: TFunction<'spendingRecurring'>): string {
     return series.expectedDay === null ? t('day.none') : t('day.value', { day: series.expectedDay });
 }
-
-export function seriesAccountText(series: RecurringSeriesView): string {
-    return series.institutionName === null ? series.accountName : `${series.institutionName} · ${series.accountName}`;
-}

@@ -8,10 +8,11 @@ import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { ResponsiveRows } from '@/shared/ui/responsive-rows';
 import type { TableColumn } from '@/shared/ui/table';
-import { seriesAccountText, seriesDayText, seriesValueText } from '../lib/series-text';
+import { seriesDayText, seriesValueText } from '../lib/series-text';
 import { useStopAction, type SeriesAction } from '../lib/use-series-actions';
 import { RECURRING_CURRENCY, type RecurringSeriesView } from '../types';
 import { InfoHint } from '@/shared/ui/info-hint';
+import { RecurringAccountLabel } from './recurring-account-label';
 
 const MIN_WIDTH: string = 'min-w-[44rem]';
 
@@ -66,7 +67,7 @@ function useConfirmedColumns({ canEdit, onOpen, onStop }: ConfirmedColumnsInput)
         { key: 'cadence', header: t('confirmed.cadence'), render: (row): string => t(`cadence.${row.cadence}`) },
         { key: 'day', header: t('confirmed.day'), render: (row): string => seriesDayText(row, t) },
         { key: 'value', header: t('confirmed.value'), align: 'right', render: (row): string => seriesValueText(row, locale, t) },
-        { key: 'account', header: t('confirmed.account'), render: (row): string => seriesAccountText(row) },
+        { key: 'account', header: t('confirmed.account'), render: (row): ReactElement => <RecurringAccountLabel account={row} /> },
         {
             key: 'monthly',
             header: t('confirmed.monthly'),

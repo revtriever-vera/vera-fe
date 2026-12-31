@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { ConnectionView, CredentialsView } from '@/features/spending/types';
-import type { AddItemsBody, ItemResult, SaveCredentialsBody } from '@/features/spending/connections/types';
+import type { ConnectResultBody, ItemResult, SaveCredentialsBody } from '@/features/spending/connections/types';
 import { connectionView, notConfiguredCredentials, validCredentials } from '../fixtures/spending';
 import { server } from '../msw/server';
 import { problemBody } from './rules-api';
@@ -142,8 +142,11 @@ export function installConnectionsApi(options: ConnectionsApiOptions = {}): Conn
                       status: api.syncStatus
                   });
         }),
-        http.post('*/spending/connections', async ({ request }) => {
-            const body: AddItemsBody = (await request.json()) as AddItemsBody;
+        http.post('*/spending/connections/connect-token', () =>
+            HttpResponse.json({ accessToken: 'mock-token', connectorId: 17, webhookEnabled: false, expiresAt: '2026-12-15T15:00:00.000Z' })
+        ),
+        http.post('*/spending/connections/connect-result', async ({ request }) => {
+            const body: ConnectResultBody = (await request.json()) as ConnectResultBody;
             api.added.push(body.itemIds);
             return HttpResponse.json({ results: body.itemIds.map((itemId: string): ItemResult => itemResult(itemId, api)) });
         }),

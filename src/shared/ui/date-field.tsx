@@ -21,6 +21,7 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { type UiText, useUiText, useUiLocale } from './ui-text';
 
 export interface DateFieldProps {
+    readonly today?: string;
     readonly label: string;
     readonly value: string | null;
     readonly min?: string | null;
@@ -46,6 +47,7 @@ function monthOf(value: string | null, max: string | null): CalendarMonth {
 }
 
 interface CalendarProps {
+    readonly today?: string;
     readonly value: string | null;
     readonly min: string | null;
     readonly max: string | null;
@@ -193,10 +195,9 @@ function CalendarDayGrid({
     );
 }
 
-function Calendar({ value, min, max, locale, onPick }: CalendarProps): ReactElement {
+function Calendar({ value, min, max, locale, onPick, today = todayIso() }: CalendarProps): ReactElement {
     const t: UiText = useUiText();
     const [visible, setVisible] = useState<CalendarMonth>(monthOf(value, max));
-    const today: string = todayIso();
 
     return (
         <div className="flex w-64 flex-col gap-2">
@@ -280,23 +281,11 @@ function buildTypeHandler(
     };
 }
 
-function DateFieldCalendarPanel({
-    value,
-    min,
-    max,
-    locale,
-    onPick
-}: {
-    readonly value: string | null;
-    readonly min: string | null;
-    readonly max: string | null;
-    readonly locale: SupportedLocale;
-    readonly onPick: (iso: string) => void;
-}): ReactElement {
+function DateFieldCalendarPanel(props: CalendarProps): ReactElement {
     return (
         <Popover.Portal>
             <Popover.Content align="end" sideOffset={6} className="z-50 rounded-card border border-border bg-surface p-3 shadow-popover">
-                <Calendar value={value} min={min} max={max} locale={locale} onPick={onPick} />
+                <Calendar {...props} />
             </Popover.Content>
         </Popover.Portal>
     );
@@ -346,7 +335,7 @@ function useDateFieldState(value: string | null): { text: string; setText: (next
     return { text, setText };
 }
 
-export function DateField({ label, value, min = null, max = null, disabled = false, onChange }: DateFieldProps): ReactElement {
+export function DateField({ label, value, today, min = null, max = null, disabled = false, onChange }: DateFieldProps): ReactElement {
     const t: UiText = useUiText();
     const locale: SupportedLocale = useUiLocale();
     const { text, setText } = useDateFieldState(value);
@@ -370,6 +359,7 @@ export function DateField({ label, value, min = null, max = null, disabled = fal
                     triggerAriaLabel={triggerAriaLabel}
                 />
                 <DateFieldCalendarPanel
+                    today={today}
                     value={value}
                     min={min}
                     max={max}

@@ -14,7 +14,8 @@ export function useSaveClassTargets(): UseMutationResult<ClassesResponse, ApiErr
             queryClient.setQueryData(portfolioKeys.classes(), classes);
             await Promise.all([
                 invalidatePortfolio(queryClient),
-                queryClient.invalidateQueries({ queryKey: portfolioKeys.contributions() })
+                queryClient.invalidateQueries({ queryKey: portfolioKeys.contributions() }),
+                queryClient.invalidateQueries({ queryKey: portfolioKeys.settings() })
             ]);
         }
     });

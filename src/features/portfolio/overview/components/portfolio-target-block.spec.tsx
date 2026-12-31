@@ -18,9 +18,9 @@ function plain(element: HTMLElement): string {
     return (element.textContent ?? '').replace(/\u00a0/g, ' ');
 }
 
-async function openBlock(): Promise<HTMLElement> {
+async function openBlock(name: string | RegExp = BLOCK): Promise<HTMLElement> {
     renderRouterAt('/net-worth', { signedIn: true });
-    const block: HTMLElement = await screen.findByRole('region', { name: BLOCK });
+    const block: HTMLElement = await screen.findByRole('region', { name });
     await within(block).findByRole('list', { name: BARS });
     return block;
 }
@@ -86,6 +86,29 @@ describe('carteira × meta: conteúdo', () => {
         expect(within(block).queryByText(/Maior desvio/)).not.toBeInTheDocument();
         expect(within(block).getByText('A carteira está na meta.')).toBeInTheDocument();
         expect(within(block).getByRole('button', { name: 'Aportar' })).toBeInTheDocument();
+    });
+
+    it('enquanto não sabe se a meta é da pessoa, trata como sugerida: sem Maior desvio e sem Aportar', async () => {
+        installOverviewApi();
+        server.use(http.get('*/allocation/settings', (): Promise<Response> => new Promise<Response>((): void => undefined)));
+        const block: HTMLElement = await openBlock('Sua carteira × meta sugerida');
+
+        expect(within(block).queryByText(/Maior desvio/)).not.toBeInTheDocument();
+        expect(within(block).queryByRole('button', { name: 'Aportar' })).not.toBeInTheDocument();
+        expect(within(block).getByRole('button', { name: 'Definir a meta da carteira' })).toBeInTheDocument();
+    });
+
+    it('com a leitura da meta falhando, também não mostra Maior desvio nem Aportar', async () => {
+        installOverviewApi();
+        server.use(
+            http.get('*/allocation/settings', (): Response =>
+                HttpResponse.json({ type: 'internal', title: 'x', status: 500, detail: 'falhou', requestId: null }, { status: 500 })
+            )
+        );
+        const block: HTMLElement = await openBlock('Sua carteira × meta sugerida');
+
+        expect(within(block).queryByText(/Maior desvio/)).not.toBeInTheDocument();
+        expect(within(block).queryByRole('button', { name: 'Aportar' })).not.toBeInTheDocument();
     });
 
     it('sem meta definida, oferece definir a meta e ainda não oferece Aportar', async () => {

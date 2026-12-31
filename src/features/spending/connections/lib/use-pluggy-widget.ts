@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import type { UseMutationResult } from '@tanstack/react-query';
 import type { ApiError } from '@/shared/lib/api/api-error';
+import { track } from '@/shared/lib/analytics';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { openPluggyConnect, type PluggyConnectWidget } from '@/shared/lib/pluggy-connect';
@@ -72,7 +73,12 @@ function useRegister(state: WidgetState, onConnected: () => void): (itemId: stri
     return async (itemId: string): Promise<void> => {
         state.set('saving');
         try {
-            const failed: SpendingConnectionsKey | null = failedOutcome(await result.mutateAsync({ itemIds: [itemId] }));
+            const response: ConnectResult = await result.mutateAsync({ itemIds: [itemId] });
+            const failed: SpendingConnectionsKey | null = failedOutcome(response);
+            track('spending_items_added', {
+                connected: response.results.filter((item: ItemResult) => item.outcome === 'connected').length,
+                failed: response.results.filter((item: ItemResult) => !CONNECTED_OUTCOMES.has(item.outcome)).length
+            });
             if (failed === null) {
                 onConnected();
                 return;
@@ -97,10 +103,11 @@ export function usePluggyWidget(onConnected: () => void): PluggyWidget {
         succeeded.current = false;
         state.set('opening');
         try {
-            const { accessToken }: ConnectToken = await token.mutateAsync(undefined);
+            const { accessToken, connectorId }: ConnectToken = await token.mutateAsync(undefined);
             token.reset();
             widget.current = await openPluggyConnect({
                 connectToken: accessToken,
+                connectorId,
                 language: widgetLanguage(locale),
                 onSuccess: (itemId: string): void => {
                     succeeded.current = true;

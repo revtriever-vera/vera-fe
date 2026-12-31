@@ -3,7 +3,7 @@ import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
 import { useConversationAction } from '../api/use-conversation-action.mutation';
 import { useOnboardingConversation } from '../api/use-onboarding-conversation.query';
 import { CONVERSATION_STATUS, PENDING_PATHS, type ConversationAction, type OnboardingConversation } from '../types';
-import { exitPathFor } from './exit-path';
+import { leavePathFor } from './exit-path';
 import { choseReviewNow } from './review-choice';
 import { useConversationFiles, type ConversationFiles, type FileIntent } from './use-conversation-files';
 import { useFilePicker, type FilePicker } from './use-file-picker';
@@ -52,7 +52,7 @@ function useExit(): (after: OnboardingConversation, action: ConversationAction) 
             void navigate({ to: PENDING_PATHS.transactions, search: { uncategorized: true } });
             return;
         }
-        void navigate({ to: exitPathFor(after.modules) });
+        void navigate({ to: leavePathFor(after) });
     };
 }
 

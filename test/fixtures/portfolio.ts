@@ -20,7 +20,7 @@ export const SAMPLE_TOLERANCE_BPS: number = 500;
 const BPS: number = 10000;
 
 export function portfolioSettings(overrides: Partial<PortfolioSettings> = {}): PortfolioSettings {
-    return { baseCurrency: 'BRL', toleranceBps: SAMPLE_TOLERANCE_BPS, ...overrides };
+    return { baseCurrency: 'BRL', toleranceBps: SAMPLE_TOLERANCE_BPS, targetsDefined: true, ...overrides };
 }
 
 interface ClassSeed {

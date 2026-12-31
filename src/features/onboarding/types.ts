@@ -15,6 +15,10 @@ export type EvolutionPreviewCard = Extract<ConversationCard, { type: 'evolutionP
 export type ConversationModules = OnboardingConversation['modules'];
 export type ConversationPending = OnboardingConversation['pending'][number];
 export type ConversationAction = paths['/onboarding/conversation/actions']['post']['requestBody']['content']['application/json'];
+export type PositionPreview =
+    paths['/onboarding/conversation/positions/preview']['post']['responses']['200']['content']['application/json'];
+export type PreviewRow = PositionPreview['positions'][number];
+export type ConfirmedPosition = NonNullable<ConversationAction['positions']>[number];
 export type ConversationActionType = ConversationAction['type'];
 export type ConversationFileBody = paths['/onboarding/conversation/files']['post']['requestBody']['content']['multipart/form-data'];
 export type ConversationModule = NonNullable<ConversationFileBody['enableModule']>;
@@ -68,6 +72,18 @@ export const SPENDING_STEPS: readonly string[] = [
     'statement',
     'goal'
 ];
+
+export const CLOSING_STEPS: readonly string[] = ['aiConsent'];
+
+export const EXIT_SCREENS = {
+    targets: 'targets'
+} as const satisfies Record<string, NonNullable<OnboardingConversation['exitScreen']>>;
+
+export const INCOME_CARD = 'income' as const satisfies ConversationCardType;
+
+export const INCOME_CURRENCY: string = 'BRL';
+
+export const MAX_INCOME_MINOR: number = 1_000_000_000_000;
 
 export const SPENDING_PENDING_PREFIX: string = 'spending.';
 

@@ -1,6 +1,6 @@
 {
   "title": "Transactions",
-  "description": "Most are sorted by the Pluggy category, the merchant dictionary and your rules. What is left, you teach once.",
+  "description": "Vera sorts most transactions using your rules, the merchant dictionary and synced categories. For the rest, you only need to teach Vera once.",
   "actions": {
     "rules": "Categories and rules",
     "import": "Import statement"

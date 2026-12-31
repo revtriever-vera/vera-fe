@@ -1,5 +1,10 @@
 import type { ConversationCard } from '../types';
 
+export function positionMode(card: ConversationCard | undefined): 'ready' | 'consent' | undefined {
+    if (card?.type !== 'sources' || card.positionInput === 'unavailable') return undefined;
+    return card.positionInput;
+}
+
 type Fields = Readonly<Record<string, unknown>>;
 
 export interface SourceOption {

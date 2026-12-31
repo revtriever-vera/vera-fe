@@ -10,23 +10,23 @@ describe('CategorySourceBadge', () => {
         ['user', 'você corrigiu'],
         ['rule', 'por sua regra'],
         ['dictionary', 'por dicionário'],
-        ['provider', 'pela Pluggy']
+        ['provider', 'via sincronização']
     ])('mostra o texto curto de %s', (source: CategorySource, text: string) => {
         render(<CategorySourceBadge source={source} />);
 
         expect(screen.getByRole('button', { name: text })).toBeInTheDocument();
     });
 
-    it('explica a origem da Pluggy nos dois idiomas', async () => {
+    it('explica a origem da categoria sincronizada em inglês', async () => {
         const user: UserEvent = userEvent.setup();
         await i18n.changeLanguage('en');
         render(<CategorySourceBadge source="provider" />);
 
         await user.tab();
 
-        expect(screen.getByRole('button', { name: 'from Pluggy' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'via sync' })).toBeInTheDocument();
         expect((await screen.findAllByRole('tooltip'))[0]).toHaveTextContent(
-            'This category came from Pluggy itself, which reads the bank.'
+            'This category came with the transaction during automatic sync.'
         );
         await i18n.changeLanguage('pt-BR');
     });

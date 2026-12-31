@@ -4,20 +4,16 @@ import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
 import { useTurnFeedback } from '../api/use-turn-feedback.mutation';
-import { IMPORT_TOOL, TURN_STATUS, type MessageView } from '../types';
+import { EXPENSE_CREATE_TOOL, IMPORT_TOOL, TURN_STATUS, type MessageView } from '../types';
 import { AnswerText } from './answer-text';
 import { AssistantAction } from './assistant-action';
+import { AssistantDraft } from './assistant-draft';
 import { AssistantUpgrade } from './assistant-upgrade';
 import { SeeSent } from './assistant-sent';
 
 export interface AssistantMessageProps {
     readonly message: MessageView;
     readonly onRetry: () => void;
-}
-
-function PendingLine(): ReactElement {
-    const { t }: UseTranslationResponse<'assistant', undefined> = useTranslation('assistant');
-    return <p className="m-0 text-content-muted motion-safe:animate-pulse">{t('message.pending')}</p>;
 }
 
 function FailedLine({ onRetry }: { readonly onRetry: () => void }): ReactElement {
@@ -42,7 +38,7 @@ function Feedback({ id }: { readonly id: string }): ReactElement {
         <Button
             variant="ghost"
             size="sm"
-            className="-ml-3 self-start"
+            className="-ml-3 self-start max-sm:h-11"
             disabled={feedback.isPending}
             onClick={(): void => {
                 feedback.mutate(id);
@@ -54,13 +50,16 @@ function Feedback({ id }: { readonly id: string }): ReactElement {
 }
 
 function Answer({ message, onRetry }: AssistantMessageProps): ReactElement {
+    const expense: boolean = message.action?.tool === EXPENSE_CREATE_TOOL;
     return (
         <>
-            <AnswerText text={message.text} />
-            {message.action === null ? null : <AssistantAction action={message.action} onAskAgain={onRetry} />}
+            {expense ? null : <AnswerText text={message.text} />}
+            {message.action === null ? null : (
+                <AssistantAction action={message.action} intro={expense ? message.text : undefined} onAskAgain={onRetry} />
+            )}
             {message.notice === null ? null : <p className="m-0 text-xs text-content-subtle italic">{message.notice}</p>}
             {message.sentAvailable ? <SeeSent id={message.id} /> : null}
-            {message.access === 'ok' ? null : <AssistantUpgrade access={message.access} />}
+            {message.access === 'ok' ? null : <AssistantUpgrade access={message.access} onGranted={onRetry} />}
             <Feedback id={message.id} />
         </>
     );
@@ -68,7 +67,7 @@ function Answer({ message, onRetry }: AssistantMessageProps): ReactElement {
 
 function VeraBody({ message, onRetry }: AssistantMessageProps): ReactElement {
     if (message.status === TURN_STATUS.pending) {
-        return <PendingLine />;
+        return <AssistantDraft message={message} />;
     }
     return message.status === TURN_STATUS.failed ? <FailedLine onRetry={onRetry} /> : <Answer message={message} onRetry={onRetry} />;
 }

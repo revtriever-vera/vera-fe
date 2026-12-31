@@ -23,14 +23,33 @@ export interface PortfolioTargetCardProps {
     readonly overview: Overview;
     readonly info: string;
     readonly footer?: ReactNode;
+    readonly suggested?: boolean;
 }
 
-function useStripText(row: ClassRow | undefined, hasTargets: boolean): string {
+type TargetState = 'none' | 'suggested' | 'defined';
+
+const TARGET_STATE: { readonly none: 'none'; readonly suggested: 'suggested'; readonly defined: 'defined' } = {
+    none: 'none',
+    suggested: 'suggested',
+    defined: 'defined'
+};
+
+function targetStateOf(hasTargets: boolean, suggested: boolean): TargetState {
+    if (!hasTargets) {
+        return TARGET_STATE.none;
+    }
+    return suggested ? TARGET_STATE.suggested : TARGET_STATE.defined;
+}
+
+function useStripText(row: ClassRow | undefined, state: TargetState): string {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const locale: SupportedLocale = useLocale();
     const label: ClassLabel = useClassLabel();
-    if (!hasTargets) {
+    if (state === TARGET_STATE.none) {
         return t('callout.noTargets');
+    }
+    if (state === TARGET_STATE.suggested) {
+        return t('callout.suggested');
     }
     if (row === undefined || row.deviationBps === 0) {
         return t('callout.onTarget');
@@ -44,23 +63,24 @@ function useStripText(row: ClassRow | undefined, hasTargets: boolean): string {
 
 interface StripProps {
     readonly row: ClassRow | undefined;
-    readonly hasTargets: boolean;
+    readonly state: TargetState;
     readonly dialogs: CardDialogs;
 }
 
-function StripActions({ hasTargets, dialogs }: Omit<StripProps, 'row'>): ReactElement | null {
+function StripActions({ state, dialogs }: Omit<StripProps, 'row'>): ReactElement | null {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
     const { canEdit } = useRole();
     if (!canEdit) {
         return null;
     }
+    const defined: boolean = state === TARGET_STATE.defined;
     return (
         <span className="flex shrink-0 flex-wrap gap-1.5">
-            <Button variant="secondary" size="sm" onClick={dialogs.openTargets}>
+            <Button variant={state === TARGET_STATE.suggested ? 'primary' : 'secondary'} size="sm" onClick={dialogs.openTargets}>
                 <Target aria-hidden="true" className="size-3.5" />
-                {hasTargets ? t('callout.targets') : t('block.setTarget')}
+                {defined ? t('callout.targets') : t('block.setTarget')}
             </Button>
-            {hasTargets ? (
+            {defined ? (
                 <Button
                     size="sm"
                     onClick={(): void => {
@@ -75,15 +95,15 @@ function StripActions({ hasTargets, dialogs }: Omit<StripProps, 'row'>): ReactEl
     );
 }
 
-function DeviationStrip({ row, hasTargets, dialogs }: StripProps): ReactElement {
-    const text: string = useStripText(row, hasTargets);
+function DeviationStrip({ row, state, dialogs }: StripProps): ReactElement {
+    const text: string = useStripText(row, state);
     return (
         <div className="flex flex-col gap-2.5 rounded-control bg-surface-muted py-2 pr-2 pl-3 text-xs text-content-muted min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
             <span className="flex min-w-0 items-center gap-1.5">
                 <Target aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
                 <span>{text}</span>
             </span>
-            <StripActions hasTargets={hasTargets} dialogs={dialogs} />
+            <StripActions state={state} dialogs={dialogs} />
         </div>
     );
 }
@@ -112,21 +132,29 @@ function CardDialogHost({ dialogs }: { readonly dialogs: CardDialogs }): ReactEl
     );
 }
 
-export function PortfolioTargetCard({ overview, info, footer = null }: PortfolioTargetCardProps): ReactElement {
+function CardHeading({ id, info, state }: { readonly id: string; readonly info: string; readonly state: TargetState }): ReactElement {
     const { t }: UseTranslationResponse<'portfolioOverview', undefined> = useTranslation('portfolioOverview');
+    const title: string = state === TARGET_STATE.suggested ? t('block.titleSuggested') : t('block.title');
+    return (
+        <div className="flex items-center gap-1.5">
+            <h2 id={id} className="text-base font-semibold text-content">
+                {title}
+            </h2>
+            <InfoHint title={title} text={info} />
+        </div>
+    );
+}
+
+export function PortfolioTargetCard({ overview, info, footer = null, suggested = false }: PortfolioTargetCardProps): ReactElement {
     const headingId: string = useId();
     const rows: readonly ClassRow[] = sortByDistance(buildOverviewViewModel(overview).rows);
     const hasTargets: boolean = overview.classes.some((item: Overview['classes'][number]): boolean => item.targetBps > 0);
+    const state: TargetState = targetStateOf(hasTargets, suggested);
     const dialogs: CardDialogs = useCardDialogs(overview.baseCurrency);
     return (
         <section aria-labelledby={headingId} className="surface-card flex min-w-0 flex-1 flex-col gap-3 p-5">
-            <div className="flex items-center gap-1.5">
-                <h2 id={headingId} className="text-base font-semibold text-content">
-                    {t('block.title')}
-                </h2>
-                <InfoHint title={t('block.title')} text={info} />
-            </div>
-            <DeviationStrip row={rows[0]} hasTargets={hasTargets} dialogs={dialogs} />
+            <CardHeading id={headingId} info={info} state={state} />
+            <DeviationStrip row={rows[0]} state={state} dialogs={dialogs} />
             <ClassTargetBars rows={rows} currency={overview.baseCurrency} hasTargets={hasTargets} />
             <ClassTargetTable rows={rows} currency={overview.baseCurrency} />
             <QualityNotice quality={overview.quality} />

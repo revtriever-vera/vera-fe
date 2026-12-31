@@ -2,7 +2,7 @@
   "rules": {
     "title": "Your rules",
     "info": "The rules Vera uses to classify similar transactions, so you don't have to fix each one. A rule is created when you fix a transaction and tick \"always\".",
-    "description": "A rule always sends similar transactions to the same category. It beats the dictionary and Pluggy, and loses only to a correction you made.",
+    "description": "A rule assigns the same category to similar transactions. It overrides the dictionary and the synced category. Only your manual corrections take priority over the rule.",
     "listLabel": "Categorization rules",
     "searchLabel": "Search rules by name",
     "searchPlaceholder": "Search rules",
@@ -44,7 +44,7 @@
   },
   "deleteRule": {
     "title": "Delete the rule {{label}}?",
-    "description": "Transactions this rule categorized go back to automatic categorization (dictionary, Pluggy or uncategorized). The ones you corrected by hand do not change.",
+    "description": "Transactions sorted by this rule return to automatic categorization. If neither the dictionary nor automatic sync provides a category, they’re left uncategorized. Your manual corrections stay in place.",
     "confirm": "Delete rule"
   },
   "newRule": {

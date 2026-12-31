@@ -1,114 +1,75 @@
-import { useId, useState, type ReactElement } from 'react';
+import { useId, useLayoutEffect, useState, type ReactElement } from 'react';
 import { Landmark } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { Card } from '@/shared/ui/card';
 import type { CredentialsView } from '../../types';
-import type { CredentialsFormMode } from '../schemas/credentials.schema';
-import type { ItemResult } from '../types';
 import { ConfiguredCredentials, type ConfiguredAction } from './configured-credentials';
-import { CredentialsForm } from './credentials-form';
-import { ItemResults } from './item-results';
+import { PluggyCredentialsForm } from './pluggy-credentials-form';
+import { PluggyConnectButton } from './pluggy-connect-button';
 import { TrustNotes } from './trust-notes';
 import { RemoveCredentialsDialog } from './remove-credentials-dialog';
 import { InfoHint } from '@/shared/ui/info-hint';
 
-export type EditMode = Exclude<CredentialsFormMode, 'full'>;
-
-const INTRO_KEYS: Readonly<Record<CredentialsFormMode, 'credentials.formIntro' | 'credentials.rotateIntro' | 'credentials.addIntro'>> = {
-    full: 'credentials.formIntro',
-    rotate: 'credentials.rotateIntro',
-    items: 'credentials.addIntro'
-};
+export type EditMode = Exclude<ConfiguredAction, 'remove'>;
 
 export interface CredentialsCardProps {
     readonly credentials: CredentialsView;
+    readonly hasBanks: boolean;
+    readonly onStart: () => void;
     readonly editing: EditMode | null;
     readonly onEditingChange: (mode: EditMode | null) => void;
 }
 
-interface EditAreaProps {
-    readonly mode: CredentialsFormMode;
-    readonly onCancel: (() => void) | null;
-    readonly onResults: (results: readonly ItemResult[]) => void;
-    readonly onBusyChange: (busy: boolean) => void;
-    readonly onSucceeded: () => void;
-}
-
-function EditArea({ mode, ...rest }: EditAreaProps): ReactElement {
+function EditSection({ credentials, editing, hasBanks, onStart, onEditingChange }: CredentialsCardProps): ReactElement | null {
+    const toast: ToastApi = useToast();
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    return (
-        <div className="flex flex-col gap-3">
-            <p className="text-sm text-content-muted">{t(INTRO_KEYS[mode])}</p>
-            <CredentialsForm key={mode} mode={mode} {...rest} />
-        </div>
-    );
+    const connectId: string = useId();
+    const [saved, setSaved] = useState<boolean>(false);
+    useLayoutEffect((): void => {
+        if (saved && credentials.configured) {
+            document.getElementById(connectId)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+    }, [connectId, saved, credentials.configured]);
+    const connected = (): void => {
+        setSaved(false);
+        toast.show({ tone: 'positive', title: t('banks.toasts.connected') });
+        onEditingChange(null);
+    };
+    const close = (): void => {
+        onEditingChange(null);
+    };
+    const savedFirstCredentials = (): void => {
+        setSaved(true);
+        close();
+    };
+    if (!credentials.configured) {
+        return <PluggyCredentialsForm mode="full" disabled={false} onStart={onStart} onSaved={savedFirstCredentials} />;
+    }
+    if (editing === 'rotate') {
+        return <PluggyCredentialsForm mode="rotate" disabled={false} onSaved={close} onCancel={close} />;
+    }
+    if (editing === 'connect' || !hasBanks) {
+        return <PluggyConnectButton id={connectId} disabled={false} onConnected={connected} />;
+    }
+    return null;
 }
 
-interface CardState {
-    readonly mode: CredentialsFormMode | null;
-    readonly fullFlow: boolean;
-    readonly removing: boolean;
-    readonly results: readonly ItemResult[];
-    readonly setResults: (results: readonly ItemResult[]) => void;
-    readonly setFullFlow: (busy: boolean) => void;
-    readonly setRemoving: (removing: boolean) => void;
-    readonly onAction: (action: ConfiguredAction) => void;
-}
-
-function useCardState(credentials: CredentialsView, editing: EditMode | null, onEditingChange: (mode: EditMode | null) => void): CardState {
+export function CredentialsCard(props: CredentialsCardProps): ReactElement {
+    const { credentials, editing, onEditingChange } = props;
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const titleId: string = useId();
     const [removing, setRemoving] = useState<boolean>(false);
-    const [results, setResults] = useState<readonly ItemResult[]>([]);
-    const [fullFlow, setFullFlow] = useState<boolean>(false);
+    const closeDialog = (): void => {
+        setRemoving(false);
+    };
     const onAction = (action: ConfiguredAction): void => {
         if (action === 'remove') {
             setRemoving(true);
             return;
         }
-        setResults([]);
         onEditingChange(action);
     };
-    const mode: CredentialsFormMode | null = !credentials.configured || fullFlow ? 'full' : editing;
-    return { mode, fullFlow, removing, results, setResults, setFullFlow, setRemoving, onAction };
-}
-
-function EditSection({
-    state,
-    onEditingChange
-}: {
-    readonly state: CardState;
-    readonly onEditingChange: (mode: EditMode | null) => void;
-}): ReactElement | null {
-    const { mode } = state;
-    if (mode === null) {
-        return null;
-    }
-    return (
-        <EditArea
-            mode={mode}
-            onCancel={
-                mode === 'full'
-                    ? null
-                    : (): void => {
-                          onEditingChange(null);
-                      }
-            }
-            onResults={state.setResults}
-            onBusyChange={(busy: boolean): void => {
-                if (mode === 'full') {
-                    state.setFullFlow(busy);
-                }
-            }}
-            onSucceeded={(): void => {
-                onEditingChange(null);
-            }}
-        />
-    );
-}
-
-export function CredentialsCard({ credentials, editing, onEditingChange }: CredentialsCardProps): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const titleId: string = useId();
-    const state: CardState = useCardState(credentials, editing, onEditingChange);
     return (
         <Card className="flex flex-col gap-4" role="region" aria-labelledby={titleId}>
             <div className="flex items-center gap-1.5">
@@ -118,19 +79,17 @@ export function CredentialsCard({ credentials, editing, onEditingChange }: Crede
                 </h2>
                 <InfoHint title={t('credentials.title')} text={t('credentials.info')} />
             </div>
-            {credentials.configured && !state.fullFlow ? (
-                <ConfiguredCredentials credentials={credentials} disabled={editing !== null} onAction={state.onAction} />
-            ) : null}
-            <EditSection state={state} onEditingChange={onEditingChange} />
-            <ItemResults results={state.results} />
-            <TrustNotes />
-            {state.removing ? (
-                <RemoveCredentialsDialog
-                    onClose={(): void => {
-                        state.setRemoving(false);
-                    }}
+            {credentials.configured ? (
+                <ConfiguredCredentials
+                    credentials={credentials}
+                    disabled={editing === 'rotate'}
+                    onAction={onAction}
+                    showAdd={props.hasBanks && editing !== 'connect'}
                 />
             ) : null}
+            <EditSection {...props} />
+            <TrustNotes />
+            {removing ? <RemoveCredentialsDialog onClose={closeDialog} /> : null}
         </Card>
     );
 }

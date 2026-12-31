@@ -24,7 +24,7 @@ function problem(type: string, status: number): Response {
 function tokenOk(): void {
     server.use(
         http.post('*/spending/connections/connect-token', () =>
-            HttpResponse.json({ accessToken: 'token-1', expiresAt: '2026-11-28T12:30:00.000Z', webhookEnabled: false })
+            HttpResponse.json({ accessToken: 'token-1', connectorId: 17, expiresAt: '2026-11-28T12:30:00.000Z', webhookEnabled: false })
         )
     );
 }
@@ -39,9 +39,9 @@ describe('PluggyConnectButton', () => {
         const user: UserEvent = userEvent.setup();
         renderWithProviders(<PluggyConnectButton disabled={false} onConnected={vi.fn()} />);
 
-        await user.click(screen.getByRole('button', { name: 'Abrir o Meu Pluggy' }));
+        await user.click(screen.getByRole('button', { name: 'Conectar banco (Open Finance)' }));
 
-        expect(await screen.findByText('Cadastre antes a sua credencial do Meu Pluggy.')).toBeInTheDocument();
+        expect(await screen.findByText('Cadastre primeiro a credencial da sincronização automática.')).toBeInTheDocument();
         expect(widget.opened).toHaveLength(0);
         expect(screen.getByRole('button', { name: 'Abrir de novo' })).toBeEnabled();
     });
@@ -58,16 +58,16 @@ describe('PluggyConnectButton', () => {
         const user: UserEvent = userEvent.setup();
         renderWithProviders(<PluggyConnectButton disabled={false} onConnected={onConnected} />);
 
-        await user.click(screen.getByRole('button', { name: 'Abrir o Meu Pluggy' }));
+        await user.click(screen.getByRole('button', { name: 'Conectar banco (Open Finance)' }));
         await waitFor(() => {
             expect(widget.opened).toHaveLength(1);
         });
-        expect(screen.getByText('Entre com a sua conta do Meu Pluggy na janela da Pluggy.')).toBeInTheDocument();
+        expect(screen.getByText('Na janela aberta, entre com a conta que você criou para conectar seus bancos.')).toBeInTheDocument();
         act(() => {
             widget.opened[0]?.onSuccess('item-1');
         });
 
-        expect(await screen.findByText(/Não encontramos este Item ID/)).toBeInTheDocument();
+        expect(await screen.findByText(/Banco não encontrado/)).toBeInTheDocument();
         expect(onConnected).not.toHaveBeenCalled();
     });
 
@@ -77,7 +77,7 @@ describe('PluggyConnectButton', () => {
         const user: UserEvent = userEvent.setup();
         renderWithProviders(<PluggyConnectButton disabled={false} onConnected={vi.fn()} />);
 
-        await user.click(screen.getByRole('button', { name: 'Abrir o Meu Pluggy' }));
+        await user.click(screen.getByRole('button', { name: 'Conectar banco (Open Finance)' }));
         await waitFor(() => {
             expect(widget.opened).toHaveLength(1);
         });

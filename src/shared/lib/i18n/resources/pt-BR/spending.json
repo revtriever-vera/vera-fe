@@ -44,15 +44,15 @@
       "user": "você corrigiu",
       "rule": "por sua regra",
       "dictionary": "por dicionário",
-      "provider": "pela Pluggy",
+      "provider": "via sincronização",
       "none": "sem categoria"
     },
     "tips": {
       "user": "Você escolheu esta categoria à mão. A Vera não muda mais essa categoria.",
       "rule": "Esta categoria veio de uma regra criada por você.",
       "dictionary": "Esta categoria veio do dicionário de estabelecimentos da Vera.",
-      "provider": "Esta categoria veio da própria Pluggy, que lê o banco.",
-      "none": "Nenhuma regra, dicionário ou categoria da Pluggy serviu para esta transação."
+      "provider": "Esta categoria veio com a transação na sincronização automática.",
+      "none": "Nenhuma regra, entrada do dicionário ou categoria da sincronização se aplicou a esta transação."
     }
   },
   "accountKinds": {
@@ -62,7 +62,7 @@
     "other": "Outra conta"
   },
   "sources": {
-    "pluggy": "Sincronização automática (Meu Pluggy)",
+    "pluggy": "Sincronização automática",
     "file": "Arquivo do banco",
     "ofx": "Extrato OFX",
     "csv": "Extrato CSV",
@@ -88,7 +88,7 @@
   },
   "emptyState": {
     "title": "Nenhum gasto por aqui ainda",
-    "description": "Ligue a sincronização automática pelo Meu Pluggy ou importe um extrato do banco. A partir daí, os gastos chegam já categorizados.",
+    "description": "Ligue a sincronização automática ou importe um extrato do banco. A Vera categoriza a maioria dos gastos.",
     "connect": "Ligar a sincronização automática",
     "import": "Importar extrato",
     "viewerDescription": "Peça a quem edita a conta para ligar a sincronização automática ou importar um extrato."
@@ -113,6 +113,32 @@
     "declaredRequired": "Informe um valor maior que zero",
     "loading": "Carregando a origem da renda"
   },
+  "manualExpense": {
+    "loading": "Carregando a data da conta",
+    "dateFailure": "Não foi possível carregar a data da conta. Tente de novo.",
+    "retry": "Tentar de novo",
+    "open": "Lançar gasto",
+    "title": "Lançar gasto",
+    "description": "Para um gasto que não passou pelo banco, como dinheiro vivo. Ele entra na conta Dinheiro e já conta no mês.",
+    "amountLabel": "Valor",
+    "descriptionLabel": "O que foi",
+    "descriptionPlaceholder": "Mercado",
+    "dateLabel": "Dia",
+    "categoryLabel": "Categoria",
+    "categoryAuto": "Automática",
+    "categoryHint": "Na automática, as suas regras e o dicionário da Vera escolhem a categoria.",
+    "save": "Lançar gasto",
+    "saving": "Lançando",
+    "cancel": "Cancelar",
+    "amountRequired": "Informe um valor maior que zero",
+    "amountTooLarge": "Use um valor de até {{max}}",
+    "descriptionRequired": "Informe o que foi o gasto",
+    "descriptionTooLong": "Use até {{max}} caracteres",
+    "dateOutOfRange": "Escolha um dia dos últimos 90 dias, até hoje",
+    "created": "Gasto lançado: {{amount}} em {{description}}",
+    "undo": "Desfazer",
+    "undone": "Lançamento desfeito"
+  },
   "errors": {
     "generic": "Não foi possível concluir. Tente de novo em instantes.",
     "validationFailed": "Confira os dados informados e tente de novo.",
@@ -126,12 +152,12 @@
     "ruleNotFound": "Essa regra não existe mais.",
     "systemCategoryLocked": "Essa categoria padrão não aceita essa mudança.",
     "connectionNotFound": "Essa conexão não existe mais.",
-    "credentialsMissing": "Cadastre antes a sua credencial do Meu Pluggy.",
-    "invalidCredentials": "A Pluggy não aceitou essas credenciais. Confira o Client ID e o Client Secret.",
-    "itemNotFound": "Esse Item ID não foi encontrado na sua conta do Meu Pluggy.",
-    "itemNotFoundOnSync": "Essa conexão perdeu o acesso à Pluggy. Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
-    "providerUnavailable": "A Pluggy está fora do ar agora. Tente de novo em instantes.",
-    "providerDisabled": "Esta instalação ainda não tem a integração com a Pluggy ligada.",
+    "credentialsMissing": "Cadastre primeiro a credencial da sincronização automática.",
+    "invalidCredentials": "Credenciais inválidas. Confira o Client ID e o Client Secret.",
+    "itemNotFound": "Banco não encontrado. Abra a janela de conexão de novo.",
+    "itemNotFoundOnSync": "A sincronização perdeu o acesso a este banco. Autorize de novo pelo botão “Adicionar bancos”.",
+    "providerUnavailable": "A sincronização automática está indisponível. Tente de novo em instantes.",
+    "providerDisabled": "A sincronização automática está desativada nesta instalação. Importe o extrato por arquivo.",
     "syncInProgress": "Já existe uma atualização em andamento para essa conexão.",
     "syncUnavailable": "Não foi possível pedir a atualização agora. Tente de novo em instantes.",
     "secretOpenFailed": "Não foi possível ler a credencial guardada. Cadastre-a de novo.",
@@ -151,7 +177,11 @@
     "categoryKindMismatch": "Essa categoria não vale para esse tipo de transação.",
     "exportTooLarge": "Há transações demais para exportar de uma vez. Escolha um período menor.",
     "transactionsLimitReached": "Você chegou ao limite de transações ou de contas.",
-    "transactionNotFound": "Essa transação não existe mais."
+    "transactionNotFound": "Essa transação não existe mais.",
+    "invalidManualExpense": "Confira o valor, o que foi e o dia do gasto.",
+    "spendingOff": "Gastos está desligado nesta conta. Ligue em Configurações para lançar gastos.",
+    "forbiddenRole": "Seu acesso a esta conta é só de leitura.",
+    "connectorDisabled": "Ligue o MeuPluggy em Personalização › Conectores e tente de novo."
   },
   "institution": {
     "logoAlt": "Logo de {{name}}",

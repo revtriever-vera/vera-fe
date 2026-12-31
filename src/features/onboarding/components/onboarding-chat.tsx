@@ -4,6 +4,7 @@ import { Alert } from '@/shared/ui/alert';
 import { onboardingErrorMessage } from '../lib/onboarding-error-message';
 import type { FilePicker } from '../lib/use-file-picker';
 import type { ConversationAction, OnboardingConversation } from '../types';
+import { positionMode } from '../lib/card-fields';
 import type { CardFiles } from './cards/card-props';
 import { ChatBand } from './chat-band';
 import { ChatComposer } from './chat-composer';
@@ -34,6 +35,9 @@ function HiddenFileInput({ attach, onChange }: Pick<FilePicker, 'attach' | 'onCh
 }
 
 export function OnboardingChat({ conversation, busy, error, picker, onFile, onAction }: OnboardingChatProps): ReactElement {
+    const positions: boolean = conversation.messages.some(
+        (message) => message.payload?.open === true && positionMode(message.payload.card) !== undefined
+    );
     const files: CardFiles = {
         send: onFile,
         pick: (accept: string): void => {
@@ -44,18 +48,20 @@ export function OnboardingChat({ conversation, busy, error, picker, onFile, onAc
         <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden bg-surface sm:my-4 sm:rounded-card sm:border sm:border-border sm:shadow-card">
             <ChatHeader conversation={conversation} />
             <ChatBand conversation={conversation} busy={busy} onAction={onAction} />
-            <div className="scrollbar-faint min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+            <div className="scrollbar-faint relative min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
                 <ChatMessages conversation={conversation} busy={busy} files={files} onAction={onAction} />
             </div>
             {error === null ? null : <ActionError error={error} />}
             <HiddenFileInput attach={picker.attach} onChange={picker.onChange} />
-            <ChatComposer
-                busy={busy}
-                onAction={onAction}
-                onAttach={(): void => {
-                    picker.open('');
-                }}
-            />
+            {positions ? null : (
+                <ChatComposer
+                    busy={busy}
+                    onAction={onAction}
+                    onAttach={(): void => {
+                        picker.open('');
+                    }}
+                />
+            )}
         </section>
     );
 }

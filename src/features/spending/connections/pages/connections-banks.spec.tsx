@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { env } from '@/shared/config/env';
 import { track } from '@/shared/lib/analytics';
 import { i18n } from '@/shared/lib/i18n';
@@ -23,6 +23,27 @@ afterEach(() => {
 });
 
 describe('ConnectionsPage: bancos conectados', () => {
+    it.each([
+        ['pt-BR', 'Banco', 'Logo de Banco', 'Sincronizar agora Banco', 'Remover Banco'],
+        ['en', 'Bank', 'Logo of Bank', 'Sync now Bank', 'Remove Bank']
+    ])(
+        'identifica a conexão pelo rótulo de banco em %s quando o conector só informa o fornecedor',
+        async (locale, bank, logo, sync, remove) => {
+            const { user } = await openConnectionsPage(
+                withConnections(connectionView({ connectorName: 'MeuPluggy', institutionLogoUrl: NUBANK_LOGO_URL }))
+            );
+            await act(async () => {
+                await i18n.changeLanguage(locale);
+            });
+
+            expect(await screen.findByText(bank, { selector: 'b' })).toBeInTheDocument();
+            expect(screen.getByRole('img', { name: logo })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: sync })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: remove }));
+            expect(await screen.findByRole('dialog', { name: `${remove}?` })).toBeInTheDocument();
+        }
+    );
+
     it('mostra tile com iniciais, contas mascaradas, status e hora de hoje', async () => {
         const recent: string = new Date().toISOString();
         await openConnectionsPage(withConnections(connectionView({ lastSuccessAt: recent })));
@@ -79,32 +100,32 @@ describe('ConnectionsPage: bancos conectados', () => {
 });
 
 describe('ConnectionsPage: ajuda por status', () => {
-    it('login_error leva ao passo 2 e abre o tutorial recolhido', async () => {
+    it('login_error leva ao passo 1 e abre o tutorial recolhido', async () => {
         const { user } = await openConnectionsPage(
             withConnections(connectionView({ status: 'needs_attention', statusReason: 'login_error' }))
         );
 
         expect(await screen.findByText('precisa de atenção')).toBeInTheDocument();
-        expect(screen.getByText('Abra o Meu Pluggy e reconecte este banco.')).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'Ver o passo 2' }));
+        expect(screen.getByText('Abra o link do passo 1 e reconecte este banco.')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Ver o passo 1' }));
 
-        const heading: HTMLElement = await screen.findByRole('heading', { name: 'Conecte cada banco pelo Open Finance' });
+        const heading: HTMLElement = await screen.findByRole('heading', { name: '1. Conecte seus bancos pelo Open Finance' });
         await waitFor(() => {
             expect(heading).toHaveFocus();
         });
     });
 
-    it('waiting_user_input pede a confirmação no Meu Pluggy', async () => {
+    it('waiting_user_input orienta a confirmar pelo link do passo 1', async () => {
         await openConnectionsPage(withConnections(connectionView({ status: 'needs_attention', statusReason: 'waiting_user_input' })));
 
-        expect(await screen.findByText('O banco pediu uma confirmação no Meu Pluggy.')).toBeInTheDocument();
+        expect(await screen.findByText('O banco pediu uma confirmação. Abra o link do passo 1 para confirmar.')).toBeInTheDocument();
     });
 
-    it('revoked pede para autorizar de novo na Demo e leva ao passo 4', async () => {
+    it('revoked pede para autorizar de novo e leva ao passo 4', async () => {
         await openConnectionsPage(withConnections(connectionView({ status: 'revoked' })));
 
         expect(await screen.findByText('acesso revogado')).toBeInTheDocument();
-        expect(screen.getByText('Autorize de novo na Demo da sua aplicação e cole o novo Item ID.')).toBeInTheDocument();
+        expect(screen.getByText('Use “Adicionar bancos” para autorizar este banco de novo.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ver o passo 4' })).toBeInTheDocument();
     });
 
@@ -182,8 +203,10 @@ describe('ConnectionsPage: sincronizar e remover', () => {
         await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
 
         expect(await screen.findByText('Não foi possível pedir a atualização')).toBeInTheDocument();
-        expect(screen.getByText(/Autorize de novo na Demo da sua aplicação/)).toBeInTheDocument();
-        expect(screen.queryByText('Esse Item ID não foi encontrado na sua conta do Meu Pluggy.')).not.toBeInTheDocument();
+        expect(screen.getByText(/Autorize de novo pelo botão/)).toBeInTheDocument();
+        expect(
+            screen.queryByText('Item ID não encontrado. Confira se você copiou o código da Demo da sua aplicação.')
+        ).not.toBeInTheDocument();
     });
 
     it('"Sincronizar tudo" com 503 mostra o toast crítico', async () => {
@@ -243,9 +266,9 @@ describe('ConnectionsPage: passo a passo', () => {
         await user.click(await screen.findByRole('checkbox', { name: 'Marcar o passo 2 como feito' }));
 
         expect(track).toHaveBeenCalledWith('spending_tutorial_step_checked', { step: 2 });
-        expect(window.localStorage.getItem('vera.spending.tutorial.company-1')).toBe('[2]');
-        await user.click(screen.getByRole('checkbox', { name: 'Marcar o passo 2 como feito' }));
-        expect(window.localStorage.getItem('vera.spending.tutorial.company-1')).toBe('[]');
+        expect(window.localStorage.getItem('vera.spending.tutorial.v2.company-1')).toBe('[1,2]');
+        await user.click(screen.getByRole('checkbox', { name: 'Marcar o passo 1 como feito' }));
+        expect(window.localStorage.getItem('vera.spending.tutorial.v2.company-1')).toBe('[]');
     });
 
     it('funciona quando o armazenamento lança erro', async () => {
@@ -268,7 +291,7 @@ describe('ConnectionsPage: idioma e ambiente', () => {
         await user.click(await screen.findByRole('button', { name: 'Preencher exemplo' }));
 
         expect(screen.getByLabelText('Client ID')).not.toHaveValue('');
-        expect(screen.getByLabelText('Item IDs')).toHaveDisplayValue(/00000000-0000-4000-8000-00000000a001/);
+        expect(screen.queryByLabelText('Item IDs')).not.toBeInTheDocument();
     });
 
     it('não oferece "Preencher exemplo" fora do desenvolvimento', async () => {

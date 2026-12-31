@@ -76,10 +76,23 @@ async function openPanel(path: string = '/portfolio'): Promise<{ user: UserEvent
 }
 
 describe('o copiloto depois do onboarding', () => {
-    it('mostra o histórico do roteiro com os botões desabilitados, sem as notas de sistema, e o campo de pergunta', async () => {
-        const calls: Calls = serve(doneState(PENDING), [conversationWith([...SCRIPT_HISTORY])]);
+    it('abre na saudação e nas sugestões, com o histórico do roteiro recolhido logo abaixo', async () => {
+        serve(doneState(PENDING), [conversationWith([...SCRIPT_HISTORY])]);
         const { panel } = await openPanel();
 
+        const greeting: HTMLElement = await within(panel).findByRole('heading', { name: 'O que você quer saber?' });
+        const toggle: HTMLElement = within(panel).getByRole('button', { name: 'Ver o histórico da configuração' });
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(greeting.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(within(panel).queryByRole('log', { name: 'Conversa' })).not.toBeInTheDocument();
+        expect(within(panel).queryByText('Pronto, sua conta está montada. Aqui está o que ficou:')).not.toBeInTheDocument();
+    });
+
+    it('mostra o histórico do roteiro com os botões desabilitados, sem as notas de sistema, e o campo de pergunta', async () => {
+        const calls: Calls = serve(doneState(PENDING), [conversationWith([...SCRIPT_HISTORY])]);
+        const { user, panel } = await openPanel();
+
+        await user.click(await within(panel).findByRole('button', { name: 'Ver o histórico da configuração' }));
         const log: HTMLElement = await within(panel).findByRole('log', { name: 'Conversa' });
         expect(within(log).getByText('Para começar: o que você quer acompanhar aqui?')).toBeInTheDocument();
         expect(within(log).getByText('Pronto, sua conta está montada. Aqui está o que ficou:')).toBeInTheDocument();
@@ -131,6 +144,8 @@ describe('o copiloto depois do onboarding', () => {
             expect(within(panel).queryByText('Você gastou R$ 3.200,00 em novembro.')).not.toBeInTheDocument();
         });
         expect(calls.deleted).toEqual(['conversation-1']);
+        expect(within(panel).getByRole('heading', { name: 'O que você quer saber?' })).toBeInTheDocument();
+        await user.click(within(panel).getByRole('button', { name: 'Ver o histórico da configuração' }));
         expect(within(panel).getByText('Pronto, sua conta está montada. Aqui está o que ficou:')).toBeInTheDocument();
     });
 
@@ -173,6 +188,7 @@ describe('o copiloto com o onboarding em pausa', () => {
         const { user, router, panel } = await openPanel();
 
         expect(await within(panel).findByText('Você saiu no meio. Faltam 2 etapas.')).toBeInTheDocument();
+        await user.click(within(panel).getByRole('button', { name: 'Ver o histórico da configuração' }));
         expect(within(panel).getByRole('button', { name: 'Meus investimentos' })).toBeDisabled();
         await user.click(within(panel).getByRole('button', { name: 'Continuar configuração' }));
 

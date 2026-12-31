@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLUGGY_HOSTS, PLUGGY_LINKS, type PluggyTarget } from './pluggy-links';
 
-const TARGETS: readonly PluggyTarget[] = ['meu', 'dashboard', 'github'];
+const TARGETS: readonly PluggyTarget[] = ['meu', 'dashboard', 'customization', 'applications', 'github'];
 
 describe('pluggy-links', (): void => {
     it('keeps the host of each target inside its link', (): void => {

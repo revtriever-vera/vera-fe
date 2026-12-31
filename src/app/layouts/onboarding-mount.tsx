@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { PositionResult } from './position-result';
 import { OnboardingSlotsContext, type OnboardingSlots } from '@/features/onboarding/lib/onboarding-slots';
 import { OnboardingChatPage } from '@/features/onboarding/pages/onboarding-chat-page';
 import { EvolutionPreview } from '@/features/portfolio/evolution/components/evolution-preview';
@@ -7,6 +8,7 @@ import { PluggyConnectButton } from '@/features/spending/connections/components/
 import { PluggyCredentialsForm } from '@/features/spending/connections/components/pluggy-credentials-form';
 
 export const ONBOARDING_SLOTS: OnboardingSlots = {
+    PositionResult,
     BankFixedIncome: BankFixedIncomeForm,
     PluggyCredentials: PluggyCredentialsForm,
     PluggyConnect: PluggyConnectButton,

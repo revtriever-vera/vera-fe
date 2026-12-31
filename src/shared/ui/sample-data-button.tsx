@@ -4,7 +4,7 @@ import { useSampleData, type SampleDataControls } from '@/shared/lib/sample-data
 import { Button } from './button';
 import { type UiText, useUiText } from './ui-text';
 
-export function SampleDataButton(): ReactElement | null {
+export function SampleDataButton({ size = 'md' }: { readonly size?: 'md' | 'lg' }): ReactElement | null {
     const t: UiText = useUiText();
     const sample: SampleDataControls = useSampleData();
 
@@ -14,6 +14,7 @@ export function SampleDataButton(): ReactElement | null {
     return (
         <Button
             variant="secondary"
+            size={size}
             loading={sample.isLoading}
             onClick={(): void => {
                 void sample.load();

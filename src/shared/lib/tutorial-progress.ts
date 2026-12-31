@@ -1,6 +1,6 @@
-import { TUTORIAL_STEP_COUNT } from '../types';
+const TUTORIAL_STEP_COUNT: number = 4;
 
-const STORAGE_PREFIX: string = 'vera.spending.tutorial.';
+const STORAGE_PREFIX: string = 'vera.spending.tutorial.v2.';
 
 function storageKey(companyId: string): string {
     return `${STORAGE_PREFIX}${companyId}`;

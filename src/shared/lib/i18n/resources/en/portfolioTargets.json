@@ -83,6 +83,8 @@
   "modal": {
     "title": "Adjust targets",
     "description": "How much of the portfolio you want in each class. Targets must add up to 100%.",
+    "titleSuggested": "Set the portfolio target",
+    "descriptionSuggested": "It starts with a suggested moderate profile. Adjust what you want or save it as it is to make it your target. Targets must add up to 100%.",
     "today": "today {{share}} · {{value}}",
     "todayEmpty": "today no value",
     "listLabel": "Targets by class",

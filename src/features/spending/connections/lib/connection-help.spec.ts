@@ -20,9 +20,9 @@ describe('connectionHelpKey', () => {
 });
 
 describe('helpTarget', () => {
-    it('leva ao passo 2, ao passo 4 e à troca de credencial', () => {
-        expect(helpTarget('banks.help.reconnect')).toEqual({ kind: 'step', step: 2, label: 'banks.help.step2' });
-        expect(helpTarget('banks.help.confirm')).toMatchObject({ step: 2 });
+    it('leva ao passo 1, ao passo 4 e à troca de credencial', () => {
+        expect(helpTarget('banks.help.reconnect')).toEqual({ kind: 'step', step: 1, label: 'banks.help.step1' });
+        expect(helpTarget('banks.help.confirm')).toMatchObject({ step: 1 });
         expect(helpTarget('banks.help.reauthorize')).toMatchObject({ step: 4 });
         expect(helpTarget('banks.help.paused')).toEqual({ kind: 'rotate', label: 'banks.help.rotate' });
     });

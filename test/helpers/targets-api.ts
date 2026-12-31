@@ -24,13 +24,16 @@ export function installTargetsApi(options: TargetsApiOptions = {}): TargetsApi {
     let classes: AssetClassView[] = [...(options.classes ?? defaultClasses()).data];
     const defaults: readonly AssetClassView[] = defaultClasses().data;
     const requests: RecordedRequest[] = [];
+    let defined: boolean = options.settings?.targetsDefined ?? true;
     const record = (request: Request, body: unknown): void => {
         requests.push({ method: request.method, path: new URL(request.url).pathname, body });
     };
     server.use(
         http.get('*/allocation/classes', () => HttpResponse.json({ data: classes })),
         http.get('*/portfolio/overview', () => HttpResponse.json(options.overview ?? sampleOverview())),
-        http.get('*/allocation/settings', () => HttpResponse.json(options.settings ?? portfolioSettings())),
+        http.get('*/allocation/settings', () =>
+            HttpResponse.json({ ...(options.settings ?? portfolioSettings()), targetsDefined: defined })
+        ),
         http.put('*/allocation/targets/classes', async ({ request }) => {
             const body: SaveClassTargetsBody = (await request.json()) as SaveClassTargetsBody;
             record(request, body);
@@ -43,6 +46,7 @@ export function installTargetsApi(options: TargetsApiOptions = {}): TargetsApi {
                 targetBps:
                     body.targets.find((entry: { classId: string }): boolean => entry.classId === item.id)?.targetBps ?? item.targetBps
             }));
+            defined = true;
             return HttpResponse.json({ data: classes });
         }),
         http.post('*/allocation/targets/reset', ({ request }) => {

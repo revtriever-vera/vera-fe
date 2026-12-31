@@ -62,7 +62,7 @@
     "namePlaceholder": "Ex.: Nubank Cartão",
     "kindLabel": "Tipo da conta",
     "institutionLabel": "Instituição (opcional)",
-    "pluggyHint": "Importar na mesma conta que já vem pelo Meu Pluggy não duplica: a Vera ignora o que já existe.",
+    "pluggyHint": "Se você importar o extrato de uma conta conectada, a Vera ignora as transações já sincronizadas.",
     "errors": {
       "accountRequired": "Escolha a conta de destino",
       "nameRequired": "Dê um nome para a conta",
@@ -118,7 +118,7 @@
     "duplicates_zero": "Nenhuma transação repetida",
     "duplicates_one": "{{count}} já estava na Vera e foi ignorada",
     "duplicates_other": "{{count}} já estavam na Vera e foram ignoradas",
-    "duplicatesWhy": "Mesmo arquivo importado antes ou transações já trazidas pelo Meu Pluggy.",
+    "duplicatesWhy": "Você já importou este arquivo ou a Vera já sincronizou essas transações.",
     "rejected_zero": "Nenhuma linha rejeitada",
     "rejected_one": "{{count}} linha rejeitada",
     "rejected_other": "{{count}} linhas rejeitadas"
@@ -146,9 +146,9 @@
     "button": "Desfazer",
     "buttonFor": "Desfazer a importação de {{file}}",
     "title": "Desfazer esta importação?",
-    "description_zero": "Nenhuma transação veio só deste arquivo. Transações que também vieram pelo Meu Pluggy continuam.",
-    "description_one": "A transação que veio deste arquivo sai da Vera. Transações que também vieram pelo Meu Pluggy continuam.",
-    "description_other": "As {{count}} transações que vieram deste arquivo saem da Vera. Transações que também vieram pelo Meu Pluggy continuam.",
+    "description_zero": "Nenhuma transação veio só deste arquivo. As transações sincronizadas continuam na Vera.",
+    "description_one": "A transação que veio só deste arquivo sai da Vera. As transações sincronizadas continuam.",
+    "description_other": "As {{count}} transações que vieram só deste arquivo saem da Vera. As transações sincronizadas continuam.",
     "confirm": "Desfazer importação"
   },
   "toasts": {

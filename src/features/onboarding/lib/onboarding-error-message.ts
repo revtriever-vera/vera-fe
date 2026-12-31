@@ -10,6 +10,13 @@ type OnboardingKey = { [K in keyof OnboardingDictionary]: OnboardingDictionary[K
 export const ALREADY_CLOSED_CODE: string = 'onboarding.already_closed';
 
 const ERROR_KEYS: Readonly<Record<string, OnboardingKey>> = {
+    'ai.repeated_request': 'errorTooManyAttempts',
+    'positions.limit_reached': 'positionLimit',
+    'model.unreadable': 'positionUnreadable',
+    'file.unreadable': 'positionUnreadable',
+    'file.too_many_pages': 'positionUnreadable',
+    'format.too_many_rows': 'positionUnreadable',
+    'ai.unsupported_content': 'positionUnreadable',
     [ALREADY_CLOSED_CODE]: 'errorAlreadyClosed',
     'onboarding.action_out_of_step': 'errorOutOfStep',
     'onboarding.sample_unavailable': 'errorSampleUnavailable',
@@ -34,6 +41,10 @@ export function onboardingErrorMessage(t: TFunction<'onboarding'>, error: Error)
     }
     if (!(error instanceof ApiError)) {
         return t('errorGeneric');
+    }
+    if (error.problem.type === 'import.unresolved_position') {
+        const index: unknown = error.problem.meta?.['index'];
+        return typeof index === 'number' ? t('positionRejected', { row: index + 1 }) : t('positionUnreadable');
     }
     const key: OnboardingKey | undefined = ERROR_KEYS[error.problem.type];
     return key === undefined ? t('errorGeneric') : t(key);

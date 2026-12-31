@@ -1,11 +1,20 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ApiError } from '@/shared/lib/api/api-error';
 import { MODEL_CONSENT_REQUIRED } from '@/shared/lib/investment-import-files';
 import { useSendTurn, type SendTurnVariables } from '../api/use-send-turn.mutation';
 import { useConversation } from '../api/use-conversation.query';
 import { useTurn } from '../api/use-turn.query';
-import { TURN_STATUS, type AssistantUsage, type ConversationView, type MessageView, type SendDraft, type TurnStarted } from '../types';
+import {
+    TURN_STATUS,
+    type AssistantUsage,
+    type ConversationView,
+    type MessageView,
+    type SendDraft,
+    type TurnStarted,
+    type TurnView
+} from '../types';
+import { liveDraftOf, withDraft } from './live-messages';
 
 export interface AssistantChat {
     readonly conversation: UseQueryResult<ConversationView>;
@@ -96,9 +105,13 @@ function useRunner(path: string, conversationId: string | null, consent: Consent
 export function useAssistantChat(path: string): AssistantChat {
     const conversation: UseQueryResult<ConversationView> = useConversation(true);
     const consent: Consent = useConsent();
-    const messages: readonly MessageView[] = conversation.data?.messages ?? NO_MESSAGES;
-    const pendingId: string | null = pendingTurnId(messages);
-    useTurn(pendingId);
+    const stored: readonly MessageView[] = conversation.data?.messages ?? NO_MESSAGES;
+    const pendingId: string | null = pendingTurnId(stored);
+    const turn: UseQueryResult<TurnView | null> = useTurn(pendingId);
+    const messages: readonly MessageView[] = useMemo(
+        (): readonly MessageView[] => withDraft(stored, pendingId, liveDraftOf(turn.data ?? undefined)),
+        [stored, pendingId, turn.data]
+    );
     const runner: Runner = useRunner(path, conversation.data?.conversationId ?? null, consent);
     return {
         conversation,

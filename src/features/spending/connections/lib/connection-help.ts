@@ -12,8 +12,8 @@ const ATTENTION_HELP: Readonly<Record<string, HelpKey>> = {
 };
 
 const TARGETS: Readonly<Record<HelpKey, HelpTarget>> = {
-    'banks.help.reconnect': { kind: 'step', step: 2, label: 'banks.help.step2' },
-    'banks.help.confirm': { kind: 'step', step: 2, label: 'banks.help.step2' },
+    'banks.help.reconnect': { kind: 'step', step: 1, label: 'banks.help.step1' },
+    'banks.help.confirm': { kind: 'step', step: 1, label: 'banks.help.step1' },
     'banks.help.reauthorize': { kind: 'step', step: 4, label: 'banks.help.step4' },
     'banks.help.paused': { kind: 'rotate', label: 'banks.help.rotate' }
 };

@@ -24,9 +24,10 @@ function PremiumLock(): ReactElement {
 
 export interface AssistantUpgradeProps {
     readonly access: Exclude<MessageView['access'], 'ok'>;
+    readonly onGranted: () => void;
 }
 
-export function AssistantUpgrade({ access }: AssistantUpgradeProps): ReactElement {
+export function AssistantUpgrade({ access, onGranted }: AssistantUpgradeProps): ReactElement {
     const { ConsentRequest } = useAssistantSlots();
-    return access === 'premium_required' ? <PremiumLock /> : <ConsentRequest />;
+    return access === 'premium_required' ? <PremiumLock /> : <ConsentRequest onGranted={onGranted} />;
 }
