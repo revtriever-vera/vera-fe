@@ -8,19 +8,27 @@ import { invalidateConnections } from './invalidate-connections';
 
 export type SyncConnectionTarget = string | ConnectionView;
 
-export function useSyncConnection(): UseMutationResult<{ queued: boolean }, ApiError, SyncConnectionTarget> {
+export function useSyncConnection(): UseMutationResult<{ queued: boolean }, ApiError, SyncConnectionTarget, ConnectionView | undefined> {
     const queryClient: QueryClient = useQueryClient();
     return useMutation({
         mutationFn: async (target: SyncConnectionTarget): Promise<{ queued: boolean }> => {
             const id: string = typeof target === 'string' ? target : target.id;
             return unwrap(await apiClient.POST('/spending/connections/{id}/sync', { params: { path: { id } } }));
         },
-        onSuccess: async (_data: { queued: boolean }, target: SyncConnectionTarget): Promise<void> => {
+        onMutate: (target: SyncConnectionTarget): ConnectionView | undefined => {
+            if (typeof target !== 'string') {
+                return target;
+            }
             const cached: ConnectionsResponse | undefined = queryClient.getQueryData<ConnectionsResponse>(spendingKeys.connections());
-            const current: ConnectionView | undefined =
-                typeof target === 'string' ? cached?.connections.find((item: ConnectionView): boolean => item.id === target) : target;
-            if (current !== undefined) {
-                rememberSyncRetries(queryClient, [current]);
+            return cached?.connections.find((item: ConnectionView): boolean => item.id === target);
+        },
+        onSuccess: async (
+            _data: { queued: boolean },
+            _target: SyncConnectionTarget,
+            snapshot: ConnectionView | undefined
+        ): Promise<void> => {
+            if (snapshot !== undefined) {
+                rememberSyncRetries(queryClient, [snapshot]);
             }
             await invalidateConnections(queryClient);
         }

@@ -28,23 +28,31 @@ const isMatchingRetry = (conn: ConnectionView, pending: PendingRetry, now: numbe
     runSig(conn.lastRun) === pending.sig;
 
 export function rememberSyncRetries(queryClient: QueryClient, items: readonly ConnectionView[], now: number = Date.now()): void {
-    const ids: Set<string> = new Set<string>();
+    const registered: Map<string, PendingRetry> = new Map<string, PendingRetry>();
     const map: Map<string, PendingRetry> = retries.get(queryClient) ?? new Map<string, PendingRetry>();
     for (const item of items) {
         if (!item.syncing && item.lastRun?.status === 'failed') {
-            map.set(item.id, { sig: runSig(item.lastRun), deadline: now + POLL_WINDOW_MS, epoch });
-            ids.add(item.id);
+            const entry: PendingRetry = { sig: runSig(item.lastRun), deadline: now + POLL_WINDOW_MS, epoch };
+            map.set(item.id, entry);
+            registered.set(item.id, entry);
         }
     }
-    if (ids.size === 0) {
+    if (registered.size === 0) {
         return;
     }
     retries.set(queryClient, map);
-    queryClient.setQueryData<ConnectionsResponse>(spendingKeys.connections(), (old: ConnectionsResponse | undefined) =>
-        old === undefined
-            ? old
-            : { ...old, connections: old.connections.map((c: ConnectionView): ConnectionView => (ids.has(c.id) ? asSyncing(c) : c)) }
-    );
+    queryClient.setQueryData<ConnectionsResponse>(spendingKeys.connections(), (old: ConnectionsResponse | undefined) => {
+        if (old === undefined) {
+            return old;
+        }
+        return {
+            ...old,
+            connections: old.connections.map((c: ConnectionView): ConnectionView => {
+                const entry: PendingRetry | undefined = registered.get(c.id);
+                return entry !== undefined && isMatchingRetry(c, entry, now) ? asSyncing(c) : c;
+            })
+        };
+    });
 }
 
 export function applySyncRetry(queryClient: QueryClient, conn: ConnectionView, now: number = Date.now()): ConnectionView {
