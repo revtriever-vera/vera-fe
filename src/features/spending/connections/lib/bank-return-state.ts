@@ -118,10 +118,12 @@ function resolveErrorView(error: Error): ReturnViewSpec {
 }
 
 function mapOnboardingActions(actions: readonly ReturnActionKind[]): readonly ReturnActionKind[] {
+    const seen: Set<ReturnActionKind> = new Set<ReturnActionKind>();
     const mapped: ReturnActionKind[] = [];
     for (const kind of actions) {
         const next: ReturnActionKind = kind === 'spending' || kind === 'banks' ? 'onboarding' : kind;
-        if (!mapped.includes(next)) {
+        if (!seen.has(next)) {
+            seen.add(next);
             mapped.push(next);
         }
     }
@@ -132,8 +134,7 @@ export function applyReturnDestination(view: ReturnViewSpec, returnToOnboarding:
     if (!returnToOnboarding) {
         return view;
     }
-    const detail: SpendingConnectionsKey =
-        view.detail === 'bankReturn.syncingDetail' ? 'bankReturn.syncingOnboardingDetail' : view.detail;
+    const detail: SpendingConnectionsKey = view.detail === 'bankReturn.syncingDetail' ? 'bankReturn.syncingOnboardingDetail' : view.detail;
     return { ...view, detail, actions: mapOnboardingActions(view.actions) };
 }
 

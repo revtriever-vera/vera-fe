@@ -13,10 +13,11 @@ describe('useDeadlinePoll', () => {
         const start: number = Date.now();
         const onTick: () => void = vi.fn();
 
+        const initial: { readonly deadline: number | undefined } = { deadline: start + 5000 };
         const { result, rerender } = renderHook(
-            ({ deadline }: { readonly deadline?: number }): boolean =>
+            ({ deadline }: { readonly deadline: number | undefined }): boolean =>
                 useDeadlinePoll({ scope: 'conn-1', active: true, deadline, onTick }),
-            { initialProps: { deadline: start + 5000 } }
+            { initialProps: initial }
         );
 
         expect(result.current).toBe(false);

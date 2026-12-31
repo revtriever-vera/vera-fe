@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { TFunction } from 'i18next';
 import { render, screen } from '@testing-library/react';
 import { i18n } from '@/shared/lib/i18n';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
@@ -30,10 +31,10 @@ describe('CategorySourceBadge', () => {
     });
 
     it('mapeia a origem legada pluggy e bank_connection para conexão bancária nos dois idiomas', () => {
-        const ptSpending: (key: string) => string = i18n.getFixedT('pt-BR', 'spending');
-        const enSpending: (key: string) => string = i18n.getFixedT('en', 'spending');
-        const ptAdmin: (key: string) => string = i18n.getFixedT('pt-BR', 'admin');
-        const enAdmin: (key: string) => string = i18n.getFixedT('en', 'admin');
+        const ptSpending: TFunction<'spending'> = i18n.getFixedT('pt-BR', 'spending');
+        const enSpending: TFunction<'spending'> = i18n.getFixedT('en', 'spending');
+        const ptAdmin: TFunction<'admin'> = i18n.getFixedT('pt-BR', 'admin');
+        const enAdmin: TFunction<'admin'> = i18n.getFixedT('en', 'admin');
 
         expect(ptSpending('sources.pluggy')).toBe('Conexão bancária');
         expect(ptSpending('sources.bank_connection')).toBe('Conexão bancária');

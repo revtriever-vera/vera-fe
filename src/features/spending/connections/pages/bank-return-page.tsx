@@ -109,15 +109,13 @@ function ReturnHintBanner({ hint }: { readonly hint: ReturnHint }): ReactElement
     );
 }
 
-function ReturnActionButton({
-    kind,
-    primary,
-    handlers
-}: {
+interface ReturnActionButtonProps {
     readonly kind: ReturnActionKind;
     readonly primary: boolean;
     readonly handlers?: ActionHandlers;
-}): ReactElement {
+}
+
+function ReturnActionButton({ kind, primary, handlers }: ReturnActionButtonProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const variant: 'primary' | 'secondary' = primary ? 'primary' : 'secondary';
     if (kind === 'onboarding') {

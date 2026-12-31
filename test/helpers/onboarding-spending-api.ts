@@ -94,10 +94,13 @@ function bankConnected(script: Script): void {
         say(
             script,
             [
-                vera('Ainda não recebi a autorização do banco. Conclua no app do banco e volte aqui; se preferir, dá para mandar o extrato.', {
-                    card: bankConnectCard(),
-                    chips: [PREFER_STATEMENT_CHIP]
-                })
+                vera(
+                    'Ainda não recebi a autorização do banco. Conclua no app do banco e volte aqui; se preferir, dá para mandar o extrato.',
+                    {
+                        card: bankConnectCard(),
+                        chips: [PREFER_STATEMENT_CHIP]
+                    }
+                )
             ],
             { step: 'bankConnect' }
         );
@@ -247,10 +250,7 @@ function connectionHandlers(script: Script): RequestHandler[] {
     ];
 }
 
-export function mockSpendingScript(
-    initial: OnboardingConversation = conversation(),
-    options: SpendingScriptOptions = {}
-): SpendingApi {
+export function mockSpendingScript(initial: OnboardingConversation = conversation(), options: SpendingScriptOptions = {}): SpendingApi {
     const api: SpendingApi = { actions: [], files: [], started: [], connections: [...(options.connections ?? [])] };
     const script: Script = {
         conversation: initial,
@@ -268,7 +268,7 @@ export function mockSpendingScript(
                               status: script.conversation.status,
                               step: script.conversation.step,
                               remainingSteps: script.conversation.remainingSteps,
-                              pending: [...script.conversation.pending]
+                              pending: script.conversation.pending.map((item) => ({ ...item, automatic: false }))
                           }
                       })
             )

@@ -147,7 +147,7 @@ describe('o copiloto depois do onboarding', () => {
                 payload: { card: { type: 'bankConnect' }, open: false }
             })
         ];
-        serve(doneState(PENDING), [conversationWith(legacyHistory)]);
+        serve(doneState(PENDING), [conversationWith([...legacyHistory])]);
         const { panel } = await openPanel();
 
         const log: HTMLElement = await within(panel).findByRole('log', { name: 'Conversa' });

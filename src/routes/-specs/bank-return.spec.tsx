@@ -1242,7 +1242,14 @@ describe('rota /bank-return', () => {
             ),
             http.post('*/spending/connections/:id/check', () =>
                 HttpResponse.json({
-                    connection: connectionView({ id: 'conn-onb', connectorName: 'Nubank', status: 'active', syncing: true, lastSuccessAt: null, accounts: [] })
+                    connection: connectionView({
+                        id: 'conn-onb',
+                        connectorName: 'Nubank',
+                        status: 'active',
+                        syncing: true,
+                        lastSuccessAt: null,
+                        accounts: []
+                    })
                 })
             )
         );
