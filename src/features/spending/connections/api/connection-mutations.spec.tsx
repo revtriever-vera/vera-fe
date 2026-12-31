@@ -3,18 +3,28 @@ import { onlineManager } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/shared/lib/api/api-error';
-import { authorizationResponse, canonicalInstitutions, connectionView } from '../../../../../test/fixtures/spending';
+import { tokenStore } from '@/shared/lib/api/token-store';
+import type { ConnectionView } from '@/features/spending/types';
+import {
+    authorizationResponse,
+    canonicalInstitutions,
+    connectionView,
+    notConfiguredCredentials
+} from '../../../../../test/fixtures/spending';
 import { server } from '../../../../../test/msw/server';
 import { createQueryWrapper, type QueryWrapper } from '../../../../../test/render';
 import { spendingKeys } from '../../api/spending-keys';
 import { invalidateConnections } from './invalidate-connections';
 import { useCheckConnection } from './use-check-connection.mutation';
+import { fetchConnectionsList, useConnections } from './use-connections.query';
 import { useInstitutions } from './use-institutions.query';
 import { useReauthorizeConnection } from './use-reauthorize-connection.mutation';
 import { useStartConnection } from './use-start-connection.mutation';
 
 afterEach((): void => {
+    vi.useRealTimers();
     onlineManager.setOnline(true);
+    tokenStore.set(null);
 });
 
 function invalidatedKeys(spy: MockInstance): unknown[] {
@@ -177,5 +187,95 @@ describe('hooks de conexão bancária', () => {
         });
 
         expect(institutionGets).toBe(1);
+    });
+
+    it('sem rede useReauthorizeConnection falha na hora sem guardar no cache nem reenviar ao reconectar', async () => {
+        let requests: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/reauthorize', () => {
+                requests += 1;
+                return HttpResponse.json(authorizationResponse());
+            })
+        );
+        onlineManager.setOnline(false);
+        const { client, wrapper }: QueryWrapper = createQueryWrapper();
+        const { result } = renderHook(() => useReauthorizeConnection(), { wrapper });
+
+        act(() => {
+            result.current.mutate('conn-1');
+        });
+
+        await waitFor(() => {
+            expect(result.current.isError).toBe(true);
+        });
+
+        expect(client.getMutationCache().getAll()).toHaveLength(0);
+        expect(requests).toBe(0);
+
+        act(() => {
+            onlineManager.setOnline(true);
+        });
+        await new Promise<void>((resolve: () => void): void => {
+            setTimeout(resolve, 20);
+        });
+        expect(requests).toBe(0);
+    });
+
+    it('fetchConnectionsList não grava no cache se a sessão mudou enquanto a resposta chegava', async () => {
+        const deferred: { resolve: (() => void) | null } = { resolve: null };
+        server.use(
+            http.get('*/spending/connections', async () => {
+                await new Promise<void>((resolve: () => void): void => {
+                    deferred.resolve = resolve;
+                });
+                return HttpResponse.json({
+                    credentials: notConfiguredCredentials(),
+                    connections: [connectionView({ id: 'conn-conta-a', connectorName: 'Itaú Conta A' })]
+                });
+            })
+        );
+        tokenStore.set('token-conta-a');
+        const { client }: QueryWrapper = createQueryWrapper();
+        const pending: Promise<unknown> = fetchConnectionsList(client);
+
+        await waitFor(() => {
+            expect(deferred.resolve).not.toBeNull();
+        });
+        tokenStore.set(null);
+        client.removeQueries();
+        tokenStore.set('token-conta-b');
+
+        deferred.resolve?.();
+        await pending;
+
+        expect(client.getQueryData(spendingKeys.connections())).toBeUndefined();
+    });
+
+    it('useConnections agenda consultas quando abre com dados recentes sincronizando no cache', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        let gets: number = 0;
+        const syncing: ConnectionView = connectionView({ id: 'conn-sync', syncing: true, lastSuccessAt: null });
+        const ready: ConnectionView = connectionView({ id: 'conn-sync', syncing: false });
+        server.use(
+            http.get('*/spending/connections', () => {
+                gets += 1;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [ready] });
+            })
+        );
+        const { client, wrapper }: QueryWrapper = createQueryWrapper();
+        client.setDefaultOptions({ queries: { retry: false, staleTime: 60_000 } });
+        client.setQueryData(spendingKeys.connections(), { credentials: notConfiguredCredentials(), connections: [syncing] });
+
+        const { result } = renderHook(() => useConnections(), { wrapper });
+        expect(gets).toBe(0);
+
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(3500);
+        });
+
+        await waitFor(() => {
+            expect(gets).toBeGreaterThan(0);
+        });
+        expect(result.current.query.data?.connections[0]?.syncing).toBe(false);
     });
 });

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { onlineManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
@@ -45,6 +46,7 @@ beforeEach((): void => {
 
 afterEach((): void => {
     vi.useRealTimers();
+    onlineManager.setOnline(true);
     window.localStorage.clear();
     void i18n.changeLanguage('pt-BR');
 });
@@ -287,6 +289,71 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         expect(atTwoMinutes).toBeGreaterThan(0);
         expect(checks.length - atTwoMinutes).toBeLessThanOrEqual(1);
     }, 30_000);
+
+    it('Verificar agora com resposta lenta ou com duas conexões aguardando não fica preso em Verificando', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const { user } = await openConnectionsPage(
+            {
+                connections: [
+                    connectionView({ id: 'c1', status: 'expired', connectorName: 'Itaú' }),
+                    connectionView({ id: 'c2', status: 'awaiting_authorization', connectorName: 'Nubank' })
+                ],
+                checkStatusOnPoll: 'awaiting_authorization'
+            },
+            true
+        );
+        server.use(
+            http.post('*/spending/connections/:id/check', async ({ params }) => {
+                const id: string = String(params['id']);
+                await delay(id === 'c1' ? 4000 : 700);
+                return HttpResponse.json({
+                    connection: connectionView({
+                        id,
+                        status: 'awaiting_authorization',
+                        connectorName: id === 'c1' ? 'Itaú' : 'Nubank'
+                    })
+                });
+            })
+        );
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        await user.click(within(itauRow).getByRole('button', { name: /Autorizar de novo/ }));
+        await user.click(await screen.findByRole('button', { name: 'Continuar para o banco' }));
+        await screen.findByText('Aguardando autorização de Itaú');
+
+        await user.click(within(itauRow).getByRole('button', { name: /Verificar agora/ }));
+        await advanceInSteps(6000);
+        expect(within(itauRow).getByRole('button', { name: /Verificar agora/ })).toBeEnabled();
+
+        await advanceInSteps(2500);
+        const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        await user.click(within(nubankRow).getByRole('button', { name: /Verificar agora/ }));
+        await advanceInSteps(5000);
+        expect(within(nubankRow).getByRole('button', { name: /Verificar agora/ })).toBeEnabled();
+    }, 30_000);
+
+    it('renovar sem rede falha na hora e não envia ao reconectar mesmo após fechar o modal', async () => {
+        const { user, api } = await openConnectionsPage({
+            connections: [connectionView({ id: 'conn-off', connectorName: 'Itaú', status: 'expired' })]
+        });
+
+        await user.click(await screen.findByRole('button', { name: /Autorizar de novo Itaú/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Autorizar Itaú de novo' });
+        onlineManager.setOnline(false);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        expect(await screen.findByText('Não foi possível autorizar de novo')).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        expect(api.reauthorized).toEqual([]);
+
+        act(() => {
+            onlineManager.setOnline(true);
+        });
+        await new Promise<void>((resolve: () => void): void => {
+            setTimeout(resolve, 20);
+        });
+        expect(api.reauthorized).toEqual([]);
+    });
 
     it('conexão revogada oferece Conectar de novo e abre o fluxo de conexão', async () => {
         const { user } = await openConnectionsPage(withConnections(connectionView({ status: 'revoked' })));
