@@ -3,6 +3,8 @@ import { useQuery, useQueryClient, type QueryClient, type UseQueryResult } from 
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { Button } from '@/shared/ui/button';
+import { FailureAlert } from '@/shared/ui/failure-alert';
+import { Loading, Skeleton } from '@/shared/ui/skeleton';
 import type { ConnectionsResponse, ConnectionView } from '../../types';
 import { useConnections, type ConnectionsState } from '../api/use-connections.query';
 import { classifyConnectionPhase } from '../lib/bank-return-state';
@@ -169,9 +171,12 @@ interface OnboardingConnectController {
     readonly onStartConflict: (bankName: string) => void;
 }
 
-function useOnboardingConnectController(disabled: boolean, onConnected: () => void): OnboardingConnectController {
-    const state: ConnectionsState = useConnections();
-    const connections: readonly ConnectionView[] = state.query.data?.connections ?? [];
+function useOnboardingConnectController(
+    connections: readonly ConnectionView[],
+    state: ConnectionsState,
+    disabled: boolean,
+    onConnected: () => void
+): OnboardingConnectController {
     const [autoPendingOff, setAutoPendingOff] = useState<boolean>(false);
     const fallbackAwaiting: ConnectionView | null =
         autoPendingOff || connections.some(isAuthorizedConnection) ? null : latestAwaiting(connections);
@@ -203,9 +208,35 @@ function useOnboardingConnectController(disabled: boolean, onConnected: () => vo
     return { connections, tracker, reauth, showContinue, trackFresh, dismissBanner, onFocusConnection, onStartConflict };
 }
 
-export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankConnectProps): ReactElement {
+function ConnectionsCardLoading(): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    return (
+        <Loading label={t('page.loading')}>
+            <Skeleton className="h-9 w-40" />
+        </Loading>
+    );
+}
+
+function ConnectionsCardFailure({ error, onRetry }: { readonly error: Error; readonly onRetry: () => void }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    return (
+        <div className="flex flex-col items-start gap-2.5">
+            <FailureAlert error={error} title={t('page.loadError')} />
+            <Button variant="secondary" onClick={onRetry}>
+                {t('page.retry')}
+            </Button>
+        </div>
+    );
+}
+
+interface ReadyProps extends OnboardingBankConnectProps {
+    readonly data: ConnectionsResponse;
+    readonly state: ConnectionsState;
+}
+
+function OnboardingBankConnectReady({ data, state, disabled, onConnected }: ReadyProps): ReactElement {
     const [connectOpen, setConnectOpen] = useState<boolean>(false);
-    const ctrl: OnboardingConnectController = useOnboardingConnectController(disabled, onConnected);
+    const ctrl: OnboardingConnectController = useOnboardingConnectController(data.connections, state, disabled, onConnected);
     return (
         <div className="flex flex-col items-start gap-2.5">
             {ctrl.tracker.tracked === null ? null : (
@@ -235,4 +266,23 @@ export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankC
             ) : null}
         </div>
     );
+}
+
+export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankConnectProps): ReactElement {
+    const state: ConnectionsState = useConnections();
+    const { data, error, isPending, refetch } = state.query;
+    if (isPending) {
+        return <ConnectionsCardLoading />;
+    }
+    if (data === undefined) {
+        return (
+            <ConnectionsCardFailure
+                error={error}
+                onRetry={(): void => {
+                    void refetch();
+                }}
+            />
+        );
+    }
+    return <OnboardingBankConnectReady data={data} state={state} disabled={disabled} onConnected={onConnected} />;
 }

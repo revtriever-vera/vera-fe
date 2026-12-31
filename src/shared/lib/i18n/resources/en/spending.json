@@ -61,14 +61,6 @@
     "credit_card": "Credit card",
     "other": "Other account"
   },
-  "sources": {
-    "bank_connection": "Bank connection",
-    "pluggy": "Bank connection",
-    "file": "Bank file",
-    "ofx": "OFX statement",
-    "csv": "CSV statement",
-    "sample": "Sample data"
-  },
   "picker": {
     "search": "Search category",
     "searchLabel": "Search among the categories",

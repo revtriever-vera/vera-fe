@@ -6,12 +6,7 @@ import { BankReturnPage } from '@/features/spending/connections/pages/bank-retur
 import { bankReturnSearchSchema, type BankReturnSearch } from '@/features/spending/connections/schemas/bank-return-search.schema';
 
 function isOnboardingBankConnect(state: OnboardingState | undefined): boolean {
-    return (
-        state !== undefined &&
-        state.status !== 'closed' &&
-        state.script?.status === CONVERSATION_STATUS.active &&
-        state.script.step === BANK_CONNECT_STEP
-    );
+    return state?.script?.status === CONVERSATION_STATUS.active && state.script.step === BANK_CONNECT_STEP;
 }
 
 function BankReturnRoute(): ReactElement {

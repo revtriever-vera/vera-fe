@@ -61,14 +61,6 @@
     "credit_card": "Cartão de crédito",
     "other": "Outra conta"
   },
-  "sources": {
-    "bank_connection": "Conexão bancária",
-    "pluggy": "Conexão bancária",
-    "file": "Arquivo do banco",
-    "ofx": "Extrato OFX",
-    "csv": "Extrato CSV",
-    "sample": "Dados de exemplo"
-  },
   "picker": {
     "search": "Buscar categoria",
     "searchLabel": "Buscar entre as categorias",
