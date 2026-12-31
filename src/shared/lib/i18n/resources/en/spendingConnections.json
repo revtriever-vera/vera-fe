@@ -1,6 +1,5 @@
 {
   "page": {
-    "intro": "Your spending arrives through automatic sync, with your own free Meu Pluggy account, or from a file exported from your bank.",
     "loading": "Loading connections",
     "loadError": "Could not load the connections.",
     "retry": "Try again"
@@ -126,11 +125,11 @@
     }
   },
   "banks": {
-    "title": "Banks in automatic sync",
-    "info": "The banks linked to your Meu Pluggy account. Sync to bring in new transactions, or remove a connection you no longer use.",
-    "intro": "Banks that automatic sync brings through Meu Pluggy.",
+    "title": "Connected banks",
+    "connect": "Connect bank",
     "empty": "No bank connected yet.",
-    "emptyHint": "Paste the Item IDs in the credentials form to connect your banks.",
+    "emptyHint": "Connect your bank to bring in accounts, cards and spending automatically.",
+    "emptyViewerHint": "Ask whoever edits the account to connect a bank.",
     "unknownBank": "Bank",
     "syncAll": "Sync everything",
     "syncOne": "Sync now",
@@ -144,20 +143,40 @@
     "accountLine": "{{name}} •••• {{last4}}",
     "accountLineNoNumber": "{{name}}",
     "remove": "Remove",
+    "reauthorize": "Authorize again",
+    "reauthorizing": "Authorizing…",
+    "checkStatus": "Check now",
+    "checkingStatus": "Checking…",
+    "connectAgain": "Connect again",
     "status": {
+      "awaiting_authorization": "awaiting authorization",
       "active": "active",
       "needs_attention": "needs attention",
+      "expired": "authorization expired",
       "revoked": "access revoked",
-      "paused": "paused"
+      "paused": "paused",
+      "unknown": "unknown"
     },
     "help": {
-      "reconnect": "Open Meu Pluggy and reconnect this bank.",
-      "confirm": "The bank asked for a confirmation in Meu Pluggy.",
-      "reauthorize": "Authorize again in your application's Demo and paste the new Item ID.",
-      "paused": "Replace the credentials to update this bank again.",
-      "step2": "See step 2",
-      "step4": "See step 4",
-      "rotate": "Replace credentials"
+      "awaiting": "Finish authorizing at the bank. Once done, your spending starts arriving.",
+      "expired": "The authorization expired. Authorize again to resume updating this bank.",
+      "reconnect": "The bank asked to renew the authorization.",
+      "confirm": "The bank asked for a confirmation to keep fetching your spending.",
+      "reauthorize": "The previous authorization is no longer active. Connect the bank again.",
+      "ownerMismatch": "Could not confirm this connection. Remove it and connect the bank again.",
+      "revoked": "Access was revoked at the bank. Connect the bank again to continue.",
+      "paused": "This connection is paused."
+    },
+    "progress": {
+      "awaitingTitle": "Waiting for {{bank}} authorization",
+      "awaitingDetail": "Checking progress with the bank. This usually takes a few moments.",
+      "awaitingStalledDetail": "The bank has not confirmed yet. Check again in a moment or authorize again.",
+      "syncingTitle": "Fetching accounts and spending from {{bank}}",
+      "syncingDetail": "Your accounts, cards and spending will appear in the list once the first update finishes.",
+      "syncFailedDetail": "Authorization succeeded, but the first update failed.",
+      "readyTitle": "{{bank}} connected",
+      "readyDetail": "Your accounts and spending are now available in Vera.",
+      "dismiss": "Dismiss notice"
     },
     "removeDialog": {
       "title": "Remove {{bank}}?",
@@ -175,8 +194,98 @@
       "syncFailed": "Could not request the update",
       "removed": "Bank removed",
       "removeFailed": "Could not remove the bank",
-      "done": "The banks finished updating"
+      "done": "The banks finished updating",
+      "alreadyValid": "This connection is already active and valid.",
+      "reauthorizeStarted": "Renewal started",
+      "reauthorizeFailed": "Could not authorize again",
+      "checkFailed": "Could not check the bank right now",
+      "inProgressRedirect": "A connection for {{bank}} is already in progress or completed.",
+      "itemGone": "The previous authorization no longer exists at the bank. Connect the bank again."
     }
+  },
+  "connect": {
+    "title": "Connect bank",
+    "stepBankDescription": "Choose the bank you want to connect.",
+    "stepCpfDescription": "Enter your CPF to start authorizing {{bank}}.",
+    "searchPlaceholder": "Search bank",
+    "searchLabel": "Search bank by name",
+    "clearSearch": "Clear search",
+    "loadingBanks": "Loading available banks",
+    "loadBanksError": "Could not load the list of banks.",
+    "providerDisabledTitle": "Automatic bank connection is not available on this installation",
+    "providerDisabledDetail": "Meanwhile, import your OFX or CSV statements on the Banks screen.",
+    "emptySearch": "No bank found for “{{query}}”.",
+    "emptyList": "No bank available to connect right now.",
+    "banksListLabel": "Available banks",
+    "resultsCount_one": "{{count}} bank found",
+    "resultsCount_other": "{{count}} banks found",
+    "availability": {
+      "unstable": "unstable",
+      "offline": "unavailable"
+    },
+    "unstableNotice": "{{bank}} is experiencing instability right now. You can still try to connect or come back later.",
+    "cpfLabel": "CPF",
+    "cpfPlaceholder": "000.000.000-00",
+    "cpfHint": "Used only now to start the authorization. Vera does not store your CPF.",
+    "noticeTitle": "Before going to the bank",
+    "noticeReadOnly": "Read-only access. Vera never sees your password or moves money.",
+    "noticeCelcoin": "The bank screen will show “Celcoin” as the Open Finance receiving institution.",
+    "noticeSameTab": "You will go to the bank in this same tab and return to Vera when done.",
+    "submit": "Continue to bank",
+    "submitting": "Starting…",
+    "back": "Back",
+    "cancel": "Cancel",
+    "existing": {
+      "renewTitle": "Renew your {{bank}} connection",
+      "renewDetail": "Authorizing again keeps your accounts and does not duplicate spending.",
+      "renewAction": "Authorize again",
+      "connectAnother": "Connect another {{bank}} account",
+      "awaitingTitle": "Authorization in progress for {{bank}}",
+      "awaitingDetail": "Follow that connection in the banks list before starting another one.",
+      "viewExisting": "View ongoing connection",
+      "activeWarning": "{{bank}} is already connected. Continue only if you want to link another account from this bank, since connecting the same account again duplicates the period."
+    },
+    "reauthorize": {
+      "title": "Authorize {{bank}} again",
+      "description": "Check the details before going to the bank."
+    },
+    "errors": {
+      "cpfRequired": "Enter your CPF.",
+      "cpfInvalid": "That CPF is not valid. Check the 11 digits."
+    }
+  },
+  "bankReturn": {
+    "title": "Bank return",
+    "checkingTitle": "Confirming the connection with the bank…",
+    "checkingDetail": "Checking the actual status of the authorization.",
+    "viewerTitle": "Only account editors can finish the connection",
+    "viewerDetail": "Ask an account editor or owner to connect or check the bank.",
+    "missingTitle": "We could not find that connection",
+    "missingDetail": "Check your connected banks or start the connection again.",
+    "successTitle": "{{bank}} connected",
+    "successDetail": "Your accounts and spending are now available in Vera.",
+    "syncingTitle": "Fetching accounts and spending from {{bank}}",
+    "syncingDetail": "Authorization confirmed. You can wait here or go back to Banks.",
+    "syncFailedTitle": "Could not fetch spending from {{bank}}",
+    "syncFailedDetail": "Authorization succeeded, but the first update failed. Try syncing now or check in Banks.",
+    "awaitingTitle": "Waiting for confirmation from {{bank}}",
+    "awaitingDetail": "The bank has not confirmed the authorization yet. Wait a moment or check again.",
+    "cancelledTitle": "Authorization canceled",
+    "cancelledDetail": "You returned before finishing at the bank. No account was changed.",
+    "errorTitle": "Could not finish at the bank",
+    "errorDetail": "The bank reported an error during authorization. You can try again.",
+    "expiredTitle": "The authorization expired",
+    "expiredDetail": "The time window to finish at the bank ended. Authorize again to connect {{bank}}.",
+    "attentionTitle": "{{bank}} needs attention",
+    "attentionDetail": "The bank asked to renew or confirm the authorization.",
+    "revokedTitle": "Access revoked for {{bank}}",
+    "revokedDetail": "The previous authorization was revoked. Go back to Banks to connect again.",
+    "checkErrorTitle": "Could not confirm the connection right now",
+    "accountsHeading": "Accounts found",
+    "goToSpending": "View spending",
+    "goToBanks": "Go to Banks",
+    "checkAgain": "Check again",
+    "authorizeAgain": "Authorize again"
   },
   "trust": {
     "openSource": "The code is open: you can check what is done with the credentials, or run everything on your own server.",

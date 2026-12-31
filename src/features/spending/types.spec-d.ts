@@ -21,6 +21,8 @@ describe('tipos dos gastos derivados do contrato', () => {
     });
 
     it('a conexão tem o estado do vínculo', () => {
-        expectTypeOf<ConnectionView['status']>().toEqualTypeOf<'active' | 'needs_attention' | 'revoked' | 'paused'>();
+        expectTypeOf<ConnectionView['status']>().toEqualTypeOf<
+            'awaiting_authorization' | 'active' | 'needs_attention' | 'revoked' | 'paused' | 'expired'
+        >();
     });
 });

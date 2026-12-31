@@ -1,0 +1,204 @@
+import { useEffect, useMemo, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
+import { useForm, type UseFormReturn } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation, type UseTranslationResponse } from 'react-i18next';
+import type { z } from 'zod';
+import { ApiError } from '@/shared/lib/api/api-error';
+import { Alert } from '@/shared/ui/alert';
+import { Field } from '@/shared/ui/field';
+import { InstitutionAvatar } from '../../components/institution-avatar';
+import { spendingErrorMessage } from '../../lib/spending-error-message';
+import type { ConnectionView } from '../../types';
+import { useMountedRef } from '../api/use-direct-request';
+import { useStartConnection, type StartConnectionResult } from '../api/use-start-connection.mutation';
+import { digitsOnly, formatCpf } from '../lib/cpf';
+import { navigateToExternalUrl, safeHttpsUrl } from '../lib/external-navigation';
+import { createStartConnectionSchema, type StartConnectionInput } from '../schemas/start-connection.schema';
+import { INSTITUTION_AVAILABILITY, type ConnectionAuthorizationResponse, type InstitutionView } from '../types';
+import { AuthorizationNotice } from './authorization-notice';
+
+export interface ConnectCpfStepProps {
+    readonly formId: string;
+    readonly institution: InstitutionView;
+    readonly hasActiveConnection: boolean;
+    readonly onBusyChange: (busy: boolean) => void;
+    readonly onStartedWithoutRedirect: (connection: ConnectionView) => void;
+    readonly onConflict: (bankName: string) => void;
+}
+
+interface StartSubmitState {
+    readonly pending: boolean;
+    readonly error: Error | null;
+    readonly submit: (input: StartConnectionInput) => Promise<void>;
+}
+
+const INVALID_CPF_CODE: string = 'connections.invalid_cpf';
+const CREATION_IN_PROGRESS_CODE: string = 'connections.creation_in_progress';
+const PROVIDER_DISABLED_CODE: string = 'connections.provider_disabled';
+
+function SelectedBankBar({ institution }: { readonly institution: InstitutionView }): ReactElement {
+    return (
+        <div className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3 py-2">
+            <InstitutionAvatar name={institution.name} logoUrl={institution.logoUrl} size="md" />
+            <span className="break-words text-sm font-semibold text-content">{institution.name}</span>
+        </div>
+    );
+}
+
+function SubmitErrorAlert({ error }: { readonly error: Error }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
+    if (error instanceof ApiError && error.problem.type === PROVIDER_DISABLED_CODE) {
+        return <Alert tone="caution" title={t('connect.providerDisabledTitle')} detail={t('connect.providerDisabledDetail')} />;
+    }
+    return <Alert tone="critical" title={spendingErrorMessage(ts, error)} />;
+}
+
+function CpfInput({ form, disabled }: { readonly form: UseFormReturn<StartConnectionInput>; readonly disabled: boolean }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const maskInput = (event: ChangeEvent<HTMLInputElement>): void => {
+        event.target.value = formatCpf(event.target.value);
+    };
+    return (
+        <Field
+            label={t('connect.cpfLabel')}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={14}
+            disabled={disabled}
+            placeholder={t('connect.cpfPlaceholder')}
+            hint={t('connect.cpfHint')}
+            className="text-base tabular-nums sm:text-sm"
+            error={form.formState.errors.cpf?.message}
+            {...form.register('cpf', { onChange: maskInput })}
+        />
+    );
+}
+
+function handleStartFailure(
+    caught: unknown,
+    bankName: string,
+    deps: {
+        readonly form: UseFormReturn<StartConnectionInput>;
+        readonly ts: UseTranslationResponse<'spending', undefined>['t'];
+        readonly onConflict: (name: string) => void;
+        readonly setSubmitError: (error: Error) => void;
+    }
+): void {
+    const error: Error = caught instanceof Error ? caught : new Error('unknown');
+    const code: string | null = error instanceof ApiError ? error.problem.type : null;
+    if (code === INVALID_CPF_CODE) {
+        deps.form.setError('cpf', { message: spendingErrorMessage(deps.ts, error) });
+        deps.form.setFocus('cpf');
+        return;
+    }
+    if (code === CREATION_IN_PROGRESS_CODE) {
+        deps.form.reset({ cpf: '' });
+        deps.onConflict(bankName);
+        return;
+    }
+    deps.setSubmitError(error);
+}
+
+function useStartSubmit(
+    form: UseFormReturn<StartConnectionInput>,
+    institution: InstitutionView,
+    onStartedWithoutRedirect: (connection: ConnectionView) => void,
+    onConflict: (bankName: string) => void
+): StartSubmitState {
+    const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
+    const start: StartConnectionResult = useStartConnection();
+    const [submitError, setSubmitError] = useState<Error | null>(null);
+    const mountedRef: RefObject<boolean> = useMountedRef();
+
+    const submit = async (input: StartConnectionInput): Promise<void> => {
+        setSubmitError(null);
+        try {
+            const response: ConnectionAuthorizationResponse = await start.mutateAsync({
+                connectorId: institution.id,
+                cpf: digitsOnly(input.cpf)
+            });
+            if (!mountedRef.current) {
+                return;
+            }
+            form.reset({ cpf: '' });
+            start.reset();
+            const safeUrl: string | null = safeHttpsUrl(response.authorizationUrl);
+            if (safeUrl !== null) {
+                navigateToExternalUrl(safeUrl);
+                return;
+            }
+            onStartedWithoutRedirect(response.connection);
+        } catch (error: unknown) {
+            if (!mountedRef.current) {
+                return;
+            }
+            start.reset();
+            handleStartFailure(error, institution.name, { form, ts, onConflict, setSubmitError });
+        }
+    };
+
+    return { pending: start.isPending, error: submitError, submit };
+}
+
+function BankWarnings({
+    institution,
+    hasActiveConnection
+}: {
+    readonly institution: InstitutionView;
+    readonly hasActiveConnection: boolean;
+}): ReactElement | null {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const unstable: boolean = institution.availability === INSTITUTION_AVAILABILITY.unstable;
+    if (!unstable && !hasActiveConnection) {
+        return null;
+    }
+    return (
+        <>
+            {unstable ? <Alert tone="caution" title={t('connect.unstableNotice', { bank: institution.name })} /> : null}
+            {hasActiveConnection ? <Alert tone="caution" title={t('connect.existing.activeWarning', { bank: institution.name })} /> : null}
+        </>
+    );
+}
+
+export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
+    const { formId, institution, hasActiveConnection, onBusyChange, onStartedWithoutRedirect, onConflict } = props;
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const schema: z.ZodType<StartConnectionInput> = useMemo((): z.ZodType<StartConnectionInput> => createStartConnectionSchema(t), [t]);
+    const form: UseFormReturn<StartConnectionInput> = useForm<StartConnectionInput>({
+        resolver: zodResolver(schema),
+        mode: 'onTouched',
+        defaultValues: { cpf: '' }
+    });
+    const flow: StartSubmitState = useStartSubmit(form, institution, onStartedWithoutRedirect, onConflict);
+    const busy: boolean = flow.pending || form.formState.isSubmitting;
+    useEffect((): void => {
+        form.setFocus('cpf');
+    }, [form]);
+    useEffect((): void => {
+        onBusyChange(busy);
+    }, [busy, onBusyChange]);
+    useEffect(
+        (): (() => void) => (): void => {
+            form.reset({ cpf: '' });
+        },
+        [form]
+    );
+    return (
+        <form
+            id={formId}
+            noValidate
+            autoComplete="off"
+            className="flex flex-col gap-4"
+            onSubmit={(event): void => void form.handleSubmit(flow.submit)(event)}
+        >
+            <SelectedBankBar institution={institution} />
+            <BankWarnings institution={institution} hasActiveConnection={hasActiveConnection} />
+            <CpfInput form={form} disabled={busy} />
+            <AuthorizationNotice />
+            {flow.error === null ? null : <SubmitErrorAlert error={flow.error} />}
+        </form>
+    );
+}

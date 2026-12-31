@@ -11,6 +11,16 @@ describe('login redirect', () => {
         });
     });
 
+    it('preserves query parameters when redirecting to /bank-return', async () => {
+        const target: string = '/bank-return?connection=conn-1';
+        const router = renderRouterAt(`/login?redirect=${encodeURIComponent(target)}`, { signedIn: true });
+
+        await waitFor(() => {
+            expect(router.state.location.pathname).toBe('/bank-return');
+        });
+        expect(router.state.location.search).toEqual({ connection: 'conn-1' });
+    });
+
     it.each(['https://x.test', '//x.test', '/\\x', 'javascript:alert(1)'])(
         'ignores the dangerous redirect %s',
         async (redirect: string) => {

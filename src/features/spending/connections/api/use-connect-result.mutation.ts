@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
 import type { ApiError } from '@/shared/lib/api/api-error';
-import { apiClient, unwrap } from '@/shared/lib/api/client';
 import type { ConnectResult, ConnectResultBody } from '../types';
 import { invalidateConnections } from './invalidate-connections';
+import { legacyPluggyRequest } from './legacy-pluggy-request';
 
 export function useConnectResult(): UseMutationResult<ConnectResult, ApiError, ConnectResultBody> {
     const queryClient: QueryClient = useQueryClient();
     return useMutation({
         mutationFn: async (body: ConnectResultBody): Promise<ConnectResult> =>
-            unwrap(await apiClient.POST('/spending/connections/connect-result', { body })),
+            legacyPluggyRequest<ConnectResult>('/spending/connections/connect-result', { method: 'POST', body }),
         onSuccess: async (): Promise<void> => {
             await invalidateConnections(queryClient);
         }

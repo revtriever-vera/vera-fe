@@ -20,6 +20,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthAppIndexRouteImport } from './routes/_auth/_app/index'
 import { Route as AuthAppAccountRouteImport } from './routes/_auth/_app/account'
+import { Route as AuthAppBankReturnRouteImport } from './routes/_auth/_app/bank-return'
 import { Route as AuthAppCopilotRouteImport } from './routes/_auth/_app/copilot'
 import { Route as AuthAppNetWorthRouteImport } from './routes/_auth/_app/net-worth'
 import { Route as AuthAppPlansRouteImport } from './routes/_auth/_app/plans'
@@ -107,6 +108,11 @@ const AuthAppIndexRoute = AuthAppIndexRouteImport.update({
 const AuthAppAccountRoute = AuthAppAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AuthAppRoute,
+} as any)
+const AuthAppBankReturnRoute = AuthAppBankReturnRouteImport.update({
+  id: '/bank-return',
+  path: '/bank-return',
   getParentRoute: () => AuthAppRoute,
 } as any)
 const AuthAppCopilotRoute = AuthAppCopilotRouteImport.update({
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/bank-return': typeof AuthAppBankReturnRoute
   '/copilot': typeof AuthAppCopilotRoute
   '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/account': typeof AuthAppAccountRoute
+  '/bank-return': typeof AuthAppBankReturnRoute
   '/copilot': typeof AuthAppCopilotRoute
   '/net-worth': typeof AuthAppNetWorthRoute
   '/plans': typeof AuthAppPlansRoute
@@ -399,6 +407,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_auth/_app/account': typeof AuthAppAccountRoute
+  '/_auth/_app/bank-return': typeof AuthAppBankReturnRoute
   '/_auth/_app/copilot': typeof AuthAppCopilotRoute
   '/_auth/_app/net-worth': typeof AuthAppNetWorthRoute
   '/_auth/_app/plans': typeof AuthAppPlansRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/bank-return'
     | '/copilot'
     | '/net-worth'
     | '/plans'
@@ -494,6 +504,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/account'
+    | '/bank-return'
     | '/copilot'
     | '/net-worth'
     | '/plans'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/convite/$token'
     | '/_auth/_app/account'
+    | '/_auth/_app/bank-return'
     | '/_auth/_app/copilot'
     | '/_auth/_app/net-worth'
     | '/_auth/_app/plans'
@@ -666,6 +678,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthAppAccountRouteImport
+      parentRoute: typeof AuthAppRoute
+    }
+    '/_auth/_app/bank-return': {
+      id: '/_auth/_app/bank-return'
+      path: '/bank-return'
+      fullPath: '/bank-return'
+      preLoaderRoute: typeof AuthAppBankReturnRouteImport
       parentRoute: typeof AuthAppRoute
     }
     '/_auth/_app/copilot': {
@@ -996,6 +1015,7 @@ const AuthAppSpendingRouteWithChildren = AuthAppSpendingRoute._addFileChildren(
 
 interface AuthAppRouteChildren {
   AuthAppAccountRoute: typeof AuthAppAccountRoute
+  AuthAppBankReturnRoute: typeof AuthAppBankReturnRoute
   AuthAppCopilotRoute: typeof AuthAppCopilotRoute
   AuthAppNetWorthRoute: typeof AuthAppNetWorthRoute
   AuthAppPlansRoute: typeof AuthAppPlansRoute
@@ -1010,6 +1030,7 @@ interface AuthAppRouteChildren {
 
 const AuthAppRouteChildren: AuthAppRouteChildren = {
   AuthAppAccountRoute: AuthAppAccountRoute,
+  AuthAppBankReturnRoute: AuthAppBankReturnRoute,
   AuthAppCopilotRoute: AuthAppCopilotRoute,
   AuthAppNetWorthRoute: AuthAppNetWorthRoute,
   AuthAppPlansRoute: AuthAppPlansRoute,
