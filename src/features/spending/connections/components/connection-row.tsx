@@ -1,24 +1,30 @@
-import type { ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useRole } from '@/app/providers/use-role';
+import { cn } from '@/shared/lib/cn';
 import { useLocale } from '@/shared/lib/i18n';
 import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/button';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import type { ConnectionView } from '../../types';
+import { canReauthorizeStatus, canSyncStatus, connectionHelpKey, helpAction, type HelpAction, type HelpKey } from '../lib/connection-help';
 import { consentExpiresSoon, shortDate, syncStamp, type SyncStamp } from '../lib/format-sync-time';
-import { connectionHelpKey, helpTarget, type HelpKey, type HelpTarget } from '../lib/connection-help';
+import { CONNECTION_STATUS } from '../types';
 import { ConnectionStatusChip } from './connection-status-chip';
 
 export interface ConnectionRowProps {
     readonly connection: ConnectionView;
     readonly now: Date;
+    readonly highlighted: boolean;
     readonly syncPending: boolean;
+    readonly reauthorizing: boolean;
+    readonly checking: boolean;
     readonly onSync: (id: string) => void;
     readonly onRemove: (connection: ConnectionView) => void;
-    readonly onShowStep: (step: number) => void;
-    readonly onRotate: () => void;
+    readonly onReauthorize: (connection: ConnectionView) => void;
+    readonly onCheck: (id: string) => void;
+    readonly onConnectAgain: () => void;
 }
 
 function UpdatedAt({ connection, now }: { readonly connection: ConnectionView; readonly now: Date }): ReactElement {
@@ -56,41 +62,6 @@ function AccountsLine({ connection }: { readonly connection: ConnectionView }): 
     );
 }
 
-function Help({
-    helpKey,
-    onShowStep,
-    onRotate
-}: {
-    readonly helpKey: HelpKey;
-    readonly onShowStep: (step: number) => void;
-    readonly onRotate: () => void;
-}): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const target: HelpTarget = helpTarget(helpKey);
-    const { canEdit, isOwner } = useRole();
-    const allowed: boolean = target.kind === 'step' ? canEdit : isOwner;
-    return (
-        <p className="flex flex-wrap items-center gap-x-2 text-sm text-content">
-            <span>{t(helpKey)}</span>
-            {allowed ? (
-                <button
-                    type="button"
-                    className="font-semibold text-accent-strong underline underline-offset-2"
-                    onClick={(): void => {
-                        if (target.kind === 'step') {
-                            onShowStep(target.step);
-                            return;
-                        }
-                        onRotate();
-                    }}
-                >
-                    {t(target.label)}
-                </button>
-            ) : null}
-        </p>
-    );
-}
-
 function RowHeader({ connection, now }: { readonly connection: ConnectionView; readonly now: Date }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const locale: SupportedLocale = useLocale();
@@ -115,38 +86,93 @@ function RowHeader({ connection, now }: { readonly connection: ConnectionView; r
     );
 }
 
-interface RowActionsProps {
-    readonly connection: ConnectionView;
-    readonly syncPending: boolean;
-    readonly onSync: (id: string) => void;
-    readonly onRemove: (connection: ConnectionView) => void;
+interface StatusActionProps {
+    readonly props: ConnectionRowProps;
+    readonly bank: string;
+    readonly expiringSoon: boolean;
 }
 
-function RowActions({ connection, syncPending, onSync, onRemove }: RowActionsProps): ReactElement | null {
+function ReauthorizeButton({ props, bank }: { readonly props: ConnectionRowProps; readonly bank: string }): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    return (
+        <Button
+            variant="secondary"
+            size="sm"
+            loading={props.reauthorizing}
+            onClick={(): void => {
+                props.onReauthorize(props.connection);
+            }}
+        >
+            {props.reauthorizing ? t('banks.reauthorizing') : t('banks.reauthorize')} <span className="sr-only">{bank}</span>
+        </Button>
+    );
+}
+
+function StatusActionButton({ props, bank, expiringSoon }: StatusActionProps): ReactElement | null {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const { connection } = props;
+    const helpKey: HelpKey | null = connectionHelpKey(connection.status, connection.statusReason);
+    const action: HelpAction | null = helpKey === null ? null : helpAction(helpKey);
+    const showReauthorize: boolean =
+        canReauthorizeStatus(connection.status, connection.statusReason) ||
+        (connection.status === CONNECTION_STATUS.active && expiringSoon);
+    if (showReauthorize) {
+        return <ReauthorizeButton props={props} bank={bank} />;
+    }
+    if (action?.kind === 'check') {
+        return (
+            <Button
+                variant="secondary"
+                size="sm"
+                loading={props.checking}
+                onClick={(): void => {
+                    props.onCheck(connection.id);
+                }}
+            >
+                {props.checking ? t('banks.checkingStatus') : t('banks.checkStatus')} <span className="sr-only">{bank}</span>
+            </Button>
+        );
+    }
+    if (action?.kind === 'connect') {
+        return (
+            <Button variant="secondary" size="sm" onClick={props.onConnectAgain}>
+                {t('banks.connectAgain')} <span className="sr-only">{bank}</span>
+            </Button>
+        );
+    }
+    return null;
+}
+
+function RowActions({ props }: { readonly props: ConnectionRowProps }): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { canEdit } = useRole();
     if (!canEdit) {
         return null;
     }
+    const { connection, now } = props;
     const bank: string = connection.connectorName ?? t('banks.unknownBank');
+    const expiringSoon: boolean = connection.consentExpiresAt !== null && consentExpiresSoon(connection.consentExpiresAt, now);
     return (
         <div className="flex flex-wrap gap-2">
-            <Button
-                variant="secondary"
-                size="sm"
-                disabled={connection.syncing || syncPending}
-                onClick={(): void => {
-                    onSync(connection.id);
-                }}
-            >
-                <RefreshCw className="size-3.5" aria-hidden="true" />
-                {t('banks.syncOne')} <span className="sr-only">{bank}</span>
-            </Button>
+            <StatusActionButton props={props} bank={bank} expiringSoon={expiringSoon} />
+            {canSyncStatus(connection.status) ? (
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={connection.syncing || props.syncPending}
+                    onClick={(): void => {
+                        props.onSync(connection.id);
+                    }}
+                >
+                    <RefreshCw className="size-3.5" aria-hidden="true" />
+                    {t('banks.syncOne')} <span className="sr-only">{bank}</span>
+                </Button>
+            ) : null}
             <Button
                 variant="ghost"
                 size="sm"
                 onClick={(): void => {
-                    onRemove(connection);
+                    props.onRemove(connection);
                 }}
             >
                 {t('banks.remove')} <span className="sr-only">{bank}</span>
@@ -155,15 +181,32 @@ function RowActions({ connection, syncPending, onSync, onRemove }: RowActionsPro
     );
 }
 
-export function ConnectionRow({ connection, now, syncPending, onSync, onRemove, onShowStep, onRotate }: ConnectionRowProps): ReactElement {
+export function ConnectionRow(props: ConnectionRowProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const { connection, now, highlighted } = props;
+    const itemRef: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
     const helpKey: HelpKey | null = connectionHelpKey(connection.status, connection.statusReason);
+
+    useEffect((): void => {
+        if (highlighted) {
+            itemRef.current?.focus();
+        }
+    }, [highlighted]);
+
     return (
-        <li className="flex flex-col gap-2 rounded-card border border-border p-3" aria-busy={connection.syncing}>
+        <li
+            ref={itemRef}
+            tabIndex={highlighted ? -1 : undefined}
+            className={cn(
+                'flex flex-col gap-2 rounded-card border border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                highlighted && 'border-accent ring-2 ring-accent/20'
+            )}
+            aria-busy={connection.syncing}
+        >
             <RowHeader connection={connection} now={now} />
             {connection.lastRun?.status === 'failed' ? <p className="text-sm text-caution">{t('banks.lastRunFailed')}</p> : null}
-            {helpKey === null ? null : <Help helpKey={helpKey} onShowStep={onShowStep} onRotate={onRotate} />}
-            <RowActions connection={connection} syncPending={syncPending} onSync={onSync} onRemove={onRemove} />
+            {helpKey === null ? null : <p className="text-sm text-content-muted">{t(helpKey)}</p>}
+            <RowActions props={props} />
         </li>
     );
 }
