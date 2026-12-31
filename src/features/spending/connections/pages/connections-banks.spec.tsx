@@ -484,4 +484,141 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         const row: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
         expect(within(row).queryByText('sincronizando…')).not.toBeInTheDocument();
     }, 30_000);
+
+    it('voltar a Bancos 110 s depois ainda acompanha a sincronização a partir da abertura', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const syncing: ConnectionView = connectionView({
+            id: 'c-110s-sync',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: true,
+            lastSuccessAt: null,
+            lastRun: null
+        });
+        const api: ReturnType<typeof installConnectionsApi> = installConnectionsApi({ connections: [syncing] });
+        const router: AnyRouter = renderRouterAt('/settings/banks', { signedIn: true });
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'profile' } });
+        });
+        for (let left: number = 110_000; left > 0; left -= 10_000) {
+            await act(async (): Promise<void> => {
+                await vi.advanceTimersByTimeAsync(10_000);
+            });
+        }
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'banks' } });
+        });
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+        await advanceInSteps(15_000);
+        const getsAfter15s: number = api.gets;
+
+        api.connections = [{ ...syncing, syncing: false, lastSuccessAt: new Date().toISOString() }];
+        await advanceInSteps(10_000);
+
+        expect(api.gets).toBeGreaterThan(getsAfter15s);
+        const row: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(row).getByText(/atualizado/i)).toBeInTheDocument();
+    }, 30_000);
+
+    it('repetir dois bancos com falha em sequência mantém ambos sincronizando até concluir', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const itauFailed: ConnectionView = connectionView({
+            id: 'c-itau',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const nubankFailed: ConnectionView = connectionView({
+            id: 'c-nubank',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const { user, api } = await openConnectionsPage(withConnections(itauFailed, nubankFailed), true);
+
+        await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
+        await user.click(screen.getByRole('button', { name: /Sincronizar agora Nubank/ }));
+        await advanceInSteps(4000);
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(itauRow).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
+        expect(within(nubankRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(nubankRow).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
+
+        const nowIso: string = new Date().toISOString();
+        api.connections = [
+            { ...itauFailed, lastRun: null, lastSuccessAt: nowIso },
+            { ...nubankFailed, lastRun: null, lastSuccessAt: nowIso }
+        ];
+        await advanceInSteps(7000);
+
+        expect(within(itauRow).getByText(/atualizado/i)).toBeInTheDocument();
+        expect(within(nubankRow).getByText(/atualizado/i)).toBeInTheDocument();
+    }, 30_000);
+
+    it('Sincronizar tudo com falhas antigas mantém sincronização e acompanha até concluir', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const itauFailed: ConnectionView = connectionView({
+            id: 'c-all-1',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const nubankFailed: ConnectionView = connectionView({
+            id: 'c-all-2',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const { user, api } = await openConnectionsPage(withConnections(itauFailed, nubankFailed), true);
+
+        await user.click(await screen.findByRole('button', { name: 'Sincronizar tudo' }));
+        await advanceInSteps(1000);
+        const getsAfterAll: number = api.gets;
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(nubankRow).getByText('sincronizando…')).toBeInTheDocument();
+
+        const nowIso: string = new Date().toISOString();
+        api.connections = [
+            { ...itauFailed, lastRun: null, lastSuccessAt: nowIso },
+            { ...nubankFailed, lastRun: null, lastSuccessAt: nowIso }
+        ];
+        await advanceInSteps(10_000);
+
+        expect(api.gets).toBeGreaterThan(getsAfterAll);
+        expect(within(itauRow).getByText(/atualizado/i)).toBeInTheDocument();
+        expect(within(nubankRow).getByText(/atualizado/i)).toBeInTheDocument();
+    }, 30_000);
 });
