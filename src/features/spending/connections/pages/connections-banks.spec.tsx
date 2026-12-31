@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
+import type { AnyRouter } from '@tanstack/react-router';
 import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { track } from '@/shared/lib/analytics';
@@ -445,4 +446,42 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         expect(await screen.findByRole('region', { name: 'Connected banks' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Connect bank' })).toBeInTheDocument();
     });
+
+    it('voltar a Bancos após mais de 2 minutos com cache ainda sincronizando retoma consultas até concluir', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const syncing: ConnectionView = connectionView({
+            id: 'c-stale-sync',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: true,
+            lastSuccessAt: null,
+            lastRun: null
+        });
+        const api: ReturnType<typeof installConnectionsApi> = installConnectionsApi({ connections: [syncing] });
+        const router: AnyRouter = renderRouterAt('/settings/banks', { signedIn: true });
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'profile' } });
+        });
+        for (let left: number = 180_000; left > 0; left -= 10_000) {
+            await act(async (): Promise<void> => {
+                await vi.advanceTimersByTimeAsync(10_000);
+            });
+        }
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'banks' } });
+        });
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+        await advanceInSteps(1000);
+        const getsOnReturn: number = api.gets;
+
+        api.connections = [{ ...syncing, syncing: false, lastSuccessAt: new Date().toISOString() }];
+        await advanceInSteps(10_000);
+
+        expect(api.gets).toBeGreaterThan(getsOnReturn);
+        const row: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(row).queryByText('sincronizando…')).not.toBeInTheDocument();
+    }, 30_000);
 });

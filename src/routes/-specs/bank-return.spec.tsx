@@ -1,14 +1,21 @@
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import type { AnyRouter } from '@tanstack/react-router';
+import { createMemoryHistory, createRouter, RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { delay, http, HttpResponse } from 'msw';
+import { LocaleSync } from '@/app/providers/locale-sync';
+import { SessionProvider } from '@/app/providers/session-provider';
+import { ToastProvider } from '@/app/providers/toast-provider';
 import type { ConnectionView } from '@/features/spending/types';
+import { routeTree } from '@/routeTree.gen';
 import { sessionIdentity } from '../../../test/fixtures/auth';
 import { connectionView, notConfiguredCredentials } from '../../../test/fixtures/spending';
 import { problemBody } from '../../../test/helpers/rules-api';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
+import { registerRenderedClient } from '../../../test/rendered-clients';
 import { renderRouterAt } from '../../../test/router';
 
 const navigated: { readonly urls: string[] } = vi.hoisted(() => ({ urls: [] as string[] }));
@@ -412,6 +419,127 @@ describe('rota /bank-return', () => {
 
         expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
         expect(screen.queryByText(/Aguardando confirmação/)).not.toBeInTheDocument();
+    }, 30_000);
+
+    it('renovar com 409 creation_in_progress verifica a conexão e atualiza o cartão em /bank-return', async () => {
+        const user: UserEvent = userEvent.setup();
+        let checks: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => {
+                checks += 1;
+                const connection: ConnectionView =
+                    checks === 1
+                        ? connectionView({ id: 'c1', connectorName: 'Itaú', status: 'awaiting_authorization', accounts: [] })
+                        : connectionView({ id: 'c1', connectorName: 'Itaú', status: 'active' });
+                return HttpResponse.json({ connection });
+            }),
+            http.post('*/spending/connections/:id/reauthorize', () =>
+                HttpResponse.json(problemBody('connections.creation_in_progress', 409), { status: 409 })
+            )
+        );
+
+        renderRouterAt('/bank-return?connection=c1', { signedIn: true });
+        await screen.findByText('Aguardando confirmação de Itaú');
+
+        await user.click(screen.getByRole('button', { name: 'Autorizar de novo' }));
+        await user.click(await screen.findByRole('button', { name: 'Continuar para o banco' }));
+
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+        expect(checks).toBeGreaterThanOrEqual(2);
+    });
+
+    it('em StrictMode recomeça a verificação inicial após limpeza do efeito sem acusar conexão inexistente', async () => {
+        let checks: number = 0;
+        server.use(
+            ...signedInHandlers(),
+            http.post('*/spending/connections/:id/check', async () => {
+                checks += 1;
+                await delay(30);
+                return HttpResponse.json({ connection: connectionView({ id: 'c-strict', connectorName: 'Itaú', status: 'active' }) });
+            })
+        );
+        const client: QueryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+        registerRenderedClient(client);
+        const router: AnyRouter = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/bank-return?connection=c-strict'] })
+        });
+
+        render(
+            <StrictMode>
+                <QueryClientProvider client={client}>
+                    <SessionProvider>
+                        <LocaleSync />
+                        <ToastProvider>
+                            <RouterProvider router={router} />
+                        </ToastProvider>
+                    </SessionProvider>
+                </QueryClientProvider>
+            </StrictMode>
+        );
+
+        expect(await screen.findByText('Itaú conectado')).toBeInTheDocument();
+        expect(screen.queryByText('Não encontramos essa conexão')).not.toBeInTheDocument();
+        expect(checks).toBeGreaterThanOrEqual(1);
+    });
+
+    it('repetir importação que falhou e sair para Bancos mantém sincronização até concluir', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const failedRun: ConnectionView = connectionView({
+            id: 'conn-retry-banks',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            },
+            accounts: []
+        });
+        const ready: ConnectionView = connectionView({
+            id: 'conn-retry-banks',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: '2026-04-12T10:05:00Z'
+        });
+        let listCalls: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: failedRun })),
+            http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                const next: ConnectionView = listCalls <= 2 ? failedRun : ready;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [next] });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=conn-retry-banks', { signedIn: true });
+        await screen.findByText('Não foi possível trazer os gastos de Nubank');
+
+        await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(listCalls).toBeGreaterThanOrEqual(1);
+
+        await user.click(screen.getByRole('link', { name: 'Ir para Bancos' }));
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+        const row: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(row).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(row).queryByText(/última tentativa falhou/i)).not.toBeInTheDocument();
+
+        await advanceInSteps(7000);
+        await waitFor(() => {
+            expect(within(row).queryByText('sincronizando…')).not.toBeInTheDocument();
+        });
+        expect(within(row).queryByText(/última tentativa falhou/i)).not.toBeInTheDocument();
     }, 30_000);
 
     it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {

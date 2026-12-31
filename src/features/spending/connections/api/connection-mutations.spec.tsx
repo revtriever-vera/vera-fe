@@ -246,6 +246,32 @@ describe('hooks de conexão bancária', () => {
         expect(client.getQueryData(spendingKeys.connections())).toBeUndefined();
     });
 
+    it('401 seguido de renovação do token e nova tentativa atualiza a lista de conexões', async () => {
+        let checks: number = 0;
+        const syncing: ConnectionView = connectionView({ id: 'conn-refresh', status: 'active', syncing: true, lastSuccessAt: null });
+        server.use(
+            http.post('*/auth/refresh', () => HttpResponse.json({ accessToken: 'token-renovado' })),
+            http.post('*/spending/connections/:id/check', () => {
+                checks += 1;
+                if (checks === 1) {
+                    return HttpResponse.json({ type: 'unauthorized', status: 401 }, { status: 401 });
+                }
+                return HttpResponse.json({ connection: syncing });
+            })
+        );
+        tokenStore.set('token-inicial');
+        const { client, wrapper }: QueryWrapper = createQueryWrapper();
+        const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
+        const { result } = renderHook(() => useConnectionChecker(), { wrapper });
+
+        const outcome: CheckOutcome = await act(async (): Promise<CheckOutcome> => result.current.run('conn-refresh'));
+
+        expect(checks).toBe(2);
+        expect(outcome.skipped).toBe(false);
+        expect(tokenStore.get()).toBe('token-renovado');
+        expect(invalidatedKeys(invalidate)).toEqual(expect.arrayContaining([spendingKeys.connections()]));
+    });
+
     it('useConnections agenda consultas quando abre com dados recentes sincronizando no cache', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         let gets: number = 0;
