@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
 import type { ConnectionView } from '../../types';
 import { connectionView } from '../../../../../test/fixtures/spending';
-import { anySyncing, POLL_WINDOW_MS, shouldPoll } from './sync-polling';
+import { anySyncing, getSyncRequestedAt, isSyncWindowActive, markSyncRequested, POLL_WINDOW_MS, shouldPoll } from './sync-polling';
 
 const SYNCING: ConnectionView[] = [connectionView({ syncing: true })];
 const PENDING_INITIAL: ConnectionView[] = [connectionView({ status: 'active', syncing: false, lastSuccessAt: null, lastRun: null })];
@@ -46,5 +47,22 @@ describe('anySyncing', () => {
         expect(anySyncing([...IDLE, ...PENDING_INITIAL])).toBe(true);
         expect(anySyncing(FAILED_INITIAL)).toBe(false);
         expect(anySyncing(IDLE)).toBe(false);
+    });
+});
+
+describe('syncRequestedAt', () => {
+    it('adiar a janela nunca a encurta e limpa ao remover queries da sessão', () => {
+        const client: QueryClient = new QueryClient();
+        expect(getSyncRequestedAt(client)).toBeNull();
+        expect(isSyncWindowActive(getSyncRequestedAt(client), 1000)).toBe(false);
+
+        expect(markSyncRequested(client, 5000)).toBe(5000);
+        expect(markSyncRequested(client, 3000)).toBe(5000);
+        expect(getSyncRequestedAt(client)).toBe(5000);
+        expect(isSyncWindowActive(getSyncRequestedAt(client), 5000 + POLL_WINDOW_MS - 1)).toBe(true);
+        expect(isSyncWindowActive(getSyncRequestedAt(client), 5000 + POLL_WINDOW_MS)).toBe(false);
+
+        client.removeQueries();
+        expect(getSyncRequestedAt(client)).toBeNull();
     });
 });

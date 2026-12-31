@@ -523,7 +523,7 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         expect(within(row).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
     }, 30_000);
 
-    it('repetir dois bancos com falha em sequência mantém ambos sincronizando até concluir', async () => {
+    it('repetir dois bancos com falha em sequência segue consultando até ambos sincronizarem e concluírem', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const failedRun: NonNullable<ConnectionView['lastRun']> = {
             trigger: 'manual',
@@ -553,27 +553,32 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
 
         await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
         await user.click(screen.getByRole('button', { name: /Sincronizar agora Nubank/ }));
+        const getsAfterClicks: number = api.gets;
         await advanceInSteps(4000);
+        expect(api.gets).toBeGreaterThan(getsAfterClicks);
 
         const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
         const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        api.connections = [
+            { ...itauFailed, syncing: true, lastRun: null },
+            { ...nubankFailed, syncing: true, lastRun: null }
+        ];
+        await advanceInSteps(3500);
         expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
-        expect(within(itauRow).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
         expect(within(nubankRow).getByText('sincronizando…')).toBeInTheDocument();
-        expect(within(nubankRow).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
 
         const nowIso: string = new Date().toISOString();
         api.connections = [
             { ...itauFailed, lastRun: null, lastSuccessAt: nowIso },
             { ...nubankFailed, lastRun: null, lastSuccessAt: nowIso }
         ];
-        await advanceInSteps(7000);
+        await advanceInSteps(3500);
 
         expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
         expect(within(nubankRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
     }, 30_000);
 
-    it('Sincronizar tudo com falhas antigas mantém sincronização e acompanha até concluir', async () => {
+    it('Sincronizar tudo com falhas antigas continua consultando sem inventar estado até concluir', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const failedRun: NonNullable<ConnectionView['lastRun']> = {
             trigger: 'manual',
@@ -607,22 +612,21 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
 
         const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
         const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
-        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
-        expect(within(nubankRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(itauRow).getByText('A última atualização falhou.')).toBeInTheDocument();
 
         const nowIso: string = new Date().toISOString();
         api.connections = [
             { ...itauFailed, lastRun: null, lastSuccessAt: nowIso },
             { ...nubankFailed, lastRun: null, lastSuccessAt: nowIso }
         ];
-        await advanceInSteps(10_000);
+        await advanceInSteps(7000);
 
         expect(api.gets).toBeGreaterThan(getsAfterAll);
         expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
         expect(within(nubankRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
     }, 30_000);
 
-    it('Sincronizar tudo com fila parcial não esconde a falha do banco que ficou fora', async () => {
+    it('Sincronizar tudo com fila parcial continua consultando sem esconder a falha do banco que ficou fora', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const failedRun: NonNullable<ConnectionView['lastRun']> = {
             trigger: 'manual',
@@ -649,24 +653,30 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
             lastRun: failedRun
         });
         const { user, api } = await openConnectionsPage(withConnections(itauFailed, nubankFailed), true);
-        server.use(
-            http.post('*/spending/connections/sync', () => {
-                api.connections = [{ ...itauFailed, syncing: true, lastRun: null }, nubankFailed];
-                return HttpResponse.json({ queued: 1 });
-            })
-        );
+        server.use(http.post('*/spending/connections/sync', () => HttpResponse.json({ queued: 1 })));
 
         await user.click(await screen.findByRole('button', { name: 'Sincronizar tudo' }));
         await advanceInSteps(1000);
+        const getsAfterPartial: number = api.gets;
 
         const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
         const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
-        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
         expect(within(nubankRow).getByText('A última atualização falhou.')).toBeInTheDocument();
         expect(within(nubankRow).queryByText('sincronizando…')).not.toBeInTheDocument();
+
+        api.connections = [{ ...itauFailed, syncing: true, lastRun: null }, nubankFailed];
+        await advanceInSteps(3500);
+        expect(api.gets).toBeGreaterThan(getsAfterPartial);
+        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(nubankRow).getByText('A última atualização falhou.')).toBeInTheDocument();
+
+        api.connections = [{ ...itauFailed, lastRun: null, lastSuccessAt: new Date().toISOString() }, nubankFailed];
+        await advanceInSteps(3500);
+        expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+        expect(within(nubankRow).getByText('A última atualização falhou.')).toBeInTheDocument();
     }, 30_000);
 
-    it('falha nova recebida durante o pedido de sincronizar não é escondida como falha antiga', async () => {
+    it('resposta atrasada de sincronizar individual não esconde falha nova nem encurta a janela', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const oldFail: NonNullable<ConnectionView['lastRun']> = {
             trigger: 'manual',
@@ -689,40 +699,82 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
             lastSuccessAt: null,
             lastRun: oldFail
         });
-        const nubankSyncing: ConnectionView = connectionView({
+        const nubankOld: ConnectionView = connectionView({
             id: 'c-race-2',
             connectorName: 'Nubank',
             status: 'active',
-            syncing: true,
+            syncing: false,
             lastSuccessAt: null,
-            lastRun: null
+            lastRun: oldFail
         });
-        const { user, api } = await openConnectionsPage(withConnections(itauOld, nubankSyncing), true);
-        const pendingSync: { resolve: (() => void) | null } = { resolve: null };
+        const { user, api } = await openConnectionsPage(withConnections(itauOld, nubankOld), true);
+        const slowItau: { resolve: (() => void) | null } = { resolve: null };
         server.use(
-            http.post('*/spending/connections/:id/sync', async () => {
-                await new Promise<void>((resolve: () => void): void => {
-                    pendingSync.resolve = resolve;
-                });
+            http.post('*/spending/connections/:id/sync', async ({ params }) => {
+                if (params['id'] === 'c-race-1') {
+                    await new Promise<void>((resolve: () => void): void => {
+                        slowItau.resolve = resolve;
+                    });
+                }
                 return HttpResponse.json({ queued: true });
             })
         );
 
         await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
         await waitFor(() => {
-            expect(pendingSync.resolve).not.toBeNull();
+            expect(slowItau.resolve).not.toBeNull();
         });
 
-        api.connections = [{ ...itauOld, lastRun: newFail }, nubankSyncing];
+        await advanceInSteps(5000);
+        await user.click(screen.getByRole('button', { name: 'Sincronizar tudo' }));
+        api.connections = [{ ...itauOld, lastRun: newFail }, nubankOld];
         await advanceInSteps(3500);
 
         act(() => {
-            pendingSync.resolve?.();
+            slowItau.resolve?.();
         });
         await advanceInSteps(1000);
 
         const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
         expect(within(itauRow).getByText('A última atualização falhou.')).toBeInTheDocument();
         expect(within(itauRow).queryByText('sincronizando…')).not.toBeInTheDocument();
+
+        const nowIso: string = new Date().toISOString();
+        api.connections = [
+            { ...itauOld, lastRun: null, lastSuccessAt: nowIso },
+            { ...nubankOld, lastRun: null, lastSuccessAt: nowIso }
+        ];
+        await advanceInSteps(3500);
+        expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+    }, 30_000);
+
+    it('passada a janela após repetir falha em Bancos sem conexão sincronizando para consultas e não mostra ainda sincronizando', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const itauFailed: ConnectionView = connectionView({
+            id: 'c-exp-1',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const { user, api } = await openConnectionsPage(withConnections(itauFailed), true);
+
+        await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
+        await advanceInSteps(125_000);
+        const getsAtEnd: number = api.gets;
+        expect(getsAtEnd).toBeGreaterThan(2);
+        expect(screen.queryByText('Ainda sincronizando, volte em alguns minutos.')).not.toBeInTheDocument();
+
+        await advanceInSteps(15_000);
+        expect(api.gets).toBe(getsAtEnd);
     }, 30_000);
 });

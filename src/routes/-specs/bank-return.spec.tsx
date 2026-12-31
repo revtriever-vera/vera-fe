@@ -268,14 +268,14 @@ describe('rota /bank-return', () => {
         await waitFor(() => {
             expect(syncs).toEqual(['conn-init']);
         });
-        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(await screen.findByText('Atualização pedida')).toBeInTheDocument();
 
         await advanceInSteps(3500);
         expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
         expect(screen.getByText('Contas trazidas')).toBeInTheDocument();
     });
 
-    it('repetir importação que falhou ignora o erro anterior no primeiro GET e conclui quando a nova execução chega', async () => {
+    it('repetir importação que falhou mantém consultas na janela mesmo com falha antiga até sincronizar e concluir', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
         let listCalls: number = 0;
@@ -295,13 +295,18 @@ describe('rota /bank-return', () => {
                 failureCode: 'provider_error'
             }
         });
+        const syncingRun: ConnectionView = { ...failedRun, syncing: true, lastRun: null };
         server.use(
             http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: failedRun })),
             http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true }, { status: 202 })),
             http.get('*/spending/connections', () => {
                 listCalls += 1;
                 const next: ConnectionView =
-                    listCalls === 1 ? failedRun : connectionView({ id: 'conn-retry-sync', connectorName: 'Nubank' });
+                    listCalls === 1
+                        ? failedRun
+                        : listCalls === 2
+                          ? syncingRun
+                          : connectionView({ id: 'conn-retry-sync', connectorName: 'Nubank' });
                 return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [next] });
             })
         );
@@ -310,12 +315,14 @@ describe('rota /bank-return', () => {
         await screen.findByText('Não foi possível trazer os gastos de Nubank');
 
         await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
-        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(await screen.findByText('Atualização pedida')).toBeInTheDocument();
 
         await advanceInSteps(3500);
-        expect(listCalls).toBeGreaterThanOrEqual(1);
-        expect(screen.getByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
-        expect(screen.queryByText('Não foi possível trazer os gastos de Nubank')).not.toBeInTheDocument();
+        expect(listCalls).toBe(1);
+        expect(screen.getByText('Não foi possível trazer os gastos de Nubank')).toBeInTheDocument();
+
+        await advanceInSteps(3500);
+        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
 
         await advanceInSteps(3500);
         expect(await screen.findByText('Nubank conectado')).toBeInTheDocument();
@@ -483,7 +490,7 @@ describe('rota /bank-return', () => {
         expect(checks).toBeGreaterThanOrEqual(1);
     });
 
-    it('repetir importação que falhou após consulta automática e sair para Bancos mantém sincronização até concluir', async () => {
+    it('repetir importação que falhou após consulta automática e sair para Bancos continua consultando até concluir', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
         const initialSyncing: ConnectionView = connectionView({
@@ -524,7 +531,7 @@ describe('rota /bank-return', () => {
             http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
             http.get('*/spending/connections', () => {
                 listCalls += 1;
-                const next: ConnectionView = listCalls <= 3 ? failedRun : ready;
+                const next: ConnectionView = listCalls <= 3 ? failedRun : listCalls === 4 ? initialSyncing : ready;
                 return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [next] });
             })
         );
@@ -536,24 +543,68 @@ describe('rota /bank-return', () => {
         expect(await screen.findByText('Não foi possível trazer os gastos de Nubank')).toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
-        expect(await screen.findByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
+        expect(await screen.findByText('Atualização pedida')).toBeInTheDocument();
 
         await advanceInSteps(3500);
         expect(listCalls).toBeGreaterThanOrEqual(2);
-        expect(screen.getByText('Trazendo contas e gastos de Nubank')).toBeInTheDocument();
 
         await user.click(screen.getByRole('link', { name: 'Ir para Bancos' }));
         await screen.findByRole('region', { name: 'Bancos conectados' });
         const row: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
-        expect(within(row).getByText('sincronizando…')).toBeInTheDocument();
-        expect(within(row).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
 
-        await advanceInSteps(7000);
+        await advanceInSteps(3500);
+        expect(within(row).getByText('sincronizando…')).toBeInTheDocument();
+
+        await advanceInSteps(3500);
         await waitFor(() => {
             expect(within(row).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
         });
         expect(within(row).queryByText('sincronizando…')).not.toBeInTheDocument();
         expect(within(row).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
+    }, 30_000);
+
+    it('passada a janela após repetir falha sem conexão sincronizando para consultas e não mostra ainda sincronizando', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const failedRun: ConnectionView = connectionView({
+            id: 'conn-retry-expire',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: {
+                trigger: 'manual',
+                startedAt: '2026-04-12T10:00:00Z',
+                finishedAt: '2026-04-12T10:01:00Z',
+                status: 'failed',
+                inserted: 0,
+                failureCode: 'provider_error'
+            },
+            accounts: []
+        });
+        let listCalls: number = 0;
+        server.use(
+            http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: failedRun })),
+            http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true })),
+            http.get('*/spending/connections', () => {
+                listCalls += 1;
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [failedRun] });
+            })
+        );
+
+        renderRouterAt('/bank-return?connection=conn-retry-expire', { signedIn: true });
+        await screen.findByText('Não foi possível trazer os gastos de Nubank');
+
+        await user.click(screen.getByRole('button', { name: 'Sincronizar agora' }));
+        expect(await screen.findByText('Atualização pedida')).toBeInTheDocument();
+
+        await advanceInSteps(126_000);
+        const callsAtWindowEnd: number = listCalls;
+        expect(callsAtWindowEnd).toBeGreaterThan(0);
+        expect(screen.queryByText('Ainda sincronizando, volte em alguns minutos.')).not.toBeInTheDocument();
+
+        await advanceInSteps(15_000);
+        expect(listCalls).toBe(callsAtWindowEnd);
     }, 30_000);
 
     it('mostra erro 503 depois que a conexão já está na tela e para as consultas automáticas', async () => {
