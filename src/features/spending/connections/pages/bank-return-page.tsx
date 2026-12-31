@@ -27,6 +27,7 @@ import type { SpendingConnectionsKey } from '../types';
 
 export interface BankReturnPageProps {
     readonly search: BankReturnSearch;
+    readonly returnToOnboarding?: boolean;
 }
 
 const BANKS_TAB_PARAMS: { readonly tab: 'banks' } = { tab: 'banks' };
@@ -48,7 +49,7 @@ interface ActionHandlers {
     readonly onReauthorize: () => void;
 }
 
-type ButtonActionKind = Exclude<ReturnActionKind, 'spending' | 'banks'>;
+type ButtonActionKind = Exclude<ReturnActionKind, 'spending' | 'banks' | 'onboarding'>;
 type ButtonActionSpec = {
     readonly label: SpendingConnectionsKey;
     readonly busyLabel?: SpendingConnectionsKey;
@@ -119,6 +120,13 @@ function ReturnActionButton({
 }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const variant: 'primary' | 'secondary' = primary ? 'primary' : 'secondary';
+    if (kind === 'onboarding') {
+        return (
+            <Link to="/onboarding" className={buttonVariants({ variant })}>
+                {t('bankReturn.backToConversation')}
+            </Link>
+        );
+    }
     if (kind === 'spending') {
         return (
             <Link to="/spending" className={buttonVariants({ variant })}>
@@ -226,7 +234,13 @@ function buildHandlers(ctrl: BankReturnController, pendingId: string | null, onO
     };
 }
 
-function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: string; readonly hint: ReturnHint }): ReactElement {
+interface CheckedBankReturnProps {
+    readonly connectionId: string;
+    readonly hint: ReturnHint;
+    readonly returnToOnboarding: boolean;
+}
+
+function CheckedBankReturn({ connectionId, hint, returnToOnboarding }: CheckedBankReturnProps): ReactElement {
     const ctrl: BankReturnController = useBankReturn(connectionId);
     const [hintDismissed, setHintDismissed] = useState<boolean>(false);
     const [reauthorizeTarget, setReauthorizeTarget] = useState<ConnectionView | null>(null);
@@ -246,7 +260,7 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     return (
         <>
             <ReturnCard
-                view={resolveReturnView(ctrl)}
+                view={resolveReturnView({ ...ctrl, returnToOnboarding })}
                 connection={ctrl.connection}
                 error={ctrl.error}
                 hint={hintDismissed ? null : hint}
@@ -266,24 +280,24 @@ function CheckedBankReturn({ connectionId, hint }: { readonly connectionId: stri
     );
 }
 
-function BankReturnContent({ search }: BankReturnPageProps): ReactElement {
+function BankReturnContent({ search, returnToOnboarding = false }: BankReturnPageProps): ReactElement {
     const { canEdit } = useRole();
     const hint: ReturnHint = classifyReturnHint(search);
     if (!canEdit) {
         return <ReturnCard view={resolveStaticReturnView('viewer')} connection={null} error={null} hint={null} />;
     }
     if (search.connection === undefined) {
-        return <ReturnCard view={resolveStaticReturnView(hint)} connection={null} error={null} hint={null} />;
+        return <ReturnCard view={resolveStaticReturnView(hint, returnToOnboarding)} connection={null} error={null} hint={null} />;
     }
-    return <CheckedBankReturn connectionId={search.connection} hint={hint} />;
+    return <CheckedBankReturn connectionId={search.connection} hint={hint} returnToOnboarding={returnToOnboarding} />;
 }
 
-export function BankReturnPage({ search }: BankReturnPageProps): ReactElement {
+export function BankReturnPage({ search, returnToOnboarding = false }: BankReturnPageProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     return (
         <section className="mx-auto flex w-full max-w-xl flex-col gap-4 px-page-x py-6">
             <h1 className="text-xl font-semibold tracking-tight text-content">{t('bankReturn.title')}</h1>
-            <BankReturnContent search={search} />
+            <BankReturnContent search={search} returnToOnboarding={returnToOnboarding} />
         </section>
     );
 }

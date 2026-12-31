@@ -3,13 +3,11 @@ import { OnboardingSlotsContext, type OnboardingSlots } from '@/features/onboard
 import { OnboardingChatPage } from '@/features/onboarding/pages/onboarding-chat-page';
 import { EvolutionPreview } from '@/features/portfolio/evolution/components/evolution-preview';
 import { BankFixedIncomeForm } from '@/features/portfolio/assets/components/bank-fixed-income-form';
-import { PluggyConnectButton } from '@/features/spending/connections/components/pluggy-connect-button';
-import { PluggyCredentialsForm } from '@/features/spending/connections/components/pluggy-credentials-form';
+import { OnboardingBankConnect } from '@/features/spending/connections/components/onboarding-bank-connect';
 
 export const ONBOARDING_SLOTS: OnboardingSlots = {
     BankFixedIncome: BankFixedIncomeForm,
-    PluggyCredentials: PluggyCredentialsForm,
-    PluggyConnect: PluggyConnectButton,
+    BankConnect: OnboardingBankConnect,
     EvolutionPreview
 };
 

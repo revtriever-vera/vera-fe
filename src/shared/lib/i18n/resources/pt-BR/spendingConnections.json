@@ -146,6 +146,7 @@
     "successDetail": "Suas contas e gastos já estão disponíveis na Vera.",
     "syncingTitle": "Trazendo contas e gastos de {{bank}}",
     "syncingDetail": "A autorização foi confirmada. Você pode acompanhar aqui ou voltar para Bancos.",
+    "syncingOnboardingDetail": "A autorização foi confirmada. Você já pode voltar à conversa enquanto trazemos os gastos.",
     "syncFailedTitle": "Não foi possível trazer os gastos de {{bank}}",
     "syncFailedDetail": "A autorização funcionou, mas a primeira atualização falhou. Tente sincronizar agora ou acompanhe em Bancos.",
     "awaitingTitle": "Aguardando confirmação de {{bank}}",
@@ -164,6 +165,7 @@
     "accountsHeading": "Contas trazidas",
     "goToSpending": "Ver gastos",
     "goToBanks": "Ir para Bancos",
+    "backToConversation": "Voltar à conversa",
     "checkAgain": "Verificar de novo",
     "authorizeAgain": "Autorizar de novo"
   }

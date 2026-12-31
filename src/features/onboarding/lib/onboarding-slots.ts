@@ -7,12 +7,7 @@ export interface BankFixedIncomeProps {
     readonly onSaved: (issuer: string) => void;
 }
 
-export interface PluggyCredentialsProps {
-    readonly disabled: boolean;
-    readonly onSaved: () => void;
-}
-
-export interface PluggyConnectProps {
+export interface BankConnectProps {
     readonly disabled: boolean;
     readonly onConnected: () => void;
 }
@@ -27,14 +22,12 @@ export interface EvolutionPreviewProps {
 
 export interface OnboardingSlots {
     readonly BankFixedIncome: ComponentType<BankFixedIncomeProps>;
-    readonly PluggyCredentials: ComponentType<PluggyCredentialsProps>;
-    readonly PluggyConnect: ComponentType<PluggyConnectProps>;
+    readonly BankConnect: ComponentType<BankConnectProps>;
     readonly EvolutionPreview: ComponentType<EvolutionPreviewProps>;
 }
 
 export const OnboardingSlotsContext: Context<OnboardingSlots> = createContext<OnboardingSlots>({
     BankFixedIncome: ComingSoonCard,
-    PluggyCredentials: ComingSoonCard,
-    PluggyConnect: ComingSoonCard,
+    BankConnect: ComingSoonCard,
     EvolutionPreview: ComingSoonCard
 });

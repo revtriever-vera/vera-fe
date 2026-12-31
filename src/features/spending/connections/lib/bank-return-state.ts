@@ -7,7 +7,7 @@ import { canReauthorizeStatus } from './connection-help';
 export type ReturnHint = 'cancelled' | 'error' | null;
 export type ConnectionPhase = 'ready' | 'syncing' | 'sync_failed' | 'awaiting' | 'expired' | 'attention' | 'revoked';
 export type ReturnIconKind = 'check' | 'spin' | 'clock' | 'alert' | 'error' | 'none';
-export type ReturnActionKind = 'spending' | 'check' | 'authorize' | 'sync' | 'retry' | 'banks';
+export type ReturnActionKind = 'spending' | 'check' | 'authorize' | 'sync' | 'retry' | 'banks' | 'onboarding';
 
 export interface ReturnViewSpec {
     readonly icon: ReturnIconKind;
@@ -117,8 +117,28 @@ function resolveErrorView(error: Error): ReturnViewSpec {
     };
 }
 
-export function resolveStaticReturnView(kind: 'viewer' | ReturnHint): ReturnViewSpec {
-    return kind === null ? MISSING_VIEW : STATIC_VIEWS[kind];
+function mapOnboardingActions(actions: readonly ReturnActionKind[]): readonly ReturnActionKind[] {
+    const mapped: ReturnActionKind[] = [];
+    for (const kind of actions) {
+        const next: ReturnActionKind = kind === 'spending' || kind === 'banks' ? 'onboarding' : kind;
+        if (!mapped.includes(next)) {
+            mapped.push(next);
+        }
+    }
+    return mapped;
+}
+
+export function applyReturnDestination(view: ReturnViewSpec, returnToOnboarding: boolean): ReturnViewSpec {
+    if (!returnToOnboarding) {
+        return view;
+    }
+    const detail: SpendingConnectionsKey =
+        view.detail === 'bankReturn.syncingDetail' ? 'bankReturn.syncingOnboardingDetail' : view.detail;
+    return { ...view, detail, actions: mapOnboardingActions(view.actions) };
+}
+
+export function resolveStaticReturnView(kind: 'viewer' | ReturnHint, returnToOnboarding: boolean = false): ReturnViewSpec {
+    return applyReturnDestination(kind === null ? MISSING_VIEW : STATIC_VIEWS[kind], returnToOnboarding);
 }
 
 function resolvePhaseView(connection: ConnectionView, timedOut: boolean): ReturnViewSpec {
@@ -142,13 +162,15 @@ export function resolveReturnView(params: {
     readonly initialChecking: boolean;
     readonly manualChecking?: boolean;
     readonly timedOut: boolean;
+    readonly returnToOnboarding?: boolean;
 }): ReturnViewSpec {
-    const { connection, error, initialChecking, manualChecking = false, timedOut } = params;
+    const { connection, error, initialChecking, manualChecking = false, timedOut, returnToOnboarding = false } = params;
     if (initialChecking || (manualChecking && connection === null)) {
         return CHECKING_VIEW;
     }
     if (error !== null) {
-        return resolveErrorView(error);
+        return applyReturnDestination(resolveErrorView(error), returnToOnboarding);
     }
-    return connection === null ? MISSING_VIEW : resolvePhaseView(connection, timedOut);
+    const base: ReturnViewSpec = connection === null ? MISSING_VIEW : resolvePhaseView(connection, timedOut);
+    return applyReturnDestination(base, returnToOnboarding);
 }

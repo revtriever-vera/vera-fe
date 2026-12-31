@@ -146,6 +146,7 @@
     "successDetail": "Your accounts and spending are now available in Vera.",
     "syncingTitle": "Fetching accounts and spending from {{bank}}",
     "syncingDetail": "Authorization confirmed. You can wait here or go back to Banks.",
+    "syncingOnboardingDetail": "Authorization confirmed. You can head back to the conversation while we fetch your spending.",
     "syncFailedTitle": "Could not fetch spending from {{bank}}",
     "syncFailedDetail": "Authorization succeeded, but the first update failed. Try syncing now or check in Banks.",
     "awaitingTitle": "Waiting for confirmation from {{bank}}",
@@ -164,6 +165,7 @@
     "accountsHeading": "Accounts found",
     "goToSpending": "View spending",
     "goToBanks": "Go to Banks",
+    "backToConversation": "Back to conversation",
     "checkAgain": "Check again",
     "authorizeAgain": "Authorize again"
   }
