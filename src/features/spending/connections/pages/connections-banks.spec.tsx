@@ -520,7 +520,7 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
 
         expect(api.gets).toBeGreaterThan(getsAfter15s);
         const row: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
-        expect(within(row).getByText(/atualizado/i)).toBeInTheDocument();
+        expect(within(row).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
     }, 30_000);
 
     it('repetir dois bancos com falha em sequência mantém ambos sincronizando até concluir', async () => {
@@ -569,8 +569,8 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         ];
         await advanceInSteps(7000);
 
-        expect(within(itauRow).getByText(/atualizado/i)).toBeInTheDocument();
-        expect(within(nubankRow).getByText(/atualizado/i)).toBeInTheDocument();
+        expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+        expect(within(nubankRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
     }, 30_000);
 
     it('Sincronizar tudo com falhas antigas mantém sincronização e acompanha até concluir', async () => {
@@ -618,7 +618,111 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         await advanceInSteps(10_000);
 
         expect(api.gets).toBeGreaterThan(getsAfterAll);
-        expect(within(itauRow).getByText(/atualizado/i)).toBeInTheDocument();
-        expect(within(nubankRow).getByText(/atualizado/i)).toBeInTheDocument();
+        expect(within(itauRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+        expect(within(nubankRow).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
+    }, 30_000);
+
+    it('Sincronizar tudo com fila parcial não esconde a falha do banco que ficou fora', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const failedRun: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const itauFailed: ConnectionView = connectionView({
+            id: 'c-part-1',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const nubankFailed: ConnectionView = connectionView({
+            id: 'c-part-2',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: failedRun
+        });
+        const { user, api } = await openConnectionsPage(withConnections(itauFailed, nubankFailed), true);
+        server.use(
+            http.post('*/spending/connections/sync', () => {
+                api.connections = [{ ...itauFailed, syncing: true, lastRun: null }, nubankFailed];
+                return HttpResponse.json({ queued: 1 });
+            })
+        );
+
+        await user.click(await screen.findByRole('button', { name: 'Sincronizar tudo' }));
+        await advanceInSteps(1000);
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        const nubankRow: HTMLElement = screen.getByText('Nubank', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(itauRow).getByText('sincronizando…')).toBeInTheDocument();
+        expect(within(nubankRow).getByText('A última atualização falhou.')).toBeInTheDocument();
+        expect(within(nubankRow).queryByText('sincronizando…')).not.toBeInTheDocument();
+    }, 30_000);
+
+    it('falha nova recebida durante o pedido de sincronizar não é escondida como falha antiga', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const oldFail: NonNullable<ConnectionView['lastRun']> = {
+            trigger: 'manual',
+            startedAt: '2026-04-12T10:00:00Z',
+            finishedAt: '2026-04-12T10:01:00Z',
+            status: 'failed',
+            inserted: 0,
+            failureCode: 'provider_error'
+        };
+        const newFail: NonNullable<ConnectionView['lastRun']> = {
+            ...oldFail,
+            startedAt: '2026-04-12T11:00:00Z',
+            finishedAt: '2026-04-12T11:01:00Z'
+        };
+        const itauOld: ConnectionView = connectionView({
+            id: 'c-race-1',
+            connectorName: 'Itaú',
+            status: 'active',
+            syncing: false,
+            lastSuccessAt: null,
+            lastRun: oldFail
+        });
+        const nubankSyncing: ConnectionView = connectionView({
+            id: 'c-race-2',
+            connectorName: 'Nubank',
+            status: 'active',
+            syncing: true,
+            lastSuccessAt: null,
+            lastRun: null
+        });
+        const { user, api } = await openConnectionsPage(withConnections(itauOld, nubankSyncing), true);
+        const pendingSync: { resolve: (() => void) | null } = { resolve: null };
+        server.use(
+            http.post('*/spending/connections/:id/sync', async () => {
+                await new Promise<void>((resolve: () => void): void => {
+                    pendingSync.resolve = resolve;
+                });
+                return HttpResponse.json({ queued: true });
+            })
+        );
+
+        await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
+        await waitFor(() => {
+            expect(pendingSync.resolve).not.toBeNull();
+        });
+
+        api.connections = [{ ...itauOld, lastRun: newFail }, nubankSyncing];
+        await advanceInSteps(3500);
+
+        act(() => {
+            pendingSync.resolve?.();
+        });
+        await advanceInSteps(1000);
+
+        const itauRow: HTMLElement = screen.getByText('Itaú', { selector: 'b' }).closest('li') as HTMLElement;
+        expect(within(itauRow).getByText('A última atualização falhou.')).toBeInTheDocument();
+        expect(within(itauRow).queryByText('sincronizando…')).not.toBeInTheDocument();
     }, 30_000);
 });

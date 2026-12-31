@@ -550,7 +550,7 @@ describe('rota /bank-return', () => {
 
         await advanceInSteps(7000);
         await waitFor(() => {
-            expect(within(row).getByText(/atualizado/i)).toBeInTheDocument();
+            expect(within(row).getByText(/^atualizado (hoje|em)/i)).toBeInTheDocument();
         });
         expect(within(row).queryByText('sincronizando…')).not.toBeInTheDocument();
         expect(within(row).queryByText('A última atualização falhou.')).not.toBeInTheDocument();
