@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { ConnectionView } from '../../types';
 import { useConnectionChecker, type CheckOutcome, type ConnectionChecker } from '../api/use-check-connection.mutation';
 import { classifyConnectionPhase, type ConnectionPhase } from './bank-return-state';
-import { getSyncRequestedAt, isSyncWindowActive, POLL_WINDOW_MS } from './sync-polling';
+import { isSyncWindowActive, POLL_WINDOW_MS, useSyncRequestedAt } from './sync-polling';
 import { useDeadlinePoll } from './use-authorization-tracker';
 import { useConnectionSync, type ConnectionSync } from './use-connection-sync';
 
@@ -107,16 +106,17 @@ function resolvePollPlan(
     phase: ConnectionPhase | null,
     syncRequestedAt: number | null
 ): { readonly mode: 'check' | 'list'; readonly active: boolean; readonly deadline?: number } {
-    const retryWindow: boolean = phase === 'sync_failed' && isSyncWindowActive(syncRequestedAt);
+    const inSyncWindow: boolean = phase !== null && isSyncWindowActive(syncRequestedAt);
+    const activeByPhase: boolean = phase === 'awaiting' || phase === 'syncing';
     return {
-        mode: phase === 'syncing' || retryWindow ? 'list' : 'check',
-        active: phase === 'awaiting' || phase === 'syncing' || retryWindow,
-        deadline: retryWindow && syncRequestedAt !== null ? syncRequestedAt + POLL_WINDOW_MS : undefined
+        mode: phase === 'syncing' || (inSyncWindow && phase !== 'awaiting') ? 'list' : 'check',
+        active: activeByPhase || inSyncWindow,
+        deadline: inSyncWindow && !activeByPhase && syncRequestedAt !== null ? syncRequestedAt + POLL_WINDOW_MS : undefined
     };
 }
 
 export function useBankReturn(connectionId: string): BankReturnController {
-    const queryClient: QueryClient = useQueryClient();
+    const syncRequestedAt: number | null = useSyncRequestedAt();
     const checker: ConnectionChecker = useConnectionChecker();
     const [state, setState] = useState<ReturnState>(INITIAL_STATE);
     const commit: (next: ConnectionView | null, bump?: boolean) => void = useCallback(
@@ -135,10 +135,10 @@ export function useBankReturn(connectionId: string): BankReturnController {
     const phase: ConnectionPhase | null = state.connection === null ? null : classifyConnectionPhase(state.connection);
     const poll: { readonly mode: 'check' | 'list'; readonly active: boolean; readonly deadline?: number } = resolvePollPlan(
         phase,
-        getSyncRequestedAt(queryClient)
+        syncRequestedAt
     );
     const timedOut: boolean = useDeadlinePoll({
-        scope: `${connectionId}:${String(state.attempt)}`,
+        scope: `${connectionId}:${String(state.attempt)}:${String(syncRequestedAt ?? 0)}`,
         active: !initialChecking && state.error === null && poll.active,
         deadline: poll.deadline,
         onTick: (): Promise<void> => fetchStatus(poll.mode, 'auto')
