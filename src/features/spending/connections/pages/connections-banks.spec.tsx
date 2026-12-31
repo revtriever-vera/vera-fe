@@ -170,7 +170,9 @@ describe('ConnectionsPage: renovação e novos estados', () => {
 
 describe('ConnectionsPage: sincronizar, remover e idioma', () => {
     it('pede a atualização de uma conexão e de todas as conexões', async () => {
-        const { user, api } = await openConnectionsPage(withConnections(connectionView(), connectionView({ id: 'conn-2' })));
+        const { user, api } = await openConnectionsPage(
+            withConnections(connectionView(), connectionView({ id: 'conn-2', connectorName: 'Nubank' }))
+        );
 
         await user.click(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ }));
         expect(await screen.findByText('Atualização pedida')).toBeInTheDocument();
@@ -180,6 +182,26 @@ describe('ConnectionsPage: sincronizar, remover e idioma', () => {
         await user.click(screen.getByRole('button', { name: 'Sincronizar tudo' }));
         expect(await screen.findByText('2 bancos na fila para atualizar')).toBeInTheDocument();
         expect(api.syncAll).toBe(1);
+    });
+
+    it('diferencia os nomes acessíveis quando há duas conexões do mesmo banco', async () => {
+        await openConnectionsPage(
+            withConnections(
+                connectionView({
+                    id: 'conn-itau-1',
+                    connectorName: 'Itaú',
+                    accounts: [{ accountId: 'acc-1', name: 'Itaú Conta', kind: 'checking', numberLast4: '1098' }]
+                }),
+                connectionView({
+                    id: 'conn-itau-2',
+                    connectorName: 'Itaú',
+                    accounts: [{ accountId: 'acc-2', name: 'Itaú Cartão', kind: 'credit_card', numberLast4: '2044' }]
+                })
+            )
+        );
+
+        expect(await screen.findByRole('button', { name: 'Sincronizar agora Itaú 1098' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Sincronizar agora Itaú 2044' })).toBeInTheDocument();
     });
 
     it('trata erros 409, 422 e 503 ao sincronizar', async () => {

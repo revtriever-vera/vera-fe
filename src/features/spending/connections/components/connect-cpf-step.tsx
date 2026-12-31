@@ -189,15 +189,8 @@ function BankWarnings({
     );
 }
 
-export function ConnectCpfStep({
-    formId,
-    institution,
-    hasActiveConnection,
-    onChangeBank,
-    onBusyChange,
-    onStartedWithoutRedirect,
-    onConflict
-}: ConnectCpfStepProps): ReactElement {
+export function ConnectCpfStep(props: ConnectCpfStepProps): ReactElement {
+    const { formId, institution, hasActiveConnection, onChangeBank, onBusyChange, onStartedWithoutRedirect, onConflict } = props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const schema: z.ZodType<StartConnectionInput> = useMemo((): z.ZodType<StartConnectionInput> => createStartConnectionSchema(t), [t]);
     const form: UseFormReturn<StartConnectionInput> = useForm<StartConnectionInput>({

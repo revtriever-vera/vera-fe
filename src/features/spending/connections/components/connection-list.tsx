@@ -8,8 +8,9 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { InfoHint } from '@/shared/ui/info-hint';
 import type { ConnectionView } from '../../types';
 import { canSyncStatus } from '../lib/connection-help';
+import { normalizeBankName } from '../lib/institution-match';
 import { useConnectionSync, type ConnectionSync } from '../lib/use-connection-sync';
-import { ConnectionRow } from './connection-row';
+import { ConnectionRow, type ConnectionRowActions } from './connection-row';
 import { RemoveConnectionDialog } from './remove-connection-dialog';
 
 export interface ConnectionListProps {
@@ -32,6 +33,15 @@ interface ListHeaderProps {
     readonly allSyncing: boolean;
     readonly titleId: string;
     readonly onConnect: () => void;
+}
+
+function countBankNames(connections: readonly ConnectionView[], fallback: string): ReadonlyMap<string, number> {
+    const counts: Map<string, number> = new Map<string, number>();
+    for (const connection of connections) {
+        const key: string = normalizeBankName(connection.connectorName ?? fallback);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
 }
 
 function ListHeader({ sync, hasConnections, hasSyncable, allSyncing, titleId, onConnect }: ListHeaderProps): ReactElement {
@@ -66,12 +76,6 @@ function ListHeader({ sync, hasConnections, hasSyncable, allSyncing, titleId, on
     );
 }
 
-interface ListBodyProps {
-    readonly list: ConnectionListProps;
-    readonly sync: ConnectionSync;
-    readonly onRemove: (connection: ConnectionView) => void;
-}
-
 function EmptyConnections({ onConnect }: { readonly onConnect: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { canEdit } = useRole();
@@ -91,61 +95,103 @@ function EmptyConnections({ onConnect }: { readonly onConnect: () => void }): Re
     );
 }
 
-function ListBody({ list, sync, onRemove }: ListBodyProps): ReactElement {
-    if (list.connections.length === 0) {
-        return <EmptyConnections onConnect={list.onConnect} />;
-    }
+interface RowsViewProps {
+    readonly connections: readonly ConnectionView[];
+    readonly now: Date;
+    readonly highlightedId: string | null;
+    readonly reauthorizingId: string | null;
+    readonly checkingId: string | null;
+    readonly baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'checking'>;
+}
+
+function RowsView({ connections, now, highlightedId, reauthorizingId, checkingId, baseActions }: RowsViewProps): ReactElement {
+    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
+    const fallback: string = t('banks.unknownBank');
+    const counts: ReadonlyMap<string, number> = countBankNames(connections, fallback);
     return (
         <ul className="flex flex-col gap-3">
-            {list.connections.map((connection: ConnectionView): ReactElement => (
-                <ConnectionRow
-                    key={connection.id}
-                    connection={connection}
-                    now={list.now}
-                    highlighted={list.highlightedId === connection.id}
-                    syncPending={sync.onePending}
-                    reauthorizing={list.reauthorizingId === connection.id}
-                    checking={list.checkingId === connection.id}
-                    onSync={sync.syncOne}
-                    onRemove={onRemove}
-                    onReauthorize={list.onReauthorize}
-                    onCheck={list.onCheck}
-                    onConnectAgain={list.onConnect}
-                />
-            ))}
+            {connections.map((connection: ConnectionView): ReactElement => {
+                const key: string = normalizeBankName(connection.connectorName ?? fallback);
+                const actions: ConnectionRowActions = {
+                    ...baseActions,
+                    reauthorizing: reauthorizingId === connection.id,
+                    checking: checkingId === connection.id
+                };
+                return (
+                    <ConnectionRow
+                        key={connection.id}
+                        connection={connection}
+                        now={now}
+                        highlighted={highlightedId === connection.id}
+                        duplicateBank={(counts.get(key) ?? 0) > 1}
+                        actions={actions}
+                    />
+                );
+            })}
         </ul>
     );
 }
 
+function ListSectionBody({ view, onConnect }: { readonly view: RowsViewProps; readonly onConnect: () => void }): ReactElement {
+    if (view.connections.length === 0) {
+        return <EmptyConnections onConnect={onConnect} />;
+    }
+    return <RowsView {...view} />;
+}
+
+function syncSummary(connections: readonly ConnectionView[]): { readonly hasSyncable: boolean; readonly allSyncing: boolean } {
+    const syncable: readonly ConnectionView[] = connections.filter((item: ConnectionView): boolean => canSyncStatus(item.status));
+    return {
+        hasSyncable: syncable.length > 0,
+        allSyncing: syncable.length > 0 && syncable.every((item: ConnectionView): boolean => item.syncing)
+    };
+}
+
+function RemoveSlot({
+    connection,
+    onClose
+}: {
+    readonly connection: ConnectionView | null;
+    readonly onClose: () => void;
+}): ReactElement | null {
+    return connection === null ? null : <RemoveConnectionDialog connection={connection} onClose={onClose} />;
+}
+
 export function ConnectionList(props: ConnectionListProps): ReactElement {
+    const { connections, now, stalled, highlightedId, reauthorizingId, checkingId, onSyncRequested, onConnect, onReauthorize, onCheck } =
+        props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const titleId: string = useId();
-    const sync: ConnectionSync = useConnectionSync(props.onSyncRequested);
+    const sync: ConnectionSync = useConnectionSync(onSyncRequested);
     const [removing, setRemoving] = useState<ConnectionView | null>(null);
-    const syncable: readonly ConnectionView[] = props.connections.filter((connection: ConnectionView): boolean =>
-        canSyncStatus(connection.status)
-    );
-    const allSyncing: boolean = syncable.length > 0 && syncable.every((connection: ConnectionView): boolean => connection.syncing);
+    const { hasSyncable, allSyncing } = syncSummary(connections);
+    const baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'checking'> = {
+        syncPending: sync.onePending,
+        onSync: sync.syncOne,
+        onRemove: setRemoving,
+        onReauthorize,
+        onCheck,
+        onConnectAgain: onConnect
+    };
+    const view: RowsViewProps = { connections, now, highlightedId, reauthorizingId, checkingId, baseActions };
     return (
         <Card className="flex flex-col gap-3" role="region" aria-labelledby={titleId}>
             <ListHeader
                 sync={sync}
-                hasConnections={props.connections.length > 0}
-                hasSyncable={syncable.length > 0}
+                hasConnections={connections.length > 0}
+                hasSyncable={hasSyncable}
                 allSyncing={allSyncing}
                 titleId={titleId}
-                onConnect={props.onConnect}
+                onConnect={onConnect}
             />
-            <ListBody list={props} sync={sync} onRemove={setRemoving} />
-            {props.stalled ? <output className="text-sm text-content-muted">{t('banks.stalled')}</output> : null}
-            {removing === null ? null : (
-                <RemoveConnectionDialog
-                    connection={removing}
-                    onClose={(): void => {
-                        setRemoving(null);
-                    }}
-                />
-            )}
+            <ListSectionBody view={view} onConnect={onConnect} />
+            {stalled ? <output className="text-sm text-content-muted">{t('banks.stalled')}</output> : null}
+            <RemoveSlot
+                connection={removing}
+                onClose={(): void => {
+                    setRemoving(null);
+                }}
+            />
         </Card>
     );
 }

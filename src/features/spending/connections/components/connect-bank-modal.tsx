@@ -92,23 +92,22 @@ interface StepActions {
     readonly onConflict: (bankName: string) => void;
 }
 
-function StepContent({
-    step,
-    formId,
-    institutions,
-    reauthorizing,
-    actions
-}: {
+interface StepContentProps {
     readonly step: Step;
     readonly formId: string;
     readonly institutions: UseQueryResult<InstitutionsResponse>;
     readonly reauthorizing: boolean;
     readonly actions: StepActions;
-}): ReactElement {
+}
+
+function StepContent({ step, formId, institutions, reauthorizing, actions }: StepContentProps): ReactElement {
     if (step.kind === 'bank') {
         return <InstitutionPicker query={institutions} onSelect={actions.onSelectBank} />;
     }
     if (step.kind === 'existing') {
+        const connectAnother = (): void => {
+            actions.onConnectAnother(step.institution);
+        };
         return (
             <ExistingBankPrompt
                 institution={step.institution}
@@ -116,9 +115,7 @@ function StepContent({
                 reauthorizing={reauthorizing}
                 onReauthorize={actions.onReauthorize}
                 onViewExisting={actions.onViewExisting}
-                onConnectAnother={(): void => {
-                    actions.onConnectAnother(step.institution);
-                }}
+                onConnectAnother={connectAnother}
                 onChangeBank={actions.onBack}
             />
         );
@@ -175,15 +172,8 @@ function buildStepActions(params: {
     };
 }
 
-export function ConnectBankModal({
-    connections,
-    reauthorizingId,
-    onClose,
-    onReauthorize,
-    onFocusConnection,
-    onStartedWithoutRedirect,
-    onStartConflict
-}: ConnectBankModalProps): ReactElement {
+export function ConnectBankModal(props: ConnectBankModalProps): ReactElement {
+    const { connections, reauthorizingId, onClose, onReauthorize, onFocusConnection, onStartedWithoutRedirect, onStartConflict } = props;
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const formId: string = useId();
     const institutions: UseQueryResult<InstitutionsResponse> = useInstitutions(true);
