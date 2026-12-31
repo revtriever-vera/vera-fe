@@ -402,7 +402,178 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
             await vi.advanceTimersByTimeAsync(10_000);
         });
         expect(posts).toBe(1);
-        expect(screen.getByRole('button', { name: 'Conectar banco' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+    });
+
+    it('envio que falha mantém Continuar depois de remontar o cartão ao sair e voltar, e avança no clique', async () => {
+        const activeConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'active',
+            consentExpiresAt: null
+        });
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation(), { connections: [activeConn] });
+        let attempts: number = 0;
+        server.use(
+            http.post('*/onboarding/conversation/actions', () => {
+                attempts += 1;
+                if (attempts === 1) {
+                    return HttpResponse.json(
+                        { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                        { status: 500 }
+                    );
+                }
+                return undefined;
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        const router: AnyRouter = await openChat();
+
+        expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument();
+        expect(attempts).toBe(1);
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'banks' } });
+        });
+        await screen.findByRole('region', { name: 'Bancos conectados' });
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/onboarding' });
+        });
+        const continueButton: HTMLElement = await screen.findByRole('button', { name: 'Continuar' });
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+        expect(attempts).toBe(1);
+
+        await user.click(continueButton);
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
+        expect(attempts).toBe(2);
+        expect(api.started).toEqual([]);
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
+    });
+
+    it('escolhe extrato, volta para a sincronização com o banco já conectado e segue por Continuar', async () => {
+        const activeConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'active',
+            consentExpiresAt: null
+        });
+        let current: OnboardingConversation = bankConnectConversation();
+        const sentTypes: string[] = [];
+        let bankConnectedAttempts: number = 0;
+        mockSpendingScript(current, { connections: [activeConn] });
+        server.use(
+            http.get('*/onboarding/conversation', () => HttpResponse.json(current)),
+            http.post('*/onboarding/conversation/actions', async ({ request }) => {
+                const action: { type: string; path?: string } = (await request.json()) as { type: string; path?: string };
+                sentTypes.push(action.type);
+                const closed: ConversationMessage[] = current.messages.map((item: ConversationMessage): ConversationMessage =>
+                    item.payload === undefined ? item : { ...item, payload: { ...item.payload, open: false } }
+                );
+                if (action.type === 'BANK_CONNECTED') {
+                    bankConnectedAttempts += 1;
+                    if (bankConnectedAttempts === 1) {
+                        return HttpResponse.json(
+                            { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                            { status: 500 }
+                        );
+                    }
+                    current = {
+                        ...current,
+                        step: 'goal',
+                        messages: [...closed, message('vera', 'Banco conectado. Os gastos aparecem aqui assim que chegarem.')]
+                    };
+                    return HttpResponse.json(current);
+                }
+                if (action.type === 'SPEND_PATH' && action.path === 'statement') {
+                    current = {
+                        ...current,
+                        step: 'statementBank',
+                        messages: [
+                            ...closed,
+                            message('vera', 'De qual banco é o extrato?', {
+                                chips: [{ id: 'back.bank', label: 'Voltar à sincronização', action: { type: 'SPEND_PATH', path: 'bank' } }],
+                                open: true
+                            })
+                        ]
+                    };
+                    return HttpResponse.json(current);
+                }
+                current = {
+                    ...current,
+                    step: 'bankConnect',
+                    messages: [
+                        ...closed,
+                        message('vera', 'Escolha seu banco abaixo.', {
+                            card: bankConnectCard(),
+                            chips: [PREFER_STATEMENT_CHIP],
+                            open: true
+                        })
+                    ]
+                };
+                return HttpResponse.json(current);
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument();
+        await user.click(await lastEnabled('Prefiro mandar o extrato'));
+        await user.click(await lastEnabled('Voltar à sincronização'));
+
+        const continueButton: HTMLElement = await screen.findByRole('button', { name: 'Continuar' });
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+        expect(bankConnectedAttempts).toBe(1);
+
+        await user.click(continueButton);
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
+        expect(bankConnectedAttempts).toBe(2);
+        expect(sentTypes).toEqual(['BANK_CONNECTED', 'SPEND_PATH', 'SPEND_PATH', 'BANK_CONNECTED']);
+    });
+
+    it('sair e limpar o cache da sessão não carrega a guarda de envio para outra conta', async () => {
+        const activeConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'active',
+            consentExpiresAt: null
+        });
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation(), { connections: [activeConn] });
+        let attempts: number = 0;
+        server.use(
+            http.post('*/onboarding/conversation/actions', () => {
+                attempts += 1;
+                if (attempts === 1) {
+                    return HttpResponse.json(
+                        { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                        { status: 500 }
+                    );
+                }
+                return undefined;
+            })
+        );
+        const router: AnyRouter = await openChat();
+
+        expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument();
+        expect(attempts).toBe(1);
+
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/settings/$tab', params: { tab: 'banks' } });
+        });
+        const client: QueryClient | undefined = lastRenderedClient();
+        act(() => {
+            client?.removeQueries();
+        });
+        await act(async (): Promise<void> => {
+            await router.navigate({ to: '/onboarding' });
+        });
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
+        expect(attempts).toBe(2);
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
     });
 
     it('cancelar a conexão mantém o cartão e permite cair no extrato', async () => {
