@@ -27,7 +27,7 @@ export function LoginPage({ redirectTo = '/', accountDeleted = false, accountLef
         return <main className="min-h-dvh bg-surface" />;
     }
     if (isAuthenticated) {
-        return <Navigate to={redirectTo} replace />;
+        return <Navigate to={redirectTo} href={redirectTo} replace />;
     }
 
     return (
