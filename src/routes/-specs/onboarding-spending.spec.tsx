@@ -576,6 +576,154 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
         expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
     });
 
+    it('não oferece Conectar banco enquanto carrega ou em erro inicial, e tenta de novo ao clicar', async () => {
+        let releaseFirst: (() => void) | null = null;
+        let gets: number = 0;
+        const activeConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'active',
+            consentExpiresAt: null
+        });
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation(), { connections: [activeConn] });
+        server.use(
+            http.get('*/spending/connections', async () => {
+                gets += 1;
+                if (gets === 1) {
+                    await new Promise<void>((resolve: () => void): void => {
+                        releaseFirst = resolve;
+                    });
+                    return HttpResponse.json(
+                        { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                        { status: 500 }
+                    );
+                }
+                return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [activeConn] });
+            })
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        expect(await screen.findByText('Carregando as conexões')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+
+        act(() => {
+            releaseFirst?.();
+        });
+
+        expect(await screen.findByText('Não foi possível carregar as conexões.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Conectar banco' })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
+        expect(gets).toBe(2);
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
+    });
+
+    it('mantém os dados já carregados quando uma nova consulta de conexões falha', async () => {
+        const awaitingConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        let gets: number = 0;
+        mockSpendingScript(bankConnectConversation(), { connections: [awaitingConn] });
+        server.use(
+            http.get('*/spending/connections', () => {
+                gets += 1;
+                if (gets === 1) {
+                    return HttpResponse.json({ credentials: notConfiguredCredentials(), connections: [awaitingConn] });
+                }
+                return HttpResponse.json(
+                    { type: 'core.unexpected', title: 'x', status: 500, detail: 'x', requestId: null },
+                    { status: 500 }
+                );
+            })
+        );
+
+        await openChat();
+
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        const client: QueryClient | undefined = lastRenderedClient();
+        await act(async (): Promise<void> => {
+            await client?.invalidateQueries({ queryKey: ['spending', 'connections'] });
+        });
+
+        expect(gets).toBeGreaterThanOrEqual(2);
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Verificar agora' })).toBeInTheDocument();
+        expect(screen.queryByText('Não foi possível carregar as conexões.')).not.toBeInTheDocument();
+    });
+
+    it('pergunta solta que devolve novo cartão bankConnect mantém o acompanhamento da autorização pendente', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user: UserEvent = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+        const awaitingConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'awaiting_authorization',
+            lastSuccessAt: null,
+            accounts: [],
+            lastRun: null
+        });
+        const activeConn: ReturnType<typeof connectionView> = connectionView({
+            id: 'conn-1',
+            connectorName: 'Nubank',
+            status: 'active',
+            consentExpiresAt: null
+        });
+        let confirmed: boolean = false;
+        let current: OnboardingConversation = bankConnectConversation();
+        const api: SpendingApi = mockSpendingScript(current, { connections: [awaitingConn] });
+        server.use(
+            http.post('*/spending/connections/:id/check', () => {
+                const next: ReturnType<typeof connectionView> = confirmed ? activeConn : awaitingConn;
+                api.connections = [next];
+                return HttpResponse.json({ connection: next });
+            }),
+            http.post('*/onboarding/conversation/actions', async ({ request }) => {
+                const action: { type: string } = (await request.json()) as { type: string };
+                if (action.type === 'TEXT') {
+                    current = {
+                        ...current,
+                        messages: [
+                            ...current.messages.map((item: ConversationMessage): ConversationMessage =>
+                                item.payload === undefined ? item : { ...item, payload: { ...item.payload, open: false } }
+                            ),
+                            message('person', 'É seguro?'),
+                            message('vera', 'Sim, é só leitura.', {
+                                card: bankConnectCard(),
+                                chips: [PREFER_STATEMENT_CHIP],
+                                open: true
+                            })
+                        ]
+                    };
+                    return HttpResponse.json(current);
+                }
+                return undefined;
+            })
+        );
+
+        await openChat();
+        expect(await screen.findByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+
+        await user.type(screen.getByRole('textbox', { name: 'Mensagem para a Vera' }), 'É seguro?{Enter}');
+        expect(await screen.findByText('Sim, é só leitura.')).toBeInTheDocument();
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+
+        confirmed = true;
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(3500);
+        });
+
+        expect(await screen.findByText('Banco conectado. Os gastos aparecem aqui assim que chegarem.')).toBeInTheDocument();
+        expect(api.actions).toEqual([{ type: 'BANK_CONNECTED' }]);
+    });
+
     it('cancelar a conexão mantém o cartão e permite cair no extrato', async () => {
         const api: SpendingApi = mockSpendingScript(bankConnectConversation());
         const user: UserEvent = userEvent.setup();

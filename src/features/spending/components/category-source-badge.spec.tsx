@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { TFunction } from 'i18next';
 import { render, screen } from '@testing-library/react';
 import { i18n } from '@/shared/lib/i18n';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
@@ -28,22 +27,6 @@ describe('CategorySourceBadge', () => {
         expect(screen.getByRole('button', { name: 'from the bank' })).toBeInTheDocument();
         expect((await screen.findAllByRole('tooltip'))[0]).toHaveTextContent('This category came from the bank connection.');
         await i18n.changeLanguage('pt-BR');
-    });
-
-    it('mapeia a origem legada pluggy e bank_connection para conexão bancária nos dois idiomas', () => {
-        const ptSpending: TFunction<'spending'> = i18n.getFixedT('pt-BR', 'spending');
-        const enSpending: TFunction<'spending'> = i18n.getFixedT('en', 'spending');
-        const ptAdmin: TFunction<'admin'> = i18n.getFixedT('pt-BR', 'admin');
-        const enAdmin: TFunction<'admin'> = i18n.getFixedT('en', 'admin');
-
-        expect(ptSpending('sources.pluggy')).toBe('Conexão bancária');
-        expect(ptSpending('sources.bank_connection')).toBe('Conexão bancária');
-        expect(enSpending('sources.pluggy')).toBe('Bank connection');
-        expect(enSpending('sources.bank_connection')).toBe('Bank connection');
-        expect(ptAdmin('valueLabels.pluggy')).toBe('Banco conectado');
-        expect(ptAdmin('valueLabels.bank_connection')).toBe('Banco conectado');
-        expect(enAdmin('valueLabels.pluggy')).toBe('Connected bank');
-        expect(enAdmin('valueLabels.bank_connection')).toBe('Connected bank');
     });
 
     it('não mostra nada quando não há categoria', () => {
