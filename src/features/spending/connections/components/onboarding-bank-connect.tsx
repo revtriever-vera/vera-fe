@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
@@ -17,8 +17,6 @@ export interface OnboardingBankConnectProps {
     readonly disabled: boolean;
     readonly onConnected: () => void;
 }
-
-type SentEntry = { readonly connectionId: string; readonly cardId: string };
 
 const AUTO_SENT_KEY: readonly ['spending', 'onboarding-bank-sent'] = ['spending', 'onboarding-bank-sent'] as const;
 
@@ -39,23 +37,23 @@ function latestAwaiting(connections: readonly ConnectionView[]): ConnectionView 
     return null;
 }
 
-function readSentEntries(queryClient: QueryClient): readonly SentEntry[] {
-    return queryClient.getQueryData<readonly SentEntry[]>(AUTO_SENT_KEY) ?? [];
+function readSentIds(queryClient: QueryClient): readonly string[] {
+    return queryClient.getQueryData<readonly string[]>(AUTO_SENT_KEY) ?? [];
 }
 
-function recordSentEntry(queryClient: QueryClient, connectionId: string, cardId: string): void {
-    const current: readonly SentEntry[] = readSentEntries(queryClient);
-    if (current.some((item: SentEntry): boolean => item.connectionId === connectionId && item.cardId === cardId)) {
+function recordSentId(queryClient: QueryClient, id: string): void {
+    const current: readonly string[] = readSentIds(queryClient);
+    if (current.includes(id)) {
         return;
     }
     queryClient.setQueryDefaults(AUTO_SENT_KEY, { gcTime: Infinity });
-    queryClient.setQueryData<readonly SentEntry[]>(AUTO_SENT_KEY, [...current, { connectionId, cardId }]);
+    queryClient.setQueryData<readonly string[]>(AUTO_SENT_KEY, [...current, id]);
 }
 
-function useSentEntries(): readonly SentEntry[] {
-    const query: UseQueryResult<readonly SentEntry[]> = useQuery<readonly SentEntry[]>({
+function useSentIds(): readonly string[] {
+    const query: UseQueryResult<readonly string[]> = useQuery<readonly string[]>({
         queryKey: AUTO_SENT_KEY,
-        queryFn: (): Promise<readonly SentEntry[]> => Promise.resolve([]),
+        queryFn: (): Promise<readonly string[]> => Promise.resolve([]),
         enabled: false,
         gcTime: Infinity,
         staleTime: Infinity
@@ -63,40 +61,34 @@ function useSentEntries(): readonly SentEntry[] {
     return query.data ?? [];
 }
 
-function findAuthorizedToSend(
-    connections: readonly ConnectionView[],
-    tracked: ConnectionView | null,
-    sentIds: ReadonlySet<string>
-): ConnectionView | null {
-    if (tracked !== null && isAuthorizedConnection(tracked) && !sentIds.has(tracked.id)) {
+function authorizedConnectionOf(connections: readonly ConnectionView[], tracked: ConnectionView | null): ConnectionView | null {
+    if (tracked !== null && isAuthorizedConnection(tracked)) {
         return tracked;
     }
-    return connections.find((item: ConnectionView): boolean => isAuthorizedConnection(item) && !sentIds.has(item.id)) ?? null;
+    return connections.find(isAuthorizedConnection) ?? null;
 }
 
-function useAutoAdvance(
-    queryClient: QueryClient,
-    cardId: string,
-    targetId: string | null,
-    sentOnThisCard: boolean,
+function useConnectionAdvance(
+    connections: readonly ConnectionView[],
+    tracked: ConnectionView | null,
     disabled: boolean,
     onConnected: () => void
-): void {
+): boolean {
+    const queryClient: QueryClient = useQueryClient();
+    const sentIds: readonly string[] = useSentIds();
+    const authorizedId: string | null = authorizedConnectionOf(connections, tracked)?.id ?? null;
     const onConnectedRef: RefObject<() => void> = useRef<() => void>(onConnected);
     useEffect((): void => {
         onConnectedRef.current = onConnected;
     }, [onConnected]);
     useEffect((): void => {
-        if (targetId === null || disabled || sentOnThisCard) {
+        if (authorizedId === null || disabled || readSentIds(queryClient).includes(authorizedId)) {
             return;
         }
-        const alreadySent: boolean = readSentEntries(queryClient).some((item: SentEntry): boolean => item.connectionId === targetId);
-        if (alreadySent) {
-            return;
-        }
-        recordSentEntry(queryClient, targetId, cardId);
+        recordSentId(queryClient, authorizedId);
         onConnectedRef.current();
-    }, [cardId, disabled, queryClient, sentOnThisCard, targetId]);
+    }, [authorizedId, disabled, queryClient]);
+    return authorizedId !== null && sentIds.includes(authorizedId);
 }
 
 function useConflictTracker(
@@ -122,13 +114,12 @@ function useConflictTracker(
 interface ActionsBarProps {
     readonly disabled: boolean;
     readonly showContinue: boolean;
-    readonly advancing: boolean;
     readonly tracker: AuthorizationTracker;
     readonly onContinue: () => void;
     readonly onOpenConnect: () => void;
 }
 
-function ActionsBar({ disabled, showContinue, advancing, tracker, onContinue, onOpenConnect }: ActionsBarProps): ReactElement {
+function ActionsBar({ disabled, showContinue, tracker, onContinue, onOpenConnect }: ActionsBarProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     if (showContinue) {
         return (
@@ -141,7 +132,7 @@ function ActionsBar({ disabled, showContinue, advancing, tracker, onContinue, on
         tracker.tracked !== null && classifyConnectionPhase(tracker.tracked) === 'awaiting' ? tracker.tracked : null;
     if (awaiting === null) {
         return (
-            <Button type="button" loading={advancing} disabled={disabled} onClick={onOpenConnect}>
+            <Button type="button" disabled={disabled} onClick={onOpenConnect}>
                 {t('banks.connect')}
             </Button>
         );
@@ -171,29 +162,11 @@ interface OnboardingConnectController {
     readonly connections: readonly ConnectionView[];
     readonly tracker: AuthorizationTracker;
     readonly reauth: ReauthorizeFlow;
-    readonly hasAuthorized: boolean;
     readonly showContinue: boolean;
     readonly trackFresh: (connection: ConnectionView) => void;
     readonly dismissBanner: () => void;
     readonly onFocusConnection: (connectionId: string) => void;
     readonly onStartConflict: (bankName: string) => void;
-}
-
-function useConnectionAdvance(
-    connections: readonly ConnectionView[],
-    tracked: ConnectionView | null,
-    disabled: boolean,
-    onConnected: () => void
-): { readonly hasAuthorized: boolean; readonly showContinue: boolean } {
-    const queryClient: QueryClient = useQueryClient();
-    const cardId: string = useId();
-    const sentEntries: readonly SentEntry[] = useSentEntries();
-    const sentIds: Set<string> = new Set<string>(sentEntries.map((item: SentEntry): string => item.connectionId));
-    const hasAuthorized: boolean = connections.some(isAuthorizedConnection) || (tracked !== null && isAuthorizedConnection(tracked));
-    const sentOnThisCard: boolean = hasAuthorized && sentEntries.some((item: SentEntry): boolean => item.cardId === cardId);
-    const targetToSend: ConnectionView | null = findAuthorizedToSend(connections, tracked, sentIds);
-    useAutoAdvance(queryClient, cardId, targetToSend?.id ?? null, sentOnThisCard, disabled, onConnected);
-    return { hasAuthorized, showContinue: sentOnThisCard };
 }
 
 function useOnboardingConnectController(disabled: boolean, onConnected: () => void): OnboardingConnectController {
@@ -203,7 +176,7 @@ function useOnboardingConnectController(disabled: boolean, onConnected: () => vo
     const fallbackAwaiting: ConnectionView | null =
         autoPendingOff || connections.some(isAuthorizedConnection) ? null : latestAwaiting(connections);
     const tracker: AuthorizationTracker = useAuthorizationTracker(connections, state.restartPolling, fallbackAwaiting);
-    const { hasAuthorized, showContinue } = useConnectionAdvance(connections, tracker.tracked, disabled, onConnected);
+    const showContinue: boolean = useConnectionAdvance(connections, tracker.tracked, disabled, onConnected);
     const trackFresh: (connection: ConnectionView) => void = useCallback(
         (connection: ConnectionView): void => {
             setAutoPendingOff(true);
@@ -227,7 +200,7 @@ function useOnboardingConnectController(disabled: boolean, onConnected: () => vo
             trackFresh(found);
         }
     };
-    return { connections, tracker, reauth, hasAuthorized, showContinue, trackFresh, dismissBanner, onFocusConnection, onStartConflict };
+    return { connections, tracker, reauth, showContinue, trackFresh, dismissBanner, onFocusConnection, onStartConflict };
 }
 
 export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankConnectProps): ReactElement {
@@ -241,7 +214,6 @@ export function OnboardingBankConnect({ disabled, onConnected }: OnboardingBankC
             <ActionsBar
                 disabled={disabled}
                 showContinue={ctrl.showContinue}
-                advancing={disabled && ctrl.hasAuthorized}
                 tracker={ctrl.tracker}
                 onContinue={onConnected}
                 onOpenConnect={(): void => {
