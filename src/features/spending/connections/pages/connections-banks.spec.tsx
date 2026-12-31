@@ -176,6 +176,18 @@ describe('ConnectionsPage: renovação e novos estados', () => {
 });
 
 describe('ConnectionsPage: sincronizar, remover e idioma', () => {
+    it('esconde Sincronizar tudo quando há menos de dois bancos sincronizáveis', async () => {
+        await openConnectionsPage(
+            withConnections(
+                connectionView({ id: 'conn-active', connectorName: 'Itaú', status: 'active' }),
+                connectionView({ id: 'conn-expired', connectorName: 'Nubank', status: 'expired' })
+            )
+        );
+
+        expect(await screen.findByRole('button', { name: /Sincronizar agora Itaú/ })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Sincronizar tudo' })).not.toBeInTheDocument();
+    });
+
     it('pede a atualização de uma conexão e de todas as conexões', async () => {
         const { user, api } = await openConnectionsPage(
             withConnections(connectionView(), connectionView({ id: 'conn-2', connectorName: 'Nubank' }))

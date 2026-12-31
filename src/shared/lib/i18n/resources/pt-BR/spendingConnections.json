@@ -1,6 +1,5 @@
 {
   "page": {
-    "intro": "Conecte seus bancos para trazer gastos e cartões automaticamente, ou importe extratos por arquivo.",
     "loading": "Carregando as conexões",
     "loadError": "Não foi possível carregar as conexões.",
     "retry": "Tentar de novo"
@@ -127,8 +126,6 @@
   },
   "banks": {
     "title": "Bancos conectados",
-    "info": "Bancos ligados à sua conta. Sincronize para trazer transações novas, renove autorizações vencidas ou remova o que não usa mais.",
-    "intro": "Contas e cartões acompanhados automaticamente pela Vera.",
     "connect": "Conectar banco",
     "empty": "Nenhum banco conectado ainda.",
     "emptyHint": "Conecte seu banco para trazer contas, cartões e gastos sem digitar nada.",

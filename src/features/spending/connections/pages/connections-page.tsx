@@ -178,11 +178,9 @@ function useConnectionsControllers(data: ConnectionsResponse, state: Connections
 }
 
 function ConnectionsContent({ data, state }: ContentProps): ReactElement {
-    const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const ctrl: PageControllers = useConnectionsControllers(data, state);
     return (
         <div className="flex flex-col gap-section">
-            <p className="text-sm text-content-muted">{t('page.intro')}</p>
             {ctrl.tracker.tracked === null ? null : (
                 <ConnectionProgressBanner connection={ctrl.tracker.tracked} onDismiss={ctrl.tracker.dismissTracked} />
             )}

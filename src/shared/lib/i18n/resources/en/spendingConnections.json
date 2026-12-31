@@ -1,6 +1,5 @@
 {
   "page": {
-    "intro": "Connect your banks to bring in spending and cards automatically, or import statements from a file.",
     "loading": "Loading connections",
     "loadError": "Could not load the connections.",
     "retry": "Try again"
@@ -127,8 +126,6 @@
   },
   "banks": {
     "title": "Connected banks",
-    "info": "Banks linked to your account. Sync to bring in new transactions, renew expired authorizations or remove what you no longer use.",
-    "intro": "Accounts and cards tracked automatically by Vera.",
     "connect": "Connect bank",
     "empty": "No bank connected yet.",
     "emptyHint": "Connect your bank to bring in accounts, cards and spending automatically.",

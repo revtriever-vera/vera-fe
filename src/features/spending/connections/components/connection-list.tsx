@@ -5,7 +5,6 @@ import { useRole } from '@/app/providers/use-role';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { InfoHint } from '@/shared/ui/info-hint';
 import type { ConnectionView } from '../../types';
 import { canSyncStatus } from '../lib/connection-help';
 import { normalizeBankName } from '../lib/institution-match';
@@ -29,11 +28,13 @@ export interface ConnectionListProps {
 interface ListHeaderProps {
     readonly sync: ConnectionSync;
     readonly hasConnections: boolean;
-    readonly hasSyncable: boolean;
+    readonly canSyncAll: boolean;
     readonly allSyncing: boolean;
     readonly titleId: string;
     readonly onConnect: () => void;
 }
+
+const MIN_SYNC_ALL_COUNT: number = 2;
 
 function countBankNames(connections: readonly ConnectionView[], fallback: string): ReadonlyMap<string, number> {
     const counts: Map<string, number> = new Map<string, number>();
@@ -44,23 +45,17 @@ function countBankNames(connections: readonly ConnectionView[], fallback: string
     return counts;
 }
 
-function ListHeader({ sync, hasConnections, hasSyncable, allSyncing, titleId, onConnect }: ListHeaderProps): ReactElement {
+function ListHeader({ sync, hasConnections, canSyncAll, allSyncing, titleId, onConnect }: ListHeaderProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { canEdit } = useRole();
     return (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-                <div className="flex items-center gap-1.5">
-                    <h2 id={titleId} className="text-base font-semibold text-content">
-                        {t('banks.title')}
-                    </h2>
-                    <InfoHint title={t('banks.title')} text={t('banks.info')} />
-                </div>
-                <p className="text-sm text-content-muted">{t('banks.intro')}</p>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id={titleId} className="text-base font-semibold text-content">
+                {t('banks.title')}
+            </h2>
             {canEdit && hasConnections ? (
                 <div className="flex flex-wrap gap-2">
-                    {hasSyncable ? (
+                    {canSyncAll ? (
                         <Button variant="secondary" size="sm" loading={sync.allPending} disabled={allSyncing} onClick={sync.syncAll}>
                             <RefreshCw className="size-3.5" aria-hidden="true" />
                             {t('banks.syncAll')}
@@ -139,11 +134,11 @@ function ListSectionBody({ view, onConnect }: { readonly view: RowsViewProps; re
     return <RowsView {...view} />;
 }
 
-function syncSummary(connections: readonly ConnectionView[]): { readonly hasSyncable: boolean; readonly allSyncing: boolean } {
+function syncSummary(connections: readonly ConnectionView[]): { readonly canSyncAll: boolean; readonly allSyncing: boolean } {
     const syncable: readonly ConnectionView[] = connections.filter((item: ConnectionView): boolean => canSyncStatus(item.status));
     return {
-        hasSyncable: syncable.length > 0,
-        allSyncing: syncable.length > 0 && syncable.every((item: ConnectionView): boolean => item.syncing)
+        canSyncAll: syncable.length >= MIN_SYNC_ALL_COUNT,
+        allSyncing: syncable.length >= MIN_SYNC_ALL_COUNT && syncable.every((item: ConnectionView): boolean => item.syncing)
     };
 }
 
@@ -164,7 +159,7 @@ export function ConnectionList(props: ConnectionListProps): ReactElement {
     const titleId: string = useId();
     const sync: ConnectionSync = useConnectionSync(onSyncRequested);
     const [removing, setRemoving] = useState<ConnectionView | null>(null);
-    const { hasSyncable, allSyncing } = syncSummary(connections);
+    const { canSyncAll, allSyncing } = syncSummary(connections);
     const baseActions: Omit<ConnectionRowActions, 'reauthorizing' | 'checking'> = {
         syncPending: sync.onePending,
         onSync: sync.syncOne,
@@ -179,7 +174,7 @@ export function ConnectionList(props: ConnectionListProps): ReactElement {
             <ListHeader
                 sync={sync}
                 hasConnections={connections.length > 0}
-                hasSyncable={hasSyncable}
+                canSyncAll={canSyncAll}
                 allSyncing={allSyncing}
                 titleId={titleId}
                 onConnect={onConnect}
