@@ -59,15 +59,9 @@ export const WELCOME_STEPS: readonly string[] = ['modules', 'explain'];
 
 export const PORTFOLIO_STEPS: readonly string[] = ['sources', 'b3File', 'extFile', 'cryptoFile', 'bankFixed', 'target'];
 
-export const SPENDING_STEPS: readonly string[] = [
-    'spendPath',
-    'pluggySecret',
-    'pluggyWidget',
-    'pluggyRange',
-    'statementBank',
-    'statement',
-    'goal'
-];
+export const BANK_CONNECT_STEP: string = 'bankConnect';
+
+export const SPENDING_STEPS: readonly string[] = ['spendPath', BANK_CONNECT_STEP, 'statementBank', 'statement', 'goal'];
 
 export const SPENDING_PENDING_PREFIX: string = 'spending.';
 
@@ -81,7 +75,7 @@ export const PENDING_PATHS = {
     modules: '/settings/modules',
     portfolio: '/portfolio/assets',
     targets: '/portfolio/targets',
-    connections: '/spending/connections',
+    connections: '/settings/banks',
     cuts: '/spending/cuts',
     transactions: '/spending/transactions'
 } as const;

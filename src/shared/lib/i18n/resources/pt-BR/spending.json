@@ -44,15 +44,15 @@
       "user": "você corrigiu",
       "rule": "por sua regra",
       "dictionary": "por dicionário",
-      "provider": "pela Pluggy",
+      "provider": "pelo banco",
       "none": "sem categoria"
     },
     "tips": {
       "user": "Você escolheu esta categoria à mão. A Vera não muda mais essa categoria.",
       "rule": "Esta categoria veio de uma regra criada por você.",
       "dictionary": "Esta categoria veio do dicionário de estabelecimentos da Vera.",
-      "provider": "Esta categoria veio da própria Pluggy, que lê o banco.",
-      "none": "Nenhuma regra, dicionário ou categoria da Pluggy serviu para esta transação."
+      "provider": "Esta categoria veio da conexão bancária.",
+      "none": "Nenhuma regra, dicionário ou categoria do banco serviu para esta transação."
     }
   },
   "accountKinds": {
@@ -60,13 +60,6 @@
     "savings": "Poupança",
     "credit_card": "Cartão de crédito",
     "other": "Outra conta"
-  },
-  "sources": {
-    "pluggy": "Sincronização automática (Meu Pluggy)",
-    "file": "Arquivo do banco",
-    "ofx": "Extrato OFX",
-    "csv": "Extrato CSV",
-    "sample": "Dados de exemplo"
   },
   "picker": {
     "search": "Buscar categoria",
@@ -88,7 +81,7 @@
   },
   "emptyState": {
     "title": "Nenhum gasto por aqui ainda",
-    "description": "Ligue a sincronização automática pelo Meu Pluggy ou importe um extrato do banco. A partir daí, os gastos chegam já categorizados.",
+    "description": "Ligue a sincronização automática com seu banco ou importe um extrato. A partir daí, os gastos chegam já categorizados.",
     "connect": "Ligar a sincronização automática",
     "import": "Importar extrato",
     "viewerDescription": "Peça a quem edita a conta para ligar a sincronização automática ou importar um extrato."
@@ -126,16 +119,15 @@
     "ruleNotFound": "Essa regra não existe mais.",
     "systemCategoryLocked": "Essa categoria padrão não aceita essa mudança.",
     "connectionNotFound": "Essa conexão não existe mais.",
-    "credentialsMissing": "Cadastre antes a sua credencial do Meu Pluggy.",
-    "invalidCredentials": "A Pluggy não aceitou essas credenciais. Confira o Client ID e o Client Secret.",
-    "itemNotFound": "Esse Item ID não foi encontrado na sua conta do Meu Pluggy.",
-    "itemNotFoundOnSync": "Essa conexão perdeu o acesso à Pluggy. Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
-    "providerUnavailable": "A Pluggy está fora do ar agora. Tente de novo em instantes.",
-    "providerDisabled": "Esta instalação ainda não tem a integração com a Pluggy ligada.",
+    "creationInProgress": "Já existe uma conexão em andamento para esse banco.",
+    "institutionNotFound": "Esse banco não está disponível para conexão.",
+    "institutionUnavailable": "Esse banco está indisponível agora. Tente de novo mais tarde ou importe o extrato.",
+    "invalidCpf": "Esse CPF não é válido. Confira os números e tente de novo.",
+    "itemNotFound": "Essa conexão perdeu a autorização no banco. Autorize de novo para voltar a atualizar.",
+    "providerUnavailable": "O serviço de conexão bancária está indisponível agora. Tente de novo em instantes.",
+    "providerDisabled": "A conexão automática com bancos não está ligada nesta instalação. Importe seus extratos por arquivo.",
     "syncInProgress": "Já existe uma atualização em andamento para essa conexão.",
     "syncUnavailable": "Não foi possível pedir a atualização agora. Tente de novo em instantes.",
-    "secretOpenFailed": "Não foi possível ler a credencial guardada. Cadastre-a de novo.",
-    "secretSealerMismatch": "A credencial guardada foi criada com outra chave. Cadastre-a de novo.",
     "tooManyAttempts": "Muitas tentativas seguidas. Espere um pouco e tente de novo.",
     "currencyMismatch": "A moeda do arquivo é diferente da moeda da conta escolhida.",
     "fileTooLarge": "O arquivo passa de 5 MB.",

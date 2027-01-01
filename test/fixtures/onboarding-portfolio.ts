@@ -2,7 +2,7 @@ import type { ConversationCard, ConversationCardType, ConversationChip, Evolutio
 import { chip } from './onboarding';
 
 export function card(
-    type: Exclude<ConversationCardType, EvolutionPreviewCard['type']>,
+    type: Exclude<ConversationCardType, EvolutionPreviewCard['type'] | 'bankConnect'>,
     fields: Readonly<Record<string, unknown>> = {}
 ): ConversationCard {
     return { ...fields, type };

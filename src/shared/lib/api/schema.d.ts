@@ -1519,7 +1519,7 @@ export interface paths {
         put?: never;
         /**
          * Answer the onboarding conversation
-         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `CREDENTIALS_SAVED` is sent after PUT /spending/connections/credentials answered 200, and `PLUGGY_CONNECTED` after POST /spending/connections/connect-result; both carry no field, the server checks the saved credential and the connections itself, and the credential value never enters the conversation. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
+         * @description Sends what a button stands for (its `action`) or a typed text (`TEXT`). The script answers, the modules chosen are saved on the account, and concluding stamps the onboarding as completed. Answers with the whole conversation. Spending: `BANK_CONNECTED` is sent after a bank connection is authorized through POST /spending/connections and POST /spending/connections/:id/check; it carries no field and the server checks authorized connections itself. `CONFIRM_STATEMENT` saves the statement read by the model in the suggested account, or in a new account named after the bank chosen. `GOAL` saves `savingsGoalBps` through the same service as PUT /spending/settings; `goalBps: null` saves nothing.
          */
         post: operations["OnboardingConversationController_act"];
         delete?: never;
@@ -3376,94 +3376,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/spending/connections/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show the state of the Pluggy credentials
-         * @description Whether the company has credentials saved, the masked Client ID and the result of the last test. The Client Secret and the full Client ID are never returned by any route.
-         */
-        get: operations["CredentialsController_get"];
-        /**
-         * Save or replace the Pluggy credentials
-         * @description Tests the credentials against Pluggy first and saves them sealed only when the test passes. The same route creates and rotates: the previous credentials are hard deleted so a replaced secret is not kept, and connections paused because of invalid credentials are resumed and queued for a synchronization. The Client Secret and the full Client ID are never returned by any route. The error body never repeats what was sent.
-         */
-        put: operations["CredentialsController_save"];
-        post?: never;
-        /**
-         * Remove the Pluggy credentials
-         * @description Hard deletes the sealed credentials and disconnects every bank connection. The imported accounts and transactions stay unless `purgeTransactions=true`, which also soft deletes the accounts that came from the connections and their transactions.
-         */
-        delete: operations["CredentialsController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/spending/connections/credentials/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test the saved Pluggy credentials again
-         * @description Authenticates with the saved credentials. On success the status becomes valid; when Pluggy answers 401 the status becomes invalid and the route still answers 200. The Client Secret and the full Client ID are never returned by any route.
-         */
-        post: operations["CredentialsController_test"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/spending/connections/connect-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create a Pluggy Connect token with the saved credentials
-         * @description Authenticates with the company's own Pluggy credentials and asks Pluggy for a connect token for the Connect widget, with the company as `clientUserId` and `avoidDuplicates`. When the public webhook URL is configured, the token also carries the signed `webhookUrl` of the company, so Pluggy reports `item/created` to the API. The Client Secret is never returned.
-         */
-        post: operations["PluggyConnectController_connectToken"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/spending/connections/connect-result": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register the items returned by the Pluggy Connect widget
-         * @description Receives the Item IDs of the widget `onSuccess` and registers them the same way as a pasted Item ID: each one is checked against Pluggy with the saved credentials, a connection is created and the first synchronization is queued. Idempotent: an item already registered (by an earlier call or by the `item/created` webhook) answers `already_connected` and is not duplicated.
-         */
-        post: operations["PluggyConnectController_connectResult"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/spending/connections": {
         parameters: {
             query?: never;
@@ -3472,16 +3384,76 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List the credentials state and the bank connections
-         * @description Reads only the database, never Pluggy. Each connection carries its status, the linked accounts and the last synchronization run. The Client Secret, the full Client ID and the full Item IDs are never returned.
+         * List the bank connections of the account
+         * @description Reads only the database, never the bank provider. Each connection carries its status, the linked accounts and the last synchronization run. Keeps `credentials` with `configured: false` for compatibility with already-published clients.
          */
         get: operations["ConnectionsController_overview"];
         put?: never;
         /**
-         * Connect banks from their Pluggy Item IDs
-         * @description Checks each Item ID against Pluggy with the saved credentials and creates a connection for each one found, then queues the first synchronization. The answer is 200 even when only some items succeed: each entry reports its own outcome (connected, already_connected, not_found, limit_reached or failed), in the order sent. Repeated ids are collapsed.
+         * Start a bank connection authorization
+         * @description Validates the CPF check digits without storing or logging it, records a connection in `awaiting_authorization`, creates the external authorization bound to the connection id and returns the connection and single-use `authorizationUrl` (or null when no bank redirect is needed). Schedules delayed status checks at 2, 10, 30 and 60 minutes.
          */
-        post: operations["ConnectionsController_connect"];
+        post: operations["ConnectionsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/connections/institutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List available Brazilian personal banks
+         * @description Returns Brazilian personal banks that connect with CPF, with id, name, proxied logo path and operational availability, cached in memory. Sandbox institutions only appear when enabled in the environment.
+         */
+        get: operations["ConnectionsController_listInstitutions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/connections/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the authorization status of a bank connection
+         * @description Reads the true state of the authorization from the bank provider when the connection is still `awaiting_authorization`, updates the connection state and queues the initial synchronization once authorized. Safe to call repeatedly.
+         */
+        post: operations["ConnectionsController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/spending/connections/{id}/reauthorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew authorization on an existing bank connection
+         * @description Renews consent on the exact same external authorization without creating another one, moves the connection back to `awaiting_authorization`, schedules delayed checks and returns the single-use `authorizationUrl` when a redirect is required. Returns an active connection with valid consent unchanged and `authorizationUrl: null` without calling the provider.
+         */
+        post: operations["ConnectionsController_reauthorize"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3542,26 +3514,6 @@ export interface paths {
          * @description Queues a synchronization for the connection. The answer only says it was queued: poll `GET /spending/connections` while `syncing` is true to follow it.
          */
         post: operations["SyncController_syncOne"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/webhooks/pluggy/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Receive the Pluggy webhook of a company
-         * @description Public route that Pluggy calls at the `webhookUrl` carried by the connect token. The path token is signed by the API and identifies the company. Only `item/created` is acted on: the item is queued and registered later exactly like a pasted Item ID, after checking the `clientId` against the saved credentials and reading the item again at Pluggy. Every other event is acknowledged and ignored. A repeated delivery of the same item does not duplicate the connection.
-         */
-        post: operations["PluggyWebhookController_receive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7815,7 +7767,7 @@ export interface operations {
                                     numberLast4: string | null;
                                     currency: string;
                                     /** @enum {string} */
-                                    source: "pluggy" | "file";
+                                    source: "bank_connection" | "file";
                                 }[];
                                 transactions: {
                                     /** @description `YYYY-MM-DD` */
@@ -7829,7 +7781,8 @@ export interface operations {
                                     categorySource: string;
                                     /** @description Name of the financial account */
                                     account: string;
-                                    source: string;
+                                    /** @enum {string} */
+                                    source: "bank_connection" | "ofx" | "csv" | "model" | "sample" | "manual";
                                     installment: {
                                         number: number;
                                         total: number;
@@ -15781,6 +15734,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -15822,7 +15778,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -15830,10 +15786,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -15847,7 +15809,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -15880,10 +15842,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -15956,7 +15939,7 @@ export interface operations {
                      * @description The action, as sent by the button the person pressed. An action that does not fit the current step answers 409
                      * @enum {string}
                      */
-                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
+                    type: "CHOOSE_MODULES" | "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "TEXT" | "PICK_SOURCES" | "PICK_BROKER" | "PICK_EXCHANGE" | "PICK_BANK" | "NO_FILE" | "CONSENT" | "CONFIRM_IMPORT" | "FIX_IMPORT" | "CONFIRM_STATEMENT" | "BANK_FIXED" | "TARGET" | "SPEND_PATH" | "BANK_CONNECTED" | "CREDENTIALS_SAVED" | "PLUGGY_CONNECTED" | "PLUGGY_RANGE" | "REVIEW_UNCATEGORIZED" | "GOAL" | "ENABLE_MODULE" | "CONFIGURE_MODULE";
                     /** @description CHOOSE_MODULES only: turn the investments module on */
                     portfolio?: boolean;
                     /** @description CHOOSE_MODULES only: turn the spending module on */
@@ -15994,10 +15977,10 @@ export interface operations {
                      */
                     choice?: "now" | "later";
                     /**
-                     * @description SPEND_PATH only: `pluggy` (Sincronização automática), `statement` (Mandar o extrato) or `later`
+                     * @description SPEND_PATH only: `bank` (Sincronização automática), `statement` (Mandar o extrato) or `later`
                      * @enum {string}
                      */
-                    path?: "pluggy" | "statement" | "later";
+                    path?: "bank" | "statement" | "later" | "pluggy";
                     /**
                      * @description PICK_BANK only: the bank of the statement, or `otherbank`
                      * @enum {string}
@@ -16090,6 +16073,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -16131,7 +16117,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -16139,10 +16125,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -16156,7 +16148,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -16189,10 +16181,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -16433,6 +16446,9 @@ export interface operations {
                                         allow: boolean;
                                     } | {
                                         /** @enum {string} */
+                                        type: "RESUME";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "ENABLE_MODULE";
                                         /** @enum {string} */
                                         module: "portfolio" | "spending";
@@ -16474,7 +16490,7 @@ export interface operations {
                                         /** @enum {string} */
                                         type: "SPEND_PATH";
                                         /** @enum {string} */
-                                        path: "pluggy" | "statement" | "later";
+                                        path: "bank" | "statement" | "later" | "pluggy";
                                     } | {
                                         /** @enum {string} */
                                         type: "PICK_BANK";
@@ -16482,10 +16498,16 @@ export interface operations {
                                         bank: "nubank" | "itau" | "bradesco" | "bb" | "caixa" | "santander" | "interbank" | "c6bank" | "pagbank" | "otherbank";
                                     } | {
                                         /** @enum {string} */
+                                        type: "BANK_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
                                         type: "CREDENTIALS_SAVED";
                                     } | {
                                         /** @enum {string} */
                                         type: "PLUGGY_CONNECTED";
+                                    } | {
+                                        /** @enum {string} */
+                                        type: "PLUGGY_RANGE";
                                     } | {
                                         /** @enum {string} */
                                         type: "CONFIRM_STATEMENT";
@@ -16499,7 +16521,7 @@ export interface operations {
                                         goalBps: (number) | null;
                                     } | {
                                         /** @enum {string} */
-                                        type: "EXPLAIN" | "SKIP" | "RESUME" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT" | "PLUGGY_RANGE";
+                                        type: "EXPLAIN" | "SKIP" | "FINISH_NOW" | "GO_DASHBOARD" | "NO_FILE" | "FIX_IMPORT";
                                     };
                                 }[];
                                 /** @description Card drawn under the message; the fields besides `type` depend on the card */
@@ -16532,10 +16554,31 @@ export interface operations {
                                     href: "/portfolio/evolution";
                                 } | {
                                     /**
+                                     * @description Bank connection card for Open Finance authorization
+                                     * @enum {string}
+                                     */
+                                    type: "bankConnect";
+                                    /**
+                                     * @description Endpoint that lists available banks
+                                     * @enum {string}
+                                     */
+                                    institutions: "GET /spending/connections/institutions";
+                                    /**
+                                     * @description Endpoint that starts bank authorization with connectorId and CPF
+                                     * @enum {string}
+                                     */
+                                    start: "POST /spending/connections";
+                                    /**
+                                     * @description Endpoint that checks authorization status on return from the bank
+                                     * @enum {string}
+                                     */
+                                    check: "POST /spending/connections/:id/check";
+                                } | {
+                                    /**
                                      * @description Which card the front draws under the message
                                      * @enum {string}
                                      */
-                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "credentials" | "pluggyConnect" | "summary";
+                                    type: "sources" | "upload" | "review" | "consent" | "fixedIncome" | "summary";
                                 };
                                 /** @description True only on the last message, while its buttons or card can still be used */
                                 open: boolean;
@@ -29442,10 +29485,10 @@ export interface operations {
                              */
                             ruleId: string | null;
                             /**
-                             * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                             * @description Where the transaction came from; `bank_connection` is a connected bank and `model` is a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                            source: "bank_connection" | "ofx" | "csv" | "model" | "sample" | "manual";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -29689,10 +29732,10 @@ export interface operations {
                                  */
                                 ruleId: string | null;
                                 /**
-                                 * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                                 * @description Where the transaction came from; `bank_connection` is a connected bank and `model` is a PDF or image statement read by the language model
                                  * @enum {string}
                                  */
-                                source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                                source: "bank_connection" | "ofx" | "csv" | "model" | "sample" | "manual";
                                 /** @description Installment of a purchase paid in parts; null otherwise */
                                 installment: {
                                     number: number;
@@ -30150,10 +30193,10 @@ export interface operations {
                              */
                             ruleId: string | null;
                             /**
-                             * @description Where the transaction came from; `model` means a PDF or image statement read by the language model
+                             * @description Where the transaction came from; `bank_connection` is a connected bank and `model` is a PDF or image statement read by the language model
                              * @enum {string}
                              */
-                            source: "pluggy" | "ofx" | "csv" | "model" | "sample" | "manual";
+                            source: "bank_connection" | "ofx" | "csv" | "model" | "sample" | "manual";
                             /** @description Installment of a purchase paid in parts; null otherwise */
                             installment: {
                                 number: number;
@@ -30341,10 +30384,10 @@ export interface operations {
                             /** @description Currency of the account, ISO 4217 */
                             currency: string;
                             /**
-                             * @description `pluggy` accounts come from a bank connection; `file` accounts come from imported statements
+                             * @description `bank_connection` accounts come from a bank connection; `file` accounts come from imported statements
                              * @enum {string}
                              */
-                            source: "pluggy" | "file";
+                            source: "bank_connection" | "file";
                             /** @description Number of transactions of the account */
                             transactionCount: number;
                             /** @description Date of the newest transaction, YYYY-MM-DD */
@@ -30521,10 +30564,10 @@ export interface operations {
                         /** @description Currency of the account, ISO 4217 */
                         currency: string;
                         /**
-                         * @description `pluggy` accounts come from a bank connection; `file` accounts come from imported statements
+                         * @description `bank_connection` accounts come from a bank connection; `file` accounts come from imported statements
                          * @enum {string}
                          */
-                        source: "pluggy" | "file";
+                        source: "bank_connection" | "file";
                         /** @description Number of transactions of the account */
                         transactionCount: number;
                         /** @description Date of the newest transaction, YYYY-MM-DD */
@@ -34464,780 +34507,6 @@ export interface operations {
             };
         };
     };
-    CredentialsController_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Credentials state */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether the company has Pluggy credentials saved */
-                        configured: boolean;
-                        /** @description First and last 4 characters of the Client ID. The secret and the full Client ID are never returned */
-                        clientIdHint: string | null;
-                        /**
-                         * @description `valid` after a successful test, `invalid` after Pluggy rejected the credentials
-                         * @enum {string|null}
-                         */
-                        status: "valid" | "invalid" | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials last passed a test
-                         */
-                        lastVerifiedAt: string | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials were last saved or changed
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    CredentialsController_save: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * Format: uuid
-                     * @description Client ID of the Pluggy application, as an UUID
-                     */
-                    clientId: string;
-                    /** @description Client Secret of the Pluggy application, 16 to 256 printable characters without spaces. Never returned by any route */
-                    clientSecret: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Credentials saved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether the company has Pluggy credentials saved */
-                        configured: boolean;
-                        /** @description First and last 4 characters of the Client ID. The secret and the full Client ID are never returned */
-                        clientIdHint: string | null;
-                        /**
-                         * @description `valid` after a successful test, `invalid` after Pluggy rejected the credentials
-                         * @enum {string|null}
-                         */
-                        status: "valid" | "invalid" | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials last passed a test
-                         */
-                        lastVerifiedAt: string | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials were last saved or changed
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Invalid payload (only the field path and the rule are reported) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Pluggy rejected the credentials (connections.invalid_credentials). Nothing was saved */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description More than 5 attempts in 10 minutes for the company */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Pluggy is unavailable (connections.provider_unavailable). Nothing was saved */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    CredentialsController_remove: {
-        parameters: {
-            query?: {
-                /** @description `true` also soft deletes the accounts that came from the connection and their transactions. Default `false` keeps the history */
-                purgeTransactions?: "true" | "false";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Credentials removed */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    CredentialsController_test: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Credentials state after the test */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Whether the company has Pluggy credentials saved */
-                        configured: boolean;
-                        /** @description First and last 4 characters of the Client ID. The secret and the full Client ID are never returned */
-                        clientIdHint: string | null;
-                        /**
-                         * @description `valid` after a successful test, `invalid` after Pluggy rejected the credentials
-                         * @enum {string|null}
-                         */
-                        status: "valid" | "invalid" | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials last passed a test
-                         */
-                        lastVerifiedAt: string | null;
-                        /**
-                         * Format: date-time
-                         * @description When the credentials were last saved or changed
-                         */
-                        updatedAt: string | null;
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description No credentials saved (connections.credentials_missing) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description More than 10 tests in 10 minutes for the company */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Pluggy is unavailable (connections.provider_unavailable) */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    PluggyConnectController_connectToken: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Connect token for the widget */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Pluggy Connect token generated with the saved credentials, passed to the widget as `connectToken`. Valid for 30 minutes */
-                        accessToken: string;
-                        /**
-                         * Format: date-time
-                         * @description When the connect token expires
-                         */
-                        expiresAt: string;
-                        /** @description Whether Pluggy will also notify the API through the `item/created` webhook. When false, only `onSuccess` registers items */
-                        webhookEnabled: boolean;
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description More than 10 tokens in 10 minutes for the company */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Pluggy is unavailable (connections.provider_unavailable) */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    PluggyConnectController_connectResult: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description Item IDs returned by the widget, 1 to 10. Repeated ids are collapsed after trimming and lowercasing */
-                    itemIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description One result per distinct Item ID */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description One entry per distinct Item ID, in the order sent */
-                        results: {
-                            /** @description First and last 4 characters of the Item ID */
-                            itemIdHint: string;
-                            /**
-                             * @description What happened to the Item ID
-                             * @enum {string}
-                             */
-                            outcome: "connected" | "already_connected" | "not_found" | "limit_reached" | "failed";
-                            /** @description The connection, when connected or already connected */
-                            connection: {
-                                /**
-                                 * Format: uuid
-                                 * @description Bank connection id
-                                 */
-                                id: string;
-                                /** @description First and last 4 characters of the Item ID */
-                                itemIdHint: string;
-                                /** @description Name of the bank connector */
-                                connectorName: string | null;
-                                /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
-                                institutionLogoUrl: string | null;
-                                /**
-                                 * @description Connection status
-                                 * @enum {string}
-                                 */
-                                status: "active" | "needs_attention" | "revoked" | "paused";
-                                /** @description Why the status is not active: login_error, outdated, waiting_user_input, item_not_found or credentials_invalid */
-                                statusReason: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description When the bank consent expires
-                                 */
-                                consentExpiresAt: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Last synchronization attempt
-                                 */
-                                lastSyncAt: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description Last successful synchronization
-                                 */
-                                lastSuccessAt: string | null;
-                                /** @description Whether a synchronization is running */
-                                syncing: boolean;
-                                /** @description Financial accounts linked to the connection */
-                                accounts: {
-                                    /**
-                                     * Format: uuid
-                                     * @description Financial account id
-                                     */
-                                    accountId: string;
-                                    /** @description Account name */
-                                    name: string;
-                                    /** @description Account kind: checking, savings, credit_card or other */
-                                    kind: string;
-                                    /** @description Last 4 digits of the account number */
-                                    numberLast4: string | null;
-                                }[];
-                                /** @description Most recent synchronization run */
-                                lastRun: {
-                                    /** @description What started the run: initial, daily, manual or credentials_rotated */
-                                    trigger: string;
-                                    /** @description running, succeeded, partial or failed */
-                                    status: string;
-                                    /**
-                                     * Format: date-time
-                                     * @description Start of the run
-                                     */
-                                    startedAt: string;
-                                    /**
-                                     * Format: date-time
-                                     * @description End of the run, null while running
-                                     */
-                                    finishedAt: string | null;
-                                    /** @description Transactions inserted by the run */
-                                    inserted: number;
-                                    /** @description Neutral failure code when the run did not succeed */
-                                    failureCode: string | null;
-                                } | null;
-                            } | null;
-                        }[];
-                    };
-                };
-            };
-            /** @description Invalid payload (only the field path and the rule are reported) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Missing or invalid access token (identity.unauthorized) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description More than 10 attempts in 10 minutes for the company */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Pluggy is unavailable for the authentication (connections.provider_unavailable) */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
     ConnectionsController_overview: {
         parameters: {
             query?: never;
@@ -35247,7 +34516,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Credentials state and connections */
+            /** @description Connections overview */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -35255,23 +34524,23 @@ export interface operations {
                 content: {
                     "application/json": {
                         credentials: {
-                            /** @description Whether the company has Pluggy credentials saved */
+                            /** @description Kept for compatibility with older clients; always false */
                             configured: boolean;
-                            /** @description First and last 4 characters of the Client ID. The secret and the full Client ID are never returned */
+                            /** @description Always null */
                             clientIdHint: string | null;
                             /**
-                             * @description `valid` after a successful test, `invalid` after Pluggy rejected the credentials
+                             * @description Always null
                              * @enum {string|null}
                              */
                             status: "valid" | "invalid" | null;
                             /**
                              * Format: date-time
-                             * @description When the credentials last passed a test
+                             * @description Always null
                              */
                             lastVerifiedAt: string | null;
                             /**
                              * Format: date-time
-                             * @description When the credentials were last saved or changed
+                             * @description Always null
                              */
                             updatedAt: string | null;
                         };
@@ -35282,9 +34551,9 @@ export interface operations {
                              * @description Bank connection id
                              */
                             id: string;
-                            /** @description First and last 4 characters of the Item ID */
+                            /** @description First and last 4 characters of the external connection id */
                             itemIdHint: string;
-                            /** @description Name of the bank connector */
+                            /** @description Name of the bank institution */
                             connectorName: string | null;
                             /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
                             institutionLogoUrl: string | null;
@@ -35292,8 +34561,8 @@ export interface operations {
                              * @description Connection status
                              * @enum {string}
                              */
-                            status: "active" | "needs_attention" | "revoked" | "paused";
-                            /** @description Why the status is not active: login_error, outdated, waiting_user_input, item_not_found or credentials_invalid */
+                            status: "awaiting_authorization" | "active" | "needs_attention" | "revoked" | "paused" | "expired";
+                            /** @description Why the status is not active: login_error, outdated, waiting_user_input, waiting_user_action, item_not_found, item_owner_mismatch or authorization_expired */
                             statusReason: string | null;
                             /**
                              * Format: date-time
@@ -35328,7 +34597,7 @@ export interface operations {
                             }[];
                             /** @description Most recent synchronization run */
                             lastRun: {
-                                /** @description What started the run: initial, daily, manual or credentials_rotated */
+                                /** @description What started the run: initial, daily or manual */
                                 trigger: string;
                                 /** @description running, succeeded, partial or failed */
                                 status: string;
@@ -35377,7 +34646,7 @@ export interface operations {
             };
         };
     };
-    ConnectionsController_connect: {
+    ConnectionsController_start: {
         parameters: {
             query?: never;
             header?: never;
@@ -35387,106 +34656,103 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description Item IDs to connect, 1 to 10. Repeated ids are collapsed after trimming and lowercasing */
-                    itemIds: string[];
+                    /** @description Identifier of the bank institution selected from the institutions list */
+                    connectorId: number;
+                    /** @description Brazilian taxpayer ID (CPF), with or without punctuation; never stored or logged */
+                    cpf: string;
                 };
             };
         };
         responses: {
-            /** @description One result per distinct Item ID */
-            200: {
+            /** @description Connection created and awaiting authorization */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @description One entry per distinct Item ID, in the order sent */
-                        results: {
-                            /** @description First and last 4 characters of the Item ID */
-                            itemIdHint: string;
+                        /** @description Created or updated bank connection */
+                        connection: {
                             /**
-                             * @description What happened to the Item ID
+                             * Format: uuid
+                             * @description Bank connection id
+                             */
+                            id: string;
+                            /** @description First and last 4 characters of the external connection id */
+                            itemIdHint: string;
+                            /** @description Name of the bank institution */
+                            connectorName: string | null;
+                            /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
+                            institutionLogoUrl: string | null;
+                            /**
+                             * @description Connection status
                              * @enum {string}
                              */
-                            outcome: "connected" | "already_connected" | "not_found" | "limit_reached" | "failed";
-                            /** @description The connection, when connected or already connected */
-                            connection: {
+                            status: "awaiting_authorization" | "active" | "needs_attention" | "revoked" | "paused" | "expired";
+                            /** @description Why the status is not active: login_error, outdated, waiting_user_input, waiting_user_action, item_not_found, item_owner_mismatch or authorization_expired */
+                            statusReason: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the bank consent expires
+                             */
+                            consentExpiresAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last synchronization attempt
+                             */
+                            lastSyncAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last successful synchronization
+                             */
+                            lastSuccessAt: string | null;
+                            /** @description Whether a synchronization is running */
+                            syncing: boolean;
+                            /** @description Financial accounts linked to the connection */
+                            accounts: {
                                 /**
                                  * Format: uuid
-                                 * @description Bank connection id
+                                 * @description Financial account id
                                  */
-                                id: string;
-                                /** @description First and last 4 characters of the Item ID */
-                                itemIdHint: string;
-                                /** @description Name of the bank connector */
-                                connectorName: string | null;
-                                /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
-                                institutionLogoUrl: string | null;
-                                /**
-                                 * @description Connection status
-                                 * @enum {string}
-                                 */
-                                status: "active" | "needs_attention" | "revoked" | "paused";
-                                /** @description Why the status is not active: login_error, outdated, waiting_user_input, item_not_found or credentials_invalid */
-                                statusReason: string | null;
-                                /**
-                                 * Format: date-time
-                                 * @description When the bank consent expires
-                                 */
-                                consentExpiresAt: string | null;
+                                accountId: string;
+                                /** @description Account name */
+                                name: string;
+                                /** @description Account kind: checking, savings, credit_card or other */
+                                kind: string;
+                                /** @description Last 4 digits of the account number */
+                                numberLast4: string | null;
+                            }[];
+                            /** @description Most recent synchronization run */
+                            lastRun: {
+                                /** @description What started the run: initial, daily or manual */
+                                trigger: string;
+                                /** @description running, succeeded, partial or failed */
+                                status: string;
                                 /**
                                  * Format: date-time
-                                 * @description Last synchronization attempt
+                                 * @description Start of the run
                                  */
-                                lastSyncAt: string | null;
+                                startedAt: string;
                                 /**
                                  * Format: date-time
-                                 * @description Last successful synchronization
+                                 * @description End of the run, null while running
                                  */
-                                lastSuccessAt: string | null;
-                                /** @description Whether a synchronization is running */
-                                syncing: boolean;
-                                /** @description Financial accounts linked to the connection */
-                                accounts: {
-                                    /**
-                                     * Format: uuid
-                                     * @description Financial account id
-                                     */
-                                    accountId: string;
-                                    /** @description Account name */
-                                    name: string;
-                                    /** @description Account kind: checking, savings, credit_card or other */
-                                    kind: string;
-                                    /** @description Last 4 digits of the account number */
-                                    numberLast4: string | null;
-                                }[];
-                                /** @description Most recent synchronization run */
-                                lastRun: {
-                                    /** @description What started the run: initial, daily, manual or credentials_rotated */
-                                    trigger: string;
-                                    /** @description running, succeeded, partial or failed */
-                                    status: string;
-                                    /**
-                                     * Format: date-time
-                                     * @description Start of the run
-                                     */
-                                    startedAt: string;
-                                    /**
-                                     * Format: date-time
-                                     * @description End of the run, null while running
-                                     */
-                                    finishedAt: string | null;
-                                    /** @description Transactions inserted by the run */
-                                    inserted: number;
-                                    /** @description Neutral failure code when the run did not succeed */
-                                    failureCode: string | null;
-                                } | null;
+                                finishedAt: string | null;
+                                /** @description Transactions inserted by the run */
+                                inserted: number;
+                                /** @description Neutral failure code when the run did not succeed */
+                                failureCode: string | null;
                             } | null;
-                        }[];
+                        };
+                        /**
+                         * Format: uri
+                         * @description Single-use bank authorization URL to redirect the user to; null when no external redirect is needed
+                         */
+                        authorizationUrl: string | null;
                     };
                 };
             };
-            /** @description Invalid payload (only the field path and the rule are reported) */
+            /** @description Validation failed or invalid CPF digits (connections.invalid_cpf) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -35534,8 +34800,8 @@ export interface operations {
                     };
                 };
             };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
-            422: {
+            /** @description Only owners and editors can connect a bank (identity.role_forbidden) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -35558,7 +34824,55 @@ export interface operations {
                     };
                 };
             };
-            /** @description More than 10 attempts in 10 minutes for the company */
+            /** @description The selected bank institution is not supported (connections.institution_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A connection for this bank is already being created (connections.creation_in_progress) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description More than 5 connection starts in 1 hour for the company */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -35582,8 +34896,578 @@ export interface operations {
                     };
                 };
             };
-            /** @description Pluggy is unavailable for the authentication (connections.provider_unavailable) */
-            502: {
+            /** @description Bank connections are disabled (connections.provider_disabled), the selected bank is offline (connections.institution_unavailable) or the provider is temporarily unavailable (connections.provider_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ConnectionsController_listInstitutions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Available institutions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Brazilian personal banks available to connect, sorted by name */
+                        institutions: {
+                            /** @description Institution identifier */
+                            id: number;
+                            /** @description Institution display name */
+                            name: string;
+                            /** @description API-relative path of the institution logo served and cached by the API; null when unavailable */
+                            logoUrl: string | null;
+                            /**
+                             * @description Operational availability of the institution: online, unstable or offline
+                             * @enum {string}
+                             */
+                            availability: "online" | "unstable" | "offline";
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Bank connections are disabled (connections.provider_disabled) or the provider is unavailable (connections.provider_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ConnectionsController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bank connection id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current bank connection state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Current state of the bank connection after checking the authorization */
+                        connection: {
+                            /**
+                             * Format: uuid
+                             * @description Bank connection id
+                             */
+                            id: string;
+                            /** @description First and last 4 characters of the external connection id */
+                            itemIdHint: string;
+                            /** @description Name of the bank institution */
+                            connectorName: string | null;
+                            /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
+                            institutionLogoUrl: string | null;
+                            /**
+                             * @description Connection status
+                             * @enum {string}
+                             */
+                            status: "awaiting_authorization" | "active" | "needs_attention" | "revoked" | "paused" | "expired";
+                            /** @description Why the status is not active: login_error, outdated, waiting_user_input, waiting_user_action, item_not_found, item_owner_mismatch or authorization_expired */
+                            statusReason: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the bank consent expires
+                             */
+                            consentExpiresAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last synchronization attempt
+                             */
+                            lastSyncAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last successful synchronization
+                             */
+                            lastSuccessAt: string | null;
+                            /** @description Whether a synchronization is running */
+                            syncing: boolean;
+                            /** @description Financial accounts linked to the connection */
+                            accounts: {
+                                /**
+                                 * Format: uuid
+                                 * @description Financial account id
+                                 */
+                                accountId: string;
+                                /** @description Account name */
+                                name: string;
+                                /** @description Account kind: checking, savings, credit_card or other */
+                                kind: string;
+                                /** @description Last 4 digits of the account number */
+                                numberLast4: string | null;
+                            }[];
+                            /** @description Most recent synchronization run */
+                            lastRun: {
+                                /** @description What started the run: initial, daily or manual */
+                                trigger: string;
+                                /** @description running, succeeded, partial or failed */
+                                status: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Start of the run
+                                 */
+                                startedAt: string;
+                                /**
+                                 * Format: date-time
+                                 * @description End of the run, null while running
+                                 */
+                                finishedAt: string | null;
+                                /** @description Transactions inserted by the run */
+                                inserted: number;
+                                /** @description Neutral failure code when the run did not succeed */
+                                failureCode: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid connection id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Only owners and editors can check a bank connection (identity.role_forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The connection does not exist in this company (connections.connection_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Bank connections are disabled (connections.provider_disabled) or the provider is temporarily unavailable (connections.provider_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ConnectionsController_reauthorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Bank connection id */
+                id: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reauthorization started on the same connection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Created or updated bank connection */
+                        connection: {
+                            /**
+                             * Format: uuid
+                             * @description Bank connection id
+                             */
+                            id: string;
+                            /** @description First and last 4 characters of the external connection id */
+                            itemIdHint: string;
+                            /** @description Name of the bank institution */
+                            connectorName: string | null;
+                            /** @description API-relative path of the bank logo, served and cached by the API (the browser never loads a third-party image); null when unknown, the client falls back to initials */
+                            institutionLogoUrl: string | null;
+                            /**
+                             * @description Connection status
+                             * @enum {string}
+                             */
+                            status: "awaiting_authorization" | "active" | "needs_attention" | "revoked" | "paused" | "expired";
+                            /** @description Why the status is not active: login_error, outdated, waiting_user_input, waiting_user_action, item_not_found, item_owner_mismatch or authorization_expired */
+                            statusReason: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the bank consent expires
+                             */
+                            consentExpiresAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last synchronization attempt
+                             */
+                            lastSyncAt: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Last successful synchronization
+                             */
+                            lastSuccessAt: string | null;
+                            /** @description Whether a synchronization is running */
+                            syncing: boolean;
+                            /** @description Financial accounts linked to the connection */
+                            accounts: {
+                                /**
+                                 * Format: uuid
+                                 * @description Financial account id
+                                 */
+                                accountId: string;
+                                /** @description Account name */
+                                name: string;
+                                /** @description Account kind: checking, savings, credit_card or other */
+                                kind: string;
+                                /** @description Last 4 digits of the account number */
+                                numberLast4: string | null;
+                            }[];
+                            /** @description Most recent synchronization run */
+                            lastRun: {
+                                /** @description What started the run: initial, daily or manual */
+                                trigger: string;
+                                /** @description running, succeeded, partial or failed */
+                                status: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Start of the run
+                                 */
+                                startedAt: string;
+                                /**
+                                 * Format: date-time
+                                 * @description End of the run, null while running
+                                 */
+                                finishedAt: string | null;
+                                /** @description Transactions inserted by the run */
+                                inserted: number;
+                                /** @description Neutral failure code when the run did not succeed */
+                                failureCode: string | null;
+                            } | null;
+                        };
+                        /**
+                         * Format: uri
+                         * @description Single-use bank authorization URL to redirect the user to; null when no external redirect is needed
+                         */
+                        authorizationUrl: string | null;
+                    };
+                };
+            };
+            /** @description Invalid connection id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing or invalid access token (identity.unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Only owners and editors can reauthorize a bank connection (identity.role_forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The connection does not exist in this company (connections.connection_not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Another authorization for this bank is already in progress (connections.creation_in_progress) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The bank authorization no longer exists and cannot be renewed (connections.item_not_found) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
+                        type: string;
+                        /** @description Error class name */
+                        title: string;
+                        /** @description HTTP status code */
+                        status: number;
+                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
+                        detail: string;
+                        /** @description Correlation id — send it to support to locate the full trail */
+                        requestId: string | null;
+                        /** @description Structured details safe for the frontend (field errors, ids) */
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Bank connections are disabled (connections.provider_disabled) or the provider is temporarily unavailable (connections.provider_unavailable) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -35725,30 +35609,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description No usable credentials: none saved (connections.credentials_missing) or Pluggy rejected them (connections.invalid_credentials) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
             /** @description More than 2 requests in 10 minutes for the company */
             429: {
                 headers: {
@@ -35773,7 +35633,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No synchronization could be queued (connections.sync_unavailable) */
+            /** @description Bank synchronization is disabled in this environment (connections.provider_disabled) or could not be queued (connections.sync_unavailable) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -35895,7 +35755,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The item was revoked at Pluggy (connections.item_not_found) or there are no usable credentials (connections.credentials_missing, connections.invalid_credentials) */
+            /** @description The bank authorization is no longer active and needs to be reconnected (connections.item_not_found) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -35943,53 +35803,8 @@ export interface operations {
                     };
                 };
             };
-            /** @description The synchronization could not be queued (connections.sync_unavailable) */
+            /** @description Bank synchronization is disabled in this environment (connections.provider_disabled) or could not be queued (connections.sync_unavailable) */
             503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Stable machine-readable error code (e.g. positions.position_not_found) */
-                        type: string;
-                        /** @description Error class name */
-                        title: string;
-                        /** @description HTTP status code */
-                        status: number;
-                        /** @description Technical detail for logs/debugging — never a user-facing translated message */
-                        detail: string;
-                        /** @description Correlation id — send it to support to locate the full trail */
-                        requestId: string | null;
-                        /** @description Structured details safe for the frontend (field errors, ids) */
-                        meta?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    PluggyWebhookController_receive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Signed token of the company, generated by the API inside the webhook URL */
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Acknowledged (queued or ignored) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The path token is not valid (connections.webhook_unauthorized). Pluggy does not retry it */
-            401: {
                 headers: {
                     [name: string]: unknown;
                 };

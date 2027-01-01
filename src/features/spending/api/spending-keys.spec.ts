@@ -10,7 +10,7 @@ describe('spendingKeys', () => {
         expect(spendingKeys.uncategorizedGroups('2026-09')).toEqual(['spending', 'uncategorized-groups', '2026-09']);
         expect(spendingKeys.settings()).toEqual(['spending', 'settings']);
         expect(spendingKeys.connections()).toEqual(['spending', 'connections']);
-        expect(spendingKeys.credentials()).toEqual(['spending', 'credentials']);
+        expect(spendingKeys.institutions()).toEqual(['spending', 'institutions']);
     });
 
     it('os filtros, o mês, a meta e a página entram na chave', () => {
@@ -35,5 +35,6 @@ describe('spendingKeys', () => {
         expect(spendingKeys.summary('2026-09')).toEqual(expect.arrayContaining([...spendingKeys.summaries()]));
         expect(spendingKeys.cuts(null, null)).toEqual(expect.arrayContaining([...spendingKeys.cutsList()]));
         expect(spendingKeys.imports(1)).toEqual(expect.arrayContaining([...spendingKeys.importLists()]));
+        expect(spendingKeys.institutions()).not.toEqual(expect.arrayContaining([...spendingKeys.connections()]));
     });
 });

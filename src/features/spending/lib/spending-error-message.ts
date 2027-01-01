@@ -14,16 +14,15 @@ export type SpendingErrorKey =
     | 'errors.ruleNotFound'
     | 'errors.systemCategoryLocked'
     | 'errors.connectionNotFound'
-    | 'errors.credentialsMissing'
-    | 'errors.invalidCredentials'
+    | 'errors.creationInProgress'
+    | 'errors.institutionNotFound'
+    | 'errors.institutionUnavailable'
+    | 'errors.invalidCpf'
     | 'errors.itemNotFound'
-    | 'errors.itemNotFoundOnSync'
     | 'errors.providerUnavailable'
     | 'errors.providerDisabled'
     | 'errors.syncInProgress'
     | 'errors.syncUnavailable'
-    | 'errors.secretOpenFailed'
-    | 'errors.secretSealerMismatch'
     | 'errors.tooManyAttempts'
     | 'errors.currencyMismatch'
     | 'errors.fileTooLarge'
@@ -53,15 +52,15 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'categories.rule_not_found': 'errors.ruleNotFound',
     'categories.system_category_locked': 'errors.systemCategoryLocked',
     'connections.connection_not_found': 'errors.connectionNotFound',
-    'connections.credentials_missing': 'errors.credentialsMissing',
-    'connections.invalid_credentials': 'errors.invalidCredentials',
+    'connections.creation_in_progress': 'errors.creationInProgress',
+    'connections.institution_not_found': 'errors.institutionNotFound',
+    'connections.institution_unavailable': 'errors.institutionUnavailable',
+    'connections.invalid_cpf': 'errors.invalidCpf',
     'connections.item_not_found': 'errors.itemNotFound',
     'connections.provider_unavailable': 'errors.providerUnavailable',
     'connections.provider_disabled': 'errors.providerDisabled',
     'connections.sync_in_progress': 'errors.syncInProgress',
     'connections.sync_unavailable': 'errors.syncUnavailable',
-    'core.secret_open_failed': 'errors.secretOpenFailed',
-    'core.secret_sealer_mismatch': 'errors.secretSealerMismatch',
     'core.too_many_attempts': 'errors.tooManyAttempts',
     'imports.currency_mismatch': 'errors.currencyMismatch',
     'imports.file_too_large': 'errors.fileTooLarge',
@@ -80,17 +79,10 @@ export const SPENDING_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
     'transactions.transaction_not_found': 'errors.transactionNotFound'
 };
 
-export type SpendingErrorContext = 'connect' | 'sync';
-
-export const SPENDING_SYNC_ERROR_KEYS: Readonly<Record<string, SpendingErrorKey>> = {
-    'connections.item_not_found': 'errors.itemNotFoundOnSync'
-};
-
-export function spendingErrorMessage(t: TFunction<'spending'>, error: Error | null, context: SpendingErrorContext = 'connect'): string {
+export function spendingErrorMessage(t: TFunction<'spending'>, error: Error | null): string {
     if (!(error instanceof ApiError)) {
         return t('errors.generic');
     }
-    const key: SpendingErrorKey | undefined =
-        (context === 'sync' ? SPENDING_SYNC_ERROR_KEYS[error.problem.type] : undefined) ?? SPENDING_ERROR_KEYS[error.problem.type];
+    const key: SpendingErrorKey | undefined = SPENDING_ERROR_KEYS[error.problem.type];
     return t(key ?? 'errors.generic');
 }

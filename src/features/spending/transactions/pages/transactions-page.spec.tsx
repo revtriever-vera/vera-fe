@@ -81,7 +81,7 @@ describe('/spending/transactions: lista', () => {
         expect(within(ifood).getByText(/89,90/)).toBeInTheDocument();
         const market: HTMLElement = rowOf('SUPERMERCADO BOM PRECO');
         expect(within(market).getByText('Mercado')).toBeInTheDocument();
-        expect(within(market).getByText('pela Pluggy')).toBeInTheDocument();
+        expect(within(market).getByText('pelo banco')).toBeInTheDocument();
         expect(within(rowOf('SALARIO EMPRESA X')).getByText(/28\.000,00/)).toBeInTheDocument();
     });
 

@@ -116,16 +116,6 @@ export function readReviewCard(card: ConversationCard): ReviewCardFields {
     };
 }
 
-export interface CredentialsCardFields {
-    readonly guide: DownloadGuide | null;
-    readonly retry: boolean;
-}
-
-export function readCredentialsCard(card: ConversationCard): CredentialsCardFields {
-    const fields: Fields = card;
-    return { guide: readGuide(fields['guide']), retry: fields['retry'] === true };
-}
-
 export const SPENDING_REVIEW_MODULE: string = 'spending';
 
 export interface StatementSampleRow {

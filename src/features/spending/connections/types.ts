@@ -10,25 +10,32 @@ export type SpendingConnectionsKey = Leaves<typeof ptBRSpendingConnections>;
 
 export type ConnectionStatus = ConnectionView['status'];
 
-export type SaveCredentialsBody = NonNullable<
-    ApiPaths['/spending/connections/credentials']['put']['requestBody']
->['content']['application/json'];
+export const CONNECTION_STATUS = {
+    awaitingAuthorization: 'awaiting_authorization',
+    active: 'active',
+    needsAttention: 'needs_attention',
+    revoked: 'revoked',
+    paused: 'paused',
+    expired: 'expired'
+} as const satisfies Readonly<Record<string, ConnectionStatus>>;
 
-export type AddItemsBody = NonNullable<ApiPaths['/spending/connections']['post']['requestBody']>['content']['application/json'];
+export type InstitutionsResponse = ApiPaths['/spending/connections/institutions']['get']['responses'][200]['content']['application/json'];
 
-export type AddItemsResponse = ApiPaths['/spending/connections']['post']['responses'][200]['content']['application/json'];
+export type InstitutionView = InstitutionsResponse['institutions'][number];
 
-export type ItemResult = AddItemsResponse['results'][number];
+export type InstitutionAvailability = InstitutionView['availability'];
 
-export type ConnectToken = ApiPaths['/spending/connections/connect-token']['post']['responses'][200]['content']['application/json'];
+export const INSTITUTION_AVAILABILITY = {
+    online: 'online',
+    unstable: 'unstable',
+    offline: 'offline'
+} as const satisfies Readonly<Record<string, InstitutionAvailability>>;
 
-export type ConnectResultBody = NonNullable<
-    ApiPaths['/spending/connections/connect-result']['post']['requestBody']
->['content']['application/json'];
+export type StartConnectionBody = NonNullable<ApiPaths['/spending/connections']['post']['requestBody']>['content']['application/json'];
 
-export type ConnectResult = ApiPaths['/spending/connections/connect-result']['post']['responses'][200]['content']['application/json'];
+export type ConnectionAuthorizationResponse = ApiPaths['/spending/connections']['post']['responses'][201]['content']['application/json'];
 
-export type ItemOutcome = ItemResult['outcome'];
+export type ConnectionCheckResponse = ApiPaths['/spending/connections/{id}/check']['post']['responses'][200]['content']['application/json'];
 
 export interface RemoveOptions {
     readonly purgeTransactions: boolean;
@@ -37,9 +44,3 @@ export interface RemoveOptions {
 export interface RemoveConnectionInput extends RemoveOptions {
     readonly id: string;
 }
-
-export const ITEM_ID_LIMIT: number = 10;
-
-export const TUTORIAL_STEP_COUNT: number = 6;
-
-export const TUTORIAL_TEXT_REVIEW_CARD: number = 14;

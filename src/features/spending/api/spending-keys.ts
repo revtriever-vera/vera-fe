@@ -17,7 +17,7 @@ export const spendingKeys: {
     cutsList: () => readonly ['spending', 'cuts'];
     cuts: (month: string | null, goalBps: number | null) => readonly ['spending', 'cuts', string | null, number | null];
     connections: () => readonly ['spending', 'connections'];
-    credentials: () => readonly ['spending', 'credentials'];
+    institutions: () => readonly ['spending', 'institutions'];
     importLists: () => readonly ['spending', 'imports'];
     imports: (page: number) => readonly ['spending', 'imports', number];
 } = {
@@ -41,7 +41,7 @@ export const spendingKeys: {
     cuts: (month: string | null, goalBps: number | null): readonly ['spending', 'cuts', string | null, number | null] =>
         [...spendingKeys.cutsList(), month, goalBps] as const,
     connections: (): readonly ['spending', 'connections'] => [...spendingKeys.all, 'connections'] as const,
-    credentials: (): readonly ['spending', 'credentials'] => [...spendingKeys.all, 'credentials'] as const,
+    institutions: (): readonly ['spending', 'institutions'] => [...spendingKeys.all, 'institutions'] as const,
     importLists: (): readonly ['spending', 'imports'] => [...spendingKeys.all, 'imports'] as const,
     imports: (page: number): readonly ['spending', 'imports', number] => [...spendingKeys.importLists(), page] as const
 };

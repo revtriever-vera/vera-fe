@@ -407,6 +407,7 @@
     "manual": "Manual",
     "ai": "AI",
     "whatsapp": "WhatsApp",
+    "bank_connection": "Connected bank",
     "pluggy": "Connected bank",
     "file": "File",
     "transactions": "From transactions",

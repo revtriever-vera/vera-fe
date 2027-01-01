@@ -4,8 +4,10 @@ import { emptyRecurring, recurringSeries } from '../../fixtures/recurring';
 import {
     CURRENT_MONTH,
     accountView,
+    authorizationResponse,
     categorizeGroupResult,
     categoryView,
+    connectionView,
     defaultCategories,
     emptyAccounts,
     emptyConnections,
@@ -13,13 +15,11 @@ import {
     emptyImports,
     emptySummary,
     importView,
-    notConfiguredCredentials,
     ofxPreview,
     ruleView,
     spendingSettings,
     transactionView,
     uncategorizedGroups,
-    validCredentials,
     emptyTransactions
 } from '../../fixtures/spending';
 import { inboxProblem } from '../../fixtures/spending-inbox';
@@ -109,14 +109,13 @@ function summaryHandlers(): RequestHandler[] {
 
 function connectionHandlers(): RequestHandler[] {
     return [
-        http.get('*/spending/connections/credentials', () => HttpResponse.json(notConfiguredCredentials())),
-        http.put('*/spending/connections/credentials', () => HttpResponse.json(validCredentials())),
-        http.post('*/spending/connections/credentials/test', () => HttpResponse.json(validCredentials())),
-        http.delete('*/spending/connections/credentials', () => new HttpResponse(null, { status: 204 })),
+        http.get('*/spending/connections/institutions', () => HttpResponse.json({ institutions: [] })),
         http.post('*/spending/connections/sync', () => HttpResponse.json({ queued: 0 }, { status: 202 })),
         http.post('*/spending/connections/:id/sync', () => HttpResponse.json({ queued: true }, { status: 202 })),
+        http.post('*/spending/connections/:id/check', () => HttpResponse.json({ connection: connectionView() })),
+        http.post('*/spending/connections/:id/reauthorize', () => HttpResponse.json(authorizationResponse())),
         http.get('*/spending/connections', () => HttpResponse.json(emptyConnections())),
-        http.post('*/spending/connections', () => HttpResponse.json({ results: [] })),
+        http.post('*/spending/connections', () => HttpResponse.json(authorizationResponse(), { status: 201 })),
         http.delete('*/spending/connections/:id', () => new HttpResponse(null, { status: 204 }))
     ];
 }

@@ -1,3 +1,4 @@
+import type { ConnectionAuthorizationResponse, InstitutionView, InstitutionsResponse } from '@/features/spending/connections/types';
 import type {
     AccountView,
     AccountsResponse,
@@ -8,7 +9,6 @@ import type {
     CategorySource,
     ConnectionView,
     ConnectionsResponse,
-    CredentialsView,
     CutSuggestion,
     CutsResponse,
     IconKey,
@@ -173,7 +173,7 @@ export function canonicalAccounts(): AccountsResponse {
                 institutionName: seed.institution,
                 institutionLogoUrl: seed.institution === 'Nubank' ? NUBANK_LOGO_URL : null,
                 numberLast4: seed.last4,
-                source: 'pluggy',
+                source: 'bank_connection',
                 transactionCount: counts[accountId(seed.key)] ?? 0,
                 lastTransactionDate: '2026-10-01'
             })
@@ -338,7 +338,7 @@ function seedToTransaction(seed: TransactionSeed, index: number): TransactionVie
         counterpartyName: seed.counterparty ?? null,
         categoryId: seed.category === null ? null : categoryId(seed.category),
         categorySource: seed.source,
-        source: 'pluggy'
+        source: 'bank_connection'
     });
 }
 
@@ -363,7 +363,7 @@ export function transactionView(overrides: Partial<TransactionView> = {}): Trans
         categoryId: null,
         categorySource: 'none',
         ruleId: null,
-        source: 'pluggy',
+        source: 'bank_connection',
         installment: null,
         isSample: false,
         isRecurring: false,
@@ -697,19 +697,8 @@ export function emptyCuts(month: string = CURRENT_MONTH, overrides: Partial<Cuts
     });
 }
 
-export function notConfiguredCredentials(): CredentialsView {
+export function notConfiguredCredentials(): ConnectionsResponse['credentials'] {
     return { configured: false, clientIdHint: null, status: null, lastVerifiedAt: null, updatedAt: null };
-}
-
-export function validCredentials(overrides: Partial<CredentialsView> = {}): CredentialsView {
-    return {
-        configured: true,
-        clientIdHint: '••••c0de',
-        status: 'valid',
-        lastVerifiedAt: CREATED_AT,
-        updatedAt: CREATED_AT,
-        ...overrides
-    };
 }
 
 export function connectionView(overrides: Partial<ConnectionView> = {}): ConnectionView {
@@ -732,7 +721,7 @@ export function connectionView(overrides: Partial<ConnectionView> = {}): Connect
 
 export function canonicalConnections(): ConnectionsResponse {
     return {
-        credentials: validCredentials(),
+        credentials: notConfiguredCredentials(),
         connections: [
             connectionView(),
             connectionView({
@@ -835,4 +824,45 @@ export function genericCsvPreview(overrides: Partial<ImportPreview> = {}): Impor
 
 export function importCreated(overrides: Partial<ImportCreated> = {}): ImportCreated {
     return { ...importView(), rejections: [], ...overrides };
+}
+
+export function institutionView(overrides: Partial<InstitutionView> = {}): InstitutionView {
+    return {
+        id: 612,
+        name: 'Nubank',
+        logoUrl: NUBANK_LOGO_URL,
+        availability: 'online',
+        ...overrides
+    };
+}
+
+export function canonicalInstitutions(): InstitutionsResponse {
+    return {
+        institutions: [
+            institutionView({ id: 201, name: 'Banco do Brasil', logoUrl: null, availability: 'online' }),
+            institutionView({ id: 341, name: 'Itaú', logoUrl: null, availability: 'unstable' }),
+            institutionView({ id: 612, name: 'Nubank', logoUrl: NUBANK_LOGO_URL, availability: 'online' }),
+            institutionView({ id: 999, name: 'Banco Offline', logoUrl: null, availability: 'offline' })
+        ]
+    };
+}
+
+export function authorizationResponse(overrides: Partial<ConnectionAuthorizationResponse> = {}): ConnectionAuthorizationResponse {
+    return {
+        connection: connectionView({
+            id: 'conn-awaiting',
+            connectorName: 'Nubank',
+            institutionLogoUrl: NUBANK_LOGO_URL,
+            status: 'awaiting_authorization',
+            statusReason: null,
+            consentExpiresAt: null,
+            lastSyncAt: null,
+            lastSuccessAt: null,
+            syncing: false,
+            accounts: [],
+            lastRun: null
+        }),
+        authorizationUrl: null,
+        ...overrides
+    };
 }

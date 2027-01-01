@@ -1,136 +1,16 @@
 {
   "page": {
-    "intro": "Seus gastos chegam pela sincronização automática, com a sua própria conta gratuita no Meu Pluggy, ou por arquivo exportado do banco.",
     "loading": "Carregando as conexões",
     "loadError": "Não foi possível carregar as conexões.",
     "retry": "Tentar de novo"
   },
-  "tutorial": {
-    "title": "Passo a passo da sincronização automática",
-    "intro": "Uns 10 a 15 minutos, uma vez só. Marque cada passo conforme for fazendo.",
-    "show": "Ver passo a passo",
-    "hide": "Ocultar passo a passo",
-    "done": "feito",
-    "doneStep": "Marcar o passo {{step}} como feito",
-    "newTab": "abre em outra aba",
-    "reference": "Referência oficial: <github/>. Dúvidas sobre a Pluggy: comunidade no Discord deles.",
-    "s1": {
-      "title": "Crie sua conta no Meu Pluggy",
-      "line1": "Cadastre-se com seu e-mail. É aqui que ficam suas conexões com os bancos e os consentimentos do Open Finance."
-    },
-    "s2": {
-      "title": "Conecte cada banco pelo Open Finance",
-      "line1": "Clique no botão principal de conexão e busque o seu banco.",
-      "line2": "Você é levado ao app ou site do banco para autorizar o compartilhamento. A senha do banco nunca passa pela Vera nem pela Pluggy.",
-      "line3": "Repita para cada banco e cartão (ex.: Nubank, Itaú)."
-    },
-    "s3": {
-      "title": "Crie a conta de desenvolvedor na Pluggy",
-      "line1": "O cadastro libera um período de teste de 15 dias. O acesso aos dados continua depois dele.",
-      "line2": "Na aplicação, inclua o <b>MeuPluggy</b> na lista de conectores.",
-      "line3": "Crie uma aplicação de desenvolvimento: ela mostra o <kbd>Client ID</kbd> e o <kbd>Client Secret</kbd>.",
-      "warn": "Faça os passos 3 a 5 dentro dos 15 dias de teste: depois disso a configuração fica somente leitura e não dá pra autorizar bancos novos."
-    },
-    "s4": {
-      "title": "Autorize o Meu Pluggy na aplicação",
-      "line1": "Na sua aplicação, clique em <kbd>Ir para Demo</kbd>.",
-      "line2": "Escolha o conector MeuPluggy e entre com a conta do passo 1 (autorização OAuth).",
-      "line3": "Autorize <b>uma vez por banco conectado</b>, não por conta."
-    },
-    "s5": {
-      "title": "Copie o Item ID de cada banco",
-      "line1": "Ainda na Demo, abra o menu <kbd>⋯</kbd> no canto superior direito e clique em <kbd>Copiar Item ID</kbd>.",
-      "line2": "Guarde um Item ID para cada banco autorizado."
-    },
-    "s6": {
-      "title": "Cole as credenciais aqui",
-      "line1": "Preencha o formulário de credenciais e clique em <b>Testar e conectar</b>. O Client Secret é cifrado e não aparece de novo."
-    }
-  },
-  "credentials": {
-    "ownerOnly": "Só o dono da conta cadastra e troca as credenciais do Meu Pluggy.",
-    "title": "Suas credenciais",
-    "info": "Os dados da sua aplicação no Meu Pluggy, que a Vera usa para buscar seus extratos. Só o dono da conta cadastra ou troca.",
-    "formIntro": "O Client ID e o Client Secret saem do passo 3; os Item IDs, do passo 5.",
-    "rotateIntro": "Cole o Client ID e o Client Secret da aplicação nova. Os bancos conectados continuam como estão.",
-    "addIntro": "Cole o Item ID de cada banco novo, como no passo 5.",
-    "clientId": "Client ID",
-    "clientIdHint": "Um código no formato 3f9a1c2e-…, que a Pluggy mostra na sua aplicação.",
-    "clientIdPlaceholder": "ex.: 3f9a1c2e-0000-0000-0000-000000000000",
-    "clientSecret": "Client Secret",
-    "clientSecretHint": "Fica cifrado no servidor e não volta a aparecer.",
-    "itemIds": "Item IDs",
-    "itemIdsHint": "Um por banco, separados por vírgula, espaço ou linha. No máximo {{max}} por vez.",
-    "itemIdsPlaceholder": "ex.: 8b2c…, 41de…",
-    "chipsLabel": "Item IDs reconhecidos",
-    "chipInvalid": "{{id}} (formato inválido)",
-    "chipValid": "{{id}}",
-    "submit": "Testar e conectar",
-    "testing": "Testando…",
-    "connecting": "Conectando bancos…",
-    "rotateSubmit": "Salvar nova credencial",
-    "addSubmit": "Conectar bancos",
-    "cancel": "Cancelar",
-    "fillExample": "Preencher exemplo",
-    "errors": {
-      "clientIdInvalid": "O Client ID é um código no formato 3f9a1c2e-…",
-      "clientSecretRequired": "Informe o Client Secret.",
-      "itemIdsRequired": "Cole ao menos um Item ID.",
-      "itemIdsInvalid": "Alguns itens não são Item IDs. Cada Item ID é um código como 8b2c1d3e-…; não cole o Client Secret aqui.",
-      "itemIdsTooMany": "Cole no máximo {{max}} Item IDs por vez.",
-      "invalidCredentials": "A Pluggy recusou essas credenciais. Confira o Client ID e o Client Secret da sua aplicação",
-      "providerUnavailableTitle": "A Pluggy não respondeu agora",
-      "providerUnavailableDetail": "Nada foi perdido. Tente de novo em instantes.",
-      "providerDisabledTitle": "Integração ainda não disponível nesta instalação",
-      "providerDisabledDetail": "Esta instalação da Vera ainda não está ligada à Pluggy. Enquanto isso, importe seus extratos por arquivo."
-    },
-    "results": {
-      "title": "Resultado por banco",
-      "connected": "Conectado: {{name}}",
-      "connectedUnknown": "Conectado",
-      "alreadyConnected": "Já estava conectado: {{name}}",
-      "alreadyConnectedUnknown": "Já estava conectado",
-      "notFound": "Não encontramos este Item ID. Confira se copiou da Demo da sua aplicação",
-      "limitReached": "Você chegou ao limite de bancos conectados",
-      "failed": "A Pluggy não respondeu, tente de novo",
-      "forItem": "Item ID {{hint}}"
-    },
-    "configured": {
-      "label": "Credencial do Meu Pluggy",
-      "verifiedAt": "verificada em {{date}}",
-      "neverVerified": "ainda não verificada",
-      "statusValid": "válida",
-      "statusInvalid": "inválida",
-      "testAgain": "Testar de novo",
-      "testingAgain": "Testando…",
-      "rotate": "Trocar credencial",
-      "addBanks": "Adicionar bancos",
-      "remove": "Remover credencial",
-      "invalidTitle": "Sua credencial do Meu Pluggy deixou de funcionar",
-      "invalidDetail": "As conexões estão pausadas até você trocar a credencial."
-    },
-    "removeDialog": {
-      "title": "Remover a credencial do Meu Pluggy?",
-      "description": "A Vera para de buscar seus gastos pelo Meu Pluggy. As transações já importadas continuam aqui.",
-      "purge": "Apagar também as transações que vieram do Meu Pluggy",
-      "confirm": "Remover credencial",
-      "confirmPurge": "Remover e apagar",
-      "cancel": "Cancelar"
-    },
-    "toasts": {
-      "saved": "Credencial salva",
-      "verified": "Credencial verificada",
-      "stillInvalid": "A Pluggy ainda recusa essa credencial",
-      "removed": "Credencial removida",
-      "removeFailed": "Não foi possível remover a credencial"
-    }
-  },
   "banks": {
-    "title": "Bancos na sincronização automática",
-    "info": "Os bancos ligados à sua conta do Meu Pluggy. Sincronize para trazer as transações novas, ou remova a conexão que não usa mais.",
-    "intro": "Bancos que a sincronização automática traz pelo Meu Pluggy.",
+    "title": "Bancos conectados",
+    "connect": "Conectar banco",
+    "continue": "Continuar",
     "empty": "Nenhum banco conectado ainda.",
-    "emptyHint": "Cole os Item IDs no formulário de credenciais para conectar seus bancos.",
+    "emptyHint": "Conecte seu banco para trazer contas, cartões e gastos sem digitar nada.",
+    "emptyViewerHint": "Peça a quem edita a conta para conectar um banco.",
     "unknownBank": "Banco",
     "syncAll": "Sincronizar tudo",
     "syncOne": "Sincronizar agora",
@@ -144,20 +24,41 @@
     "accountLine": "{{name}} •••• {{last4}}",
     "accountLineNoNumber": "{{name}}",
     "remove": "Remover",
+    "reauthorize": "Autorizar de novo",
+    "reauthorizing": "Autorizando…",
+    "checkStatus": "Verificar agora",
+    "checkingStatus": "Verificando…",
+    "connectAgain": "Conectar de novo",
     "status": {
+      "awaiting_authorization": "aguardando autorização",
       "active": "ativo",
       "needs_attention": "precisa de atenção",
+      "expired": "autorização vencida",
       "revoked": "acesso revogado",
-      "paused": "pausado"
+      "paused": "pausado",
+      "unknown": "desconhecido"
     },
     "help": {
-      "reconnect": "Abra o Meu Pluggy e reconecte este banco.",
-      "confirm": "O banco pediu uma confirmação no Meu Pluggy.",
-      "reauthorize": "Autorize de novo na Demo da sua aplicação e cole o novo Item ID.",
-      "paused": "Troque a credencial para voltar a atualizar este banco.",
-      "step2": "Ver o passo 2",
-      "step4": "Ver o passo 4",
-      "rotate": "Trocar credencial"
+      "awaiting": "Conclua a autorização no banco. Assim que terminar, seus gastos começam a chegar.",
+      "expired": "A autorização venceu. Autorize de novo para voltar a atualizar este banco.",
+      "expiredUnfinished": "A conexão não foi concluída no prazo. Conecte de novo.",
+      "reconnect": "O banco pediu para renovar a autorização.",
+      "confirm": "O banco pediu uma confirmação para continuar trazendo seus gastos.",
+      "reauthorize": "A autorização anterior não está mais ativa. Conecte o banco de novo.",
+      "ownerMismatch": "Não foi possível confirmar esta conexão. Remova e conecte o banco de novo.",
+      "revoked": "O acesso foi revogado no banco. Conecte o banco de novo para continuar.",
+      "paused": "Esta conexão está pausada."
+    },
+    "progress": {
+      "awaitingTitle": "Aguardando autorização de {{bank}}",
+      "awaitingDetail": "Estamos verificando o andamento com o banco. Isso costuma levar poucos instantes.",
+      "awaitingStalledDetail": "O banco ainda não confirmou. Verifique de novo em instantes ou autorize de novo.",
+      "syncingTitle": "Trazendo contas e gastos de {{bank}}",
+      "syncingDetail": "Suas contas, cartões e gastos vão aparecer na lista assim que a primeira atualização terminar.",
+      "syncFailedDetail": "A autorização funcionou, mas a primeira atualização falhou.",
+      "readyTitle": "{{bank}} conectado",
+      "readyDetail": "As contas e os gastos já estão disponíveis na Vera.",
+      "dismiss": "Fechar aviso"
     },
     "removeDialog": {
       "title": "Remover {{bank}}?",
@@ -175,23 +76,103 @@
       "syncFailed": "Não foi possível pedir a atualização",
       "removed": "Banco removido",
       "removeFailed": "Não foi possível remover o banco",
-      "done": "Os bancos terminaram de atualizar"
+      "done": "Os bancos terminaram de atualizar",
+      "alreadyValid": "Esta conexão já está ativa e válida.",
+      "reauthorizeStarted": "Renovação iniciada",
+      "reauthorizeFailed": "Não foi possível autorizar de novo",
+      "checkFailed": "Não foi possível verificar o banco agora",
+      "inProgressRedirect": "Já existe uma conexão em andamento ou concluída para {{bank}}.",
+      "itemGone": "A autorização anterior não existe mais no banco. Conecte o banco de novo."
     }
   },
-  "trust": {
-    "openSource": "O código é aberto: dá pra conferir o que é feito com as credenciais, ou rodar tudo no seu servidor.",
-    "privacy": "Sua senha do banco nunca passa pela Vera. O acesso é só de leitura."
+  "connect": {
+    "title": "Conectar banco",
+    "stepBankDescription": "Escolha o banco que deseja conectar.",
+    "stepCpfDescription": "Informe seu CPF para iniciar a autorização em {{bank}}.",
+    "searchPlaceholder": "Buscar banco",
+    "searchLabel": "Buscar banco pelo nome",
+    "clearSearch": "Limpar busca",
+    "loadingBanks": "Carregando os bancos disponíveis",
+    "loadBanksError": "Não foi possível carregar a lista de bancos.",
+    "providerDisabledTitle": "Conexão automática indisponível nesta instalação",
+    "providerDisabledDetail": "Enquanto isso, importe seu extrato em OFX ou CSV.",
+    "emptySearch": "Nenhum banco encontrado para “{{query}}”.",
+    "emptyList": "Nenhum banco disponível para conectar agora.",
+    "banksListLabel": "Bancos disponíveis",
+    "resultsCount_one": "{{count}} banco encontrado",
+    "resultsCount_other": "{{count}} bancos encontrados",
+    "availability": {
+      "unstable": "instável",
+      "offline": "indisponível"
+    },
+    "unstableNotice": "{{bank}} está com instabilidade agora. Você pode tentar conectar mesmo assim ou voltar mais tarde.",
+    "cpfLabel": "CPF",
+    "cpfPlaceholder": "000.000.000-00",
+    "cpfHint": "Usado só agora para abrir a autorização. A Vera não guarda seu CPF.",
+    "noticeTitle": "Antes de ir ao banco",
+    "noticeReadOnly": "Acesso só de leitura. A Vera nunca vê sua senha nem movimenta dinheiro.",
+    "noticeCelcoin": "A tela do banco mostrará “Celcoin” como instituição recebedora do Open Finance.",
+    "noticeSameTab": "Você vai para o banco nesta mesma aba e volta para a Vera ao concluir.",
+    "submit": "Continuar para o banco",
+    "submitting": "Iniciando…",
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "existing": {
+      "renewTitle": "Renove a conexão com {{bank}}",
+      "renewDetail": "Autorizar de novo mantém suas contas e não duplica gastos.",
+      "renewAction": "Autorizar de novo",
+      "connectAnother": "Conectar outra conta de {{bank}}",
+      "awaitingTitle": "Autorização em andamento para {{bank}}",
+      "awaitingDetail": "Acompanhe essa conexão na lista de bancos antes de criar outra.",
+      "viewExisting": "Ver conexão em andamento",
+      "activeWarning": "{{bank}} já está conectado. Continue só se quiser ligar outra conta desse banco, pois conectar a mesma conta de novo duplica o período."
+    },
+    "reauthorize": {
+      "title": "Autorizar {{bank}} de novo",
+      "description": "Confira os detalhes antes de ir ao banco."
+    },
+    "errors": {
+      "cpfRequired": "Informe seu CPF.",
+      "cpfInvalid": "Esse CPF não é válido. Confira os 11 dígitos."
+    }
   },
-  "script": {
-    "lockLine": "Vai cifrado direto para o cofre da Vera. Não aparece na conversa, no histórico nem para o suporte, e dá para apagar em Configurações › Bancos.",
-    "submit": "Salvar com segurança",
-    "widgetHint": "A janela da Pluggy abre aqui mesmo. Entre com a sua conta do Meu Pluggy.",
-    "widgetAction": "Abrir o Meu Pluggy",
-    "widgetOpening": "Abrindo…",
-    "widgetOpen": "Entre com a sua conta do Meu Pluggy na janela da Pluggy.",
-    "widgetSaving": "Registrando seus bancos…",
-    "widgetReopen": "Abrir de novo",
-    "widgetClosedTitle": "A janela fechou antes de você entrar",
-    "widgetClosedDetail": "Abra de novo quando quiser, ou mande o extrato."
+  "bankReturn": {
+    "title": "Retorno do banco",
+    "checkingTitle": "Confirmando a conexão com o banco…",
+    "checkingDetail": "Estamos verificando o estado real da autorização.",
+    "viewerTitle": "Só quem edita a conta pode concluir a conexão",
+    "viewerDetail": "Peça a um editor ou dono da conta para conectar ou verificar o banco.",
+    "missingTitle": "Não encontramos essa conexão",
+    "missingDetail": "Confira seus bancos conectados ou inicie a conexão novamente.",
+    "successTitle": "{{bank}} conectado",
+    "successDetail": "Suas contas e gastos já estão disponíveis na Vera.",
+    "syncingTitle": "Trazendo contas e gastos de {{bank}}",
+    "syncingDetail": "A autorização foi confirmada. Você pode acompanhar aqui ou voltar para Bancos.",
+    "syncingOnboardingDetail": "A autorização foi confirmada. Você já pode voltar à conversa enquanto trazemos os gastos.",
+    "syncFailedTitle": "Não foi possível trazer os gastos de {{bank}}",
+    "syncFailedDetail": "A autorização funcionou, mas a primeira atualização falhou. Tente sincronizar agora ou acompanhe em Bancos.",
+    "syncFailedOnboardingDetail": "A autorização funcionou, mas a primeira atualização falhou. Tente sincronizar agora ou volte à conversa.",
+    "awaitingTitle": "Aguardando confirmação de {{bank}}",
+    "awaitingDetail": "O banco ainda não confirmou a autorização. Aguarde alguns instantes ou verifique de novo.",
+    "cancelledTitle": "Autorização cancelada",
+    "cancelledDetail": "Você voltou antes de concluir no banco. Nenhuma conta foi alterada.",
+    "errorTitle": "Não foi possível concluir no banco",
+    "errorDetail": "O banco informou um erro durante a autorização. Você pode tentar de novo.",
+    "expiredTitle": "A autorização venceu",
+    "expiredDetail": "O prazo para concluir no banco terminou. Autorize de novo para conectar {{bank}}.",
+    "expiredReconnectDetail": "O prazo para concluir no banco terminou. Volte para Bancos para conectar {{bank}} de novo.",
+    "expiredReconnectOnboardingDetail": "O prazo para concluir no banco terminou. Volte à conversa para conectar {{bank}} de novo.",
+    "attentionTitle": "{{bank}} precisa de atenção",
+    "attentionDetail": "O banco pediu para renovar ou confirmar a autorização.",
+    "revokedTitle": "Acesso revogado em {{bank}}",
+    "revokedDetail": "A autorização anterior foi revogada. Volte para Bancos para conectar de novo.",
+    "revokedOnboardingDetail": "A autorização anterior foi revogada. Volte à conversa para conectar de novo.",
+    "checkErrorTitle": "Não foi possível confirmar a conexão agora",
+    "accountsHeading": "Contas trazidas",
+    "goToSpending": "Ver gastos",
+    "goToBanks": "Ir para Bancos",
+    "backToConversation": "Voltar à conversa",
+    "checkAgain": "Verificar de novo",
+    "authorizeAgain": "Autorizar de novo"
   }
 }

@@ -2,25 +2,6 @@ import type { ConversationCard, ConversationChip } from '@/features/onboarding/t
 import { chip } from './onboarding';
 import { card } from './onboarding-portfolio';
 
-export const PLUGGY_GUIDE: Readonly<Record<string, unknown>> = {
-    key: 'pluggy',
-    title: 'Ligar a sincronização automática (Meu Pluggy)',
-    where: 'Dois sites da Pluggy. Leva uns 10 minutos na primeira vez.',
-    checked: true,
-    steps: [
-        'Crie sua conta em meu.pluggy.ai, toque em "Conectar Minha Conta" e conecte cada banco (a autorização é no app do banco).',
-        'Crie sua conta em dashboard.pluggy.ai, de preferência com o mesmo e-mail, e crie uma aplicação.',
-        'Em "Customization" › "Connectors", ligue o conector "MeuPluggy".',
-        'Copie o Client ID e o Client Secret da aplicação e cole abaixo. O Secret aparece uma vez só: copie na hora.'
-    ],
-    links: [
-        { label: 'Meu Pluggy', url: 'https://meu.pluggy.ai' },
-        { label: 'Painel da Pluggy', url: 'https://dashboard.pluggy.ai' }
-    ],
-    notes: ['O Meu Pluggy é grátis para uso pessoal, com até 5 bancos.'],
-    reviewedOn: '2026-11-28'
-};
-
 export const NUBANK_GUIDE: Readonly<Record<string, unknown>> = {
     key: 'nubank',
     title: 'Extrato do Nubank',
@@ -32,21 +13,13 @@ export const NUBANK_GUIDE: Readonly<Record<string, unknown>> = {
     reviewedOn: '2026-11-28'
 };
 
-export function credentialsCard(retry: boolean = false): ConversationCard {
-    const base: Readonly<Record<string, unknown>> = {
-        provider: 'pluggy',
-        guide: PLUGGY_GUIDE,
-        submit: 'PUT /spending/connections/credentials'
+export function bankConnectCard(): ConversationCard {
+    return {
+        type: 'bankConnect',
+        institutions: 'GET /spending/connections/institutions',
+        start: 'POST /spending/connections',
+        check: 'POST /spending/connections/:id/check'
     };
-    return card('credentials', retry ? { ...base, retry: true } : base);
-}
-
-export function pluggyConnectCard(): ConversationCard {
-    return card('pluggyConnect', {
-        connector: 'MeuPluggy',
-        token: 'POST /spending/connections/connect-token',
-        result: 'POST /spending/connections/connect-result'
-    });
 }
 
 export function statementUploadCard(): ConversationCard {
@@ -73,7 +46,7 @@ export function statementReviewCard(): ConversationCard {
 }
 
 export const SPEND_PATH_CHIPS: readonly ConversationChip[] = [
-    chip('spendPath.pluggy', 'Sincronização automática', { type: 'SPEND_PATH', path: 'pluggy' }),
+    chip('spendPath.bank', 'Sincronização automática', { type: 'SPEND_PATH', path: 'bank' }),
     chip('spendPath.statement', 'Mandar o extrato', { type: 'SPEND_PATH', path: 'statement' }),
     chip('spendPath.later', 'Depois', { type: 'SPEND_PATH', path: 'later' }, true)
 ];
@@ -81,13 +54,6 @@ export const SPEND_PATH_CHIPS: readonly ConversationChip[] = [
 export const PREFER_STATEMENT_CHIP: ConversationChip = chip(
     'spendPath.statement',
     'Prefiro mandar o extrato',
-    { type: 'SPEND_PATH', path: 'statement' },
-    true
-);
-
-export const WIDGET_STATEMENT_CHIP: ConversationChip = chip(
-    'spendPath.statement',
-    'Mandar o extrato',
     { type: 'SPEND_PATH', path: 'statement' },
     true
 );
