@@ -150,6 +150,7 @@ function ConnectionsGrid({
                     onConnect={onConnect}
                     onReauthorize={onRequestReauthorize}
                     onCheck={tracker.checkNow}
+                    onRemoved={tracker.stopTracking}
                 />
             </div>
             <OtherSources />

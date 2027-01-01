@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onlineManager } from '@tanstack/react-query';
+import type { UserEvent } from '@testing-library/user-event';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { track } from '@/shared/lib/analytics';
@@ -47,6 +48,22 @@ async function openConnectModal(): Promise<{
     await opened.user.click(screen.getByRole('button', { name: 'Conectar banco' }));
     const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
     return { ...opened, dialog };
+}
+
+async function startNubankWithoutRedirect(user: UserEvent): Promise<void> {
+    await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+    const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+    await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+    await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+    await screen.findByText('Aguardando autorização de Nubank');
+}
+
+async function confirmRemoveBank(user: UserEvent, bank: string): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: new RegExp(`Remover ${bank}`) }));
+    const dialog: HTMLElement = await screen.findByRole('dialog', { name: `Remover ${bank}?` });
+    await user.click(within(dialog).getByRole('button', { name: 'Remover' }));
+    await screen.findByText('Banco removido');
 }
 
 describe('ConnectionsPage: conectar banco', () => {
@@ -290,6 +307,44 @@ describe('ConnectionsPage: conectar banco', () => {
         await waitFor(() => {
             expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         });
+    });
+
+    it('remover a conexão acompanhada encerra o aviso e para as consultas', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const { user, api } = await openConnectionsPage({ authorizationUrl: null, checkStatusOnPoll: 'awaiting_authorization' }, true);
+
+        await startNubankWithoutRedirect(user);
+        await confirmRemoveBank(user, 'Nubank');
+
+        expect(screen.queryByText('Aguardando autorização de Nubank')).not.toBeInTheDocument();
+        const checksAfterRemove: number = api.checked.length;
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(7000);
+        });
+        expect(api.checked).toHaveLength(checksAfterRemove);
+    });
+
+    it('remover outra conexão mantém o acompanhamento e as consultas da conexão aguardando autorização', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const { user, api } = await openConnectionsPage(
+            {
+                connections: [connectionView({ id: 'conn-itau', connectorName: 'Itaú', status: 'active' })],
+                authorizationUrl: null,
+                checkStatusOnPoll: 'awaiting_authorization'
+            },
+            true
+        );
+
+        await startNubankWithoutRedirect(user);
+        await confirmRemoveBank(user, 'Itaú');
+
+        expect(screen.getByText('Aguardando autorização de Nubank')).toBeInTheDocument();
+        const checksBefore: number = api.checked.length;
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(4000);
+        });
+        expect(api.checked.length).toBeGreaterThan(checksBefore);
+        expect(api.checked.at(-1)).toBe('conn-612');
     });
 });
 

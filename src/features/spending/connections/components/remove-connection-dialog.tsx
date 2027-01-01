@@ -11,10 +11,11 @@ import { RemoveDialog } from './remove-dialog';
 
 export interface RemoveConnectionDialogProps {
     readonly connection: ConnectionView;
+    readonly onRemoved: (id: string) => void;
     readonly onClose: () => void;
 }
 
-export function RemoveConnectionDialog({ connection, onClose }: RemoveConnectionDialogProps): ReactElement {
+export function RemoveConnectionDialog({ connection, onRemoved, onClose }: RemoveConnectionDialogProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
@@ -26,6 +27,7 @@ export function RemoveConnectionDialog({ connection, onClose }: RemoveConnection
             {
                 onSuccess: (): void => {
                     toast.show({ tone: 'positive', title: t('banks.toasts.removed') });
+                    onRemoved(connection.id);
                     onClose();
                 },
                 onError: (error: Error): void => {

@@ -23,6 +23,7 @@ export interface ConnectionListProps {
     readonly onConnect: () => void;
     readonly onReauthorize: (connection: ConnectionView) => void;
     readonly onCheck: (id: string) => void;
+    readonly onRemoved: (id: string) => void;
 }
 
 interface ListHeaderProps {
@@ -145,12 +146,14 @@ function syncSummary(connections: readonly ConnectionView[]): { readonly canSync
 
 function RemoveSlot({
     connection,
+    onRemoved,
     onClose
 }: {
     readonly connection: ConnectionView | null;
+    readonly onRemoved: (id: string) => void;
     readonly onClose: () => void;
 }): ReactElement | null {
-    return connection === null ? null : <RemoveConnectionDialog connection={connection} onClose={onClose} />;
+    return connection === null ? null : <RemoveConnectionDialog connection={connection} onRemoved={onRemoved} onClose={onClose} />;
 }
 
 export function ConnectionList(props: ConnectionListProps): ReactElement {
@@ -184,6 +187,7 @@ export function ConnectionList(props: ConnectionListProps): ReactElement {
             {stalled ? <output className="text-sm text-content-muted">{t('banks.stalled')}</output> : null}
             <RemoveSlot
                 connection={removing}
+                onRemoved={props.onRemoved}
                 onClose={(): void => {
                     setRemoving(null);
                 }}

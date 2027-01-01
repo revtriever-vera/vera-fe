@@ -13,6 +13,7 @@ export interface AuthorizationTracker {
     readonly checkingId: string | null;
     readonly trackConnection: (connection: ConnectionView) => void;
     readonly dismissTracked: () => void;
+    readonly stopTracking: (connectionId: string) => void;
     readonly checkNow: (connectionId: string) => void;
 }
 
@@ -247,6 +248,13 @@ export function useAuthorizationTracker(
         connections,
         fallbackAwaiting
     );
+    const stopTracking: (id: string) => void = useCallback(
+        (id: string): void => {
+            checker.cancel(id);
+            setEntry((current: TrackedEntry): TrackedEntry => (current.id === id ? EMPTY_TRACKED : current));
+        },
+        [checker]
+    );
     const manual: ManualCheck = useManualCheck(checker, setSnapshot, onSyncStarted, bumpIfTracked);
     const stalled: boolean = useDeadlinePoll({
         scope: trackedId === null ? null : `${trackedId}:${String(entry.attempt)}`,
@@ -254,5 +262,5 @@ export function useAuthorizationTracker(
         onTick: (startedAt: number): Promise<void> =>
             trackedId === null ? Promise.resolve() : pollTrackedConnection(trackedId, checker, setSnapshot, onSyncStarted, startedAt)
     });
-    return { tracked, stalled, checkingId: manual.checkingId, trackConnection, dismissTracked, checkNow: manual.checkNow };
+    return { tracked, stalled, checkingId: manual.checkingId, trackConnection, dismissTracked, stopTracking, checkNow: manual.checkNow };
 }
