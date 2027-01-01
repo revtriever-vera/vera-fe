@@ -332,7 +332,7 @@ describe('ConnectionsPage: erros e conflitos ao conectar', () => {
         await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
 
         expect(await screen.findByText('Conexão automática indisponível nesta instalação')).toBeInTheDocument();
-        expect(screen.getByText(/importe seus extratos em OFX ou CSV/)).toBeInTheDocument();
+        expect(screen.getByText('Enquanto isso, importe seu extrato em OFX ou CSV.')).toBeInTheDocument();
     });
 
     it('409 atualiza a lista e leva a pessoa para a conexão existente sem abrir nova tentativa', async () => {

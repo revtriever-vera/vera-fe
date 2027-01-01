@@ -134,8 +134,7 @@ const ONBOARDING_DETAIL_OVERRIDES: Readonly<Partial<Record<SpendingConnectionsKe
     'bankReturn.syncingDetail': 'bankReturn.syncingOnboardingDetail',
     'bankReturn.syncFailedDetail': 'bankReturn.syncFailedOnboardingDetail',
     'bankReturn.expiredReconnectDetail': 'bankReturn.expiredReconnectOnboardingDetail',
-    'bankReturn.revokedDetail': 'bankReturn.revokedOnboardingDetail',
-    'connect.providerDisabledDetail': 'bankReturn.providerDisabledOnboardingDetail'
+    'bankReturn.revokedDetail': 'bankReturn.revokedOnboardingDetail'
 };
 
 export function applyReturnDestination(view: ReturnViewSpec, returnToOnboarding: boolean): ReturnViewSpec {

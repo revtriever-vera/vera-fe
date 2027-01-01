@@ -12,6 +12,7 @@ import { connectionView, notConfiguredCredentials } from '../../../test/fixtures
 import { VALID_CPF_DIGITS } from '../../../test/helpers/connections-api';
 import { statementFile, stubNodeMultipart } from '../../../test/helpers/node-multipart';
 import { mockSpendingScript, type SpendingApi } from '../../../test/helpers/onboarding-spending-api';
+import { problemBody } from '../../../test/helpers/rules-api';
 import { server } from '../../../test/msw/server';
 import { lastRenderedClient } from '../../../test/rendered-clients';
 import { renderRouterAt } from '../../../test/router';
@@ -1270,6 +1271,23 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
             expect(navigated.urls).toEqual(['https://bank.example/oauth/onboarding-retry']);
         });
         expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
+    });
+
+    it('com a integração desligada, o modal aberto pela conversa mostra orientação sem mandar para a tela de Bancos', async () => {
+        mockSpendingScript(bankConnectConversation());
+        server.use(
+            http.get('*/spending/connections/institutions', () =>
+                HttpResponse.json(problemBody('connections.provider_disabled', 503), { status: 503 })
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        await user.click(await lastEnabled('Conectar banco'));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+
+        expect(await within(dialog).findByText('Conexão automática indisponível nesta instalação')).toBeInTheDocument();
+        expect(within(dialog).getByText('Enquanto isso, importe seu extrato em OFX ou CSV.')).toBeInTheDocument();
     });
 });
 
