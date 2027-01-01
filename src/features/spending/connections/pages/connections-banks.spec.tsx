@@ -419,6 +419,46 @@ describe('ConnectionsPage: renovação e novos estados', () => {
         });
         expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
     });
+
+    it('falha 503 ao conectar de novo mantém o erro na tela do CPF e atualiza a lista sem a tentativa removida', async () => {
+        const { user, api } = await openConnectionsPage({
+            connections: [
+                connectionView({
+                    id: 'conn-nubank-exp-new',
+                    connectorName: 'Nubank',
+                    status: 'expired',
+                    statusReason: 'authorization_expired',
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                })
+            ]
+        });
+        server.use(
+            http.post('*/spending/connections', () => {
+                api.connections = [];
+                return HttpResponse.json(problemBody('connections.institution_unavailable', 503), { status: 503 });
+            })
+        );
+
+        await user.click(await screen.findByRole('button', { name: /Conectar de novo Nubank/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        expect(
+            await within(dialog).findByText('Esse banco está indisponível agora. Tente de novo mais tarde ou importe o extrato.')
+        ).toBeInTheDocument();
+        expect(within(dialog).getByLabelText('CPF')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        expect(await screen.findByText('Nenhum banco conectado ainda.')).toBeInTheDocument();
+        expect(screen.queryByText('Nubank', { selector: 'b' })).not.toBeInTheDocument();
+    });
 });
 
 describe('ConnectionsPage: sincronizar, remover e idioma', () => {

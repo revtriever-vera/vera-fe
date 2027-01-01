@@ -28,7 +28,11 @@ export interface DirectRequestResult<TData, TArg> extends RequestSnapshot<TData>
     readonly reset: () => void;
 }
 
-type GuardOptions<TData> = { readonly signal?: AbortSignal; readonly onFreshSuccess?: (data: TData) => Promise<void> | void };
+type GuardOptions<TData> = {
+    readonly signal?: AbortSignal;
+    readonly onFreshSuccess?: (data: TData) => Promise<void> | void;
+    readonly onFreshError?: () => Promise<void> | void;
+};
 
 const IDLE: RequestSnapshot<never> = { isPending: false, isSuccess: false, isError: false, data: undefined, error: null };
 const PENDING: RequestSnapshot<never> = { isPending: true, isSuccess: false, isError: false, data: undefined, error: null };
@@ -43,12 +47,18 @@ export async function runGuardedRequest<TData>(execute: () => Promise<TData>, op
             session.ended = true;
         }
     });
+    const isFresh = (): boolean => options.signal?.aborted !== true && !session.ended;
     try {
         const data: TData = await execute();
-        if (options.signal?.aborted !== true && !session.ended && options.onFreshSuccess !== undefined) {
+        if (isFresh() && options.onFreshSuccess !== undefined) {
             await options.onFreshSuccess(data);
         }
         return data;
+    } catch (error: unknown) {
+        if (isFresh() && options.onFreshError !== undefined) {
+            await options.onFreshError();
+        }
+        throw error;
     } finally {
         unsubscribe();
     }
@@ -56,7 +66,8 @@ export async function runGuardedRequest<TData>(execute: () => Promise<TData>, op
 
 export function useDirectRequest<TData, TArg>(
     execute: (arg: TArg) => Promise<TData>,
-    onFreshSuccess?: (data: TData) => Promise<void> | void
+    onFreshSuccess?: (data: TData) => Promise<void> | void,
+    onFreshError?: () => Promise<void> | void
 ): DirectRequestResult<TData, TArg> {
     const [state, setState] = useState<RequestSnapshot<TData>>(IDLE);
     const reset: () => void = useCallback((): void => {
@@ -66,7 +77,7 @@ export function useDirectRequest<TData, TArg>(
         async (arg: TArg): Promise<TData> => {
             setState(PENDING);
             try {
-                const data: TData = await runGuardedRequest((): Promise<TData> => execute(arg), { onFreshSuccess });
+                const data: TData = await runGuardedRequest((): Promise<TData> => execute(arg), { onFreshSuccess, onFreshError });
                 setState({ isPending: false, isSuccess: true, isError: false, data, error: null });
                 return data;
             } catch (error: unknown) {
@@ -75,7 +86,7 @@ export function useDirectRequest<TData, TArg>(
                 throw failure;
             }
         },
-        [execute, onFreshSuccess]
+        [execute, onFreshSuccess, onFreshError]
     );
     const mutate: (arg: TArg) => void = useCallback(
         (arg: TArg): void => {
@@ -86,10 +97,13 @@ export function useDirectRequest<TData, TArg>(
     return { ...state, mutate, mutateAsync, reset };
 }
 
-export function useConnectionsRequest<TData, TArg>(execute: (arg: TArg) => Promise<TData>): DirectRequestResult<TData, TArg> {
+export function useConnectionsRequest<TData, TArg>(
+    execute: (arg: TArg) => Promise<TData>,
+    options: { readonly invalidateOnError?: boolean } = {}
+): DirectRequestResult<TData, TArg> {
     const queryClient: QueryClient = useQueryClient();
-    const onSuccess: () => void = useCallback((): void => {
+    const invalidate: () => void = useCallback((): void => {
         void invalidateConnections(queryClient);
     }, [queryClient]);
-    return useDirectRequest(execute, onSuccess);
+    return useDirectRequest(execute, invalidate, options.invalidateOnError === true ? invalidate : undefined);
 }
