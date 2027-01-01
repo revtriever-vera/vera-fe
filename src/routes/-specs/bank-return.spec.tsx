@@ -1288,4 +1288,70 @@ describe('rota /bank-return', () => {
         expect(screen.getByRole('link', { name: 'Voltar à conversa' })).toHaveAttribute('href', '/onboarding');
         expect(screen.queryByRole('link', { name: 'Ir para Bancos' })).not.toBeInTheDocument();
     });
+
+    it('vencida que nunca autorizou volta para Bancos com texto verdadeiro e sem Autorizar de novo', async () => {
+        server.use(
+            http.post('*/spending/connections/:id/check', () =>
+                HttpResponse.json({
+                    connection: connectionView({
+                        id: 'conn-exp-new',
+                        connectorName: 'Itaú',
+                        status: 'expired',
+                        statusReason: 'authorization_expired',
+                        lastSuccessAt: null,
+                        accounts: [],
+                        lastRun: null
+                    })
+                })
+            )
+        );
+
+        renderRouterAt('/bank-return?connection=conn-exp-new', { signedIn: true });
+
+        expect(await screen.findByText('A autorização venceu')).toBeInTheDocument();
+        expect(
+            screen.getByText('O prazo para concluir no banco terminou. Volte para Bancos para conectar Itaú de novo.')
+        ).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ir para Bancos' })).toHaveAttribute('href', '/settings/banks');
+        expect(screen.queryByRole('button', { name: 'Autorizar de novo' })).not.toBeInTheDocument();
+    });
+
+    it('vencida que nunca autorizou com conversa em andamento volta à conversa sem Autorizar de novo', async () => {
+        server.use(
+            http.get('*/onboarding', () =>
+                HttpResponse.json({
+                    status: 'welcome',
+                    startedAt: null,
+                    steps: { assets: { doneAt: null, skippedAt: null }, banks: { doneAt: null, skippedAt: null } },
+                    completedAt: null,
+                    dismissedAt: null,
+                    sample: { active: false, available: false },
+                    script: { status: 'active', step: 'bankConnect', remainingSteps: 2, pending: [] }
+                })
+            ),
+            http.post('*/spending/connections/:id/check', () =>
+                HttpResponse.json({
+                    connection: connectionView({
+                        id: 'conn-exp-onb',
+                        connectorName: 'Itaú',
+                        status: 'expired',
+                        statusReason: 'authorization_expired',
+                        lastSuccessAt: null,
+                        accounts: [],
+                        lastRun: null
+                    })
+                })
+            )
+        );
+
+        renderRouterAt('/bank-return?connection=conn-exp-onb', { signedIn: true });
+
+        expect(await screen.findByText('A autorização venceu')).toBeInTheDocument();
+        expect(
+            screen.getByText('O prazo para concluir no banco terminou. Volte à conversa para conectar Itaú de novo.')
+        ).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Voltar à conversa' })).toHaveAttribute('href', '/onboarding');
+        expect(screen.queryByRole('button', { name: 'Autorizar de novo' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Ir para Bancos' })).not.toBeInTheDocument();
+    });
 });

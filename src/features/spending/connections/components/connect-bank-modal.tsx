@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
 import type { ConnectionView } from '../../types';
 import { useInstitutions } from '../api/use-institutions.query';
-import { canReauthorizeStatus } from '../lib/connection-help';
+import { canReauthorizeConnection } from '../lib/connection-help';
 import { findExistingConnectionForBank } from '../lib/institution-match';
 import type { ReauthorizeCallOptions } from '../lib/use-reauthorize-flow';
 import { CONNECTION_STATUS, type InstitutionView, type InstitutionsResponse } from '../types';
@@ -32,7 +32,7 @@ function shouldPromptExisting(existing: ConnectionView): boolean {
     if (existing.status === CONNECTION_STATUS.awaitingAuthorization) {
         return true;
     }
-    return canReauthorizeStatus(existing.status, existing.statusReason);
+    return canReauthorizeConnection(existing);
 }
 
 function nextStepFor(connections: readonly ConnectionView[], institution: InstitutionView): Step {

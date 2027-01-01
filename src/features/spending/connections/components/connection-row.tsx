@@ -8,7 +8,14 @@ import type { SupportedLocale } from '@/shared/lib/locale';
 import { Button } from '@/shared/ui/button';
 import { InstitutionAvatar } from '../../components/institution-avatar';
 import type { ConnectionView } from '../../types';
-import { canReauthorizeStatus, canSyncStatus, connectionHelpKey, helpAction, type HelpAction, type HelpKey } from '../lib/connection-help';
+import {
+    canReauthorizeConnection,
+    canSyncStatus,
+    connectionHelpKey,
+    helpAction,
+    type HelpAction,
+    type HelpKey
+} from '../lib/connection-help';
 import { consentExpiresSoon, shortDate, syncStamp, type SyncStamp } from '../lib/format-sync-time';
 import { CONNECTION_STATUS } from '../types';
 import { ConnectionStatusChip } from './connection-status-chip';
@@ -139,11 +146,10 @@ function ReauthorizeButton({
 
 function StatusActionButton({ connection, bankLabel, expiringSoon, actions }: StatusActionProps): ReactElement | null {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
-    const helpKey: HelpKey | null = connectionHelpKey(connection.status, connection.statusReason);
+    const helpKey: HelpKey | null = connectionHelpKey(connection);
     const action: HelpAction | null = helpKey === null ? null : helpAction(helpKey);
     const showReauthorize: boolean =
-        canReauthorizeStatus(connection.status, connection.statusReason) ||
-        (connection.status === CONNECTION_STATUS.active && expiringSoon);
+        canReauthorizeConnection(connection) || (connection.status === CONNECTION_STATUS.active && expiringSoon);
     if (showReauthorize) {
         return <ReauthorizeButton connection={connection} bankLabel={bankLabel} actions={actions} />;
     }
@@ -209,7 +215,7 @@ function RowActions({ connection, now, bankLabel, actions }: RowActionsProps): R
 export function ConnectionRow({ connection, now, highlighted, duplicateBank = false, actions }: ConnectionRowProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const itemRef: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement | null>(null);
-    const helpKey: HelpKey | null = connectionHelpKey(connection.status, connection.statusReason);
+    const helpKey: HelpKey | null = connectionHelpKey(connection);
     const bankLabel: string = accessibleBankName(connection, t('banks.unknownBank'), duplicateBank);
 
     useEffect((): void => {

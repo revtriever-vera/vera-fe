@@ -365,6 +365,60 @@ describe('ConnectionsPage: renovação e novos estados', () => {
 
         expect(await screen.findByRole('dialog', { name: 'Conectar banco' })).toBeInTheDocument();
     });
+
+    it('conexão vencida que nunca autorizou oferece Conectar de novo com ajuda verdadeira em Bancos', async () => {
+        const { user } = await openConnectionsPage(
+            withConnections(
+                connectionView({
+                    id: 'conn-exp-new',
+                    connectorName: 'Itaú',
+                    status: 'expired',
+                    statusReason: 'authorization_expired',
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                })
+            )
+        );
+
+        expect(await screen.findByText('autorização vencida')).toBeInTheDocument();
+        expect(screen.getByText('A conexão não foi concluída no prazo. Conecte de novo.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Autorizar de novo/ })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Conectar de novo Itaú/ }));
+        expect(await screen.findByRole('dialog', { name: 'Conectar banco' })).toBeInTheDocument();
+    });
+
+    it('escolher no modal banco com tentativa vencida sem histórico segue direto para o CPF', async () => {
+        const { user, api } = await openConnectionsPage({
+            connections: [
+                connectionView({
+                    id: 'conn-nubank-exp-new',
+                    connectorName: 'Nubank',
+                    status: 'expired',
+                    statusReason: 'authorization_expired',
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                })
+            ],
+            authorizationUrl: 'https://bank.example/oauth/retry-cpf'
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Conectar banco' }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(within(dialog).getByRole('button', { name: /Nubank/ }));
+
+        expect(within(dialog).queryByText('Renove a conexão com Nubank')).not.toBeInTheDocument();
+        expect(within(dialog).queryByText(/Nubank já está conectado/)).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/retry-cpf']);
+        });
+        expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
+    });
 });
 
 describe('ConnectionsPage: sincronizar, remover e idioma', () => {

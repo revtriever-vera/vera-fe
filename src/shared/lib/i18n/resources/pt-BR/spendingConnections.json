@@ -41,6 +41,7 @@
     "help": {
       "awaiting": "Conclua a autorização no banco. Assim que terminar, seus gastos começam a chegar.",
       "expired": "A autorização venceu. Autorize de novo para voltar a atualizar este banco.",
+      "expiredUnfinished": "A conexão não foi concluída no prazo. Conecte de novo.",
       "reconnect": "O banco pediu para renovar a autorização.",
       "confirm": "O banco pediu uma confirmação para continuar trazendo seus gastos.",
       "reauthorize": "A autorização anterior não está mais ativa. Conecte o banco de novo.",
@@ -159,6 +160,8 @@
     "errorDetail": "O banco informou um erro durante a autorização. Você pode tentar de novo.",
     "expiredTitle": "A autorização venceu",
     "expiredDetail": "O prazo para concluir no banco terminou. Autorize de novo para conectar {{bank}}.",
+    "expiredReconnectDetail": "O prazo para concluir no banco terminou. Volte para Bancos para conectar {{bank}} de novo.",
+    "expiredReconnectOnboardingDetail": "O prazo para concluir no banco terminou. Volte à conversa para conectar {{bank}} de novo.",
     "attentionTitle": "{{bank}} precisa de atenção",
     "attentionDetail": "O banco pediu para renovar ou confirmar a autorização.",
     "revokedTitle": "Acesso revogado em {{bank}}",
