@@ -11,14 +11,15 @@ import { RemoveDialog } from './remove-dialog';
 
 export interface RemoveConnectionDialogProps {
     readonly connection: ConnectionView;
+    readonly onRemoved: (id: string) => void;
     readonly onClose: () => void;
 }
 
-export function RemoveConnectionDialog({ connection, onClose }: RemoveConnectionDialogProps): ReactElement {
+export function RemoveConnectionDialog({ connection, onRemoved, onClose }: RemoveConnectionDialogProps): ReactElement {
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
-    const remove: UseMutationResult<void, ApiError, RemoveConnectionInput> = useRemoveConnection();
+    const remove: UseMutationResult<void, ApiError, RemoveConnectionInput> = useRemoveConnection(onRemoved);
     const bank: string = connection.connectorName ?? t('banks.unknownBank');
     const confirm = (purgeTransactions: boolean): void => {
         remove.mutate(

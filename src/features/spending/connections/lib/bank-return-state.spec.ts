@@ -182,7 +182,7 @@ describe('bank-return-state', () => {
             returnToOnboarding: true
         });
         expect(disabled.actions).toEqual(['onboarding']);
-        expect(disabled.detail).toBe('bankReturn.providerDisabledOnboardingDetail');
+        expect(disabled.detail).toBe('connect.providerDisabledDetail');
         expect(
             resolveReturnView({
                 connection: connectionView({ status: 'awaiting_authorization' }),
