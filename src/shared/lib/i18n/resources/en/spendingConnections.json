@@ -41,6 +41,7 @@
     "help": {
       "awaiting": "Finish authorizing at the bank. Once done, your spending starts arriving.",
       "expired": "The authorization expired. Authorize again to resume updating this bank.",
+      "expiredUnfinished": "The connection was not finished in time. Connect again.",
       "reconnect": "The bank asked to renew the authorization.",
       "confirm": "The bank asked for a confirmation to keep fetching your spending.",
       "reauthorize": "The previous authorization is no longer active. Connect the bank again.",
@@ -159,6 +160,8 @@
     "errorDetail": "The bank reported an error during authorization. You can try again.",
     "expiredTitle": "The authorization expired",
     "expiredDetail": "The time window to finish at the bank ended. Authorize again to connect {{bank}}.",
+    "expiredReconnectDetail": "The time window to finish at the bank ended. Go back to Banks to connect {{bank}} again.",
+    "expiredReconnectOnboardingDetail": "The time window to finish at the bank ended. Head back to the conversation to connect {{bank}} again.",
     "attentionTitle": "{{bank}} needs attention",
     "attentionDetail": "The bank asked to renew or confirm the authorization.",
     "revokedTitle": "Access revoked for {{bank}}",

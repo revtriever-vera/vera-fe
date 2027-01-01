@@ -131,6 +131,36 @@ describe('hooks de conexão bancária', () => {
         expect(result.current.error instanceof ApiError ? result.current.error.problem.type : null).toBe('connections.invalid_cpf');
     });
 
+    it('useStartConnection invalida as conexões quando iniciar falha com 503', async () => {
+        server.use(
+            http.post('*/spending/connections', () =>
+                HttpResponse.json(
+                    {
+                        type: 'connections.provider_unavailable',
+                        title: 'ProviderUnavailable',
+                        status: 503,
+                        detail: 'down',
+                        requestId: null
+                    },
+                    { status: 503 }
+                )
+            )
+        );
+        const { client, wrapper }: QueryWrapper = createQueryWrapper();
+        const invalidate: MockInstance = vi.spyOn(client, 'invalidateQueries');
+        const { result } = renderHook(() => useStartConnection(), { wrapper });
+
+        act(() => {
+            result.current.mutate({ connectorId: 612, cpf: '52998224725' });
+        });
+
+        await waitFor(() => {
+            expect(result.current.isError).toBe(true);
+        });
+
+        expect(invalidatedKeys(invalidate)).toEqual(expect.arrayContaining([spendingKeys.connections()]));
+    });
+
     it('sem rede useStartConnection falha na hora sem guardar CPF no cache nem reenviar ao reconectar', async () => {
         let requests: number = 0;
         server.use(

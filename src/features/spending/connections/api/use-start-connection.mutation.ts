@@ -9,5 +9,5 @@ async function postStartConnection(body: StartConnectionBody): Promise<Connectio
 }
 
 export function useStartConnection(): StartConnectionResult {
-    return useConnectionsRequest(postStartConnection);
+    return useConnectionsRequest(postStartConnection, { invalidateOnError: true });
 }

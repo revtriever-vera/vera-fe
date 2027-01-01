@@ -1239,6 +1239,38 @@ describe('/onboarding: roteiro "Só gastos" pela conexão bancária', () => {
         });
         expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
     });
+
+    it('com tentativa vencida sem histórico, escolher o mesmo banco no cartão do primeiro uso vai direto para o CPF', async () => {
+        const api: SpendingApi = mockSpendingScript(bankConnectConversation(), {
+            connections: [
+                connectionView({
+                    id: 'conn-exp-new',
+                    connectorName: 'Nubank',
+                    status: 'expired',
+                    statusReason: 'authorization_expired',
+                    lastSuccessAt: null,
+                    accounts: [],
+                    lastRun: null
+                })
+            ],
+            authorizationUrl: 'https://bank.example/oauth/onboarding-retry'
+        });
+        const user: UserEvent = userEvent.setup();
+        await openChat();
+
+        await user.click(await lastEnabled('Conectar banco'));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Conectar banco' });
+        await user.click(await within(dialog).findByRole('button', { name: /Nubank/ }));
+
+        expect(within(dialog).queryByText('Renove a conexão com Nubank')).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('CPF'), VALID_CPF_DIGITS);
+        await user.click(within(dialog).getByRole('button', { name: 'Continuar para o banco' }));
+
+        await waitFor(() => {
+            expect(navigated.urls).toEqual(['https://bank.example/oauth/onboarding-retry']);
+        });
+        expect(api.started).toEqual([{ connectorId: 612, cpf: VALID_CPF_DIGITS }]);
+    });
 });
 
 describe('/onboarding: roteiro "Só gastos" pelo extrato', () => {

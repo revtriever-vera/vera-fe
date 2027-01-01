@@ -54,4 +54,21 @@ describe('institution-match', () => {
         expect(findExistingConnectionForBank([noItem], 'Itaú')?.id).toBe('c-no-item');
         expect(findExistingConnectionForBank([active], 'Bradesco')).toBeNull();
     });
+
+    it('deixa expirada nunca autorizada abaixo de renovável, aguardando e ativa', () => {
+        const expiredUnfinished: ConnectionView = connectionView({
+            id: 'c-expired-new',
+            connectorName: 'Itaú',
+            status: 'expired',
+            lastSuccessAt: null,
+            accounts: []
+        });
+        const expiredWithHistory: ConnectionView = connectionView({ id: 'c-expired', connectorName: 'Itaú', status: 'expired' });
+        const awaiting: ConnectionView = connectionView({ id: 'c-awaiting', connectorName: 'Itaú', status: 'awaiting_authorization' });
+        const active: ConnectionView = connectionView({ id: 'c-active', connectorName: 'Itaú', status: 'active' });
+
+        expect(findExistingConnectionForBank([expiredUnfinished, expiredWithHistory], 'Itaú')?.id).toBe('c-expired');
+        expect(findExistingConnectionForBank([expiredUnfinished, awaiting], 'Itaú')?.id).toBe('c-awaiting');
+        expect(findExistingConnectionForBank([expiredUnfinished, active], 'Itaú')?.id).toBe('c-active');
+    });
 });

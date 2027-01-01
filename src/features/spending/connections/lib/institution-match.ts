@@ -1,6 +1,6 @@
 import type { ConnectionView } from '../../types';
 import { CONNECTION_STATUS, type InstitutionView } from '../types';
-import { canReauthorizeStatus } from './connection-help';
+import { canReauthorizeConnection } from './connection-help';
 
 export function normalizeBankName(value: string): string {
     return value
@@ -19,7 +19,7 @@ export function filterInstitutions(institutions: readonly InstitutionView[], que
 }
 
 function matchPriority(connection: ConnectionView): number {
-    if (canReauthorizeStatus(connection.status, connection.statusReason)) {
+    if (canReauthorizeConnection(connection)) {
         return 0;
     }
     if (connection.status === CONNECTION_STATUS.awaitingAuthorization) {

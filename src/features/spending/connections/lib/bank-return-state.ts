@@ -2,7 +2,7 @@ import { ApiError } from '@/shared/lib/api/api-error';
 import type { ConnectionView } from '../../types';
 import type { BankReturnSearch } from '../schemas/bank-return-search.schema';
 import { CONNECTION_STATUS, type SpendingConnectionsKey } from '../types';
-import { canReauthorizeStatus } from './connection-help';
+import { canReauthorizeConnection } from './connection-help';
 
 export type ReturnHint = 'cancelled' | 'error' | null;
 export type ConnectionPhase = 'ready' | 'syncing' | 'sync_failed' | 'awaiting' | 'expired' | 'attention' | 'revoked';
@@ -133,6 +133,7 @@ function mapOnboardingActions(actions: readonly ReturnActionKind[]): readonly Re
 const ONBOARDING_DETAIL_OVERRIDES: Readonly<Partial<Record<SpendingConnectionsKey, SpendingConnectionsKey>>> = {
     'bankReturn.syncingDetail': 'bankReturn.syncingOnboardingDetail',
     'bankReturn.syncFailedDetail': 'bankReturn.syncFailedOnboardingDetail',
+    'bankReturn.expiredReconnectDetail': 'bankReturn.expiredReconnectOnboardingDetail',
     'bankReturn.revokedDetail': 'bankReturn.revokedOnboardingDetail',
     'connect.providerDisabledDetail': 'bankReturn.providerDisabledOnboardingDetail'
 };
@@ -158,7 +159,10 @@ function resolvePhaseView(connection: ConnectionView, timedOut: boolean): Return
     if (phase === 'syncing' && timedOut) {
         return { ...base, icon: 'clock', detail: 'banks.stalled', actions: ['check', 'banks'] };
     }
-    if (phase === 'attention' && canReauthorizeStatus(connection.status, connection.statusReason)) {
+    if (phase === 'expired' && !canReauthorizeConnection(connection)) {
+        return { ...base, detail: 'bankReturn.expiredReconnectDetail', actions: ['banks'] };
+    }
+    if (phase === 'attention' && canReauthorizeConnection(connection)) {
         return { ...base, actions: ['authorize', 'banks'] };
     }
     return base;

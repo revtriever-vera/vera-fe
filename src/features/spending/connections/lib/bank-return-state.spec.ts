@@ -194,4 +194,44 @@ describe('bank-return-state', () => {
         ).toEqual(['check', 'authorize', 'onboarding']);
         expect(resolveStaticReturnView('cancelled', true).actions).toEqual(['onboarding']);
     });
+
+    it('diferencia expirada nunca autorizada de expirada com histórico com e sem conversa', () => {
+        const unfinished: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'expired', lastSuccessAt: null, accounts: [], lastRun: null }),
+            error: null,
+            initialChecking: false,
+            timedOut: false
+        });
+        expect(unfinished.detail).toBe('bankReturn.expiredReconnectDetail');
+        expect(unfinished.actions).toEqual(['banks']);
+
+        const unfinishedOnboarding: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'expired', lastSuccessAt: null, accounts: [], lastRun: null }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(unfinishedOnboarding.detail).toBe('bankReturn.expiredReconnectOnboardingDetail');
+        expect(unfinishedOnboarding.actions).toEqual(['onboarding']);
+
+        const renewable: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'expired' }),
+            error: null,
+            initialChecking: false,
+            timedOut: false
+        });
+        expect(renewable.detail).toBe('bankReturn.expiredDetail');
+        expect(renewable.actions).toEqual(['authorize', 'banks']);
+
+        const renewableOnboarding: ReturnViewSpec = resolveReturnView({
+            connection: connectionView({ status: 'expired' }),
+            error: null,
+            initialChecking: false,
+            timedOut: false,
+            returnToOnboarding: true
+        });
+        expect(renewableOnboarding.detail).toBe('bankReturn.expiredDetail');
+        expect(renewableOnboarding.actions).toEqual(['authorize', 'onboarding']);
+    });
 });
