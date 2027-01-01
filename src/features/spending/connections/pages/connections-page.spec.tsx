@@ -324,6 +324,46 @@ describe('ConnectionsPage: conectar banco', () => {
         expect(api.checked).toHaveLength(checksAfterRemove);
     });
 
+    it('fechar o diálogo antes da resposta da remoção ainda encerra o aviso e para as consultas', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const deferred: { resolve: (() => void) | null } = { resolve: null };
+        const { user, api } = await openConnectionsPage({ authorizationUrl: null, checkStatusOnPoll: 'awaiting_authorization' }, true);
+        server.use(
+            http.delete('*/spending/connections/:id', async ({ params }) => {
+                await new Promise<void>((resolve: () => void): void => {
+                    deferred.resolve = resolve;
+                });
+                api.connections = api.connections.filter((connection: ConnectionView): boolean => connection.id !== params['id']);
+                return new HttpResponse(null, { status: 204 });
+            })
+        );
+
+        await startNubankWithoutRedirect(user);
+        await user.click(await screen.findByRole('button', { name: /Remover Nubank/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog', { name: 'Remover Nubank?' });
+        await user.click(within(dialog).getByRole('button', { name: 'Remover' }));
+        await waitFor(() => {
+            expect(deferred.resolve).not.toBeNull();
+        });
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+
+        act(() => {
+            deferred.resolve?.();
+        });
+
+        await screen.findByText('Nenhum banco conectado ainda.');
+        expect(screen.queryByText(/Aguardando autorização/)).not.toBeInTheDocument();
+        const checksAfterRemove: number = api.checked.length;
+        await act(async (): Promise<void> => {
+            await vi.advanceTimersByTimeAsync(7000);
+        });
+        expect(api.checked).toHaveLength(checksAfterRemove);
+    });
+
     it('remover outra conexão mantém o acompanhamento e as consultas da conexão aguardando autorização', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const { user, api } = await openConnectionsPage(

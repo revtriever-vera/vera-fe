@@ -19,7 +19,7 @@ export function RemoveConnectionDialog({ connection, onRemoved, onClose }: Remov
     const { t }: UseTranslationResponse<'spendingConnections', undefined> = useTranslation('spendingConnections');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     const toast: ToastApi = useToast();
-    const remove: UseMutationResult<void, ApiError, RemoveConnectionInput> = useRemoveConnection();
+    const remove: UseMutationResult<void, ApiError, RemoveConnectionInput> = useRemoveConnection(onRemoved);
     const bank: string = connection.connectorName ?? t('banks.unknownBank');
     const confirm = (purgeTransactions: boolean): void => {
         remove.mutate(
@@ -27,7 +27,6 @@ export function RemoveConnectionDialog({ connection, onRemoved, onClose }: Remov
             {
                 onSuccess: (): void => {
                     toast.show({ tone: 'positive', title: t('banks.toasts.removed') });
-                    onRemoved(connection.id);
                     onClose();
                 },
                 onError: (error: Error): void => {
