@@ -108,7 +108,6 @@
     },
     "entries": {
       "title": "Lançamentos de {{month}}",
-      "close": "Fechar",
       "empty": "Nenhum lançamento neste grupo.",
       "count_one": "1 lançamento",
       "count_other": "{{count}} lançamentos",
@@ -144,6 +143,7 @@
       "tooManyAttempts": "Muitos envios seguidos. Aguarde um pouco e envie o arquivo de novo.",
       "generic": "Não foi possível enviar este extrato agora. Tente enviar o arquivo de novo.",
       "undoFailed": "Não foi possível desfazer agora. Tente de novo em instantes.",
+      "switchReuploadFailed": "O extrato saiu de {{account}}, mas o reenvio falhou ({{reason}}). Escolha a conta antiga ou outra para enviar o mesmo arquivo de novo.",
       "coverageFailed": "Não foi possível atualizar a confirmação do mês. Tente de novo.",
       "loadFailed": "Não foi possível carregar o resumo do mês. Tente de novo.",
       "retry": "Tentar de novo",
