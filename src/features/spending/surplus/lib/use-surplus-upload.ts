@@ -405,10 +405,11 @@ type UploadControllerBase = Omit<
 >;
 
 function resolveNotice(notice: SurplusNotice | null, accountsById: ReadonlyMap<string, AccountView>): SurplusNotice | null {
-    if (notice === null || notice.accountId === null) {
+    const accountId: string | null = notice?.accountId ?? null;
+    if (notice === null || accountId === null) {
         return notice;
     }
-    const account: AccountView | undefined = accountsById.get(notice.accountId);
+    const account: AccountView | undefined = accountsById.get(accountId);
     if (account === undefined) {
         return notice;
     }
