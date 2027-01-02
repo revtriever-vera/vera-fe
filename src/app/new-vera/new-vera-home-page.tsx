@@ -99,7 +99,9 @@ function HomeGrid({
                 summary={summaryQuery.data}
                 isPending={summaryQuery.isPending}
                 isError={summaryQuery.isError}
-                onRetryLoad={(): void => void summaryQuery.refetch()}
+                onRetryLoad={(): void => {
+                    void summaryQuery.refetch();
+                }}
                 accounts={accounts}
                 categories={categories}
                 canEdit={canEdit}
@@ -126,7 +128,9 @@ function useNewVeraHomeState(): {
     const upload: SurplusUploadController = useSurplusUpload({
         accounts,
         onMonthImported: setSelectedMonth,
-        onImportUndone: (): void => setSelectedMonth(undefined)
+        onImportUndone: (): void => {
+            setSelectedMonth(undefined);
+        }
     });
     return { summaryQuery, accounts, categories, upload };
 }

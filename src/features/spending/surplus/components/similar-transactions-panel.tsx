@@ -44,20 +44,36 @@ function SimilarItemRow({
     );
 }
 
-export function SimilarTransactionsPanel({
-    items,
-    currency,
-    busy,
-    onKeep,
-    onUndo,
-    onInspect
-}: SimilarTransactionsPanelProps): ReactElement {
+function SimilarActions(props: {
+    readonly busy: boolean;
+    readonly onKeep: () => void;
+    readonly onUndo: () => void;
+    readonly onInspect: () => void;
+}): ReactElement {
+    const { busy, onKeep, onUndo, onInspect } = props;
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    return (
+        <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" disabled={busy} onClick={onKeep} className="min-h-11">
+                {t('spending.similar.keep')}
+            </Button>
+            <Button variant="secondary" loading={busy} onClick={onUndo} className="min-h-11">
+                {t('spending.similar.undo')}
+            </Button>
+            <Button variant="ghost" disabled={busy} onClick={onInspect} className="min-h-11">
+                {t('spending.similar.inspect')}
+            </Button>
+        </div>
+    );
+}
+
+export function SimilarTransactionsPanel(props: SimilarTransactionsPanelProps): ReactElement {
+    const { items, currency, busy, onKeep, onUndo, onInspect } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const locale: SupportedLocale = useLocale();
     const titleId: string = useId();
-
     return (
-        <div role="region" aria-labelledby={titleId} className="flex flex-col gap-3 rounded-md border border-caution/30 bg-caution-soft p-3.5">
+        <section aria-labelledby={titleId} className="flex flex-col gap-3 rounded-md border border-caution/30 bg-caution-soft p-3.5">
             <div className="flex flex-col gap-1">
                 <h3 id={titleId} className="text-sm font-extrabold text-caution">
                     {t('spending.similar.title', { count: items.length })}
@@ -69,17 +85,7 @@ export function SimilarTransactionsPanel({
                     <SimilarItemRow key={item.transactionId} item={item} currency={currency} locale={locale} />
                 ))}
             </ul>
-            <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" disabled={busy} onClick={onKeep} className="min-h-11">
-                    {t('spending.similar.keep')}
-                </Button>
-                <Button variant="secondary" loading={busy} onClick={onUndo} className="min-h-11">
-                    {t('spending.similar.undo')}
-                </Button>
-                <Button variant="ghost" disabled={busy} onClick={onInspect} className="min-h-11">
-                    {t('spending.similar.inspect')}
-                </Button>
-            </div>
-        </div>
+            <SimilarActions busy={busy} onKeep={onKeep} onUndo={onUndo} onInspect={onInspect} />
+        </section>
     );
 }

@@ -30,6 +30,13 @@ export interface SpendingSurplusCardProps {
 
 const FILE_ACCEPT: string = '.ofx,.csv,.txt';
 
+function undoLabelOf(notice: SurplusNotice, undoing: boolean, t: UseTranslationResponse<'newVera', undefined>['t']): string | undefined {
+    if (!notice.canUndo) {
+        return undefined;
+    }
+    return undoing ? t('spending.notice.undoing') : t('spending.notice.undo');
+}
+
 function renderNotice(
     notice: SurplusNotice | null,
     upload: SurplusUploadController,
@@ -39,27 +46,23 @@ function renderNotice(
         return null;
     }
     const leading: ReactElement | null =
-        notice.accountLogoUrl === null ? null : (
-            <InstitutionAvatar name={notice.accountName} logoUrl={notice.accountLogoUrl} size="sm" />
-        );
+        notice.accountLogoUrl === null ? null : <InstitutionAvatar name={notice.accountName} logoUrl={notice.accountLogoUrl} size="sm" />;
     const switchButton: ReactElement | null = notice.canSwitchAccount ? (
         <Button variant="ghost" size="sm" disabled={upload.busy} onClick={upload.openAccountSwitcher} className="min-h-11 px-2.5 text-sm">
             {t('spending.notice.changeAccount')}
         </Button>
     ) : null;
-    const undoLabel: string | undefined = notice.canUndo
-        ? upload.undoing
-            ? t('spending.notice.undoing')
-            : t('spending.notice.undo')
-        : undefined;
+    const handleUndo = (): void => {
+        void upload.undoLastAction();
+    };
     return (
         <AnswerNotice
             message={notice.text}
             tone={notice.tone}
             leading={leading}
             action={switchButton}
-            undoLabel={undoLabel}
-            onUndo={notice.canUndo ? (): void => void upload.undoLastAction() : undefined}
+            undoLabel={undoLabelOf(notice, upload.undoing, t)}
+            onUndo={notice.canUndo ? handleUndo : undefined}
             undoing={upload.undoing}
         />
     );
@@ -90,11 +93,44 @@ function MappingInlinePanel(props: {
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
         <div className="flex flex-col gap-2">
-            <MappingForm columns={mapping.columns} initial={mapping.initial} busy={busy} onSubmit={(next): void => void onSubmit(next)} />
+            <MappingForm
+                columns={mapping.columns}
+                initial={mapping.initial}
+                busy={busy}
+                onSubmit={(next): void => {
+                    void onSubmit(next);
+                }}
+            />
             <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11 self-start">
                 {t('spending.mapping.cancel')}
             </Button>
         </div>
+    );
+}
+
+function InlineStepPanels({ upload }: { readonly upload: SurplusUploadController }): ReactElement {
+    const handlePick = (target: Parameters<SurplusUploadController['submitAccount']>[0]): void => {
+        void upload.submitAccount(target);
+    };
+    return (
+        <>
+            {upload.pendingAccount === null ? null : (
+                <AccountPickerPanel
+                    state={upload.pendingAccount}
+                    busy={upload.busy}
+                    onPick={handlePick}
+                    onCancel={upload.cancelAccountPicker}
+                />
+            )}
+            {upload.pendingMapping === null ? null : (
+                <MappingInlinePanel
+                    mapping={upload.pendingMapping}
+                    busy={upload.busy}
+                    onSubmit={upload.submitMapping}
+                    onCancel={upload.cancelMapping}
+                />
+            )}
+        </>
     );
 }
 
@@ -108,30 +144,35 @@ function InlineUploadPanels(props: {
     if (upload.error === null && upload.pendingAccount === null && upload.pendingMapping === null && upload.similar.length === 0) {
         return null;
     }
+    const handleUndo = (): void => {
+        void upload.undoLastAction();
+    };
     return (
         <div className="flex flex-col gap-3">
             {upload.error === null ? null : <UploadErrorAlert message={upload.error} onChooseAnother={onUploadClick} />}
-            {upload.pendingAccount === null ? null : (
-                <AccountPickerPanel
-                    state={upload.pendingAccount}
-                    busy={upload.busy}
-                    onPick={(target): void => void upload.submitAccount(target)}
-                    onCancel={upload.cancelAccountPicker}
-                />
-            )}
-            {upload.pendingMapping === null ? null : (
-                <MappingInlinePanel mapping={upload.pendingMapping} busy={upload.busy} onSubmit={upload.submitMapping} onCancel={upload.cancelMapping} />
-            )}
+            <InlineStepPanels upload={upload} />
             {upload.similar.length === 0 ? null : (
                 <SimilarTransactionsPanel
                     items={upload.similar}
                     currency={currency}
                     busy={upload.busy}
                     onKeep={upload.dismissSimilar}
-                    onUndo={(): void => void upload.undoLastAction()}
+                    onUndo={handleUndo}
                     onInspect={onInspectEntries}
                 />
             )}
+        </div>
+    );
+}
+
+function EmptyUploadCta({ busy, onUploadClick }: { readonly busy: boolean; readonly onUploadClick: () => void }): ReactElement {
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    return (
+        <div className="flex flex-col gap-2">
+            <Button variant="primary" size="lg" block loading={busy} onClick={onUploadClick} className="min-h-12 text-base font-extrabold">
+                {busy ? t('spending.uploading') : t('spending.uploadButton')}
+            </Button>
+            <p className="text-sm text-content-muted">{t('spending.uploadHint')}</p>
         </div>
     );
 }
@@ -149,7 +190,10 @@ function EmptySpendingBody(props: {
     return (
         <>
             <div className="flex flex-col gap-1.5">
-                <h2 id={titleId} className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-content min-[900px]:text-2xl">
+                <h2
+                    id={titleId}
+                    className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-content min-[900px]:text-2xl"
+                >
                     {t('spending.question')}
                 </h2>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-[900px]:gap-5">
@@ -159,22 +203,22 @@ function EmptySpendingBody(props: {
             </div>
             {noticeSlot}
             {inlinePanelSlot}
-            {canEdit ? (
-                <div className="flex flex-col gap-2">
-                    <Button variant="primary" size="lg" block loading={upload.busy} onClick={onUploadClick} className="min-h-12 text-base font-extrabold">
-                        {upload.busy ? t('spending.uploading') : t('spending.uploadButton')}
-                    </Button>
-                    <p className="text-sm text-content-muted">{t('spending.uploadHint')}</p>
-                </div>
-            ) : null}
+            {canEdit ? <EmptyUploadCta busy={upload.busy} onUploadClick={onUploadClick} /> : null}
         </>
     );
+}
+
+function fallbackStatusOf(hasIncome: boolean, isPartial: boolean): MonthlySurplus['status'] {
+    if (!hasIncome) {
+        return 'no_income';
+    }
+    return isPartial ? 'partial' : 'certain';
 }
 
 function fallbackSurplusFrom(summary: MonthlySummary): MonthlySurplus {
     const hasIncome: boolean = summary.income.minor > 0;
     return {
-        status: hasIncome ? (summary.isPartial ? 'partial' : 'certain') : 'no_income',
+        status: fallbackStatusOf(hasIncome, summary.isPartial),
         reasons: summary.isPartial ? ['incomplete_month'] : [],
         incomeMinor: summary.income.minor,
         expensesMinor: summary.expensesMinor,
@@ -189,14 +233,14 @@ function fallbackSurplusFrom(summary: MonthlySummary): MonthlySurplus {
 function LoadingBody({ titleId }: { readonly titleId: string }): ReactElement {
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
-        <div role="status" aria-label={t('spending.loadingLabel')} className="flex flex-col gap-4">
+        <output aria-label={t('spending.loadingLabel')} className="flex flex-col gap-4">
             <h2 id={titleId} className="text-sm font-extrabold text-accent-strong">
                 {t('spending.question')}
             </h2>
             <Skeleton className="h-10 w-44" />
             <Skeleton className="h-4 w-56" />
             <Skeleton className="h-11 w-full" />
-        </div>
+        </output>
     );
 }
 
@@ -248,6 +292,9 @@ function LoadedSurplusContent(props: {
 }): ReactElement {
     const { titleId, summary, surplus, canEdit, upload, noticeSlot, inlinePanelSlot, onUploadClick, onOpenEntries } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    const handleConfirm = (): void => {
+        void upload.confirmMonthComplete(summary.month, surplus.coverage.revision);
+    };
     return (
         <>
             <h2 id={titleId} className="text-sm font-extrabold text-accent-strong">
@@ -261,7 +308,7 @@ function LoadedSurplusContent(props: {
                 confirmingCoverage={upload.confirmingCoverage}
                 onOpenEntries={onOpenEntries}
                 onUploadClick={onUploadClick}
-                onConfirmComplete={(): void => void upload.confirmMonthComplete(summary.month, surplus.coverage.revision)}
+                onConfirmComplete={handleConfirm}
                 noticeSlot={noticeSlot}
                 inlinePanelSlot={inlinePanelSlot}
             />
@@ -307,43 +354,6 @@ function CardStateContent(props: CardContentProps): ReactElement | null {
     );
 }
 
-interface SurplusCardControls {
-    readonly sectionRef: RefObject<HTMLElement | null>;
-    readonly inputRef: RefObject<HTMLInputElement | null>;
-    readonly entriesFilter: SurplusEntryFilter | null;
-    readonly setEntriesFilter: (filter: SurplusEntryFilter | null) => void;
-    readonly triggerFilePick: () => void;
-    readonly handleFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
-}
-
-function useSurplusCardControls(
-    upload: SurplusUploadController,
-    fileInputRef: RefObject<HTMLInputElement | null> | undefined
-): SurplusCardControls {
-    const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
-    const fallbackInputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement | null>(null);
-    const inputRef: RefObject<HTMLInputElement | null> = fileInputRef ?? fallbackInputRef;
-    const [entriesFilter, setEntriesFilter] = useState<SurplusEntryFilter | null>(null);
-    useEffect((): void => {
-        if (upload.notice !== null && upload.pendingAccount === null) {
-            sectionRef.current?.focus();
-        }
-    }, [upload.notice, upload.pendingAccount]);
-    const triggerFilePick = (): void => {
-        if (!upload.busy) {
-            inputRef.current?.click();
-        }
-    };
-    const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
-        const file: File | undefined = event.target.files?.[0];
-        event.target.value = '';
-        if (file !== undefined) {
-            void upload.uploadFile(file);
-        }
-    };
-    return { sectionRef, inputRef, entriesFilter, setEntriesFilter, triggerFilePick, handleFileChange };
-}
-
 function renderEntriesModal(
     summary: MonthlySummary | undefined,
     surplus: MonthlySurplus | null,
@@ -368,38 +378,93 @@ function renderEntriesModal(
     );
 }
 
+function consumePickedFile(event: ChangeEvent<HTMLInputElement>, uploadFile: (file: File) => Promise<void>): void {
+    const file: File | undefined = event.target.files?.[0];
+    event.target.value = '';
+    if (file !== undefined) {
+        void uploadFile(file);
+    }
+}
+
+interface SpendingCardBodyProps {
+    readonly titleId: string;
+    readonly cardProps: Omit<SpendingSurplusCardProps, 'fileInputRef'>;
+    readonly onUploadClick: () => void;
+}
+
+function SpendingCardBody({ titleId, cardProps, onUploadClick }: SpendingCardBodyProps): ReactElement {
+    const { summary, isPending, isError, onRetryLoad, accounts, categories, canEdit, upload } = cardProps;
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    const [entriesFilter, setEntriesFilter] = useState<SurplusEntryFilter | null>(null);
+    const surplus: MonthlySurplus | null = summary?.hasData === true ? (summary.surplus ?? fallbackSurplusFrom(summary)) : null;
+    const openAll = (): void => {
+        setEntriesFilter('all');
+    };
+    const closeModal = (): void => {
+        setEntriesFilter(null);
+    };
+    return (
+        <>
+            <CardStateContent
+                titleId={titleId}
+                summary={summary}
+                surplus={surplus}
+                isPending={isPending}
+                isError={isError}
+                canEdit={canEdit}
+                upload={upload}
+                noticeSlot={renderNotice(upload.notice, upload, t)}
+                inlinePanelSlot={
+                    <InlineUploadPanels
+                        upload={upload}
+                        currency={summary?.currency ?? SPENDING_CURRENCY}
+                        onUploadClick={onUploadClick}
+                        onInspectEntries={openAll}
+                    />
+                }
+                onRetryLoad={onRetryLoad}
+                onUploadClick={onUploadClick}
+                onOpenEntries={setEntriesFilter}
+            />
+            {renderEntriesModal(summary, surplus, entriesFilter, categories, accounts, closeModal)}
+        </>
+    );
+}
+
 export function SpendingSurplusCard(props: SpendingSurplusCardProps): ReactElement {
-    const { summary, isPending, isError, onRetryLoad, accounts, categories, canEdit, upload, fileInputRef } = props;
+    const { fileInputRef, ...bodyProps } = props;
+    const { upload } = bodyProps;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const titleId: string = useId();
-    const controls: SurplusCardControls = useSurplusCardControls(upload, fileInputRef);
-    const currency: string = summary?.currency ?? SPENDING_CURRENCY;
-    const surplus: MonthlySurplus | null = summary?.hasData === true ? (summary.surplus ?? fallbackSurplusFrom(summary)) : null;
-    const openAll = (): void => controls.setEntriesFilter('all');
-    const closeEntries = (): void => controls.setEntriesFilter(null);
-    const inlinePanel: ReactElement = (
-        <InlineUploadPanels upload={upload} currency={currency} onUploadClick={controls.triggerFilePick} onInspectEntries={openAll} />
-    );
+    const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
+    const localInputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement | null>(null);
+    const inputRef: RefObject<HTMLInputElement | null> = fileInputRef ?? localInputRef;
+    useEffect((): void => {
+        if (upload.notice !== null && upload.pendingAccount === null) {
+            sectionRef.current?.focus();
+        }
+    }, [upload.notice, upload.pendingAccount]);
+    const triggerPick = (): void => {
+        if (!upload.busy) {
+            inputRef.current?.click();
+        }
+    };
+    const onChange = (event: ChangeEvent<HTMLInputElement>): void => {
+        consumePickedFile(event, upload.uploadFile);
+    };
     return (
-        <section ref={controls.sectionRef} tabIndex={-1} aria-labelledby={titleId} className="min-w-0 focus:outline-none">
+        <section ref={sectionRef} tabIndex={-1} aria-labelledby={titleId} className="min-w-0 focus:outline-none">
             <Card className="flex min-w-0 flex-col gap-4 p-5 min-[900px]:gap-5 min-[900px]:p-8">
-                <input ref={controls.inputRef} type="file" accept={FILE_ACCEPT} aria-label={t('spending.fileInputLabel')} onChange={controls.handleFileChange} className="sr-only" />
-                <CardStateContent
-                    titleId={titleId}
-                    summary={summary}
-                    surplus={surplus}
-                    isPending={isPending}
-                    isError={isError}
-                    canEdit={canEdit}
-                    upload={upload}
-                    noticeSlot={renderNotice(upload.notice, upload, t)}
-                    inlinePanelSlot={inlinePanel}
-                    onRetryLoad={onRetryLoad}
-                    onUploadClick={controls.triggerFilePick}
-                    onOpenEntries={controls.setEntriesFilter}
+                <input
+                    ref={inputRef}
+                    type="file"
+                    accept={FILE_ACCEPT}
+                    aria-label={t('spending.fileInputLabel')}
+                    onChange={onChange}
+                    className="sr-only"
                 />
+                <SpendingCardBody titleId={titleId} cardProps={bodyProps} onUploadClick={triggerPick} />
             </Card>
-            {renderEntriesModal(summary, surplus, controls.entriesFilter, categories, accounts, closeEntries)}
         </section>
     );
 }

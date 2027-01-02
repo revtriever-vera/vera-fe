@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Badge } from '@/shared/ui/badge';
-import { Button } from '@/shared/ui/button';
 import { Modal } from '@/shared/ui/modal';
 import { Money } from '@/shared/ui/money';
 import { cn } from '@/shared/lib/cn';
@@ -66,6 +65,28 @@ function entryBadgeText(entry: SurplusEntry, t: UseTranslationResponse<'newVera'
     return null;
 }
 
+function EntryAccountMeta({
+    account,
+    badge
+}: {
+    readonly account: AccountView | undefined;
+    readonly badge: string | null;
+}): ReactElement | null {
+    const logoUrl: string | null = officialLogoUrl(account?.institutionLogoUrl);
+    if (account === undefined && badge === null) {
+        return null;
+    }
+    return (
+        <span className="flex flex-wrap items-center gap-1.5 text-xs text-content-muted">
+            {logoUrl === null ? null : (
+                <InstitutionAvatar name={account?.institutionName ?? account?.name ?? null} logoUrl={logoUrl} size="sm" />
+            )}
+            {account === undefined ? null : <span>{account.name}</span>}
+            {badge === null ? null : <Badge tone="caution">{badge}</Badge>}
+        </span>
+    );
+}
+
 function EntryRow(props: {
     readonly entry: SurplusEntry;
     readonly currency: string;
@@ -74,23 +95,20 @@ function EntryRow(props: {
 }): ReactElement {
     const { entry, currency, locale, account } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
-    const logoUrl: string | null = officialLogoUrl(account?.institutionLogoUrl);
-    const badge: string | null = entryBadgeText(entry, t);
     const shownAmount: number = entry.kind === 'unverified_inflow' ? entry.amountMinor : entry.countedMinor;
     return (
         <li className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-start gap-2 border-t border-border py-2.5 text-sm first:border-t-0">
             <span className="numeric text-content-muted">{formatIsoDayMonth(entry.date, locale)}</span>
             <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="break-words font-semibold text-content">{entry.description}</span>
-                <span className="flex flex-wrap items-center gap-1.5 text-xs text-content-muted">
-                    {logoUrl === null ? null : (
-                        <InstitutionAvatar name={account?.institutionName ?? account?.name ?? null} logoUrl={logoUrl} size="sm" />
-                    )}
-                    {account === undefined ? null : <span>{account.name}</span>}
-                    {badge === null ? null : <Badge tone="caution">{badge}</Badge>}
-                </span>
+                <EntryAccountMeta account={account} badge={entryBadgeText(entry, t)} />
             </span>
-            <Money amountMinor={shownAmount} currency={currency} tone={shownAmount > 0 ? 'positive' : 'default'} className="shrink-0 font-bold" />
+            <Money
+                amountMinor={shownAmount}
+                currency={currency}
+                tone={shownAmount > 0 ? 'positive' : 'default'}
+                className="shrink-0 font-bold"
+            />
         </li>
     );
 }
@@ -103,7 +121,8 @@ function FilterBar(props: {
     const { filters, active, onSelect } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
-        <div role="group" aria-label={t('spending.entries.filtersLabel')} className="flex flex-wrap gap-1.5">
+        <fieldset className="flex flex-wrap gap-1.5 border-0 p-0">
+            <legend className="sr-only">{t('spending.entries.filtersLabel')}</legend>
             {filters.map((filter: SurplusEntryFilter): ReactElement => {
                 const selected: boolean = filter === active;
                 return (
@@ -111,17 +130,21 @@ function FilterBar(props: {
                         key={filter}
                         type="button"
                         aria-pressed={selected}
-                        onClick={(): void => onSelect(filter)}
+                        onClick={(): void => {
+                            onSelect(filter);
+                        }}
                         className={cn(
                             FILTER_BTN_BASE,
-                            selected ? 'border-content bg-content text-accent-contrast' : 'border-border bg-surface text-content hover:bg-surface-muted'
+                            selected
+                                ? 'border-content bg-content text-accent-contrast'
+                                : 'border-border bg-surface text-content hover:bg-surface-muted'
                         )}
                     >
                         {t(`spending.entries.filters.${filter}`)}
                     </button>
                 );
             })}
-        </div>
+        </fieldset>
     );
 }
 
@@ -139,12 +162,20 @@ function EntryGroupSection(props: {
                 <span>{group.label}</span>
                 <span className="flex flex-col items-end text-end">
                     <Money amountMinor={group.totalMinor} currency={currency} className="text-sm font-extrabold" />
-                    <span className="text-xs font-medium text-content-muted">{t('spending.entries.count', { count: group.entries.length })}</span>
+                    <span className="text-xs font-medium text-content-muted">
+                        {t('spending.entries.count', { count: group.entries.length })}
+                    </span>
                 </span>
             </summary>
             <ul className="pb-2">
                 {group.entries.map((entry: SurplusEntry): ReactElement => (
-                    <EntryRow key={entry.transactionId} entry={entry} currency={currency} locale={locale} account={accountsById.get(entry.accountId)} />
+                    <EntryRow
+                        key={entry.transactionId}
+                        entry={entry}
+                        currency={currency}
+                        locale={locale}
+                        account={accountsById.get(entry.accountId)}
+                    />
                 ))}
             </ul>
         </details>
@@ -168,7 +199,12 @@ function EntriesBody(props: {
         cardPayment: t('spending.entries.groups.card_payment'),
         unverifiedInflow: t('spending.entries.groups.unverified_inflow')
     };
-    const groups: readonly SurplusEntryGroup[] = groupSurplusEntries(filterSurplusEntries(entries, filter), categoriesById, categoryLabel, labels);
+    const groups: readonly SurplusEntryGroup[] = groupSurplusEntries(
+        filterSurplusEntries(entries, filter),
+        categoriesById,
+        categoryLabel,
+        labels
+    );
     return (
         <div className="flex flex-col gap-4">
             <FilterBar filters={availableFilters(entries)} active={filter} onSelect={onSelectFilter} />
@@ -198,13 +234,14 @@ export function SurplusEntriesModal(props: SurplusEntriesModalProps): ReactEleme
         (): ReadonlyMap<string, AccountView> => accountNamesById(accounts),
         [accounts]
     );
-    const footer: ReactElement = (
-        <Button variant="secondary" onClick={onClose} className="min-h-11">
-            {t('spending.entries.close')}
-        </Button>
-    );
     return (
-        <Modal title={t('spending.entries.title', { month: formatMonthName(month, locale) })} size="mid" fullOnMobile onClose={onClose} footer={footer}>
+        <Modal
+            title={t('spending.entries.title', { month: formatMonthName(month, locale) })}
+            size="mid"
+            fullOnMobile
+            onClose={onClose}
+            footer={null}
+        >
             <EntriesBody
                 entries={entries}
                 filter={filter}

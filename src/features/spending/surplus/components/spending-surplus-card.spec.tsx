@@ -82,7 +82,9 @@ function CardHarness({ accounts = [] }: { readonly accounts?: readonly AccountVi
     const upload: SurplusUploadController = useSurplusUpload({
         accounts,
         onMonthImported: setMonth,
-        onImportUndone: (): void => setMonth(undefined)
+        onImportUndone: (): void => {
+            setMonth(undefined);
+        }
     });
     return (
         <SpendingSurplusCard
@@ -171,7 +173,11 @@ describe('SpendingSurplusCard', () => {
                         status: complete ? 'certain' : 'partial',
                         reasons: complete
                             ? []
-                            : (['incomplete_month', 'missing_card_statement', 'future_unknown_reason'] as unknown as MonthlySurplus['reasons']),
+                            : ([
+                                  'incomplete_month',
+                                  'missing_card_statement',
+                                  'future_unknown_reason'
+                              ] as unknown as MonthlySurplus['reasons']),
                         undetailedCardMinor: 120000,
                         coverage: { confirmed: complete, revision: complete ? 'rev-2' : null, complete, incompleteAccountIds: [] }
                     })
@@ -245,8 +251,22 @@ describe('SpendingSurplusCard', () => {
                             requestId: null,
                             meta: {
                                 candidates: [
-                                    { id: 'acc-1', name: 'Nubank Cartão 1', kind: 'credit_card', institutionName: 'Nubank', numberLast4: '4321', currency: 'BRL' },
-                                    { id: 'acc-2', name: 'Nubank Cartão 2', kind: 'credit_card', institutionName: 'Nubank', numberLast4: '9876', currency: 'BRL' }
+                                    {
+                                        id: 'acc-1',
+                                        name: 'Nubank Cartão 1',
+                                        kind: 'credit_card',
+                                        institutionName: 'Nubank',
+                                        numberLast4: '4321',
+                                        currency: 'BRL'
+                                    },
+                                    {
+                                        id: 'acc-2',
+                                        name: 'Nubank Cartão 2',
+                                        kind: 'credit_card',
+                                        institutionName: 'Nubank',
+                                        numberLast4: '9876',
+                                        currency: 'BRL'
+                                    }
                                 ]
                             }
                         },
@@ -356,5 +376,53 @@ describe('SpendingSurplusCard', () => {
             expect(screen.getByRole('status')).toHaveTextContent(/5 lançamentos novos/);
         });
         expect(attempts).toBe(2);
+    });
+
+    it('avisa quando o reenvio falha na troca de conta e deixa reenviar na conta antiga ou na nova', async () => {
+        const card1: AccountView = accountView({ id: 'acc-1', name: 'Nubank Cartão 1', kind: 'credit_card' });
+        const card2: AccountView = accountView({ id: 'acc-2', name: 'Nubank Cartão 2', kind: 'credit_card' });
+        let commitCalls: number = 0;
+        server.use(
+            http.get('*/spending/summary', () => HttpResponse.json(commitCalls === 2 ? emptySummary('2026-12') : decemberSummary())),
+            http.post('*/spending/imports', async ({ request }) => {
+                commitCalls += 1;
+                const parsed: ImportRequestForm = await readImportForm(request);
+                if (commitCalls === 1) {
+                    return HttpResponse.json(
+                        importCreated({ id: 'imp-1', accountId: 'acc-1', accountName: 'Nubank Cartão 1', inserted: 4, similar: [] }),
+                        { status: 201 }
+                    );
+                }
+                if (commitCalls === 2) {
+                    return HttpResponse.json(
+                        { type: 'imports.currency_mismatch', title: 'CurrencyMismatch', status: 422, detail: 'd', requestId: null },
+                        { status: 422 }
+                    );
+                }
+                return HttpResponse.json(
+                    importCreated({
+                        id: 'imp-2',
+                        accountId: parsed.fields['accountId'] ?? 'acc-1',
+                        accountName: 'Nubank Cartão 1',
+                        inserted: 4,
+                        similar: []
+                    }),
+                    { status: 201 }
+                );
+            }),
+            http.delete('*/spending/imports/:id', () => HttpResponse.json({ removed: 4, restored: 0, skipped: [] }))
+        );
+        const user: UserEvent = userEvent.setup();
+        renderWithProviders(<CardHarness accounts={[card1, card2]} />);
+
+        await user.upload(await screen.findByLabelText('Escolher arquivo de extrato em OFX ou CSV'), statementFile('OFX', 'fatura.ofx'));
+        await user.click(await screen.findByRole('button', { name: 'Trocar conta' }));
+        await user.click(screen.getByRole('button', { name: /Nubank Cartão 2/ }));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(/O extrato saiu de Nubank Cartão 1, mas o reenvio falhou/);
+        const oldAccountBtn: HTMLElement = screen.getByRole('button', { name: /Nubank Cartão 1/ });
+        expect(oldAccountBtn).toBeEnabled();
+        await user.click(oldAccountBtn);
+        expect(await screen.findByRole('status')).toHaveTextContent(/Nubank Cartão 1/);
     });
 });

@@ -31,6 +31,8 @@ interface HeadlineData {
     readonly filter: SurplusEntryFilter;
 }
 
+type SurplusAnswerKey = 'savedIn' | 'shortIn' | 'savedPartialIn' | 'shortPartialIn';
+
 const HEADLINE_BTN_CLASS: string =
     'rounded-control text-start transition-colors hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
@@ -46,7 +48,12 @@ function AnswerHeadline(props: {
     const formatted: string = formatCurrency(headline.amountMinor, currency, locale);
     return (
         <div className="flex flex-col items-start gap-1">
-            <button type="button" onClick={onOpen} aria-label={t('spending.answer.openProof', { amount: formatted, month: monthLabel })} className={HEADLINE_BTN_CLASS}>
+            <button
+                type="button"
+                onClick={onOpen}
+                aria-label={t('spending.answer.openProof', { amount: formatted, month: monthLabel })}
+                className={HEADLINE_BTN_CLASS}
+            >
                 <Money
                     amountMinor={headline.amountMinor}
                     currency={currency}
@@ -64,9 +71,7 @@ function topCategoriesLine(
     locale: SupportedLocale,
     categoryLabel: CategoryLabel
 ): string | null {
-    const top: readonly SummaryCategoryRow[] = categories
-        .filter((row: SummaryCategoryRow): boolean => row.spentMinor > 0)
-        .slice(0, 3);
+    const top: readonly SummaryCategoryRow[] = categories.filter((row: SummaryCategoryRow): boolean => row.spentMinor > 0).slice(0, 3);
     if (top.length === 0) {
         return null;
     }
@@ -88,13 +93,15 @@ function buildFactItems(
         id,
         label,
         value: <Money amountMinor={amountMinor} currency={currency} />,
-        onClick: (): void => onOpenEntries(filter)
+        onClick: (): void => {
+            onOpenEntries(filter);
+        }
     });
     const items: FactItem[] = [];
     if (surplus.status !== 'no_income') {
         items.push(row('income', t('spending.facts.income'), surplus.incomeMinor, 'income'));
+        items.push(row('expenses', t('spending.facts.expenses', { count: expenseCount }), surplus.expensesMinor, 'expenses'));
     }
-    items.push(row('expenses', t('spending.facts.expenses', { count: expenseCount }), surplus.expensesMinor, 'expenses'));
     if (surplus.undetailedCardMinor > 0) {
         items.push(row('undetailed-card', t('spending.facts.undetailedCard'), surplus.undetailedCardMinor, 'card_payment'));
     }
@@ -129,7 +136,14 @@ function PartialBox(props: {
                     {t('spending.uploadAnotherButton')}
                 </Button>
                 {canConfirm ? (
-                    <Button variant="secondary" size="lg" loading={confirmingCoverage} disabled={busy} onClick={onConfirmComplete} className="min-h-12">
+                    <Button
+                        variant="secondary"
+                        size="lg"
+                        loading={confirmingCoverage}
+                        disabled={busy}
+                        onClick={onConfirmComplete}
+                        className="min-h-12"
+                    >
                         {confirmLabel}
                     </Button>
                 ) : null}
@@ -138,7 +152,11 @@ function PartialBox(props: {
     );
 }
 
-function NoIncomeBox(props: { readonly reasons: readonly string[]; readonly busy: boolean; readonly onUploadClick: () => void }): ReactElement {
+function NoIncomeBox(props: {
+    readonly reasons: readonly string[];
+    readonly busy: boolean;
+    readonly onUploadClick: () => void;
+}): ReactElement {
     const { reasons, busy, onUploadClick } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const messages: readonly string[] = surplusReasonMessages(t, reasons);
@@ -160,6 +178,13 @@ function NoIncomeBox(props: { readonly reasons: readonly string[]; readonly busy
     );
 }
 
+function answerKeyOf(saved: number, isPartial: boolean): SurplusAnswerKey {
+    if (saved >= 0) {
+        return isPartial ? 'savedPartialIn' : 'savedIn';
+    }
+    return isPartial ? 'shortPartialIn' : 'shortIn';
+}
+
 function headlineDataOf(
     surplus: MonthlySurplus,
     monthLabel: string,
@@ -173,11 +198,8 @@ function headlineDataOf(
             filter: 'expenses'
         };
     }
-    const saved: number = surplus.savedMinor;
-    const isPartial: boolean = surplus.status === 'partial';
-    const key: 'savedIn' | 'shortIn' | 'savedPartialIn' | 'shortPartialIn' =
-        saved >= 0 ? (isPartial ? 'savedPartialIn' : 'savedIn') : isPartial ? 'shortPartialIn' : 'shortIn';
-    return { amountMinor: Math.abs(saved), subtitle: t(`spending.answer.${key}`, { month: monthLabel }), filter: 'all' };
+    const key: SurplusAnswerKey = answerKeyOf(surplus.savedMinor, surplus.status === 'partial');
+    return { amountMinor: Math.abs(surplus.savedMinor), subtitle: t(`spending.answer.${key}`, { month: monthLabel }), filter: 'all' };
 }
 
 function SurplusFooterActions(props: {
@@ -203,8 +225,28 @@ function SurplusFooterActions(props: {
     );
 }
 
+function SurplusStatusNote(props: SurplusAnswerBodyProps): ReactElement | null {
+    const { surplus, canEdit, busy, confirmingCoverage, onUploadClick, onConfirmComplete } = props;
+    if (surplus.status === 'no_income') {
+        return <NoIncomeBox reasons={surplus.reasons} busy={busy} onUploadClick={onUploadClick} />;
+    }
+    if (surplus.status === 'partial') {
+        return (
+            <PartialBox
+                reasons={surplus.reasons}
+                canConfirm={canEdit && !surplus.coverage.complete}
+                busy={busy}
+                confirmingCoverage={confirmingCoverage}
+                onUploadClick={onUploadClick}
+                onConfirmComplete={onConfirmComplete}
+            />
+        );
+    }
+    return null;
+}
+
 export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
-    const { summary, surplus, canEdit, busy, confirmingCoverage, onOpenEntries, onUploadClick, onConfirmComplete } = props;
+    const { summary, surplus, canEdit, busy, onOpenEntries, onUploadClick } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const locale: SupportedLocale = useLocale();
     const categoryLabel: CategoryLabel = useCategoryLabel();
@@ -213,18 +255,31 @@ export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
     const headline: HeadlineData = headlineDataOf(surplus, monthLabel, expenseCount, t);
     const facts: readonly FactItem[] = buildFactItems(surplus, summary.currency, expenseCount, t, onOpenEntries);
     const topList: string | null = topCategoriesLine(summary.categories, summary.currency, locale, categoryLabel);
-    const isPartial: boolean = surplus.status === 'partial';
-    const isNoIncome: boolean = surplus.status === 'no_income';
+    const showStatusBeforeFacts: boolean = surplus.status === 'no_income';
+    const openHeadline = (): void => {
+        onOpenEntries(headline.filter);
+    };
+    const openAll = (): void => {
+        onOpenEntries('all');
+    };
     return (
         <>
-            <AnswerHeadline headline={headline} currency={summary.currency} monthLabel={monthLabel} onOpen={(): void => onOpenEntries(headline.filter)} />
+            <AnswerHeadline headline={headline} currency={summary.currency} monthLabel={monthLabel} onOpen={openHeadline} />
             {props.noticeSlot}
             {props.inlinePanelSlot}
-            {isNoIncome ? <NoIncomeBox reasons={surplus.reasons} busy={busy} onUploadClick={onUploadClick} /> : null}
-            <FactList items={facts} />
-            {topList === null ? null : <p className="text-sm text-content-muted">{t('spending.answer.topCategories', { list: topList })}</p>}
-            {isPartial ? <PartialBox reasons={surplus.reasons} canConfirm={canEdit && !surplus.coverage.complete} busy={busy} confirmingCoverage={confirmingCoverage} onUploadClick={onUploadClick} onConfirmComplete={onConfirmComplete} /> : null}
-            <SurplusFooterActions entryCount={surplus.entries.length} showUpload={canEdit && !isPartial && !isNoIncome} busy={busy} onOpenAll={(): void => onOpenEntries('all')} onUploadClick={onUploadClick} />
+            {showStatusBeforeFacts ? <SurplusStatusNote {...props} /> : null}
+            {facts.length === 0 ? null : <FactList items={facts} />}
+            {topList === null ? null : (
+                <p className="text-sm text-content-muted">{t('spending.answer.topCategories', { list: topList })}</p>
+            )}
+            {showStatusBeforeFacts ? null : <SurplusStatusNote {...props} />}
+            <SurplusFooterActions
+                entryCount={surplus.entries.length}
+                showUpload={canEdit && surplus.status === 'certain'}
+                busy={busy}
+                onOpenAll={openAll}
+                onUploadClick={onUploadClick}
+            />
         </>
     );
 }

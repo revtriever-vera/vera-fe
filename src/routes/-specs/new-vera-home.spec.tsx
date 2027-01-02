@@ -4,13 +4,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { AnyRouter } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
 import { sessionIdentity } from '../../../test/fixtures/auth';
-import {
-    NUBANK_LOGO_URL,
-    accountView,
-    categoryId,
-    emptySummary,
-    importCreated
-} from '../../../test/fixtures/spending';
+import { NUBANK_LOGO_URL, accountView, categoryId, emptySummary, importCreated } from '../../../test/fixtures/spending';
 import { statementFile, stubNodeMultipart } from '../../../test/helpers/node-multipart';
 import { signedInHandlers } from '../../../test/msw/handlers/auth.handlers';
 import { server } from '../../../test/msw/server';
@@ -76,10 +70,8 @@ describe('tela nova da Vera (E5)', () => {
     it('com /auth/me sem o campo newVeraEnabled, abre a tela antiga sem diferença', async () => {
         const legacyIdentity: Record<string, unknown> = { ...sessionIdentity() };
         delete legacyIdentity['newVeraEnabled'];
-        server.use(
-            ...signedInHandlers(),
-            http.get('*/auth/me', () => HttpResponse.json(legacyIdentity))
-        );
+        server.use(...signedInHandlers());
+        server.use(http.get('*/auth/me', () => HttpResponse.json(legacyIdentity)));
 
         const router: AnyRouter = renderRouterAt('/');
 
@@ -89,10 +81,8 @@ describe('tela nova da Vera (E5)', () => {
     });
 
     it('com newVeraEnabled desligado, mantém a tela antiga intacta', async () => {
-        server.use(
-            ...signedInHandlers(),
-            http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ newVeraEnabled: false })))
-        );
+        server.use(...signedInHandlers());
+        server.use(http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ newVeraEnabled: false }))));
 
         const router: AnyRouter = renderRouterAt('/');
 
@@ -102,12 +92,19 @@ describe('tela nova da Vera (E5)', () => {
 
     it('com newVeraEnabled ligado, abre a tela nova, chega à sobra de dezembro e abre Conta', async () => {
         let imported: boolean = false;
+        server.use(...signedInHandlers());
         server.use(
-            ...signedInHandlers(),
             http.get('*/auth/me', () => HttpResponse.json(sessionIdentity({ name: 'Marina Silva', newVeraEnabled: true }))),
             http.get('*/spending/accounts', () =>
                 HttpResponse.json({
-                    accounts: [accountView({ id: 'acc-nubank', name: 'Nubank Conta', institutionName: 'Nubank', institutionLogoUrl: NUBANK_LOGO_URL })]
+                    accounts: [
+                        accountView({
+                            id: 'acc-nubank',
+                            name: 'Nubank Conta',
+                            institutionName: 'Nubank',
+                            institutionLogoUrl: NUBANK_LOGO_URL
+                        })
+                    ]
                 })
             ),
             http.get('*/spending/summary', () => HttpResponse.json(imported ? decemberSurplusSummary() : emptySummary('2026-12'))),
