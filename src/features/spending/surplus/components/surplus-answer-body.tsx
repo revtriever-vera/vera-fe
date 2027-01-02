@@ -10,7 +10,7 @@ import { formatMonthName } from '../../lib/format-month';
 import { useCategoryLabel, type CategoryLabel } from '../../lib/use-category-label';
 import type { MonthlySummary, MonthlySurplus, SummaryCategoryRow } from '../../types';
 import { countExpenseEntries, type SurplusEntryFilter } from '../lib/surplus-entries';
-import { surplusReasonMessages } from '../lib/surplus-reasons';
+import { partialNeedsFile, surplusReasonMessages } from '../lib/surplus-reasons';
 
 export interface SurplusAnswerBodyProps {
     readonly summary: MonthlySummary;
@@ -113,18 +113,55 @@ function buildFactItems(
     return items;
 }
 
+function PartialActions(props: {
+    readonly canUpload: boolean;
+    readonly canConfirm: boolean;
+    readonly busy: boolean;
+    readonly confirmingCoverage: boolean;
+    readonly onUploadClick: () => void;
+    readonly onConfirmComplete: () => void;
+}): ReactElement | null {
+    const { canUpload, canConfirm, busy, confirmingCoverage, onUploadClick, onConfirmComplete } = props;
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    if (!canUpload && !canConfirm) {
+        return null;
+    }
+    const confirmLabel: string = confirmingCoverage ? t('spending.partial.confirming') : t('spending.partial.confirmComplete');
+    return (
+        <div className="flex flex-wrap gap-2 pt-0.5">
+            {canUpload ? (
+                <Button variant="primary" size="lg" disabled={busy} onClick={onUploadClick} className="min-h-12 flex-1">
+                    {t('spending.uploadAnotherButton')}
+                </Button>
+            ) : null}
+            {canConfirm ? (
+                <Button
+                    variant="secondary"
+                    size="lg"
+                    loading={confirmingCoverage}
+                    disabled={busy}
+                    onClick={onConfirmComplete}
+                    className="min-h-12"
+                >
+                    {confirmLabel}
+                </Button>
+            ) : null}
+        </div>
+    );
+}
+
 function PartialBox(props: {
     readonly reasons: readonly string[];
+    readonly canUpload: boolean;
     readonly canConfirm: boolean;
     readonly busy: boolean;
     readonly confirmingCoverage: boolean;
     readonly onUploadClick: () => void;
     readonly onConfirmComplete: () => void;
 }): ReactElement {
-    const { reasons, canConfirm, busy, confirmingCoverage, onUploadClick, onConfirmComplete } = props;
+    const { reasons, canUpload, canConfirm, busy, confirmingCoverage, onUploadClick, onConfirmComplete } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const messages: readonly string[] = surplusReasonMessages(t, reasons);
-    const confirmLabel: string = confirmingCoverage ? t('spending.partial.confirming') : t('spending.partial.confirmComplete');
     return (
         <div className="flex flex-col gap-2.5 rounded-md border border-accent-soft bg-accent-tint p-3.5">
             <h3 className="text-base font-extrabold text-content">{t('spending.partial.title')}</h3>
@@ -133,33 +170,25 @@ function PartialBox(props: {
                     <li key={message}>{message}</li>
                 ))}
             </ul>
-            <div className="flex flex-wrap gap-2 pt-0.5">
-                <Button variant="primary" size="lg" disabled={busy} onClick={onUploadClick} className="min-h-12 flex-1">
-                    {t('spending.uploadAnotherButton')}
-                </Button>
-                {canConfirm ? (
-                    <Button
-                        variant="secondary"
-                        size="lg"
-                        loading={confirmingCoverage}
-                        disabled={busy}
-                        onClick={onConfirmComplete}
-                        className="min-h-12"
-                    >
-                        {confirmLabel}
-                    </Button>
-                ) : null}
-            </div>
+            <PartialActions
+                canUpload={canUpload}
+                canConfirm={canConfirm}
+                busy={busy}
+                confirmingCoverage={confirmingCoverage}
+                onUploadClick={onUploadClick}
+                onConfirmComplete={onConfirmComplete}
+            />
         </div>
     );
 }
 
 function NoIncomeBox(props: {
     readonly reasons: readonly string[];
+    readonly canUpload: boolean;
     readonly busy: boolean;
     readonly onUploadClick: () => void;
 }): ReactElement {
-    const { reasons, busy, onUploadClick } = props;
+    const { reasons, canUpload, busy, onUploadClick } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const messages: readonly string[] = surplusReasonMessages(t, reasons);
     return (
@@ -173,9 +202,11 @@ function NoIncomeBox(props: {
                     ))}
                 </ul>
             )}
-            <Button variant="primary" size="lg" block disabled={busy} onClick={onUploadClick} className="min-h-12">
-                {t('spending.uploadAnotherButton')}
-            </Button>
+            {canUpload ? (
+                <Button variant="primary" size="lg" block disabled={busy} onClick={onUploadClick} className="min-h-12">
+                    {t('spending.uploadAnotherButton')}
+                </Button>
+            ) : null}
         </div>
     );
 }
@@ -204,26 +235,12 @@ function headlineDataOf(
     return { amountMinor: Math.abs(surplus.savedMinor), subtitle: t(`spending.answer.${key}`, { month: monthLabel }), filter: 'all' };
 }
 
-function SurplusFooterActions(props: {
-    readonly entryCount: number;
-    readonly showUpload: boolean;
-    readonly busy: boolean;
-    readonly onOpenAll: () => void;
-    readonly onUploadClick: () => void;
-}): ReactElement {
-    const { entryCount, showUpload, busy, onOpenAll, onUploadClick } = props;
+function SurplusFooterActions({ entryCount, onOpenAll }: { readonly entryCount: number; readonly onOpenAll: () => void }): ReactElement {
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
-        <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" block onClick={onOpenAll} className="min-h-11 text-accent-strong hover:bg-accent-tint">
-                {t('spending.reviewEntries', { count: entryCount })}
-            </Button>
-            {showUpload ? (
-                <Button variant="secondary" block disabled={busy} onClick={onUploadClick} className="min-h-11">
-                    {t('spending.uploadAnotherButton')}
-                </Button>
-            ) : null}
-        </div>
+        <Button variant="ghost" block onClick={onOpenAll} className="min-h-11 text-accent-strong shadow-none! hover:bg-accent-tint">
+            {t('spending.reviewEntries', { count: entryCount })}
+        </Button>
     );
 }
 
@@ -236,12 +253,13 @@ function renderStatusNote(
     onConfirmComplete: () => void
 ): ReactElement | null {
     if (surplus.status === 'no_income') {
-        return <NoIncomeBox reasons={surplus.reasons} busy={busy} onUploadClick={onUploadClick} />;
+        return <NoIncomeBox reasons={surplus.reasons} canUpload={canEdit} busy={busy} onUploadClick={onUploadClick} />;
     }
     if (surplus.status === 'partial') {
         return (
             <PartialBox
                 reasons={surplus.reasons}
+                canUpload={canEdit && partialNeedsFile(surplus.reasons)}
                 canConfirm={canEdit && !surplus.coverage.complete}
                 busy={busy}
                 confirmingCoverage={confirmingCoverage}
@@ -282,13 +300,7 @@ export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
                 <p className="text-sm text-content-muted">{t('spending.answer.topCategories', { list: topList })}</p>
             )}
             {showStatusBeforeFacts ? null : statusNote}
-            <SurplusFooterActions
-                entryCount={surplus.entries.length}
-                showUpload={canEdit && surplus.status === 'certain'}
-                busy={busy}
-                onOpenAll={openAll}
-                onUploadClick={onUploadClick}
-            />
+            <SurplusFooterActions entryCount={surplus.entries.length} onOpenAll={openAll} />
         </>
     );
 }

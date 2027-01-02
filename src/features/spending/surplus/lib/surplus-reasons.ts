@@ -16,6 +16,15 @@ const REASON_KEYS: Readonly<Record<string, ReasonKey>> = {
     unverified_inflows: 'spending.partial.reasons.unverified_inflows'
 };
 
+const REVIEW_ONLY_REASONS: ReadonlySet<string> = new Set(['unverified_inflows']);
+
+export function partialNeedsFile(reasons: readonly string[]): boolean {
+    if (reasons.length === 0) {
+        return true;
+    }
+    return reasons.some((reason: string): boolean => !REVIEW_ONLY_REASONS.has(reason));
+}
+
 export function surplusReasonText(t: TFunction<'newVera'>, reason: string): string {
     const key: ReasonKey = REASON_KEYS[reason] ?? 'spending.partial.reasons.unknown';
     return t(key);

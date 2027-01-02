@@ -160,7 +160,7 @@ function NewAccountActions(props: {
                     {t('spending.accountPicker.chooseExisting')}
                 </Button>
             )}
-            <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11">
+            <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11 shadow-none!">
                 {t('spending.accountPicker.cancel')}
             </Button>
         </div>
@@ -235,7 +235,7 @@ function CandidateList(props: {
                 <Button variant="secondary" disabled={busy} onClick={onCreate} className="min-h-11">
                     {t('spending.accountPicker.createToggle')}
                 </Button>
-                <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11">
+                <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11 shadow-none!">
                     {t('spending.accountPicker.cancel')}
                 </Button>
             </div>

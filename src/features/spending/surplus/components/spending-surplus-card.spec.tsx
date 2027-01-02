@@ -150,6 +150,7 @@ describe('SpendingSurplusCard', () => {
 
         expect(await screen.findByText(/550,00/)).toBeInTheDocument();
         expect(screen.getByText('sobraram em dezembro.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Enviar outro extrato' })).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Extrato lido em Nubank Conta: 74 lançamentos novos.');
         expect(screen.getByAltText('Logo de Nubank')).toBeInTheDocument();
 
@@ -157,6 +158,8 @@ describe('SpendingSurplusCard', () => {
         const dialog: HTMLElement = await screen.findByRole('dialog');
         expect(within(dialog).getByText('Compra 1')).toBeInTheDocument();
         expect(within(dialog).queryByText('Salário')).not.toBeInTheDocument();
+        expect(within(dialog).getAllByText('Nubank Conta')).toHaveLength(1);
+        expect(within(dialog).getByAltText('Logo de Nubank')).toBeInTheDocument();
         await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
 
         await user.click(screen.getByRole('button', { name: 'Desfazer' }));
@@ -424,5 +427,72 @@ describe('SpendingSurplusCard', () => {
         expect(oldAccountBtn).toBeEnabled();
         await user.click(oldAccountBtn);
         expect(await screen.findByRole('status')).toHaveTextContent(/Nubank Cartão 1/);
+    });
+
+    it('omite Enviar outro extrato quando o mês parcial só precisa conferir entradas e mostra conta por linha com várias contas', async () => {
+        const nubank: AccountView = accountView({
+            id: 'acc-nubank',
+            name: 'Nubank Conta',
+            institutionName: 'Nubank',
+            institutionLogoUrl: '/spending/institution-logos/nu-financeira'
+        });
+        const itau: AccountView = accountView({
+            id: 'acc-itau',
+            name: 'Itaú Cartão',
+            kind: 'credit_card',
+            institutionName: 'Itaú',
+            institutionLogoUrl: '/spending/institution-logos/itau'
+        });
+        const entries: SurplusEntry[] = [
+            {
+                transactionId: 'tx-1',
+                accountId: 'acc-nubank',
+                categoryId: categoryId('income'),
+                date: '2026-12-05',
+                description: 'Salário',
+                kind: 'income',
+                amountMinor: 780000,
+                countedMinor: 780000,
+                cardIssue: null,
+                refundOfId: null
+            },
+            {
+                transactionId: 'tx-2',
+                accountId: 'acc-itau',
+                categoryId: categoryId('groceries'),
+                date: '2026-12-10',
+                description: 'Mercado',
+                kind: 'expense',
+                amountMinor: -12000,
+                countedMinor: -12000,
+                cardIssue: null,
+                refundOfId: null
+            }
+        ];
+        server.use(
+            http.get('*/spending/summary', () =>
+                HttpResponse.json(
+                    decemberSummary({
+                        status: 'partial',
+                        reasons: ['unverified_inflows'],
+                        unverifiedInflowMinor: 50000,
+                        coverage: { confirmed: false, revision: null, complete: true, incompleteAccountIds: [] },
+                        entries
+                    })
+                )
+            )
+        );
+        const user: UserEvent = userEvent.setup();
+        renderWithProviders(<CardHarness accounts={[nubank, itau]} />);
+
+        expect(await screen.findByText('sobraram até aqui em dezembro.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Enviar outro extrato' })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Conferir os 2 lançamentos/ }));
+        const dialog: HTMLElement = await screen.findByRole('dialog');
+        expect(within(dialog).getByText('Nubank Conta')).toBeInTheDocument();
+        expect(within(dialog).getByText('Itaú Cartão')).toBeInTheDocument();
+        expect(within(dialog).getByAltText('Logo de Nubank')).toBeInTheDocument();
+        expect(within(dialog).getByAltText('Logo de Itaú')).toBeInTheDocument();
     });
 });

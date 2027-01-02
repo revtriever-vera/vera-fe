@@ -60,7 +60,7 @@ function SimilarActions(props: {
             <Button variant="secondary" loading={busy} onClick={onUndo} className="min-h-11">
                 {t('spending.similar.undo')}
             </Button>
-            <Button variant="ghost" disabled={busy} onClick={onInspect} className="min-h-11">
+            <Button variant="ghost" disabled={busy} onClick={onInspect} className="min-h-11 shadow-none!">
                 {t('spending.similar.inspect')}
             </Button>
         </div>

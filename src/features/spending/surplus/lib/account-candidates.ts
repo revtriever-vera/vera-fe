@@ -37,7 +37,7 @@ function parseCandidate(value: unknown): AccountCandidate | null {
         institutionName: nullableString(value['institutionName']),
         numberLast4: nullableString(value['numberLast4']),
         currency: nullableString(value['currency']) ?? 'BRL',
-        institutionLogoUrl: null
+        institutionLogoUrl: officialLogoUrl(nullableString(value['institutionLogoUrl']))
     };
 }
 

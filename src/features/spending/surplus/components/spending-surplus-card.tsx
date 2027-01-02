@@ -48,7 +48,13 @@ function renderNotice(
     const leading: ReactElement | null =
         notice.accountLogoUrl === null ? null : <InstitutionAvatar name={notice.accountName} logoUrl={notice.accountLogoUrl} size="sm" />;
     const switchButton: ReactElement | null = notice.canSwitchAccount ? (
-        <Button variant="ghost" size="sm" disabled={upload.busy} onClick={upload.openAccountSwitcher} className="min-h-11 px-2.5 text-sm">
+        <Button
+            variant="ghost"
+            size="sm"
+            disabled={upload.busy}
+            onClick={upload.openAccountSwitcher}
+            className="min-h-11 px-2.5 text-sm shadow-none!"
+        >
             {t('spending.notice.changeAccount')}
         </Button>
     ) : null;
@@ -101,7 +107,7 @@ function MappingInlinePanel(props: {
                     void onSubmit(next);
                 }}
             />
-            <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11 self-start">
+            <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11 self-start shadow-none!">
                 {t('spending.mapping.cancel')}
             </Button>
         </div>

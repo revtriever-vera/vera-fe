@@ -33,6 +33,7 @@ export interface SurplusNotice {
     readonly kind: 'import' | 'coverage' | 'info';
     readonly tone: 'positive' | 'caution' | 'neutral';
     readonly text: string;
+    readonly accountId: string | null;
     readonly accountLogoUrl: string | null;
     readonly accountName: string | null;
     readonly canSwitchAccount: boolean;
@@ -134,7 +135,16 @@ function isApiCode(error: unknown, code: string): error is ApiError {
 }
 
 function infoNotice(text: string, tone: 'positive' | 'caution' | 'neutral' = 'neutral'): SurplusNotice {
-    return { kind: 'info', tone, text, accountLogoUrl: null, accountName: null, canSwitchAccount: false, canUndo: false };
+    return {
+        kind: 'info',
+        tone,
+        text,
+        accountId: null,
+        accountLogoUrl: null,
+        accountName: null,
+        canSwitchAccount: false,
+        canUndo: false
+    };
 }
 
 function importNotice(
@@ -151,6 +161,7 @@ function importNotice(
         kind: 'import',
         tone: 'positive',
         text,
+        accountId: created.accountId,
         accountLogoUrl: officialLogoUrl(account?.institutionLogoUrl),
         accountName: account?.institutionName ?? created.accountName,
         canSwitchAccount: true,
@@ -169,6 +180,7 @@ function coverageNotice(t: TFunction<'newVera'>, result: CoverageResult, isUndo:
         kind: 'coverage',
         tone: 'positive',
         text: t('spending.partial.confirmedNotice'),
+        accountId: null,
         accountLogoUrl: null,
         accountName: null,
         canSwitchAccount: false,
@@ -392,13 +404,28 @@ type UploadControllerBase = Omit<
     'uploadFile' | 'submitMapping' | 'submitAccount' | 'undoLastAction' | 'confirmMonthComplete'
 >;
 
+function resolveNotice(notice: SurplusNotice | null, accountsById: ReadonlyMap<string, AccountView>): SurplusNotice | null {
+    if (notice === null || notice.accountId === null) {
+        return notice;
+    }
+    const account: AccountView | undefined = accountsById.get(notice.accountId);
+    if (account === undefined) {
+        return notice;
+    }
+    return {
+        ...notice,
+        accountLogoUrl: officialLogoUrl(account.institutionLogoUrl) ?? notice.accountLogoUrl,
+        accountName: account.institutionName ?? account.name
+    };
+}
+
 function controllerBase(ctx: UploadContext): UploadControllerBase {
     return {
         busy: ctx.commit.isPending || ctx.preview.isPending || ctx.undo.isPending || ctx.coverage.isPending,
         undoing: ctx.undo.isPending,
         confirmingCoverage: ctx.coverage.isPending,
         error: ctx.state.error,
-        notice: ctx.state.notice,
+        notice: resolveNotice(ctx.state.notice, ctx.accountsById),
         pendingMapping: ctx.state.pendingMapping,
         pendingAccount: ctx.state.pendingAccount,
         similar: ctx.state.similar,

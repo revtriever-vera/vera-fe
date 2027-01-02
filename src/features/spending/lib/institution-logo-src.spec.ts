@@ -6,6 +6,9 @@ describe('institutionLogoSrc', () => {
         expect(institutionLogoSrc('/spending/institution-logos/abc.def', 'https://api.example.test/')).toBe(
             'https://api.example.test/spending/institution-logos/abc.def'
         );
+        expect(institutionLogoSrc('/spending/institution-logos/nu-financeira', 'https://api.example.test/')).toBe(
+            'https://api.example.test/spending/institution-logos/nu-financeira'
+        );
     });
 
     it('nunca devolve uma URL de terceiros nem caminho de outra rota', () => {

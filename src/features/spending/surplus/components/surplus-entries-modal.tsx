@@ -159,8 +159,9 @@ function EntryGroupSection(props: {
     readonly currency: string;
     readonly locale: SupportedLocale;
     readonly accountsById: ReadonlyMap<string, AccountView>;
+    readonly showAccountPerRow: boolean;
 }): ReactElement {
-    const { group, currency, locale, accountsById } = props;
+    const { group, currency, locale, accountsById, showAccountPerRow } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
         <details open className="border-b border-border last:border-b-0">
@@ -180,7 +181,7 @@ function EntryGroupSection(props: {
                         entry={entry}
                         currency={currency}
                         locale={locale}
-                        account={accountsById.get(entry.accountId)}
+                        account={showAccountPerRow ? accountsById.get(entry.accountId) : undefined}
                     />
                 ))}
             </ul>
@@ -188,16 +189,19 @@ function EntryGroupSection(props: {
     );
 }
 
-function EntriesBody(props: {
+interface EntriesBodyProps {
     readonly entries: readonly SurplusEntry[];
     readonly filter: SurplusEntryFilter;
     readonly currency: string;
     readonly locale: SupportedLocale;
     readonly categoriesById: ReadonlyMap<string, CategoryView>;
     readonly accountsById: ReadonlyMap<string, AccountView>;
+    readonly showAccountPerRow: boolean;
     readonly onSelectFilter: (next: SurplusEntryFilter) => void;
-}): ReactElement {
-    const { entries, filter, currency, locale, categoriesById, accountsById, onSelectFilter } = props;
+}
+
+function EntriesBody(props: EntriesBodyProps): ReactElement {
+    const { entries, filter, currency, locale, categoriesById, accountsById, showAccountPerRow, onSelectFilter } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const categoryLabel: CategoryLabel = useCategoryLabel();
     const labels: SurplusGroupLabels = {
@@ -219,12 +223,36 @@ function EntriesBody(props: {
             ) : (
                 <div>
                     {groups.map((group: SurplusEntryGroup): ReactElement => (
-                        <EntryGroupSection key={group.id} group={group} currency={currency} locale={locale} accountsById={accountsById} />
+                        <EntryGroupSection
+                            key={group.id}
+                            group={group}
+                            currency={currency}
+                            locale={locale}
+                            accountsById={accountsById}
+                            showAccountPerRow={showAccountPerRow}
+                        />
                     ))}
                 </div>
             )}
         </div>
     );
+}
+
+function singleAccountOf(entries: readonly SurplusEntry[], accountsById: ReadonlyMap<string, AccountView>): AccountView | null {
+    const ids: Set<string> = new Set(entries.map((entry: SurplusEntry): string => entry.accountId));
+    if (ids.size !== 1) {
+        return null;
+    }
+    const onlyId: string | undefined = ids.values().next().value;
+    return onlyId === undefined ? null : (accountsById.get(onlyId) ?? null);
+}
+
+function headerLogoFor(account: AccountView | null): ReactElement | undefined {
+    const logoUrl: string | null = officialLogoUrl(account?.institutionLogoUrl);
+    if (account === null || logoUrl === null) {
+        return undefined;
+    }
+    return <InstitutionAvatar name={account.institutionName ?? account.name} logoUrl={logoUrl} size="md" />;
 }
 
 export function SurplusEntriesModal(props: SurplusEntriesModalProps): ReactElement {
@@ -240,9 +268,13 @@ export function SurplusEntriesModal(props: SurplusEntriesModalProps): ReactEleme
         (): ReadonlyMap<string, AccountView> => accountNamesById(accounts),
         [accounts]
     );
+    const singleAccount: AccountView | null = singleAccountOf(entries, accountsById);
+    const showAccountPerRow: boolean = new Set(entries.map((entry: SurplusEntry): string => entry.accountId)).size > 1;
     return (
         <Modal
             title={t('spending.entries.title', { month: formatMonthName(month, locale) })}
+            description={singleAccount?.name}
+            leading={headerLogoFor(singleAccount)}
             size="mid"
             fullOnMobile
             onClose={onClose}
@@ -255,6 +287,7 @@ export function SurplusEntriesModal(props: SurplusEntriesModalProps): ReactEleme
                 locale={locale}
                 categoriesById={categoriesById}
                 accountsById={accountsById}
+                showAccountPerRow={showAccountPerRow}
                 onSelectFilter={setFilter}
             />
         </Modal>
