@@ -13,6 +13,7 @@ export const spendingKeys: {
     uncategorizedGroups: (month: string | null) => readonly ['spending', 'uncategorized-groups', string | null];
     summaries: () => readonly ['spending', 'summary'];
     summary: (month: string | null) => readonly ['spending', 'summary', string | null];
+    surplusSummary: (month: string | null) => readonly ['spending', 'summary', 'surplus', string | null];
     settings: () => readonly ['spending', 'settings'];
     cutsList: () => readonly ['spending', 'cuts'];
     cuts: (month: string | null, goalBps: number | null) => readonly ['spending', 'cuts', string | null, number | null];
@@ -36,6 +37,8 @@ export const spendingKeys: {
         [...spendingKeys.uncategorizedGroupLists(), month] as const,
     summaries: (): readonly ['spending', 'summary'] => [...spendingKeys.all, 'summary'] as const,
     summary: (month: string | null): readonly ['spending', 'summary', string | null] => [...spendingKeys.summaries(), month] as const,
+    surplusSummary: (month: string | null): readonly ['spending', 'summary', 'surplus', string | null] =>
+        [...spendingKeys.summaries(), 'surplus', month] as const,
     settings: (): readonly ['spending', 'settings'] => [...spendingKeys.all, 'settings'] as const,
     cutsList: (): readonly ['spending', 'cuts'] => [...spendingKeys.all, 'cuts'] as const,
     cuts: (month: string | null, goalBps: number | null): readonly ['spending', 'cuts', string | null, number | null] =>

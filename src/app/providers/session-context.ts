@@ -11,6 +11,7 @@ export interface SessionUser {
     readonly loginProvider: LoginProvider;
     readonly companyName: string;
     readonly modules: AccountModules | null;
+    readonly newVeraEnabled: boolean;
 }
 
 export interface SessionContext {

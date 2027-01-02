@@ -167,7 +167,9 @@ function ModalBody({ children, footer }: ModalBodyProps): ReactElement {
     return (
         <>
             <div className="flex-1 overflow-y-auto px-5 py-3">{children}</div>
-            <div className="flex justify-end gap-2 border-t border-border px-5 py-4">{footer}</div>
+            {footer === null || footer === undefined ? null : (
+                <div className="flex justify-end gap-2 border-t border-border px-5 py-4">{footer}</div>
+            )}
         </>
     );
 }

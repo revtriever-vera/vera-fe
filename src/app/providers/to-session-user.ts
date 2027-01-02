@@ -11,6 +11,7 @@ export interface IdentityFields {
     readonly loginProvider: SessionUser['loginProvider'];
     readonly companyName: string;
     readonly modules?: NonNullable<SessionUser['modules']>;
+    readonly newVeraEnabled?: boolean;
 }
 
 export function toSessionUser(identity: IdentityFields): SessionUser {
@@ -24,6 +25,7 @@ export function toSessionUser(identity: IdentityFields): SessionUser {
         preferredLocale: identity.preferredLocale,
         loginProvider: identity.loginProvider,
         companyName: identity.companyName,
-        modules: identity.modules ?? null
+        modules: identity.modules ?? null,
+        newVeraEnabled: identity.newVeraEnabled === true
     };
 }

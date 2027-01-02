@@ -1,0 +1,158 @@
+{
+  "topBar": {
+    "accountLabel": "{{name}}'s account",
+    "accountFallback": "Account",
+    "backToHome": "Back to Vera"
+  },
+  "intro": {
+    "greeting": "Where do you want to start, {{name}}?",
+    "greetingNoName": "Where do you want to start?",
+    "lead": "Vera answers two questions with your numbers. Upload your OFX or CSV statement to begin."
+  },
+  "composer": {
+    "fileOnlyPrompt": "Upload OFX or CSV file",
+    "uploadingPrompt": "Reading statement…"
+  },
+  "spending": {
+    "question": "How much can I save this month?",
+    "emptySubtitle": "With your statement, Vera shows how much was left over for the month.",
+    "uploadButton": "Upload statement",
+    "uploadAnotherButton": "Upload another statement",
+    "uploading": "Reading statement…",
+    "uploadHint": "Accepts OFX or CSV from your bank account or credit card, up to 5 MB.",
+    "fileInputLabel": "Choose an OFX or CSV statement file",
+    "loadingLabel": "Loading monthly summary",
+    "answer": {
+      "savedIn": "left over in {{month}}.",
+      "shortIn": "short in {{month}}.",
+      "savedPartialIn": "left over so far in {{month}}.",
+      "shortPartialIn": "short so far in {{month}}.",
+      "spentNoIncome_one": "spent in {{month}}, across {{count}} expense.",
+      "spentNoIncome_other": "spent in {{month}}, across {{count}} expenses.",
+      "openProof": "View transactions behind {{amount}} in {{month}}",
+      "topCategories": "Most went to {{list}}."
+    },
+    "facts": {
+      "income": "Came in",
+      "expenses_one": "Went out in {{count}} expense",
+      "expenses_other": "Went out in {{count}} expenses",
+      "undetailedCard": "Card, without details",
+      "unverifiedInflows": "Uncategorized inflows"
+    },
+    "partial": {
+      "title": "Part of the month still needs confirmation",
+      "confirmComplete": "This month is complete",
+      "confirming": "Confirming…",
+      "confirmedNotice": "Month marked as complete.",
+      "undoneNotice": "Month confirmation undone.",
+      "conflictNotice": "This month's confirmation changed elsewhere. We refreshed the screen.",
+      "reasons": {
+        "incomplete_month": "The statement does not cover the full month yet. Upload the rest of the month or confirm if everything is already here.",
+        "missing_card_statement": "There is a card bill payment without the card purchases. Upload the card statement to break down those expenses.",
+        "card_total_mismatch": "The card bill payment does not match the card purchases. Check if a statement or purchase from the period is missing.",
+        "ambiguous_card_payment": "A card bill payment could match more than one card. Upload the statements for each card so Vera can separate them.",
+        "unverified_inflows": "There are uncategorized inflows that may be income. Review the transactions to include what is income.",
+        "unknown": "Some data for this month still needs confirmation. Upload another statement or review the transactions."
+      }
+    },
+    "noIncome": {
+      "title": "Vera did not find your income in the statement",
+      "body": "Upload the statement for the account where your income lands or review the transactions to check the inflows."
+    },
+    "reviewEntries_zero": "Review transactions",
+    "reviewEntries_one": "Review 1 transaction",
+    "reviewEntries_other": "Review all {{count}} transactions",
+    "notice": {
+      "imported_zero": "File already read in {{account}}: no new transactions.",
+      "imported_one": "Statement read in {{account}}: 1 new transaction.",
+      "imported_other": "Statement read in {{account}}: {{count}} new transactions.",
+      "movedAccount": "Statement moved to {{account}}.",
+      "changeAccount": "Change account",
+      "undo": "Undo",
+      "undoing": "Undoing…",
+      "undone_zero": "Upload undone. No transactions were removed.",
+      "undone_one": "Upload undone: 1 transaction removed.",
+      "undone_other": "Upload undone: {{count}} transactions removed.",
+      "undoneRestored": "Upload undone: {{removed}} removed and {{restored}} restored.",
+      "undoneSkipped": "Upload undone: {{removed}} removed, {{restored}} restored, and {{skipped}} kept because they changed later.",
+      "alreadyUndone": "This upload had already been undone."
+    },
+    "accountPicker": {
+      "selectTitle": "Which account or card is this statement from?",
+      "switchTitle": "Change account for {{file}}",
+      "hint": "Pick an account from the list or create another one for these transactions.",
+      "currentTag": "current account",
+      "last4": "ending {{last4}}",
+      "createToggle": "Create another account",
+      "chooseExisting": "Choose an existing account",
+      "nameLabel": "Account or card name",
+      "namePlaceholder": "E.g. Nubank Card",
+      "kindLabel": "Type",
+      "institutionLabel": "Bank (optional)",
+      "nameRequired": "Enter a name for the account.",
+      "submitNew": "Create account and upload",
+      "submitting": "Uploading…",
+      "cancel": "Cancel"
+    },
+    "mapping": {
+      "cancel": "Cancel"
+    },
+    "similar": {
+      "title_one": "1 similar transaction was already there",
+      "title_other": "{{count}} similar transactions were already there",
+      "body": "These transactions have the same amount and a close date, but a different description. Check if they are duplicates.",
+      "existing": "Already saved: {{date}} · {{description}}",
+      "keep": "Keep transactions",
+      "undo": "Undo upload",
+      "inspect": "View transactions"
+    },
+    "entries": {
+      "title": "{{month}} transactions",
+      "empty": "No transactions in this group.",
+      "count_one": "1 transaction",
+      "count_other": "{{count}} transactions",
+      "filtersLabel": "Filter transactions",
+      "filters": {
+        "all": "All",
+        "income": "Inflows",
+        "expenses": "Expenses",
+        "card_payment": "Card, without details",
+        "unverified_inflow": "Uncategorized inflows"
+      },
+      "groups": {
+        "income": "Inflows",
+        "card_payment": "Card, without details",
+        "unverified_inflow": "Uncategorized inflows"
+      },
+      "badges": {
+        "refund": "refund",
+        "unverified": "excluded from income",
+        "missing_card_statement": "missing bill",
+        "card_total_mismatch": "total mismatch",
+        "ambiguous_card_payment": "multiple cards"
+      }
+    },
+    "errors": {
+      "invalidType": "This format is not supported here yet. Upload an OFX or CSV file.",
+      "fileTooLarge": "The file is larger than 5 MB. Export a shorter period from your bank and try again.",
+      "unsupportedFormat": "Could not recognize this file. Export OFX or CSV from your bank app and try again.",
+      "invalidFile": "This file looks incomplete or has no valid transactions. Download the statement again and retry.",
+      "tooManyRows": "The file has too many rows for a single upload. Split it into smaller periods and try again.",
+      "currencyMismatch": "The statement currency differs from the chosen account. Switch accounts and try again.",
+      "limitReached": "You reached the limit of transactions or accounts. Check your account before uploading again.",
+      "tooManyAttempts": "Too many uploads in a row. Wait a moment and upload the file again.",
+      "generic": "Could not upload this statement right now. Try uploading the file again.",
+      "undoFailed": "Could not undo right now. Try again in a moment.",
+      "switchReuploadFailed": "The statement was removed from {{account}}, but re-uploading failed ({{reason}}). Pick the previous account or another one to upload the same file again.",
+      "coverageFailed": "Could not update month confirmation. Try again.",
+      "loadFailed": "Could not load the monthly summary. Try again.",
+      "retry": "Try again",
+      "chooseAnother": "Choose another file"
+    }
+  },
+  "investing": {
+    "question": "Where should I invest now?",
+    "emptySubtitle": "With your portfolio, Vera compares it with the split you want to keep.",
+    "comingSoon": "Coming soon."
+  }
+}

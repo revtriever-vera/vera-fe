@@ -97,6 +97,16 @@ function transactionHandlers(): RequestHandler[] {
 function summaryHandlers(): RequestHandler[] {
     return [
         http.get('*/spending/summary', ({ request }) => HttpResponse.json(emptySummary(monthOf(request)))),
+        http.put('*/spending/summary/coverage', async ({ request }) => {
+            const body: { month: string; confirmed: boolean } = (await request.json()) as { month: string; confirmed: boolean };
+            return HttpResponse.json({
+                month: body.month,
+                confirmed: body.confirmed,
+                revision: 'rev-1',
+                previousConfirmed: !body.confirmed,
+                outcome: 'changed'
+            });
+        }),
         http.get('*/spending/cuts', ({ request }) => HttpResponse.json(emptyCuts(monthOf(request)))),
         http.get('*/spending/settings', () => HttpResponse.json(spendingSettings())),
         http.put('*/spending/settings', async ({ request }) => {
