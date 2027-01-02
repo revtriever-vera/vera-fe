@@ -2,14 +2,17 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { Search, Wallet } from 'lucide-react';
 import { useToast, type ToastApi } from '@/app/providers/toast-provider';
 import { Alert } from '@/shared/ui/alert';
+import { AnswerNotice } from '@/shared/ui/answer-notice';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
+import { ComposerBar } from '@/shared/ui/composer-bar';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { CopyField } from '@/shared/ui/copy-field';
 import { DateField } from '@/shared/ui/date-field';
 import { EmptyState } from '@/shared/ui/empty-state';
+import { FactList } from '@/shared/ui/fact-list';
 import { SampleDataBanner } from '@/shared/ui/sample-data-banner';
 import { SampleDataButton } from '@/shared/ui/sample-data-button';
 import { SampleDataContext, type SampleDataControls } from '@/shared/lib/sample-data/sample-data-context';
@@ -134,6 +137,7 @@ export function FeedbackSection(): ReactElement {
                 <Alert title="Algo deu errado" detail="Tente novamente em instantes." requestId="req-123" />
                 <Alert tone="caution" title="Atenção" detail="Cotação desatualizada." />
                 <Alert tone="positive" title="Tudo certo" detail="Importação concluída." />
+                <AnswerNotice message="Extrato lido: 74 lançamentos." undoLabel="Desfazer" onUndo={(): void => undefined} />
                 <FailureAlert error={new Error('Falha de rede')} title="Não foi possível carregar" />
             </div>
             <Button
@@ -274,6 +278,24 @@ export function DataSection(): ReactElement {
     );
 }
 
+function NewVeraPrimitivesDemo(): ReactElement {
+    return (
+        <>
+            <Card className="w-full max-w-sm p-4">
+                <FactList
+                    items={[
+                        { id: 'in', label: 'Entrou', value: 'R$ 7.800,00' },
+                        { id: 'out', label: 'Saiu em 73 gastos', value: 'R$ 7.250,00', onClick: (): void => undefined }
+                    ]}
+                />
+            </Card>
+            <div className="w-full overflow-hidden rounded-card border border-border">
+                <ComposerBar prompt="Envie um extrato em OFX ou CSV" onAttach={(): void => undefined} />
+            </div>
+        </>
+    );
+}
+
 export function StructureSection(): ReactElement {
     return (
         <Section title="Estrutura e navegação">
@@ -285,6 +307,7 @@ export function StructureSection(): ReactElement {
             <Card variant="muted" className="w-full max-w-sm p-4">
                 Cartão em tom suave
             </Card>
+            <NewVeraPrimitivesDemo />
             <div className="flex w-full flex-col gap-3">
                 <TabNav
                     label="Abas"
