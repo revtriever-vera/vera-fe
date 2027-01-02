@@ -65,6 +65,16 @@ function entryBadgeText(entry: SurplusEntry, t: UseTranslationResponse<'newVera'
     return null;
 }
 
+function EntryAccountChip({ account }: { readonly account: AccountView }): ReactElement {
+    const logoUrl: string | null = officialLogoUrl(account.institutionLogoUrl);
+    return (
+        <>
+            {logoUrl === null ? null : <InstitutionAvatar name={account.institutionName ?? account.name} logoUrl={logoUrl} size="sm" />}
+            <span>{account.name}</span>
+        </>
+    );
+}
+
 function EntryAccountMeta({
     account,
     badge
@@ -72,16 +82,12 @@ function EntryAccountMeta({
     readonly account: AccountView | undefined;
     readonly badge: string | null;
 }): ReactElement | null {
-    const logoUrl: string | null = officialLogoUrl(account?.institutionLogoUrl);
     if (account === undefined && badge === null) {
         return null;
     }
     return (
         <span className="flex flex-wrap items-center gap-1.5 text-xs text-content-muted">
-            {logoUrl === null ? null : (
-                <InstitutionAvatar name={account?.institutionName ?? account?.name ?? null} logoUrl={logoUrl} size="sm" />
-            )}
-            {account === undefined ? null : <span>{account.name}</span>}
+            {account === undefined ? null : <EntryAccountChip account={account} />}
             {badge === null ? null : <Badge tone="caution">{badge}</Badge>}
         </span>
     );

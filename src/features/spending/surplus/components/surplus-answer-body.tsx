@@ -99,8 +99,10 @@ function buildFactItems(
     });
     const items: FactItem[] = [];
     if (surplus.status !== 'no_income') {
-        items.push(row('income', t('spending.facts.income'), surplus.incomeMinor, 'income'));
-        items.push(row('expenses', t('spending.facts.expenses', { count: expenseCount }), surplus.expensesMinor, 'expenses'));
+        items.push(
+            row('income', t('spending.facts.income'), surplus.incomeMinor, 'income'),
+            row('expenses', t('spending.facts.expenses', { count: expenseCount }), surplus.expensesMinor, 'expenses')
+        );
     }
     if (surplus.undetailedCardMinor > 0) {
         items.push(row('undetailed-card', t('spending.facts.undetailedCard'), surplus.undetailedCardMinor, 'card_payment'));
@@ -225,8 +227,14 @@ function SurplusFooterActions(props: {
     );
 }
 
-function SurplusStatusNote(props: SurplusAnswerBodyProps): ReactElement | null {
-    const { surplus, canEdit, busy, confirmingCoverage, onUploadClick, onConfirmComplete } = props;
+function renderStatusNote(
+    surplus: MonthlySurplus,
+    canEdit: boolean,
+    busy: boolean,
+    confirmingCoverage: boolean,
+    onUploadClick: () => void,
+    onConfirmComplete: () => void
+): ReactElement | null {
     if (surplus.status === 'no_income') {
         return <NoIncomeBox reasons={surplus.reasons} busy={busy} onUploadClick={onUploadClick} />;
     }
@@ -246,7 +254,7 @@ function SurplusStatusNote(props: SurplusAnswerBodyProps): ReactElement | null {
 }
 
 export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
-    const { summary, surplus, canEdit, busy, onOpenEntries, onUploadClick } = props;
+    const { summary, surplus, canEdit, busy, confirmingCoverage, onOpenEntries, onUploadClick, onConfirmComplete } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const locale: SupportedLocale = useLocale();
     const categoryLabel: CategoryLabel = useCategoryLabel();
@@ -256,6 +264,7 @@ export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
     const facts: readonly FactItem[] = buildFactItems(surplus, summary.currency, expenseCount, t, onOpenEntries);
     const topList: string | null = topCategoriesLine(summary.categories, summary.currency, locale, categoryLabel);
     const showStatusBeforeFacts: boolean = surplus.status === 'no_income';
+    const statusNote: ReactElement | null = renderStatusNote(surplus, canEdit, busy, confirmingCoverage, onUploadClick, onConfirmComplete);
     const openHeadline = (): void => {
         onOpenEntries(headline.filter);
     };
@@ -267,12 +276,12 @@ export function SurplusAnswerBody(props: SurplusAnswerBodyProps): ReactElement {
             <AnswerHeadline headline={headline} currency={summary.currency} monthLabel={monthLabel} onOpen={openHeadline} />
             {props.noticeSlot}
             {props.inlinePanelSlot}
-            {showStatusBeforeFacts ? <SurplusStatusNote {...props} /> : null}
+            {showStatusBeforeFacts ? statusNote : null}
             {facts.length === 0 ? null : <FactList items={facts} />}
             {topList === null ? null : (
                 <p className="text-sm text-content-muted">{t('spending.answer.topCategories', { list: topList })}</p>
             )}
-            {showStatusBeforeFacts ? null : <SurplusStatusNote {...props} />}
+            {showStatusBeforeFacts ? null : statusNote}
             <SurplusFooterActions
                 entryCount={surplus.entries.length}
                 showUpload={canEdit && surplus.status === 'certain'}
