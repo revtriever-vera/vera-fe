@@ -21,16 +21,30 @@ export interface AnswerNoticeProps {
     readonly className?: string;
 }
 
-export function AnswerNotice({
-    message,
-    tone = 'positive',
-    leading,
-    undoLabel,
-    onUndo,
-    undoing = false,
-    action,
-    className
-}: AnswerNoticeProps): ReactElement {
+function UndoAction({
+    label,
+    undoing,
+    onUndo
+}: {
+    readonly label: string;
+    readonly undoing: boolean;
+    readonly onUndo: () => void;
+}): ReactElement {
+    return (
+        <Button
+            variant="secondary"
+            size="sm"
+            loading={undoing}
+            onClick={onUndo}
+            className="min-h-11 border-positive/30 bg-surface px-3.5 text-sm text-positive hover:bg-surface-muted"
+        >
+            {label}
+        </Button>
+    );
+}
+
+export function AnswerNotice(props: AnswerNoticeProps): ReactElement {
+    const { message, tone = 'positive', leading, undoLabel, onUndo, undoing = false, action, className }: AnswerNoticeProps = props;
     const showUndo: boolean = onUndo !== undefined && undoLabel !== undefined;
     return (
         <div
@@ -47,17 +61,7 @@ export function AnswerNotice({
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
                 {action}
-                {showUndo ? (
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        loading={undoing}
-                        onClick={onUndo}
-                        className="min-h-11 border-positive/30 bg-surface px-3.5 text-sm text-positive hover:bg-surface-muted"
-                    >
-                        {undoLabel}
-                    </Button>
-                ) : null}
+                {showUndo ? <UndoAction label={undoLabel} undoing={undoing} onUndo={onUndo} /> : null}
             </div>
         </div>
     );

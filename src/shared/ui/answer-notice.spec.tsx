@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { AnswerNotice } from './answer-notice';
@@ -13,7 +13,7 @@ describe('AnswerNotice', () => {
 
     it('aciona onUndo ao clicar em Desfazer e bloqueia durante o envio', async () => {
         const user: UserEvent = userEvent.setup();
-        const onUndo = vi.fn();
+        const onUndo: Mock<() => void> = vi.fn();
         const { rerender } = render(<AnswerNotice message="Extrato importado." undoLabel="Desfazer" onUndo={onUndo} />);
 
         await user.click(screen.getByRole('button', { name: 'Desfazer' }));

@@ -22,44 +22,30 @@ export interface AccountPickerPanelProps {
 }
 
 const KNOWN_KINDS: ReadonlySet<string> = new Set<string>(NEW_ACCOUNT_KINDS);
+const CANDIDATE_BTN_CLASS: string =
+    'flex min-h-12 w-full items-center justify-between gap-3 rounded-control border border-border bg-surface px-3 py-2 text-start transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60';
 
 function kindLabelOf(kind: string, tSpending: UseTranslationResponse<'spending', undefined>['t']): string {
-    if (KNOWN_KINDS.has(kind)) {
-        return tSpending(`accountKinds.${kind as NewAccountKind}`);
-    }
-    return tSpending('accountKinds.other');
+    return KNOWN_KINDS.has(kind) ? tSpending(`accountKinds.${kind as NewAccountKind}`) : tSpending('accountKinds.other');
 }
 
-interface CandidateButtonProps {
+function CandidateButton(props: {
     readonly candidate: AccountCandidate;
     readonly isCurrent: boolean;
     readonly busy: boolean;
     readonly onSelect: (id: string) => void;
-}
-
-function CandidateButton({ candidate, isCurrent, busy, onSelect }: CandidateButtonProps): ReactElement {
+}): ReactElement {
+    const { candidate, isCurrent, busy, onSelect } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
+    const kindText: string = kindLabelOf(candidate.kind, ts);
     const detail: string =
-        candidate.numberLast4 === null
-            ? kindLabelOf(candidate.kind, ts)
-            : `${kindLabelOf(candidate.kind, ts)} · ${t('spending.accountPicker.last4', { last4: candidate.numberLast4 })}`;
+        candidate.numberLast4 === null ? kindText : `${kindText} · ${t('spending.accountPicker.last4', { last4: candidate.numberLast4 })}`;
     return (
-        <button
-            type="button"
-            disabled={busy || isCurrent}
-            onClick={(): void => {
-                onSelect(candidate.id);
-            }}
-            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control border border-border bg-surface px-3 py-2 text-start transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="button" disabled={busy || isCurrent} onClick={(): void => onSelect(candidate.id)} className={CANDIDATE_BTN_CLASS}>
             <span className="flex min-w-0 items-center gap-2.5">
                 {candidate.institutionLogoUrl === null ? null : (
-                    <InstitutionAvatar
-                        name={candidate.institutionName ?? candidate.name}
-                        logoUrl={candidate.institutionLogoUrl}
-                        size="sm"
-                    />
+                    <InstitutionAvatar name={candidate.institutionName ?? candidate.name} logoUrl={candidate.institutionLogoUrl} size="sm" />
                 )}
                 <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-bold text-content">{candidate.name}</span>
@@ -71,73 +57,88 @@ function CandidateButton({ candidate, isCurrent, busy, onSelect }: CandidateButt
     );
 }
 
-interface NewAccountFormProps {
-    readonly busy: boolean;
-    readonly onSubmit: (target: ImportTarget) => void;
-    readonly onBack: (() => void) | null;
-    readonly onCancel: () => void;
-}
-
-interface NewAccountInputsProps {
+interface NewAccountDraft {
     readonly name: string;
     readonly kind: AccountKind;
     readonly institution: string;
     readonly nameError: string | undefined;
-    readonly onNameChange: (value: string) => void;
-    readonly onKindChange: (value: AccountKind) => void;
-    readonly onInstitutionChange: (value: string) => void;
 }
 
-function NewAccountInputs({
-    name,
-    kind,
-    institution,
-    nameError,
-    onNameChange,
-    onKindChange,
-    onInstitutionChange
-}: NewAccountInputsProps): ReactElement {
-    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
-    const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
-    const kindChoices: readonly SelectChoice[] = NEW_ACCOUNT_KINDS.map((value: NewAccountKind): SelectChoice => ({
+function kindChoicesOf(ts: UseTranslationResponse<'spending', undefined>['t']): readonly SelectChoice[] {
+    return NEW_ACCOUNT_KINDS.map((value: NewAccountKind): SelectChoice => ({
         value,
         label: ts(`accountKinds.${value}`),
         warning: null
     }));
+}
+
+function NewAccountInputs(props: {
+    readonly draft: NewAccountDraft;
+    readonly onNameChange: (value: string) => void;
+    readonly onKindChange: (value: AccountKind) => void;
+    readonly onInstitutionChange: (value: string) => void;
+}): ReactElement {
+    const { draft, onNameChange, onKindChange, onInstitutionChange } = props;
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    const { t: ts }: UseTranslationResponse<'spending', undefined> = useTranslation('spending');
     return (
         <>
             <Field
                 label={t('spending.accountPicker.nameLabel')}
                 placeholder={t('spending.accountPicker.namePlaceholder')}
-                value={name}
-                error={nameError}
+                value={draft.name}
+                error={draft.nameError}
                 className="text-base sm:text-sm"
-                onChange={(event): void => {
-                    onNameChange(event.target.value);
-                }}
+                onChange={(event): void => onNameChange(event.target.value)}
             />
             <LabeledSelect
                 label={t('spending.accountPicker.kindLabel')}
-                value={kind}
-                choices={kindChoices}
+                value={draft.kind}
+                choices={kindChoicesOf(ts)}
                 placeholder={t('spending.accountPicker.kindLabel')}
-                onChange={(next: string): void => {
-                    onKindChange(next as AccountKind);
-                }}
+                onChange={(next: string): void => onKindChange(next as AccountKind)}
             />
             <Field
                 label={t('spending.accountPicker.institutionLabel')}
-                value={institution}
+                value={draft.institution}
                 className="text-base sm:text-sm"
-                onChange={(event): void => {
-                    onInstitutionChange(event.target.value);
-                }}
+                onChange={(event): void => onInstitutionChange(event.target.value)}
             />
         </>
     );
 }
 
-function NewAccountForm({ busy, onSubmit, onBack, onCancel }: NewAccountFormProps): ReactElement {
+function NewAccountActions(props: {
+    readonly busy: boolean;
+    readonly onBack: (() => void) | null;
+    readonly onCancel: () => void;
+}): ReactElement {
+    const { busy, onBack, onCancel } = props;
+    const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
+    return (
+        <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={busy} className="min-h-11">
+                {busy ? t('spending.accountPicker.submitting') : t('spending.accountPicker.submitNew')}
+            </Button>
+            {onBack === null ? null : (
+                <Button variant="secondary" disabled={busy} onClick={onBack} className="min-h-11">
+                    {t('spending.accountPicker.chooseExisting')}
+                </Button>
+            )}
+            <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11">
+                {t('spending.accountPicker.cancel')}
+            </Button>
+        </div>
+    );
+}
+
+function NewAccountForm(props: {
+    readonly busy: boolean;
+    readonly onSubmit: (target: ImportTarget) => void;
+    readonly onBack: (() => void) | null;
+    readonly onCancel: () => void;
+}): ReactElement {
+    const { busy, onSubmit, onBack, onCancel } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const [name, setName] = useState<string>('');
     const [kind, setKind] = useState<AccountKind>('credit_card');
@@ -145,25 +146,18 @@ function NewAccountForm({ busy, onSubmit, onBack, onCancel }: NewAccountFormProp
     const [nameError, setNameError] = useState<string | undefined>(undefined);
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
-        const trimmedName: string = name.trim();
-        if (trimmedName === '') {
+        const trimmed: string = name.trim();
+        if (trimmed === '') {
             setNameError(t('spending.accountPicker.nameRequired'));
             return;
         }
-        const trimmedInstitution: string = institution.trim();
-        onSubmit({
-            newAccountName: trimmedName,
-            newAccountKind: kind,
-            newAccountInstitution: trimmedInstitution === '' ? undefined : trimmedInstitution
-        });
+        const inst: string = institution.trim();
+        onSubmit({ newAccountName: trimmed, newAccountKind: kind, newAccountInstitution: inst === '' ? undefined : inst });
     };
     return (
         <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
             <NewAccountInputs
-                name={name}
-                kind={kind}
-                institution={institution}
-                nameError={nameError}
+                draft={{ name, kind, institution, nameError }}
                 onNameChange={(value: string): void => {
                     setName(value);
                     setNameError(undefined);
@@ -171,33 +165,20 @@ function NewAccountForm({ busy, onSubmit, onBack, onCancel }: NewAccountFormProp
                 onKindChange={setKind}
                 onInstitutionChange={setInstitution}
             />
-            <div className="flex flex-wrap gap-2">
-                <Button type="submit" loading={busy} className="min-h-11">
-                    {busy ? t('spending.accountPicker.submitting') : t('spending.accountPicker.submitNew')}
-                </Button>
-                {onBack === null ? null : (
-                    <Button variant="secondary" disabled={busy} onClick={onBack} className="min-h-11">
-                        {t('spending.accountPicker.chooseExisting')}
-                    </Button>
-                )}
-                <Button variant="ghost" disabled={busy} onClick={onCancel} className="min-h-11">
-                    {t('spending.accountPicker.cancel')}
-                </Button>
-            </div>
+            <NewAccountActions busy={busy} onBack={onBack} onCancel={onCancel} />
         </form>
     );
 }
 
-interface CandidateListProps {
+function CandidateList(props: {
     readonly candidates: readonly AccountCandidate[];
     readonly currentAccountId: string | null;
     readonly busy: boolean;
     readonly onPick: (target: ImportTarget) => void;
     readonly onCreate: () => void;
     readonly onCancel: () => void;
-}
-
-function CandidateList({ candidates, currentAccountId, busy, onPick, onCreate, onCancel }: CandidateListProps): ReactElement {
+}): ReactElement {
+    const { candidates, currentAccountId, busy, onPick, onCreate, onCancel } = props;
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     return (
         <div className="flex flex-col gap-2">
@@ -208,9 +189,7 @@ function CandidateList({ candidates, currentAccountId, busy, onPick, onCreate, o
                             candidate={candidate}
                             isCurrent={candidate.id === currentAccountId}
                             busy={busy}
-                            onSelect={(accountId: string): void => {
-                                onPick({ accountId });
-                            }}
+                            onSelect={(accountId: string): void => onPick({ accountId })}
                         />
                     </li>
                 ))}
@@ -239,6 +218,7 @@ export function AccountPickerPanel({ state, busy, onPick, onCancel }: AccountPic
         state.mode === 'switch'
             ? t('spending.accountPicker.switchTitle', { file: state.file.name })
             : t('spending.accountPicker.selectTitle');
+    const backAction: (() => void) | null = state.candidates.length === 0 ? null : (): void => setCreating(false);
     return (
         <div role="region" aria-labelledby={titleId} className="flex flex-col gap-3 rounded-md border border-accent-soft bg-accent-tint p-3.5">
             <div className="flex flex-col gap-1">
@@ -248,21 +228,14 @@ export function AccountPickerPanel({ state, busy, onPick, onCancel }: AccountPic
                 <p className="text-sm text-content-muted">{t('spending.accountPicker.hint')}</p>
             </div>
             {creating ? (
-                <NewAccountForm
-                    busy={busy}
-                    onSubmit={onPick}
-                    onBack={state.candidates.length === 0 ? null : (): void => setCreating(false)}
-                    onCancel={onCancel}
-                />
+                <NewAccountForm busy={busy} onSubmit={onPick} onBack={backAction} onCancel={onCancel} />
             ) : (
                 <CandidateList
                     candidates={state.candidates}
                     currentAccountId={state.currentAccountId}
                     busy={busy}
                     onPick={onPick}
-                    onCreate={(): void => {
-                        setCreating(true);
-                    }}
+                    onCreate={(): void => setCreating(true)}
                     onCancel={onCancel}
                 />
             )}

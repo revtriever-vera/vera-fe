@@ -76,9 +76,6 @@ interface UploadStateBundle {
     readonly setters: UploadFlowSetters;
 }
 
-type FileHandlers = Pick<SurplusUploadController, 'uploadFile' | 'submitMapping' | 'submitAccount'>;
-type ActionHandlers = Pick<SurplusUploadController, 'openAccountSwitcher' | 'undoLastAction' | 'confirmMonthComplete'>;
-
 function useUploadState(): UploadStateBundle {
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<SurplusNotice | null>(null);
@@ -107,8 +104,8 @@ function useUploadMutations(): UploadFlowMutations {
     return { commit, preview, undo, coverage };
 }
 
-function buildFileHandlers(state: UploadStateBundle, deps: UploadFlowDeps, lockRef: MutableRefObject<boolean>): FileHandlers {
-    const uploadFile = async (file: File): Promise<void> => {
+function uploadFileHandler(deps: UploadFlowDeps, lockRef: MutableRefObject<boolean>): (file: File) => Promise<void> {
+    return async (file: File): Promise<void> => {
         await runExclusive(lockRef, async (): Promise<void> => {
             deps.setters.setError(null);
             const invalid: string | null = validateStatementFile(file, deps.t);
@@ -119,8 +116,14 @@ function buildFileHandlers(state: UploadStateBundle, deps: UploadFlowDeps, lockR
             await attemptCommit({ file, moved: false }, deps);
         });
     };
-    const submitMapping = async (mapping: CsvMapping): Promise<void> => {
-        const pending: PendingMappingState | null = state.pendingMapping;
+}
+
+function submitMappingHandler(
+    pending: PendingMappingState | null,
+    deps: UploadFlowDeps,
+    lockRef: MutableRefObject<boolean>
+): (mapping: CsvMapping) => Promise<void> {
+    return async (mapping: CsvMapping): Promise<void> => {
         if (pending === null) {
             return;
         }
@@ -130,7 +133,14 @@ function buildFileHandlers(state: UploadStateBundle, deps: UploadFlowDeps, lockR
             await attemptCommit({ file: pending.file, mapping, moved: false }, deps);
         });
     };
-    const submitAccount = async (target: ImportTarget): Promise<void> => {
+}
+
+function submitAccountHandler(
+    state: UploadStateBundle,
+    deps: UploadFlowDeps,
+    lockRef: MutableRefObject<boolean>
+): (target: ImportTarget) => Promise<void> {
+    return async (target: ImportTarget): Promise<void> => {
         const pending: PendingAccountState | null = state.pendingAccount;
         if (pending === null) {
             return;
@@ -144,29 +154,10 @@ function buildFileHandlers(state: UploadStateBundle, deps: UploadFlowDeps, lockR
             await attemptCommit({ file: pending.file, mapping: pending.mapping, target, moved: false }, deps);
         });
     };
-    return { uploadFile, submitMapping, submitAccount };
 }
 
-function buildActionHandlers(
-    state: UploadStateBundle,
-    accounts: readonly AccountView[],
-    deps: UploadFlowDeps,
-    lockRef: MutableRefObject<boolean>
-): ActionHandlers {
-    const openAccountSwitcher = (): void => {
-        if (state.lastImport === null) {
-            return;
-        }
-        deps.setters.setError(null);
-        deps.setters.setPendingAccount({
-            mode: 'switch',
-            file: state.lastImport.file,
-            mapping: state.lastImport.mapping,
-            candidates: accountsAsCandidates(accounts),
-            currentAccountId: state.lastImport.result.accountId
-        });
-    };
-    const undoLastAction = async (): Promise<void> => {
+function undoHandler(state: UploadStateBundle, deps: UploadFlowDeps, lockRef: MutableRefObject<boolean>): () => Promise<void> {
+    return async (): Promise<void> => {
         await runExclusive(lockRef, async (): Promise<void> => {
             deps.setters.setError(null);
             if (state.notice?.kind === 'coverage' && state.lastCoverage !== null) {
@@ -179,13 +170,38 @@ function buildActionHandlers(
             }
         });
     };
-    const confirmMonthComplete = async (month: string, expectedRevision: string | null): Promise<void> => {
+}
+
+function openSwitcherHandler(
+    lastImport: LastImportState | null,
+    accounts: readonly AccountView[],
+    setters: UploadFlowSetters
+): () => void {
+    return (): void => {
+        if (lastImport === null) {
+            return;
+        }
+        setters.setError(null);
+        setters.setPendingAccount({
+            mode: 'switch',
+            file: lastImport.file,
+            mapping: lastImport.mapping,
+            candidates: accountsAsCandidates(accounts),
+            currentAccountId: lastImport.result.accountId
+        });
+    };
+}
+
+function confirmCoverageHandler(
+    deps: UploadFlowDeps,
+    lockRef: MutableRefObject<boolean>
+): (month: string, expectedRevision: string | null) => Promise<void> {
+    return async (month: string, expectedRevision: string | null): Promise<void> => {
         await runExclusive(lockRef, async (): Promise<void> => {
             deps.setters.setError(null);
             await performCoverageUpdate({ month, confirmed: true, expectedRevision }, false, deps);
         });
     };
-    return { openAccountSwitcher, undoLastAction, confirmMonthComplete };
 }
 
 export function useSurplusUpload({ accounts, onMonthImported, onImportUndone }: UseSurplusUploadOptions): SurplusUploadController {
@@ -201,8 +217,6 @@ export function useSurplusUpload({ accounts, onMonthImported, onImportUndone }: 
         onMonthImported,
         onImportUndone
     };
-    const fileHandlers: FileHandlers = buildFileHandlers(state, deps, lockRef);
-    const actionHandlers: ActionHandlers = buildActionHandlers(state, accounts, deps, lockRef);
     const busy: boolean =
         mutations.commit.isPending || mutations.preview.isPending || mutations.undo.isPending || mutations.coverage.isPending;
     return {
@@ -214,8 +228,12 @@ export function useSurplusUpload({ accounts, onMonthImported, onImportUndone }: 
         pendingMapping: state.pendingMapping,
         pendingAccount: state.pendingAccount,
         similar: state.similar,
-        ...fileHandlers,
-        ...actionHandlers,
+        uploadFile: uploadFileHandler(deps, lockRef),
+        submitMapping: submitMappingHandler(state.pendingMapping, deps, lockRef),
+        submitAccount: submitAccountHandler(state, deps, lockRef),
+        openAccountSwitcher: openSwitcherHandler(state.lastImport, accounts, state.setters),
+        undoLastAction: undoHandler(state, deps, lockRef),
+        confirmMonthComplete: confirmCoverageHandler(deps, lockRef),
         dismissSimilar: (): void => state.setters.setSimilar([]),
         cancelMapping: (): void => state.setters.setPendingMapping(null),
         cancelAccountPicker: (): void => state.setters.setPendingAccount(null),

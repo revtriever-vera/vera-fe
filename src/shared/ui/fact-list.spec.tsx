@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { FactList } from './fact-list';
@@ -22,7 +22,7 @@ describe('FactList', () => {
 
     it('transforma linha com onClick em botão acionável por teclado e clique', async () => {
         const user: UserEvent = userEvent.setup();
-        const onClick = vi.fn();
+        const onClick: Mock<() => void> = vi.fn();
         render(
             <FactList
                 items={[
