@@ -27,7 +27,10 @@ export function InvestingEmptyCard(): ReactElement {
         <section aria-labelledby={titleId} className="min-w-0">
             <Card className="flex min-w-0 flex-col gap-4 p-5 min-[900px]:gap-5 min-[900px]:p-8">
                 <div className="flex flex-col gap-1.5">
-                    <h2 id={titleId} className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-content min-[900px]:text-2xl">
+                    <h2
+                        id={titleId}
+                        className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-content min-[900px]:text-2xl"
+                    >
                         {t('investing.question')}
                     </h2>
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-[900px]:gap-5">

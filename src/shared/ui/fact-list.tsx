@@ -61,21 +61,17 @@ export function FactList({ items, className }: FactListProps): ReactElement {
     if (interactive) {
         return (
             <ul className={cn('grid gap-1', className)}>
-                {items.map(
-                    (item: FactItem): ReactElement => (
-                        <ListFactRow key={item.id} item={item} />
-                    )
-                )}
+                {items.map((item: FactItem): ReactElement => (
+                    <ListFactRow key={item.id} item={item} />
+                ))}
             </ul>
         );
     }
     return (
         <dl className={cn('grid gap-1', className)}>
-            {items.map(
-                (item: FactItem): ReactElement => (
-                    <StaticFactRow key={item.id} item={item} />
-                )
-            )}
+            {items.map((item: FactItem): ReactElement => (
+                <StaticFactRow key={item.id} item={item} />
+            ))}
         </dl>
     );
 }

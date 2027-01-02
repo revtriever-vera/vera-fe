@@ -45,10 +45,8 @@ function UndoAction({
 
 export function AnswerNotice(props: AnswerNoticeProps): ReactElement {
     const { message, tone = 'positive', leading, undoLabel, onUndo, undoing = false, action, className }: AnswerNoticeProps = props;
-    const showUndo: boolean = onUndo !== undefined && undoLabel !== undefined;
     return (
-        <div
-            role="status"
+        <output
             className={cn(
                 'flex flex-wrap items-center justify-between gap-2 rounded-md py-1.5 ps-3.5 pe-1.5 text-sm leading-snug font-semibold',
                 TONE_CLASS[tone],
@@ -61,8 +59,10 @@ export function AnswerNotice(props: AnswerNoticeProps): ReactElement {
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
                 {action}
-                {showUndo ? <UndoAction label={undoLabel} undoing={undoing} onUndo={onUndo} /> : null}
+                {onUndo !== undefined && undoLabel !== undefined ? (
+                    <UndoAction label={undoLabel} undoing={undoing} onUndo={onUndo} />
+                ) : null}
             </div>
-        </div>
+        </output>
     );
 }

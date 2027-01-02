@@ -14,7 +14,14 @@ describe('accountCandidates', () => {
     it('extrai candidatos válidos de meta.candidates e ignora itens inválidos', () => {
         const candidates: readonly AccountCandidate[] = parseAccountCandidates({
             candidates: [
-                { id: 'acc-1', name: 'Nubank Cartão', kind: 'credit_card', institutionName: 'Nubank', numberLast4: '4321', currency: 'BRL' },
+                {
+                    id: 'acc-1',
+                    name: 'Nubank Cartão',
+                    kind: 'credit_card',
+                    institutionName: 'Nubank',
+                    numberLast4: '4321',
+                    currency: 'BRL'
+                },
                 { id: 123, name: 'Invalido' },
                 null
             ]

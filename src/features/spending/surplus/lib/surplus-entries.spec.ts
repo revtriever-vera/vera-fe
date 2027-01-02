@@ -35,7 +35,13 @@ function makeEntry(overrides: Partial<SurplusEntry>): SurplusEntry {
 describe('surplusEntries', () => {
     it('conta apenas gastos efetivos e filtra por cada tipo de total', () => {
         const entries: readonly SurplusEntry[] = [
-            makeEntry({ transactionId: 'tx-inc', kind: 'income', categoryId: categoryId('income'), amountMinor: 780000, countedMinor: 780000 }),
+            makeEntry({
+                transactionId: 'tx-inc',
+                kind: 'income',
+                categoryId: categoryId('income'),
+                amountMinor: 780000,
+                countedMinor: 780000
+            }),
             makeEntry({ transactionId: 'tx-exp', kind: 'expense', amountMinor: -50000, countedMinor: -50000 }),
             makeEntry({ transactionId: 'tx-ref', kind: 'refund', amountMinor: 5000, countedMinor: 5000 }),
             makeEntry({
@@ -70,7 +76,13 @@ describe('surplusEntries', () => {
             makeEntry({ transactionId: 'tx-1', categoryId: categoryId('groceries'), amountMinor: -30000, countedMinor: -30000 }),
             makeEntry({ transactionId: 'tx-2', categoryId: categoryId('groceries'), amountMinor: -20000, countedMinor: -20000 }),
             makeEntry({ transactionId: 'tx-3', categoryId: categoryId('housing'), amountMinor: -200000, countedMinor: -200000 }),
-            makeEntry({ transactionId: 'tx-4', kind: 'income', categoryId: categoryId('income'), amountMinor: 780000, countedMinor: 780000 })
+            makeEntry({
+                transactionId: 'tx-4',
+                kind: 'income',
+                categoryId: categoryId('income'),
+                amountMinor: 780000,
+                countedMinor: 780000
+            })
         ];
         const labelOf = (cat: { readonly systemKey: string | null; readonly name: string | null } | null): string =>
             cat?.systemKey ?? 'Sem categoria';

@@ -81,15 +81,13 @@ export function withOfficialLogos(
 }
 
 export function accountsAsCandidates(accounts: readonly AccountView[]): readonly AccountCandidate[] {
-    return accounts.map(
-        (account: AccountView): AccountCandidate => ({
-            id: account.id,
-            name: account.name,
-            kind: account.kind,
-            institutionName: account.institutionName,
-            numberLast4: account.numberLast4,
-            currency: account.currency,
-            institutionLogoUrl: officialLogoUrl(account.institutionLogoUrl)
-        })
-    );
+    return accounts.map((account: AccountView): AccountCandidate => ({
+        id: account.id,
+        name: account.name,
+        kind: account.kind,
+        institutionName: account.institutionName,
+        numberLast4: account.numberLast4,
+        currency: account.currency,
+        institutionLogoUrl: officialLogoUrl(account.institutionLogoUrl)
+    }));
 }

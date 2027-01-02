@@ -52,9 +52,7 @@ export type SurplusReason = MonthlySurplus['reasons'][number];
 export type SurplusEntryKind = SurplusEntry['kind'];
 export type SurplusCardIssue = NonNullable<SurplusEntry['cardIssue']>;
 export type SurplusCoverage = MonthlySurplus['coverage'];
-export type CoverageChangeBody = NonNullable<
-    ApiPaths['/spending/summary/coverage']['put']['requestBody']
->['content']['application/json'];
+export type CoverageChangeBody = NonNullable<ApiPaths['/spending/summary/coverage']['put']['requestBody']>['content']['application/json'];
 export type CoverageResult = Json<ApiPaths['/spending/summary/coverage']['put']>;
 export type SummaryCategoryRow = MonthlySummary['categories'][number];
 export type SpendingSettings = Json<ApiPaths['/spending/settings']['get']>;
