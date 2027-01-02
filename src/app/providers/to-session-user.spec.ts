@@ -29,7 +29,8 @@ describe('toSessionUser', () => {
             preferredLocale: null,
             loginProvider: 'google',
             companyName: 'Empresa',
-            modules: { portfolio: true, spending: false }
+            modules: { portfolio: true, spending: false },
+            newVeraEnabled: false
         });
     });
 
@@ -37,5 +38,11 @@ describe('toSessionUser', () => {
         const { modules: _ignored, ...withoutModules }: IdentityFields = IDENTITY;
 
         expect(toSessionUser(withoutModules).modules).toBeNull();
+    });
+
+    it('liga a nova Vera somente quando o campo vem true', () => {
+        expect(toSessionUser({ ...IDENTITY, newVeraEnabled: true }).newVeraEnabled).toBe(true);
+        expect(toSessionUser({ ...IDENTITY, newVeraEnabled: false }).newVeraEnabled).toBe(false);
+        expect(toSessionUser(IDENTITY).newVeraEnabled).toBe(false);
     });
 });

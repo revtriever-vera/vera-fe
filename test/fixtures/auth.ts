@@ -13,6 +13,7 @@ export function sessionIdentity(overrides: Partial<SessionIdentity> = {}): Sessi
         loginProvider: 'google',
         companyName: 'Maria Teste',
         modules: { portfolio: true, spending: true },
+        newVeraEnabled: false,
         ...overrides
     };
 }
@@ -29,6 +30,7 @@ export function sessionUser(overrides: Partial<SessionUser> = {}): SessionUser {
         loginProvider: 'google',
         companyName: 'Maria Teste',
         modules: { portfolio: true, spending: true },
+        newVeraEnabled: false,
         ...overrides
     };
 }

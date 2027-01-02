@@ -12,9 +12,9 @@ type CommitBody = ApiPaths['/spending/imports']['post']['requestBody']['content'
 
 export interface CommitImportInput {
     readonly file: File;
-    readonly format: ImportFormat;
+    readonly format?: ImportFormat;
     readonly mapping?: CsvMapping;
-    readonly target: ImportTarget;
+    readonly target?: ImportTarget;
 }
 
 export function useCommitImport(): UseMutationResult<ImportCreated, ApiError, CommitImportInput> {
