@@ -129,7 +129,8 @@ describe('tela nova da Vera (E5)', () => {
         expect(await screen.findByRole('heading', { name: 'Por onde você quer começar, Marina?', level: 1 })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Quanto posso economizar este mês?' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Onde invisto agora?' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /só arquivo por enquanto/i })).toBeInTheDocument();
+        expect(screen.getByText('Em breve.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Enviar extrato OFX ou CSV/i })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Navegação principal' })).not.toBeInTheDocument();
 
         const fileInput: HTMLInputElement = screen.getByLabelText('Escolher arquivo de extrato em OFX ou CSV');

@@ -159,4 +159,15 @@ describe('Modal', () => {
         expect(inner).toHaveBeenCalledTimes(1);
         expect(outer).not.toHaveBeenCalled();
     });
+
+    it('não renderiza a faixa de rodapé quando footer é null', () => {
+        render(
+            <Modal title="Lançamentos" onClose={vi.fn()} footer={null}>
+                conteúdo
+            </Modal>
+        );
+
+        const dialog: HTMLElement = screen.getByRole('dialog', { name: 'Lançamentos' });
+        expect(dialog.querySelector('.border-t')).toBeNull();
+    });
 });

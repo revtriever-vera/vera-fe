@@ -10,7 +10,7 @@
     "lead": "Vera answers two questions with your numbers. Upload your OFX or CSV statement to begin."
   },
   "composer": {
-    "fileOnlyPrompt": "Upload OFX or CSV statement (files only for now)",
+    "fileOnlyPrompt": "Upload OFX or CSV file",
     "uploadingPrompt": "Reading statement…"
   },
   "spending": {
@@ -153,6 +153,6 @@
   "investing": {
     "question": "Where should I invest now?",
     "emptySubtitle": "With your portfolio, Vera compares it with the split you want to keep.",
-    "comingSoon": "This part arrives in the next release. For now, check your monthly surplus in the card beside it."
+    "comingSoon": "Coming soon."
   }
 }

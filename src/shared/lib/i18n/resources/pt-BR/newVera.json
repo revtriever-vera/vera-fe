@@ -10,7 +10,7 @@
     "lead": "A Vera responde duas perguntas com os seus números. Envie o extrato em OFX ou CSV para começar."
   },
   "composer": {
-    "fileOnlyPrompt": "Enviar extrato em OFX ou CSV (só arquivo por enquanto)",
+    "fileOnlyPrompt": "Enviar extrato OFX ou CSV",
     "uploadingPrompt": "Lendo extrato…"
   },
   "spending": {
@@ -153,6 +153,6 @@
   "investing": {
     "question": "Onde invisto agora?",
     "emptySubtitle": "Com a sua carteira, a Vera compara com a divisão que você quer manter.",
-    "comingSoon": "Esta parte chega na próxima entrega. Por enquanto, acompanhe sua sobra no cartão ao lado."
+    "comingSoon": "Em breve."
   }
 }

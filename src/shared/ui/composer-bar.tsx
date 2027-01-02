@@ -25,7 +25,7 @@ export function ComposerBar(props: ComposerBarProps): ReactElement {
                     <span className="grid size-11 place-items-center rounded-full text-content-muted" aria-hidden="true">
                         <Paperclip className="size-5" />
                     </span>
-                    <span className="min-w-0 truncate px-1 text-base leading-normal text-content-muted">{prompt}</span>
+                    <span className="min-w-0 truncate px-1 text-[0.9375rem] leading-normal text-content-muted sm:text-base">{prompt}</span>
                     <span className="grid size-11 place-items-center rounded-full bg-accent-strong text-accent-contrast" aria-hidden="true">
                         {busy ? <LoaderCircle className="size-5 animate-spin" /> : <ArrowUp className="size-5" />}
                     </span>

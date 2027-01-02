@@ -38,9 +38,7 @@ export function InvestingEmptyCard(): ReactElement {
                         <InvestingEmptyArt />
                     </div>
                 </div>
-                <p className="rounded-md bg-surface-muted px-3.5 py-3 text-sm leading-relaxed text-content-muted">
-                    {t('investing.comingSoon')}
-                </p>
+                <p className="text-sm font-semibold text-content-muted">{t('investing.comingSoon')}</p>
             </Card>
         </section>
     );
