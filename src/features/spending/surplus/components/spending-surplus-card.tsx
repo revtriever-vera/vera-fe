@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Alert } from '@/shared/ui/alert';
 import { AnswerNotice } from '@/shared/ui/answer-notice';
@@ -325,9 +325,15 @@ export function SpendingSurplusCard({
 }: SpendingSurplusCardProps): ReactElement {
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const titleId: string = useId();
+    const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
     const fallbackInputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement | null>(null);
     const inputRef: RefObject<HTMLInputElement | null> = fileInputRef ?? fallbackInputRef;
     const [entriesFilter, setEntriesFilter] = useState<SurplusEntryFilter | null>(null);
+    useEffect((): void => {
+        if (upload.notice !== null && upload.pendingAccount === null) {
+            sectionRef.current?.focus();
+        }
+    }, [upload.notice, upload.pendingAccount]);
     const triggerFilePick = (): void => {
         if (!upload.busy) {
             inputRef.current?.click();
@@ -351,7 +357,7 @@ export function SpendingSurplusCard({
         />
     );
     return (
-        <section aria-labelledby={titleId} className="min-w-0">
+        <section ref={sectionRef} tabIndex={-1} aria-labelledby={titleId} className="min-w-0 focus:outline-none">
             <Card className="flex min-w-0 flex-col gap-4 p-5 min-[900px]:gap-5 min-[900px]:p-8">
                 <input
                     ref={inputRef}

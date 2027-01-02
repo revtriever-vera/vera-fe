@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type ReactElement } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement, type RefObject } from 'react';
 import { useTranslation, type UseTranslationResponse } from 'react-i18next';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -230,7 +230,11 @@ function CandidateList({ candidates, currentAccountId, busy, onPick, onCreate, o
 export function AccountPickerPanel({ state, busy, onPick, onCancel }: AccountPickerPanelProps): ReactElement {
     const { t }: UseTranslationResponse<'newVera', undefined> = useTranslation('newVera');
     const titleId: string = useId();
+    const headingRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement | null>(null);
     const [creating, setCreating] = useState<boolean>(state.candidates.length === 0);
+    useEffect((): void => {
+        headingRef.current?.focus();
+    }, []);
     const heading: string =
         state.mode === 'switch'
             ? t('spending.accountPicker.switchTitle', { file: state.file.name })
@@ -238,7 +242,7 @@ export function AccountPickerPanel({ state, busy, onPick, onCancel }: AccountPic
     return (
         <div role="region" aria-labelledby={titleId} className="flex flex-col gap-3 rounded-md border border-accent-soft bg-accent-tint p-3.5">
             <div className="flex flex-col gap-1">
-                <h3 id={titleId} className="text-sm font-extrabold text-content">
+                <h3 ref={headingRef} id={titleId} tabIndex={-1} className="text-sm font-extrabold text-content focus:outline-none">
                     {heading}
                 </h3>
                 <p className="text-sm text-content-muted">{t('spending.accountPicker.hint')}</p>

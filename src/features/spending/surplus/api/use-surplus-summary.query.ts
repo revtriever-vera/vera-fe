@@ -3,9 +3,10 @@ import { apiClient, unwrap } from '@/shared/lib/api/client';
 import { spendingKeys } from '../../api/spending-keys';
 import type { MonthlySummary } from '../../types';
 
-export function useSurplusSummary(month: string | undefined): UseQueryResult<MonthlySummary> {
+export function useSurplusSummary(month: string | undefined, enabled: boolean = true): UseQueryResult<MonthlySummary> {
     return useQuery({
         queryKey: spendingKeys.surplusSummary(month ?? null),
+        enabled,
         placeholderData: keepPreviousData,
         queryFn: async ({ signal }): Promise<MonthlySummary> =>
             unwrap(
