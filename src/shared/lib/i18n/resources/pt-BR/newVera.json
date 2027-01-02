@@ -1,0 +1,158 @@
+{
+  "topBar": {
+    "accountLabel": "Conta de {{name}}",
+    "accountFallback": "Conta",
+    "backToHome": "Voltar para a Vera"
+  },
+  "intro": {
+    "greeting": "Por onde você quer começar, {{name}}?",
+    "greetingNoName": "Por onde você quer começar?",
+    "lead": "A Vera responde duas perguntas com os seus números. Envie o extrato em OFX ou CSV para começar."
+  },
+  "composer": {
+    "fileOnlyPrompt": "Enviar extrato em OFX ou CSV (só arquivo por enquanto)",
+    "uploadingPrompt": "Lendo extrato…"
+  },
+  "spending": {
+    "question": "Quanto posso economizar este mês?",
+    "emptySubtitle": "Com o seu extrato, a Vera mostra quanto sobrou no mês.",
+    "uploadButton": "Enviar extrato",
+    "uploadAnotherButton": "Enviar outro extrato",
+    "uploading": "Lendo extrato…",
+    "uploadHint": "Vale OFX ou CSV da conta ou do cartão, até 5 MB.",
+    "fileInputLabel": "Escolher arquivo de extrato em OFX ou CSV",
+    "loadingLabel": "Carregando resumo do mês",
+    "answer": {
+      "savedIn": "sobraram em {{month}}.",
+      "shortIn": "faltaram em {{month}}.",
+      "savedPartialIn": "sobraram até aqui em {{month}}.",
+      "shortPartialIn": "faltaram até aqui em {{month}}.",
+      "spentNoIncome_one": "saíram em {{month}}, em {{count}} gasto.",
+      "spentNoIncome_other": "saíram em {{month}}, em {{count}} gastos.",
+      "openProof": "Ver lançamentos que formam {{amount}} em {{month}}",
+      "topCategories": "Foi mais para {{list}}."
+    },
+    "facts": {
+      "income": "Entrou",
+      "expenses_one": "Saiu em {{count}} gasto",
+      "expenses_other": "Saiu em {{count}} gastos",
+      "undetailedCard": "Cartão, sem detalhe",
+      "unverifiedInflows": "Entradas sem categoria"
+    },
+    "partial": {
+      "title": "Falta confirmar parte do mês",
+      "confirmComplete": "O mês já está completo",
+      "confirming": "Confirmando…",
+      "confirmedNotice": "Mês marcado como completo.",
+      "undoneNotice": "Confirmação do mês desfeita.",
+      "conflictNotice": "A confirmação deste mês mudou em outro lugar. Atualizamos a tela.",
+      "reasons": {
+        "incomplete_month": "O extrato ainda não cobre o mês inteiro. Envie o restante do mês ou confirme se já está tudo aqui.",
+        "missing_card_statement": "Há pagamento de fatura sem as compras do cartão. Envie a fatura do cartão para detalhar esses gastos.",
+        "card_total_mismatch": "O valor pago na fatura não bate com as compras do cartão. Confira se faltou alguma fatura ou compra do período.",
+        "ambiguous_card_payment": "Há pagamento de fatura que pode ser de mais de um cartão. Envie as faturas dos cartões para a Vera separar.",
+        "unverified_inflows": "Há entradas sem categoria que podem ser renda. Confira os lançamentos para incluir o que for renda.",
+        "unknown": "Ainda falta confirmar parte dos dados deste mês. Envie outro extrato ou confira os lançamentos."
+      }
+    },
+    "noIncome": {
+      "title": "A Vera não achou a sua renda no extrato",
+      "body": "Envie o extrato da conta onde sua renda cai ou confira os lançamentos para revisar as entradas do mês."
+    },
+    "reviewEntries_zero": "Conferir os lançamentos",
+    "reviewEntries_one": "Conferir 1 lançamento",
+    "reviewEntries_other": "Conferir os {{count}} lançamentos",
+    "notice": {
+      "imported_zero": "Arquivo já lido em {{account}}: nenhum lançamento novo.",
+      "imported_one": "Extrato lido em {{account}}: 1 lançamento novo.",
+      "imported_other": "Extrato lido em {{account}}: {{count}} lançamentos novos.",
+      "movedAccount": "Extrato movido para {{account}}.",
+      "changeAccount": "Trocar conta",
+      "undo": "Desfazer",
+      "undoing": "Desfazendo…",
+      "undone_zero": "Envio desfeito. Nenhum lançamento foi removido.",
+      "undone_one": "Envio desfeito: 1 lançamento removido.",
+      "undone_other": "Envio desfeito: {{count}} lançamentos removidos.",
+      "undoneRestored": "Envio desfeito: {{removed}} removidos e {{restored}} restaurados.",
+      "undoneSkipped": "Envio desfeito: {{removed}} removidos, {{restored}} restaurados e {{skipped}} mantidos porque mudaram depois.",
+      "alreadyUndone": "Este envio já havia sido desfeito."
+    },
+    "accountPicker": {
+      "selectTitle": "De qual conta ou cartão é este extrato?",
+      "switchTitle": "Trocar a conta de {{file}}",
+      "hint": "Escolha uma conta da lista ou crie outra para receber os lançamentos.",
+      "currentTag": "conta atual",
+      "last4": "final {{last4}}",
+      "createToggle": "Criar outra conta",
+      "chooseExisting": "Escolher uma conta existente",
+      "nameLabel": "Nome da conta ou cartão",
+      "namePlaceholder": "Ex.: Nubank Cartão",
+      "kindLabel": "Tipo",
+      "institutionLabel": "Banco (opcional)",
+      "nameRequired": "Informe um nome para a conta.",
+      "submitNew": "Criar conta e enviar",
+      "submitting": "Enviando…",
+      "cancel": "Cancelar"
+    },
+    "mapping": {
+      "cancel": "Cancelar"
+    },
+    "similar": {
+      "title_one": "1 lançamento parecido já existia",
+      "title_other": "{{count}} lançamentos parecidos já existiam",
+      "body": "Estes lançamentos têm o mesmo valor e data próxima, mas descrição diferente. Confira se são repetidos.",
+      "existing": "Já estava: {{date}} · {{description}}",
+      "keep": "Manter lançamentos",
+      "undo": "Desfazer envio",
+      "inspect": "Ver lançamentos"
+    },
+    "entries": {
+      "title": "Lançamentos de {{month}}",
+      "close": "Fechar",
+      "empty": "Nenhum lançamento neste grupo.",
+      "count_one": "1 lançamento",
+      "count_other": "{{count}} lançamentos",
+      "filtersLabel": "Filtrar lançamentos",
+      "filters": {
+        "all": "Todos",
+        "income": "Entradas",
+        "expenses": "Gastos",
+        "card_payment": "Cartão, sem detalhe",
+        "unverified_inflow": "Entradas sem categoria"
+      },
+      "groups": {
+        "income": "Entradas",
+        "card_payment": "Cartão, sem detalhe",
+        "unverified_inflow": "Entradas sem categoria"
+      },
+      "badges": {
+        "refund": "estorno",
+        "unverified": "fora da renda",
+        "missing_card_statement": "sem fatura",
+        "card_total_mismatch": "valor diferente",
+        "ambiguous_card_payment": "mais de um cartão"
+      }
+    },
+    "errors": {
+      "invalidType": "Este formato ainda não entra por aqui. Envie um arquivo OFX ou CSV.",
+      "fileTooLarge": "O arquivo passa de 5 MB. Exporte um período menor no banco e envie de novo.",
+      "unsupportedFormat": "Não foi possível reconhecer este arquivo. Exporte em OFX ou CSV no app do banco e tente de novo.",
+      "invalidFile": "Este arquivo parece incompleto ou sem lançamentos válidos. Baixe o extrato de novo e reenvie.",
+      "tooManyRows": "O arquivo tem lançamentos demais para um envio só. Divida em períodos menores e envie de novo.",
+      "currencyMismatch": "A moeda do extrato é diferente da moeda da conta escolhida. Troque a conta e envie de novo.",
+      "limitReached": "Você chegou ao limite de lançamentos ou contas. Confira sua conta antes de enviar de novo.",
+      "tooManyAttempts": "Muitos envios seguidos. Aguarde um pouco e envie o arquivo de novo.",
+      "generic": "Não foi possível enviar este extrato agora. Tente enviar o arquivo de novo.",
+      "undoFailed": "Não foi possível desfazer agora. Tente de novo em instantes.",
+      "coverageFailed": "Não foi possível atualizar a confirmação do mês. Tente de novo.",
+      "loadFailed": "Não foi possível carregar o resumo do mês. Tente de novo.",
+      "retry": "Tentar de novo",
+      "chooseAnother": "Escolher outro arquivo"
+    }
+  },
+  "investing": {
+    "question": "Onde invisto agora?",
+    "emptySubtitle": "Com a sua carteira, a Vera compara com a divisão que você quer manter.",
+    "comingSoon": "Esta parte chega na próxima entrega. Por enquanto, acompanhe sua sobra no cartão ao lado."
+  }
+}
